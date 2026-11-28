@@ -47,6 +47,11 @@
   /* ====================== الرئيسية ====================== */
   /* التاج ثلاثي الأبعاد: نستخرج HTML من التصميم الأصلي نفسه قبل استبدال القسم */
   (function(){ const o=Studio.sections.home.html(); const a=o.indexOf('<div class="crown-wrap"'), b=o.indexOf('<div class="home-grid"'); const seg=(a>=0&&b>a)?o.slice(a,b).replace(/\s*<\/div>\s*$/,''):''; Studio._crown=()=>seg; })();
+  /* وضع النسخة الاحتياطية: لو حصة Firestore انتهت يقرأ الموقع من نسخة RTDB، وقوائم مثل «المستخدمون» فيها فقط ما نُسخ قبل ذلك (جزئية) */
+  const backupMode=()=>{ try{ const f=H.__fb&&H.__fb.__failover; return !!(f&&f.mode&&f.mode()==='rtdb'); }catch(e){ return false; } };
+  const BACKUP_NOTE='⚠️ الموقع يعمل الآن على النسخة الاحتياطية لأن حصة Firestore اليومية انتهت. عدد المستخدمين وقوائمهم هنا جزئية وليست الأرقام الحقيقية (الستريمرز والراوندات الحية صحيحة). تعود الأرقام الكاملة تلقائياً بعد تجديد الحصة (حوالي 11:00 صباحاً بتوقيت السعودية).';
+  const backupBanner=()=>backupMode()?'<div id="hm-backup" class="panel" style="grid-column:1/-1;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.1);color:#FBBF24;font-weight:700;line-height:1.7;padding:12px 14px">'+BACKUP_NOTE+'</div>':'';
+  try{ H.addEventListener('fs-failover-mode',()=>{ if(Studio.cur==='home') live.changed(); }); }catch(e){}
   live.override('home',{
     html(){
       const users=+T('owner-users-count')||0, str=+T('owner-streamers-count')||0, rds=+T('owner-rounds-count')||0;
@@ -67,9 +72,10 @@
         ${Studio._crown()}
       </div>
       <div class="home-grid" id="home-live">
+        ${backupBanner()}
         <div class="panel panel-violet hg-users hg-box" data-fx="up">
           <div class="ttl" style="color:rgba(255,255,255,.8)">${icon('users')}إجمالي المستخدمين</div>
-          <div class="big-num" id="hm-users">${fmt(users)}</div>
+          <div class="big-num" id="hm-users">${fmt(users)}${backupMode()?' <small style="font-size:.4em;opacity:.8">(جزئي)</small>':''}</div>
           <button class="btn btn-ghost btn-sm" data-go="users" style="align-self:flex-start;background:rgba(0,0,0,.28)">فتح دليل المستخدمين${icon('arrowl')}</button>
         </div>
         <div class="panel hg-streamers hg-box" data-fx="up">
@@ -102,7 +108,7 @@
     },
     refresh(v){
       const set=(id,t)=>{ const e=$(id,v); if(e) e.textContent=t; };
-      set('#hm-users',fmt(+T('owner-users-count')||0)); set('#hm-str',fmt(+T('owner-streamers-count')||0)); set('#hm-rds',fmt(+T('owner-rounds-count')||0));
+      { const u=$('#hm-users',v); if(u) u.innerHTML=fmt(+T('owner-users-count')||0)+(backupMode()?' <small style="font-size:.4em;opacity:.8">(جزئي)</small>':''); const g=$('#home-live',v); if(g){ const b=g.querySelector('#hm-backup'); if(backupMode()&&!b) g.insertAdjacentHTML('afterbegin',backupBanner()); else if(!backupMode()&&b) b.remove(); } } set('#hm-str',fmt(+T('owner-streamers-count')||0)); set('#hm-rds',fmt(+T('owner-rounds-count')||0));
       const sevtOn=(el('sevt-body-running')&&el('sevt-body-running').style.display!=='none')?1:0, e100On=(el('event100-body-running')&&el('event100-body-running').style.display!=='none')?1:0;
       set('#hm-evt',(sevtOn+e100On)+' فعاليات تعمل الآن');
       const L=rows('owner-streamers-list'); const f=$('#hm-faces',v); if(f) f.innerHTML=L.slice(0,6).map(s=>av(s.name,hue(s.name),'av-sm')).join('');
