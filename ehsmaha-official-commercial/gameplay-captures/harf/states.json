@@ -1,0 +1,60 @@
+[
+ {
+  "frame": 0,
+  "t": 0,
+  "key": "letter:ب:جماد"
+ },
+ {
+  "frame": 23,
+  "t": 2.88,
+  "key": "ready:ب:جماد"
+ },
+ {
+  "frame": 30,
+  "t": 3.75,
+  "key": "answer:ب:جماد"
+ },
+ {
+  "frame": 38,
+  "answered": "باب"
+ },
+ {
+  "frame": 39,
+  "t": 4.88,
+  "key": "judging:ب:جماد"
+ },
+ {
+  "frame": 49,
+  "judged": "ok"
+ },
+ {
+  "frame": 50,
+  "t": 6.25,
+  "key": "verdict:ب:جماد"
+ },
+ {
+  "frame": 78,
+  "t": 9.75,
+  "key": "picking:ص:إنسان"
+ },
+ {
+  "frame": 90,
+  "t": 11.25,
+  "key": "walking:ص:إنسان"
+ },
+ {
+  "frame": 110,
+  "t": 13.75,
+  "key": "letter:ص:إنسان"
+ },
+ {
+  "frame": 134,
+  "t": 16.75,
+  "key": "ready:ص:إنسان"
+ },
+ {
+  "frame": 141,
+  "t": 17.63,
+  "key": "answer:ص:إنسان"
+ }
+]

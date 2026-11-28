@@ -1,0 +1,10 @@
+import { chromium, serve, ARGS, ctx, stepper, advance } from './lib.mjs';
+const T0 = Date.now(); const lg = (m) => console.log(((Date.now() - T0) / 1000).toFixed(1) + 's', m);
+const { port } = await serve(); const b = await chromium.launch({ args: ARGS });
+const c = await ctx(b, 640, 360); const p = await c.newPage(); p.on('pageerror', (e) => lg('ERR ' + e.message.slice(0, 120)));
+await stepper(p); await p.goto(`http://127.0.0.1:${port}/harf-alnajat3d.html`, { waitUntil: 'domcontentloaded' }); lg('loaded');
+await advance(p, 200); lg('adv1'); await advance(p,200); lg('adv1b'); await p.screenshot({ path: '/tmp/h1.png', timeout: 120000 }); lg('shot1');
+await p.evaluate(() => document.getElementById('b-start').click()); await p.evaluate(()=>{const q=[...document.querySelectorAll('[data-q]')].map(e=>e.dataset.q); window.__qs=q; const l=document.querySelector('[data-q="low"]'); l&&l.click();}); lg('quality '+JSON.stringify(await p.evaluate(()=>window.__qs))); await advance(p, 200); lg('start');
+await p.evaluate(() => document.getElementById('b-open').click()); await advance(p, 200); lg('open');
+await p.evaluate(() => HarfAlNajat.addParticipant({ userId: 't0', nickname: 'سلطان', avatarUrl: '' })); await advance(p, 200); lg('added ' + JSON.stringify(await p.evaluate(() => HarfAlNajat.getState().phase)));
+await p.screenshot({ path: '/tmp/h2.png', timeout: 120000 }); lg('shot2'); await b.close(); process.exit(0);

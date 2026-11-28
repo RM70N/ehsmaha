@@ -1,0 +1,62 @@
+[
+ {
+  "frame": 0,
+  "t": 0,
+  "state": "INTRO"
+ },
+ {
+  "frame": 5,
+  "t": 0.63,
+  "state": "COUNTDOWN"
+ },
+ {
+  "frame": 8,
+  "t": 1,
+  "state": "SPINNING"
+ },
+ {
+  "frame": 33,
+  "t": 4.13,
+  "state": "PLAYER_SELECTED"
+ },
+ {
+  "frame": 35,
+  "t": 4.38,
+  "state": "WAITING_FOR_DECISION"
+ },
+ {
+  "frame": 40,
+  "t": 5,
+  "state": "RESOLVING"
+ },
+ {
+  "frame": 57,
+  "t": 7.13,
+  "state": "PLAYER_SAFE"
+ },
+ {
+  "frame": 59,
+  "t": 7.38,
+  "state": "SPINNING"
+ },
+ {
+  "frame": 85,
+  "t": 10.63,
+  "state": "PLAYER_SELECTED"
+ },
+ {
+  "frame": 86,
+  "t": 10.75,
+  "state": "WAITING_FOR_DECISION"
+ },
+ {
+  "frame": 97,
+  "t": 12.13,
+  "state": "RESOLVING"
+ },
+ {
+  "frame": 99,
+  "t": 12.38,
+  "state": "SPINNING"
+ }
+]

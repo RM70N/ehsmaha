@@ -1,0 +1,11 @@
+import { chromium, serve, ARGS, ctx, sleep } from './lib.mjs';
+const { port } = await serve(); const b = await chromium.launch({ args: ARGS });
+const c = await ctx(b, 1920, 1080); const p = await c.newPage();
+await p.routeWebSocket(/ehsmaha-zuao/, (ws) => { ws.send(JSON.stringify({ type: 'bridge_status', state: 'connecting' })); setTimeout(()=>ws.send(JSON.stringify({ type: 'bridge_status', state: 'connected' })),1200); setInterval(()=>ws.send(JSON.stringify({type:'bridge_ping'})),2000); });
+await p.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' }); await sleep(3000);
+await p.addStyleTag({ content: '#wlc-root{display:none!important}' }); await p.evaluate(() => { const l = document.getElementById('auth-loader'); if (l) l.style.display = 'none'; show('home'); homeOpenQuickConnect(); }); await sleep(800);
+const dump = async (t) => console.log(t, await p.evaluate(() => [...document.querySelectorAll('#eh-connect-body button, #eh-connect-body input')].filter(e=>e.getBoundingClientRect().width>0).map((e) => e.tagName[0] + ':' + (e.id||'') + '|' + (e.className+'').slice(0,40) + '|' + (e.value!==undefined&&e.tagName==='INPUT'?'ph='+e.placeholder:(e.textContent||'').trim().slice(0,30)) + '|' + (e.dataset.p||e.dataset.act||'')).join('\n  ')));
+await dump('A');
+await p.locator('#eh-connect-body button').filter({ hasText: 'TikTok' }).first().click(); await sleep(800); await dump('B'); await p.screenshot({ path: '/tmp/cc_b.png' });
+await p.locator('#eh-connect-body input').first().fill('ehsmaha_test'); await sleep(300); await dump('C'); await p.screenshot({ path: '/tmp/cc_c.png' });
+await b.close(); process.exit(0);

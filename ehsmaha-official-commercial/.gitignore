@@ -1,0 +1,4 @@
+node_modules/
+tools/vendor/node_modules/
+public/frames/
+renders/
