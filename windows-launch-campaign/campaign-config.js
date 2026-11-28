@@ -21,7 +21,7 @@ window.WINDOWS_LAUNCH_CAMPAIGN = Object.freeze({
   excludePaths: [
     '/(roulette3d|bomb3d|tug3d|xo|ektheb-alay|almeezan3d|wesh-taghayar|hallaha-qabli|code-race|callcenter3d|la-tatayeh3d|harf-alnajat3d|color-rush3d|ws-diag|desktop-auth|windows-app|link-device)(\\.html)?/?$',
     '^/games/',
-    '^/(revival-system|dhmx-welcome|som3h-10k|blhh-5k|c7-welcome|owner-studio|ops|subathon)/'
+    '^/(revival-system|dhmx-welcome|blhh-5k|c7-welcome|owner-studio|ops|subathon)/'
   ],
 
   // منفذ السيرفر المحلي لتطبيق الويندوز (desktop/src/config.js → PREFERRED_PORT … +11)
