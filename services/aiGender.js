@@ -290,6 +290,8 @@ function promptLine(name, gender, { justSet = false, source = null, nickname = n
 const LAUGH_RE = /(?:ه{3,}|ها{2,}ه*|هه+ه+|[😂🤣😹💀]+)/gu;
 const USER_LAUGH_RE = /(?:هه+|ها{2,}|[😂🤣😹💀]|ضحك|مضحك|نكته|نكتة|يضحك|ميمز|كوميدي)/u;
 const SERIOUS_RE = /(?:مشكل|ما\s*يشتغل|ما\s*يفتح|ما\s*اشتغل|خرب|حظر|بان|باند|زعلان|زعلت|حزين|حزينه|تعبان|تعبانه|خسر|ضاع|ضايع|سرق|هكر|اختراق|مساعده|ساعدني|ساعدوني|عطل|خطا|خطأ|ما\s*وصل)/u;
+// إيموجي مسموحة بالشات العام (ما عداها تنشال)
+const SAFE_EMOJI = new Set(['😂', '🤣', '😅', '😉', '😎', '😍', '❤', '💜', '🔥', '👍', '🙏', '🌹', '✨', '🤔', '😁', '😄', '🤝', '👑', '🫡', '😴', '🙄', '😭', '💪', '🥲', '😊', '🙌', '👏', '😆']);
 const EMOJI_RE = /\p{Extended_Pictographic}(?:‍\p{Extended_Pictographic}|️)*/gu;
 
 /**
@@ -307,8 +309,9 @@ function cleanReply(reply, userText) {
   if (!userLaughs || serious) out = out.replace(LAUGH_RE, ' ');
   if (serious) out = out.replace(EMOJI_RE, ' ');
   else {
+    // إيموجي واحد كحد أقصى ومن القائمة الشائعة فقط (يمنع الإيموجي العشوائي مثل 🥁)
     let n = 0;
-    out = out.replace(EMOJI_RE, (m) => (++n <= 1 ? m : ' '));
+    out = out.replace(EMOJI_RE, (m) => (SAFE_EMOJI.has(m.replace(/\ufe0f/g, '')) && ++n <= 1 ? m : ' '));
   }
   out = out.replace(/[ \t]{2,}/g, ' ').replace(/\s+([،.!؟?])/g, '$1').replace(/^[\s،.]+/, '').trim();
   return out || String(reply || '').replace(LAUGH_RE, '').replace(EMOJI_RE, '').trim();
