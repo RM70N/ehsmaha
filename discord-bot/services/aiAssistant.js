@@ -874,7 +874,7 @@ async function handleAdminChannel(message, botUser) {
 const CHAT_TIMEOUT_MS = 9000;
 const CHAT_MAX_ATTEMPTS = 4;
 // نماذج أذكى من lite أولاً (ردود أترابط وأفهم للطلبات) — لو ما توفرت يكمل بالترتيب المعتاد
-const CHAT_MODELS = (process.env.AI_CHAT_MODELS ? process.env.AI_CHAT_MODELS.split(',').map((s) => s.trim()).filter(Boolean) : ['gemini-2.5-flash']);
+const CHAT_MODELS = (process.env.AI_CHAT_MODELS ? process.env.AI_CHAT_MODELS.split(',').map((s) => s.trim()).filter(Boolean) : []);
 const chatUserGap = new Map(); // userId -> at (حماية من السبام بالمنشن)
 
 function supportChannelMention(guild) {
