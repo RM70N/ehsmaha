@@ -29,6 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check('القسم موجود ضمن المكافآت', await f.evaluate(() => { const g = Array.from(document.querySelectorAll('*')).length; return !!Studio.sections.winners; }));
   await f.evaluate(() => { location.hash = '#/winners'; }); await sleep(900);
   const db = () => page.evaluate(() => scoreLoad());
+  const tot = (h) => page.evaluate((h) => scoreBuildRanking(null).filter(([k]) => k.replace(/^tiktok:/, '') === h).reduce((a, [, v]) => a + v.wins, 0), h);
   const type = async (sel, t) => { await f.fill(sel, ''); await f.type(sel, t, { delay: 20 }); await sleep(250); };
 
   // 1) بحث بكم حرف (يوزر) واسم الحساب
@@ -43,21 +44,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 2) إعطاء نقاط
   await f.click('#wn-q-sug [data-pick]'); await sleep(300);
   await f.fill('#wn-amt', '5'); await f.click('[data-op="add"]'); await sleep(400);
-  check('إضافة 5 نقاط لـ sara99: 4 ← 9', (await db()).strA['tiktok:sara99'].wins === 9);
+  { const d = await db(); check('إضافة 5 نقاط لـ sara99 عامة (بدون ستريمر): المجموع 4 ← 9، وحزمة strA كما هي، والزيادة بحزمة «عام»', (await tot('sara99')) === 9 && d.strA['tiktok:sara99'].wins === 4 && d.__global__['tiktok:sara99'].wins === 5, d); }
   await f.fill('#wn-amt', '2'); await f.click('[data-op="sub"]'); await sleep(300);
-  check('خصم 2: 9 ← 7', (await db()).strA['tiktok:sara99'].wins === 7);
+  check('خصم 2: المجموع 9 ← 7 (يُنقص من «عام» أولاً)', (await tot('sara99')) === 7 && (await db()).__global__['tiktok:sara99'].wins === 3);
   await f.fill('#wn-amt', '20'); await f.click('[data-op="set"]'); await sleep(300);
-  check('تحديد الرقم بالضبط 20', (await db()).strA['tiktok:sara99'].wins === 20);
+  check('تحديد المجموع بالضبط 20', (await tot('sara99')) === 20);
   await f.fill('#wn-amt', '100'); await f.click('[data-op="sub"]'); await sleep(300);
-  check('الخصم لا ينزل تحت الصفر', (await db()).strA['tiktok:sara99'].wins === 0);
+  check('الخصم لا ينزل تحت الصفر ولا توجد قيم سالبة', (await tot('sara99')) === 0 && Object.values(await db()).every((b) => Object.values(b).every((e) => e.wins >= 0)));
+  check('لا يوجد اختيار ستريمر بالواجهة', await f.evaluate(() => !document.getElementById('wn-st')));
 
   // 3) لاعب جديد بيوزر تيك توك
   await type('#wn-q', 'newplayer_1');
   check('خيار «إضافة لاعب جديد» يظهر للاسم غير الموجود', await f.evaluate(() => !!document.querySelector('#wn-q-sug [data-new]')));
   await f.click('#wn-q-sug [data-new]'); await sleep(300);
-  await f.fill('#wn-amt', '15'); await f.selectOption('#wn-st', 'strA'); await f.click('[data-op="add"]'); await sleep(400);
+  await f.fill('#wn-amt', '15'); await f.click('[data-op="add"]'); await sleep(400);
   const d3 = await db();
-  check('لاعب جديد أُنشئ بـ15 نقطة عند strA بصيغة tiktok:', d3.strA['tiktok:newplayer_1'] && d3.strA['tiktok:newplayer_1'].wins === 15, d3.strA);
+  check('لاعب جديد أُنشئ بـ15 نقطة عامة بصيغة tiktok:', d3.__global__ && d3.__global__['tiktok:newplayer_1'] && d3.__global__['tiktok:newplayer_1'].wins === 15, d3);
   check('ظهر في ترتيب اللوحة العامة', await page.evaluate(() => scoreBuildRanking(null).some(([k, v]) => /newplayer_1/.test(k) && v.wins === 15)));
 
   // 4) دمج حسابين بالاقتراحات
