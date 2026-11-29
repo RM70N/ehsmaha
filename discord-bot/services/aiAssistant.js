@@ -873,6 +873,8 @@ async function handleAdminChannel(message, botUser) {
 // يرد فوراً على المنشن/الريبلاي، ويشارك بالسوالف من نفسه أحياناً. الرد السريع: طلب Gemini مختصر بمهلة قصيرة وعدد محاولات محدود.
 const CHAT_TIMEOUT_MS = 9000;
 const CHAT_MAX_ATTEMPTS = 4;
+// نماذج أذكى من lite أولاً (ردود أترابط وأفهم للطلبات) — لو ما توفرت يكمل بالترتيب المعتاد
+const CHAT_MODELS = (process.env.AI_CHAT_MODELS ? process.env.AI_CHAT_MODELS.split(',').map((s) => s.trim()).filter(Boolean) : ['gemini-2.5-flash']);
 const chatUserGap = new Map(); // userId -> at (حماية من السبام بالمنشن)
 
 function supportChannelMention(guild) {
@@ -919,13 +921,16 @@ async function handleGeneralChat(message, botUser) {
     const who = nameOf(message, message.author);
     const prof = await aiGender.profile(message.guild.id, message.member, message.author.id, names);
     const hint = '[هذي الرسالة موجّهة لك مباشرة — لازم ترد]';
+    const chatKey = historyKey(message);
     const r = await generateGuarded({
       guildId: message.guild.id,
       persona: true,
       systemInstruction: await systemPromptFor(message.guild.id, [aiPersona.block(), aiModes.CHAT, aiGender.promptLine(who, prof.gender, { justSet: !!declared, source: prof.source, nickname: prof.nickname }), `روم الدعم للإحالة: ${supportChannelMention(message.guild)}`].join('\n\n')),
-      messages: [{ role: 'user', text: withContext(`${hint}\n${text || IMAGE_MARK}`, who, ctx), images: loaded.length ? loaded : undefined }],
-      maxOutputTokens: 220,
-      temperature: 0.9,
+      // سجل الكلام مع نفس الشخص بنفس الروم (عشان "طيب هات" تنربط بكلامه قبل) + سياق القناة
+      messages: [...historyFor(chatKey), { role: 'user', text: withContext(`${hint}\n${text || IMAGE_MARK}`, who, ctx), images: loaded.length ? loaded : undefined }],
+      maxOutputTokens: 260,
+      temperature: 0.6, // أهدى = ردود مترابطة ومنطقية (0.9 كان يطلّع كلام عشوائي)
+      models: CHAT_MODELS,
       timeoutMs: CHAT_TIMEOUT_MS,
       maxAttempts: CHAT_MAX_ATTEMPTS,
       meta: { context: 'general_chat', guildId: message.guild.id, channelId: message.channel.id, userId: message.author.id, direct: true, images: loaded.length || undefined }
@@ -936,7 +941,10 @@ async function handleGeneralChat(message, botUser) {
     }
     const { clean } = extractSuggestions(r.text);
     const out = aiGender.cleanReply((clean || FRIENDLY_ERROR).split(aiModes.SKIP).join('').trim(), text);
-    if (out) await sendChunks(message, out.slice(0, 600), { reply: true });
+    if (out) {
+      await sendChunks(message, out.slice(0, 600), { reply: true });
+      remember(chatKey, text || IMAGE_MARK, out);
+    }
   } catch (err) {
     logger.warn('🤖 تعذّر رد الشات العام', { channelId: message.channel.id, code: err && err.code });
   }

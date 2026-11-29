@@ -47,7 +47,6 @@ const ROOT_FILES = [
 const DIRS = [
   'revival-system',
   'dhmx-welcome',
-  'som3h-10k',
   'blhh-5k',
   'c7-welcome',
   'batmish',
