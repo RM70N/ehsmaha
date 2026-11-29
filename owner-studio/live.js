@@ -78,6 +78,7 @@
           <div class="ttl" style="color:rgba(255,255,255,.8)">${icon('users')}إجمالي المستخدمين</div>
           <div class="big-num" id="hm-users">${fmt(users)}${usersTag()}</div>
           <button class="btn btn-ghost btn-sm" data-go="users" style="align-self:flex-start;background:rgba(0,0,0,.28)">فتح دليل المستخدمين${icon('arrowl')}</button>
+          <button class="btn btn-ghost btn-sm" data-floor style="align-self:flex-start;background:rgba(0,0,0,.18)" title="العدد لا ينقص أبداً — يمكنك رفعه يدوياً">تثبيت العدد</button>
         </div>
         <div class="panel hg-streamers hg-box" data-fx="up">
           <div class="ttl">${icon('radio')}الستريمرز النشطون<span class="dot live"></span></div>
@@ -104,6 +105,12 @@
     },
     mount(v){
       Motion.tilt(v);
+      v.addEventListener('click',(e)=>{ if(!e.target.closest('[data-floor]')) return;
+        const cur=+T('owner-users-count')||0;
+        const m=UI.modal({title:'تثبيت عدد المسجلين',html:'<p class="hint">العدد لا ينقص أبداً حتى لو انتهت حصة Firestore، ويزيد مع التسجيلات الجديدة. اكتب العدد الحقيقي إن عرفته ليصير هو الحد الأدنى.</p><div class="field"><label for="fl-n">العدد</label><input id="fl-n" class="input" type="number" min="1" value="'+cur+'"></div>',foot:'<button class="btn btn-primary" data-ok>تثبيت</button><button class="btn btn-ghost" data-no>تراجع</button>'});
+        m.el.querySelector('[data-no]').onclick=m.close;
+        m.el.querySelector('[data-ok]').onclick=()=>{ const n=Math.round(+m.el.querySelector('#fl-n').value); if(!(n>0)){ UI.toast('اكتب عدداً صحيحاً','bad'); return; } try{ H.ownerUsersCountSetFloor(n); }catch(er){} m.close(); UI.toast('تم تثبيت الحد الأدنى: '+fmt(Math.max(n,cur))); live.changed(); };
+      });
       const b=$('#home-open-menu',v); if(b) b.onclick=(e)=>Studio.nav.open(e.currentTarget);
       OS().enter('streamers'); OS().enter('rounds'); OS().enter('sevt'); OS().enter('event100'); try{ H.ownerUsersCountRefresh&&H.ownerUsersCountRefresh(); }catch(e){}   /* عدد المستخدمين فقط — القائمة الكاملة لا تُحمَّل من الرئيسية (توفير حصة Firestore) */
     },

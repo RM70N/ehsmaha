@@ -29,12 +29,37 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.evaluate(() => ownerOpenPanel()); await sleep(1500);
   check('فتح لوحة المالك لا يحمّل قائمة المستخدمين', await page.evaluate(() => !window.__snaps.includes('users')), await page.evaluate(() => window.__snaps));
   await page.evaluate(() => ownerSwitchTab('users')); await sleep(500);
-  check('فتح تاب المستخدمين يحمّل القائمة مرة واحدة', await page.evaluate(() => window.__snaps.filter((x) => x === 'users').length === 1 && document.getElementById('owner-users-count').textContent === '5'));
+  check('فتح تاب المستخدمين يحمّل القائمة مرة واحدة، والعدد لا ينقص (يبقى 4321 رغم أن القائمة 5)', await page.evaluate(() => window.__snaps.filter((x) => x === 'users').length === 1 && document.getElementById('owner-users-count').textContent === '4321'));
   await page.evaluate(() => { ownerSwitchTab('users'); ownerAllUsernames(); }); await sleep(200);
   check('لا اشتراك مكرر', await page.evaluate(() => window.__snaps.filter((x) => x === 'users').length === 1));
-  // نسخة احتياطية: آخر عدد معروف بدل الجزئي
-  await page.evaluate(() => { localStorage.setItem('ehs_owner_users_count', JSON.stringify({ n: 4321, at: Date.now() - 3600e3 })); ownerUsersListening = false; document.getElementById('owner-users-count').textContent = '5'; window.__fb = window.__fb || {}; (0, eval)('fb.__failover = { mode: () => "rtdb" }'); return ownerUsersCountRefresh(); }); await sleep(300);
-  check('وضع rtdb: يعرض آخر عدد معروف 4321 وعلامة stale', await page.evaluate(() => document.getElementById('owner-users-count').textContent === '4321' && ownerUsersCountStale === true));
+  // ===== العدد ثابت لا ينقص =====
+  const shown = () => page.evaluate(() => document.getElementById('owner-users-count').textContent);
+  const setMode = (m) => page.evaluate((m) => { (0, eval)('fb.__failover = { mode: () => ' + JSON.stringify(m) + ' }'); }, m);
+  const NOW = Date.now();
+  await page.evaluate(([n, at]) => { localStorage.setItem('ehs_owner_users_count', JSON.stringify({ n, at })); ownerUsersListening = false; if (ownerUnsubUsers) { try { ownerUnsubUsers(); } catch (e) {} } }, [830, NOW - 3600e3]);
+  // نسخة احتياطية: النسخة جزئية (428 مستخدماً قديماً) — العدد يبقى 830 لا ينقص
+  await page.evaluate((NOW) => { window.__mirror = Array.from({ length: 428 }, (_, i) => ({ username: 'old' + i, createdAt: { toMillis: () => NOW - 86400e3 * 5 } })); (0, eval)('fb.getDocs = async () => ({ forEach(f) { window.__mirror.forEach((d, i) => f({ id: "m" + i, data: () => d })); } })'); }, NOW);
+  await setMode('rtdb'); await page.evaluate(() => ownerUsersCountRefresh(true)); await sleep(300);
+  check('انتهت الحصة والنسخة جزئية (428): العدد يبقى 830 ولا ينقص', (await shown()) === '830' && await page.evaluate(() => ownerUsersCountStale === true), await shown());
+  // 3 تسجيلات جديدة بعد آخر عدد حقيقي → 833
+  await page.evaluate((NOW) => { for (let i = 0; i < 3; i++) window.__mirror.push({ username: 'new' + i, createdAt: { toMillis: () => NOW - 60e3 } }); }, NOW);
+  await page.evaluate(() => ownerUsersCountRefresh(true)); await sleep(300);
+  check('3 تسجيلات جديدة أثناء انتهاء الحصة: العدد يزيد إلى 833', (await shown()) === '833', await shown());
+  // إعادة التحديث لا تضاعف الزيادة
+  await page.evaluate(() => ownerUsersCountRefresh(true)); await sleep(200);
+  check('إعادة التحديث لا تضاعف الزيادة (833)', (await shown()) === '833');
+  // رجوع Firestore بعدد حقيقي أصغر (حذف حسابات) → لا ينقص
+  await setMode('firestore'); await page.evaluate(() => { fb.getCountFromServer = async () => ({ data: () => ({ count: 800 }) }); }); await page.evaluate(() => ownerUsersCountRefresh(true)); await sleep(300);
+  check('عودة Firestore بعدد أقل (800): العدد لا ينقص (830)', (await shown()) === '830' && await page.evaluate(() => ownerUsersCountStale === false), await shown());
+  // رجوع Firestore بعدد أكبر → يزيد
+  await page.evaluate(() => { fb.getCountFromServer = async () => ({ data: () => ({ count: 900 }) }); }); await page.evaluate(() => ownerUsersCountRefresh(true)); await sleep(300);
+  check('عودة Firestore بعدد أكبر (900): العدد يزيد', (await shown()) === '900', await shown());
+  // التثبيت اليدوي: لا ينقص ويرفع فقط
+  await page.evaluate(() => ownerUsersCountSetFloor(500)); check('التثبيت اليدوي بعدد أقل (500) لا ينقص (900)', (await shown()) === '900');
+  await page.evaluate(() => ownerUsersCountSetFloor(1000)); check('التثبيت اليدوي بعدد أكبر (1000) يرفع', (await shown()) === '1000');
+  // لا عدد معروف: يعرض الجزئي
+  await page.evaluate(() => { localStorage.removeItem('ehs_owner_users_count'); }); await setMode('rtdb'); await page.evaluate(() => ownerUsersCountRefresh(true)); await sleep(300);
+  check('بلا عدد محفوظ: يعرض عدد النسخة الاحتياطية الجزئي (431) كعلامة جزئي', (await shown()) === '431' && await page.evaluate(() => ownerUsersCountStale === true), await shown());
   console.log(results.filter(Boolean).length + '/' + results.length + ' passed');
   await browser.close(); process.exit(results.every(Boolean) ? 0 : 1);
 })().catch((e) => { console.log('FATAL', e.message); process.exit(2); });

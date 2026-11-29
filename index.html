@@ -21530,10 +21530,42 @@ function ownerUsersRenderList() {
 }
 
 
-// ---- المستخدمون: تحميل القائمة الكاملة عند الحاجة فقط ----
+// ---- المستخدمون: تحميل القائمة الكاملة عند الحاجة فقط + عدد المسجلين «لا ينقص أبداً» ----
+// العدد المعروض = أعلى عدد حقيقي عُرف على هذا الجهاز (يُحفظ بالمتصفح). لا ينقص حتى لو انتهت حصة Firestore
+// أو كانت النسخة الاحتياطية جزئية؛ ويزيد: (1) بالتسجيلات الجديدة التي تظهر بالنسخة الاحتياطية بعد آخر عدد حقيقي،
+// (2) أو عند عودة Firestore بالعدد الحقيقي الأكبر.
 let ownerUsersListening = false;
-let ownerUsersCountStale = false; // true = العدد المعروض آخر عدد معروف (Firestore غير متاح الآن)
+let ownerUsersCountStale = false; // true = العدد المعروض مبني على آخر عدد معروف (Firestore غير متاح الآن)
 const OWNER_USERS_COUNT_KEY = 'ehs_owner_users_count';
+function ownerFailoverMode() { try { return (fb.__failover && fb.__failover.mode && fb.__failover.mode()) || 'firestore'; } catch (e) { return 'firestore'; } }
+function ownerUsersCountRead() { try { const c = JSON.parse(localStorage.getItem(OWNER_USERS_COUNT_KEY) || 'null'); return c && c.n > 0 ? c : null; } catch (e) { return null; } }
+function ownerUsersCountSave(n) {   // لا يحفظ إلا الأكبر
+  const c = ownerUsersCountRead(); const best = Math.max(Math.round(+n) || 0, c ? c.n : 0);
+  try { localStorage.setItem(OWNER_USERS_COUNT_KEY, JSON.stringify({ n: best, at: Date.now() })); } catch (e) {}
+  return best;
+}
+function ownerUsersCountShow(n, stale) {
+  ownerUsersCountStale = !!stale;
+  const el = document.getElementById('owner-users-count'); if (el) el.textContent = n;
+  try { if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {}
+}
+// docs = وثائق users الحالية (من Firestore الحقيقي أو من النسخة الاحتياطية). يعيد العدد الذي يُعرض.
+function ownerUsersCountApply(docs) {
+  const real = ownerFailoverMode() !== 'rtdb';
+  if (real) { const best = ownerUsersCountSave(docs.length); ownerUsersCountShow(best, false); return best; }
+  const c = ownerUsersCountRead();
+  if (!c) { ownerUsersCountShow(docs.length, true); return docs.length; }   // لا عدد معروف بعد: نعرض الجزئي
+  // نسخة احتياطية: تسجيلات جديدة بعد آخر عدد حقيقي فقط تزيد العدد (الحسابات القديمة لا تُعدّ ثانية)
+  const extra = docs.filter((u) => { const t = u && u.createdAt && u.createdAt.toMillis ? u.createdAt.toMillis() : 0; return t > c.at; }).length;
+  const n = c.n + extra; ownerUsersCountShow(n, true); return n;
+}
+// تثبيت يدوي لأدنى عدد (مثلاً لو تعرف العدد الحقيقي) — لا ينقص أبداً
+function ownerUsersCountSetFloor(n) {
+  n = Math.round(+n); if (!(n > 0)) return false;
+  const c = ownerUsersCountRead();
+  if (c && n <= c.n) { ownerUsersCountShow(c.n, ownerFailoverMode() === 'rtdb'); return true; }
+  const best = ownerUsersCountSave(n); ownerUsersCountShow(best, ownerFailoverMode() === 'rtdb'); return true;
+}
 function ownerUsersEnsure() {
   if (ownerUsersListening || !fb || !isOwnerAccount()) return;
   ownerUsersListening = true;
@@ -21543,35 +21575,35 @@ function ownerUsersEnsure() {
     // الحسابات بلا اسم مستخدم (وثائق ناقصة) تنزل لآخر القائمة
     rows.sort((a, b) => (!a.username - !b.username) || (a.username || '').localeCompare(b.username || ''));
     ownerUsersCache = rows;
-    document.getElementById('owner-users-count').textContent = rows.length; ownerUsersCountStale = false;
-    try { localStorage.setItem(OWNER_USERS_COUNT_KEY, JSON.stringify({ n: rows.length, at: Date.now() })); } catch (e) {}
+    ownerUsersCountApply(rows);
     ownerUsersRenderList();
     if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts();
   }, (err) => {
     document.getElementById('owner-users-list').innerHTML = '<div class="owner-empty">⚠️ تعذّر تحميل المستخدمين: ' + ownerEscape(err.message) + '</div>';
   });
 }
-async function ownerUsersCountRefresh() {
+async function ownerUsersCountRefresh(force) {
   const el = document.getElementById('owner-users-count');
   if (!el || ownerUsersListening) return;   // لو القائمة محمّلة فهي تحدّث العدد بنفسها
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(OWNER_USERS_COUNT_KEY) || 'null'); } catch (e) {}
-  let mode = 'firestore';
-  try { mode = (fb.__failover && fb.__failover.mode && fb.__failover.mode()) || 'firestore'; } catch (e) {}
-  if (mode === 'rtdb') {   // النسخة الاحتياطية فيها مستخدمون جزئيون فقط: نعرض آخر عدد حقيقي معروف بدل رقم ناقص
-    if (cached && cached.n) { el.textContent = cached.n; ownerUsersCountStale = true; }
+  const cached = ownerUsersCountRead();
+  if (ownerFailoverMode() === 'rtdb') {   // حصة Firestore منتهية: العدد ثابت على آخر عدد معروف + تسجيلات جديدة ظهرت بالنسخة الاحتياطية
+    try {
+      const snap = await fb.getDocs(fb.collection(fb.db, 'users')); const docs = [];
+      snap.forEach(d => docs.push(d.data()));
+      ownerUsersCountApply(docs);
+    } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
     return;
   }
-  if (cached && cached.n && Date.now() - cached.at < 15 * 60 * 1000) { el.textContent = cached.n; ownerUsersCountStale = false; return; }
+  if (!force && cached && Date.now() - cached.at < 15 * 60 * 1000) { ownerUsersCountShow(cached.n, false); return; }
   try {
     const snap = await fb.getCountFromServer(fb.collection(fb.db, 'users'));
     const n = snap && snap.data ? snap.data().count : 0;
-    if (n > 0 && !ownerUsersListening) {
-      el.textContent = n; ownerUsersCountStale = false;
-      try { localStorage.setItem(OWNER_USERS_COUNT_KEY, JSON.stringify({ n, at: Date.now() })); } catch (e) {}
-    }
-  } catch (e) { if (cached && cached.n) { el.textContent = cached.n; ownerUsersCountStale = true; } }
+    if (n > 0 && !ownerUsersListening) ownerUsersCountShow(ownerUsersCountSave(n), false);
+    else if (cached) ownerUsersCountShow(cached.n, false);
+  } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
 }
+// عند تبدّل الوضع (انتهاء الحصة/عودتها) نحدّث العدد فوراً
+try { window.addEventListener('fs-failover-mode', () => { try { if (isOwnerAccount()) ownerUsersCountRefresh(true); } catch (e) {} }); } catch (e) {}
 
 function ownerBoot() {
   if (!isOwnerAccount() || ownerListenersStarted) return;
