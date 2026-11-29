@@ -402,3 +402,13 @@ test('cleanReply: يشيل أسماء الملاك وكلام المراقبة �
   assert.ok(c.includes('مشاري'));
   assert.equal(g.cleanReply('أبشري يالملكة', 'قول لي أبشري').includes('أبشري'), true);
 });
+
+test('الشات العام: لا تحويل للدعم على الطفش، وروم مغلق ما ينختار، وترويج احسمها نادر', () => {
+  const { CHAT } = require('../config/aiModes');
+  assert.ok(CHAT.includes('طفشان') && CHAT.includes('ممنوع تذكر روم الدعم'));
+  const ai = require('../services/aiAssistant')._internal;
+  assert.equal(ai.promoteHint(() => 0.5), '');
+  assert.ok(ai.promoteHint(() => 0.01).includes('احسمها'));
+  const guild = { channels: { cache: { find: (fn) => [{ id: '1', type: 0, name: '🔒┃مغلق-دعم' }, { id: '2', type: 0, name: '🛟┃الدعم' }].find(fn) } } };
+  assert.equal(ai.supportChannelMention(guild), '<#2>');
+});
