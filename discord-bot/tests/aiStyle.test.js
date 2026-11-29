@@ -408,7 +408,7 @@ test('شخصية السوالف: لهجة حائل بالبرومبت، والر
   let n = 0;
   reply = () => (++n === 1 ? 'ما أقدر أعرف اسمك، أنا بوت ديسكورد وأتعامل معك كمسؤول للسيرفر' : 'وش علومك يا سعود، اسمك بالشاشة قدامي ههههه');
   await send('وش اسمي');
-  assert.match(calls[0].systemInstruction, /عامية سعودية من حائل/);
+  assert.match(calls[0].systemInstruction, /عامية سعودية بيضاء مفهومة لكل الناس مع لمسة حايلية/);
   assert.match(calls[0].systemInstruction, /تمون على اللاعبين/);
   assert.equal(calls.length, 2, 'رد روبوتي ← إعادة توليد');
   assert.match(JSON.stringify(calls[1].contents), /طلع روبوتي/);
