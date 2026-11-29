@@ -21284,6 +21284,7 @@ function usernameAutocompleteAttach(inputId, getUsernamesFn) {
 // مصدر البيانات الجاهز لكل أدوات لوحة المالك — يعيد استخدام ownerUsersCache
 // المحمّلة أصلاً (بدون أي قراءة إضافية من Firestore).
 function ownerAllUsernames() {
+  ownerUsersEnsure();
   return ownerUsersCache.map(u => u.username).filter(Boolean);
 }
 let ownerOnlineNowCache = []; // آخر لقطة من presence المتصلين حالياً — تُعاد قراءتها لقائمة "متصل الآن"
@@ -21437,6 +21438,7 @@ function ownerClosePanel() {
   if (typeof event100Render === 'function') event100Render();
 }
 function ownerSwitchTab(tab) {
+  if (tab === 'users') ownerUsersEnsure();
   ['users','streamers','games','stats','updates','moderators','frames','devspecial','feedback','messages','rounds','cwsessions','events','gifts','store','event100','ahsemha','scode','sevt'].forEach(t => {
     document.getElementById('owner-tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('owner-panel-' + t).classList.toggle('active', t === tab);
@@ -21468,6 +21470,7 @@ function ownerSwitchTab(tab) {
 }
 
 function ownerOpenNewAccounts() {
+  ownerUsersEnsure();
   document.getElementById('owner-newaccounts-overlay').classList.add('visible');
   ownerRenderNewAccounts();
 }
@@ -21526,23 +21529,90 @@ function ownerUsersRenderList() {
   `).join('');
 }
 
-function ownerBoot() {
-  if (!isOwnerAccount() || ownerListenersStarted) return;
-  ownerListenersStarted = true;
 
-  // ---- Users tab: live count + list of everyone who ever registered ----
+// ---- المستخدمون: تحميل القائمة الكاملة عند الحاجة فقط + عدد المسجلين «لا ينقص أبداً» ----
+// العدد المعروض = أعلى عدد حقيقي عُرف على هذا الجهاز (يُحفظ بالمتصفح). لا ينقص حتى لو انتهت حصة Firestore
+// أو كانت النسخة الاحتياطية جزئية؛ ويزيد: (1) بالتسجيلات الجديدة التي تظهر بالنسخة الاحتياطية بعد آخر عدد حقيقي،
+// (2) أو عند عودة Firestore بالعدد الحقيقي الأكبر.
+let ownerUsersListening = false;
+let ownerUsersCountStale = false; // true = العدد المعروض مبني على آخر عدد معروف (Firestore غير متاح الآن)
+const OWNER_USERS_COUNT_KEY = 'ehs_owner_users_count';
+function ownerFailoverMode() { try { return (fb.__failover && fb.__failover.mode && fb.__failover.mode()) || 'firestore'; } catch (e) { return 'firestore'; } }
+function ownerUsersCountRead() { try { const c = JSON.parse(localStorage.getItem(OWNER_USERS_COUNT_KEY) || 'null'); return c && c.n > 0 ? c : null; } catch (e) { return null; } }
+function ownerUsersCountSave(n) {   // لا يحفظ إلا الأكبر
+  const c = ownerUsersCountRead(); const best = Math.max(Math.round(+n) || 0, c ? c.n : 0);
+  try { localStorage.setItem(OWNER_USERS_COUNT_KEY, JSON.stringify({ n: best, at: Date.now() })); } catch (e) {}
+  return best;
+}
+function ownerUsersCountShow(n, stale) {
+  ownerUsersCountStale = !!stale;
+  const el = document.getElementById('owner-users-count'); if (el) el.textContent = n;
+  try { if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {}
+}
+// docs = وثائق users الحالية (من Firestore الحقيقي أو من النسخة الاحتياطية). يعيد العدد الذي يُعرض.
+function ownerUsersCountApply(docs) {
+  const real = ownerFailoverMode() !== 'rtdb';
+  if (real) { const best = ownerUsersCountSave(docs.length); ownerUsersCountShow(best, false); return best; }
+  const c = ownerUsersCountRead();
+  if (!c) { ownerUsersCountShow(docs.length, true); return docs.length; }   // لا عدد معروف بعد: نعرض الجزئي
+  // نسخة احتياطية: تسجيلات جديدة بعد آخر عدد حقيقي فقط تزيد العدد (الحسابات القديمة لا تُعدّ ثانية)
+  const extra = docs.filter((u) => { const t = u && u.createdAt && u.createdAt.toMillis ? u.createdAt.toMillis() : 0; return t > c.at; }).length;
+  const n = c.n + extra; ownerUsersCountShow(n, true); return n;
+}
+// تثبيت يدوي لأدنى عدد (مثلاً لو تعرف العدد الحقيقي) — لا ينقص أبداً
+function ownerUsersCountSetFloor(n) {
+  n = Math.round(+n); if (!(n > 0)) return false;
+  const c = ownerUsersCountRead();
+  if (c && n <= c.n) { ownerUsersCountShow(c.n, ownerFailoverMode() === 'rtdb'); return true; }
+  const best = ownerUsersCountSave(n); ownerUsersCountShow(best, ownerFailoverMode() === 'rtdb'); return true;
+}
+function ownerUsersEnsure() {
+  if (ownerUsersListening || !fb || !isOwnerAccount()) return;
+  ownerUsersListening = true;
   ownerUnsubUsers = fb.onSnapshot(fb.collection(fb.db, 'users'), (snap) => {
     const rows = [];
     snap.forEach(d => rows.push(Object.assign({ _uid: d.id }, d.data())));
     // الحسابات بلا اسم مستخدم (وثائق ناقصة) تنزل لآخر القائمة
     rows.sort((a, b) => (!a.username - !b.username) || (a.username || '').localeCompare(b.username || ''));
     ownerUsersCache = rows;
-    document.getElementById('owner-users-count').textContent = rows.length;
+    ownerUsersCountApply(rows);
     ownerUsersRenderList();
     if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts();
   }, (err) => {
     document.getElementById('owner-users-list').innerHTML = '<div class="owner-empty">⚠️ تعذّر تحميل المستخدمين: ' + ownerEscape(err.message) + '</div>';
   });
+}
+async function ownerUsersCountRefresh(force) {
+  const el = document.getElementById('owner-users-count');
+  if (!el || ownerUsersListening) return;   // لو القائمة محمّلة فهي تحدّث العدد بنفسها
+  const cached = ownerUsersCountRead();
+  if (ownerFailoverMode() === 'rtdb') {   // حصة Firestore منتهية: العدد ثابت على آخر عدد معروف + تسجيلات جديدة ظهرت بالنسخة الاحتياطية
+    try {
+      const snap = await fb.getDocs(fb.collection(fb.db, 'users')); const docs = [];
+      snap.forEach(d => docs.push(d.data()));
+      ownerUsersCountApply(docs);
+    } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
+    return;
+  }
+  if (!force && cached && Date.now() - cached.at < 15 * 60 * 1000) { ownerUsersCountShow(cached.n, false); return; }
+  try {
+    const snap = await fb.getCountFromServer(fb.collection(fb.db, 'users'));
+    const n = snap && snap.data ? snap.data().count : 0;
+    if (n > 0 && !ownerUsersListening) ownerUsersCountShow(ownerUsersCountSave(n), false);
+    else if (cached) ownerUsersCountShow(cached.n, false);
+  } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
+}
+// عند تبدّل الوضع (انتهاء الحصة/عودتها) نحدّث العدد فوراً
+try { window.addEventListener('fs-failover-mode', () => { try { if (isOwnerAccount()) ownerUsersCountRefresh(true); } catch (e) {} }); } catch (e) {}
+
+function ownerBoot() {
+  if (!isOwnerAccount() || ownerListenersStarted) return;
+  ownerListenersStarted = true;
+
+  // ---- Users: العدد فقط عند الإقلاع (استعلام تجميعي رخيص + كاش 15 دقيقة). القائمة الكاملة لا تُحمَّل إلا عند الحاجة
+  //      (تاب المستخدمين/الحسابات الجديدة/اقتراحات الأسماء) عبر ownerUsersEnsure — قبل كانت تُقرأ كل مجموعة users عند كل دخول للمالك
+  //      وهذا كان يستهلك حصة Firestore اليومية بسرعة.
+  ownerUsersCountRefresh();
 
   // ---- Streamers tab: live list of who is currently linked / running which game ----
   // مصدران يُدمجان: (1) Firestore activeStreamers (لعبة شغّالة) (2) RTDB fsMirror/activeStreamers/link_* (بثّ مربوط
