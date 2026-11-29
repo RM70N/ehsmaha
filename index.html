@@ -29104,6 +29104,9 @@ function scoreMergeBoards(localDb, remoteDb) {
       const localEntry = merged[streamer][uid];
       if (!localEntry) {
         merged[streamer][uid] = remoteEntry;
+      } else if ((localEntry.ownerEditAt || 0) !== ((remoteEntry && remoteEntry.ownerEditAt) || 0) && !localEntry.mergedInto && !(remoteEntry && remoteEntry.mergedInto)) {
+        // تعديل المالك يدوياً (إضافة/خصم/تحديد من لوحة الفائزين بلوحة المالك): الأحدث يفوز كاملاً — بدونه كان «أعلى قيمة» يُرجع أي خصم من نسخة قديمة عند لاعب ثاني
+        merged[streamer][uid] = (localEntry.ownerEditAt || 0) > ((remoteEntry && remoteEntry.ownerEditAt) || 0) ? localEntry : remoteEntry;
       } else if (localEntry.mergedInto || (remoteEntry && remoteEntry.mergedInto)) {
         // سجل مدموج يدوياً (زر «دمج فوزات»): يبقى مدموجاً ولا ترجعه نسخة قديمة من جهاز ثاني
         merged[streamer][uid] = localEntry.mergedInto ? localEntry : remoteEntry;
@@ -29111,6 +29114,7 @@ function scoreMergeBoards(localDb, remoteDb) {
         merged[streamer][uid] = {
           nickname: remoteEntry.nickname || localEntry.nickname,
           sid: remoteEntry.sid || localEntry.sid || undefined,
+          ownerEditAt: localEntry.ownerEditAt || undefined,
           wins: Math.max(localEntry.wins || 0, remoteEntry.wins || 0),
           games: { ...(remoteEntry.games || {}), ...(localEntry.games || {}) }
         };
