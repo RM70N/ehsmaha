@@ -120,9 +120,11 @@ function toContent(m) {
 }
 
 // ترتيب التجارب: النموذج الأساسي بكل المفاتيح (من النشط وطالع)، بعدها النماذج الاحتياطية
-function plan(cfg, now) {
+function plan(cfg, now, prefer = []) {
   const keys = cfg.geminiApiKeys && cfg.geminiApiKeys.length ? cfg.geminiApiKeys : [cfg.geminiApiKey];
-  const models = [cfg.geminiModel, ...(cfg.geminiFallbackModels || []).filter((m) => m !== cfg.geminiModel)];
+  // prefer: نماذج نقدّمها بأول الدور لطلب معيّن (مثلاً الشات العام يبي نموذج أذكى من lite) ثم الترتيب المعتاد
+  const base = [cfg.geminiModel, ...(cfg.geminiFallbackModels || []).filter((m) => m !== cfg.geminiModel)];
+  const models = [...new Set([...(prefer || []), ...base])];
   const all = [];
   for (const model of models) {
     for (let i = 0; i < keys.length; i++) {
@@ -156,11 +158,11 @@ async function callOnce({ apiKey, keyIndex, model, systemInstruction, contents, 
  * @param {object} [p.meta]  { context, guildId, userId, channelId } — للسجل فقط
  * @returns {Promise<{ok:true,text:string}|{ok:false,code:string}>}
  */
-async function generate({ systemInstruction, messages, maxOutputTokens = 1024, temperature = 0.6, json = false, meta = {}, timeoutMs = null, maxAttempts = null }) {
+async function generate({ systemInstruction, messages, maxOutputTokens = 1024, temperature = 0.6, json = false, meta = {}, timeoutMs = null, maxAttempts = null, models = null }) {
   const cfg = loadConfig();
   const started = Date.now();
   const contents = messages.map(toContent);
-  const attempts = plan(cfg, started).slice(0, maxAttempts || MAX_ATTEMPTS);
+  const attempts = plan(cfg, started, models || []).slice(0, maxAttempts || MAX_ATTEMPTS);
   let result = { ok: false, code: attempts.length ? 'UNKNOWN' : 'RATE_LIMIT' };
   let used = null;
   let tries = 0;

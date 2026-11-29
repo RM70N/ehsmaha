@@ -353,3 +353,40 @@ test('اللقب: يفهم صيغ كثيرة لطلب تغيير الاسم (ن�
     assert.deepEqual(g.detectNickname(text), { reset: true }, text);
   }
 });
+
+// ---------------- منطقية ردود الشات العام ----------------
+
+test('الشات العام: السجل مع نفس الشخص يدخل الطلب ("طيب هات" تنربط بكلامه قبل)، وحرارة هادية ونموذج أذكى، وقواعد "افهم الطلب ونفّذه"', async () => {
+  const guild = makeGuild();
+  const ch = makeChannel(guild, { id: CHAT_CH });
+  const m = makeMember(guild, { username: 'x8k_user' });
+  const bot = botUserOf(guild);
+  ai._internal.mentionHistory.clear();
+  ai._internal.chatUserGap.clear();
+  let n = 0;
+  gemini.setGenerator(async (req) => { calls.push(req); return n++ ? 'تمام هذي الاجابة' : 'ما عندي شي أعطيك إياه، بس قل وش تبي'; });
+  await say(ch, m, `<@${bot.id}> عطني ذبه`, { mentions: [bot] });
+  ai._internal.chatUserGap.clear();
+  await say(ch, m, `<@${bot.id}> طيب هات`, { mentions: [bot] });
+  const second = calls.at(-1);
+  const texts = second.contents.map((c) => c.parts.map((p) => p.text).join(' '));
+  assert.ok(texts.some((t) => /عطني ذبه/.test(t)), 'الدور الأول بالسجل');
+  assert.ok(texts.some((t) => /ما عندي شي أعطيك/.test(t)), 'رد البوت بالسجل');
+  assert.ok(second.generationConfig.temperature <= 0.65, 'حرارة هادية');
+  assert.match(sysText(second), /افهم الطلب ونفّذه/);
+  assert.match(sysText(second), /طلب شي ما تقدر تعطيه/);
+  assert.match(sysText(second), /ممنوع الهرطقة/);
+});
+
+test('الشات العام: النموذج الأذكى يتقدّم بالدور (prefer)، والإيموجي العشوائي (🥁) ينشال ولو الشائع ينبقى مرة وحدة', () => {
+  const g = require('../services/gemini');
+  g._internal.reset(); // بدون حظر قديم من اختبارات ثانية
+  const cfg = loadConfig();
+  const order = g._internal.plan(cfg, Date.now(), ['gemini-2.5-flash']).map((a) => a.model);
+  assert.equal(order[0], 'gemini-2.5-flash');
+  assert.ok(order.includes(cfg.geminiModel));
+  const c = aiGender.cleanReply;
+  assert.equal(c('أبشر 🥁 وش تبي', 'هلا'), 'أبشر وش تبي');
+  assert.equal(c('أهلاً بالملكة 👑 وش علومك؟', 'قول لي اهلا بالملكه'), 'أهلاً بالملكة 👑 وش علومك؟');
+  assert.equal(c('تمام 👍🔥✨', 'ابي اعرف الموعد'), 'تمام 👍');
+});
