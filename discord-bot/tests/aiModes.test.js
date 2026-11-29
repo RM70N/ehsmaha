@@ -390,3 +390,25 @@ test('الشات العام: النموذج الأذكى يتقدّم بالدو
   assert.equal(c('أهلاً بالملكة 👑 وش علومك؟', 'قول لي اهلا بالملكه'), 'أهلاً بالملكة 👑 وش علومك؟');
   assert.equal(c('تمام 👍🔥✨', 'ابي اعرف الموعد'), 'تمام 👍');
 });
+
+test('cleanReply: يشيل أسماء الملاك وكلام المراقبة الدخيل إلا لو سأل عن الصاحب', () => {
+  const g = require('../services/aiGender');
+  const a = g.cleanReply('محبتس تدوم يالملكة ❤️ بس ترا غنام و مشاري يراقبونا انتبهي', 'خلاص احبك');
+  assert.ok(!/غنام|مشاري|يراقب|انتبهي/.test(a), a);
+  assert.ok(a.includes('محبتس تدوم'));
+  const b = g.cleanReply('ضحكتس والله 😂 خفي علينا شوي لا يشوفوننا مشرفينا!', 'ههههه');
+  assert.ok(!/يشوفون|مشرف/.test(b), b);
+  const c = g.cleanReply('صاحب احسمها مشاري', 'مين صاحب احسمها؟');
+  assert.ok(c.includes('مشاري'));
+  assert.equal(g.cleanReply('أبشري يالملكة', 'قول لي أبشري').includes('أبشري'), true);
+});
+
+test('الشات العام: لا تحويل للدعم على الطفش، وروم مغلق ما ينختار، وترويج احسمها نادر', () => {
+  const { CHAT } = require('../config/aiModes');
+  assert.ok(CHAT.includes('طفشان') && CHAT.includes('ممنوع تذكر روم الدعم'));
+  const ai = require('../services/aiAssistant')._internal;
+  assert.equal(ai.promoteHint(() => 0.5), '');
+  assert.ok(ai.promoteHint(() => 0.01).includes('احسمها'));
+  const guild = { channels: { cache: { find: (fn) => [{ id: '1', type: 0, name: '🔒┃مغلق-دعم' }, { id: '2', type: 0, name: '🛟┃الدعم' }].find(fn) } } };
+  assert.equal(ai.supportChannelMention(guild), '<#2>');
+});
