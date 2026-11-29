@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.evaluate(() => {
     const fbx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === 'rtdb' ? undefined : function () { return {}; })) });
     fbx.onSnapshot = () => () => {}; fbx.collection = (db, name) => ({ name }); fbx.query = (c) => c; fbx.where = () => ({});
-    fbx.getDocs = async () => ({ forEach() {}, size: 0, docs: [] }); fbx.setDoc = async () => {}; fbx.deleteDoc = async () => {}; fbx.doc = () => ({}); fbx.db = {};
+    fbx.getDocs = async () => ({ forEach() {}, size: 0, docs: [] }); window.__sets = []; fbx.setDoc = async (ref, data) => { window.__sets.push([ref && ref.path, JSON.parse(JSON.stringify(data))]); }; fbx.deleteDoc = async () => {}; fbx.doc = (d, c, id) => ({ path: c + '/' + id }); fbx.db = {};
     window.__fbx = fbx; (0, eval)('fb = window.__fbx; currentUser = { uid: "owner", email: "malshaifan1@gmail.com" }; currentUsername = "owner"');
     localStorage.setItem(SCORE_KEY, JSON.stringify({
       strA: { 'tiktok:ahmed_old': { nickname: 'أحمد', wins: 7, games: { g1: 7 } }, 'tiktok:ahmed_new': { nickname: 'أحمد الجديد', wins: 2, games: {} }, 'tiktok:sara99': { nickname: 'Sara', wins: 4, games: {} } },
@@ -76,6 +76,34 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check('تغيير الاسم المعروض', await page.evaluate(() => scoreBuildRanking(null).some(([k, v]) => /ahmed_new/.test(k) && v.nickname === 'أبو أحمد')));
   await f.click('[data-act="remove"]'); await sleep(300); await f.click('[data-ok]'); await sleep(500);
   check('الحذف يزيله من الترتيب', await page.evaluate(() => !scoreBuildRanking(null).some(([k]) => /ahmed_new/.test(k))));
+
+  // ===== لوحة الفائزين كاملة: تعديل + تحديد الدمج + الحفظ + الظهور لناس =====
+  await page.evaluate(() => { localStorage.setItem(SCORE_KEY, JSON.stringify({ strA: { 'tiktok:omar': { nickname: 'عمر', wins: 30, games: { a: 30 } }, 'tiktok:omar2': { nickname: 'عمر الجديد', wins: 5, games: {} }, 'tiktok:lina': { nickname: 'لينا', wins: 12, games: {} } }, strB: { 'tiktok:omar': { nickname: 'عمر', wins: 8, games: {} } } })); window.__stale = scoreLoad(); window.__sets.length = 0; });
+  await f.evaluate(() => { location.hash = '#/home'; }); await sleep(300); await f.evaluate(() => { location.hash = '#/winners'; }); await sleep(800);
+  await f.click('#wn-board'); await sleep(500);
+  const rowsInfo = await f.evaluate(() => Array.from(document.querySelectorAll('#bd-rows [data-id]')).map((r) => ({ t: r.innerText.replace(/\s+/g, ' '), e: !!r.querySelector('[data-edit]'), m: !!r.querySelector('[data-merge]') })));
+  check('اللوحة كاملة: 3 لاعبين (عمر مجمّع 38) وأمام كل اسم زر تعديل ودمج', rowsInfo.length === 3 && rowsInfo.every((r) => r.e && r.m) && /38/.test(rowsInfo[0].t), rowsInfo);
+  // خصم من لينا عبر زر التعديل
+  await f.click('#bd-rows [data-id]:has-text("لينا") [data-edit]'); await sleep(300);
+  await f.fill('#ed-amt', '2'); await f.click('.dialog [data-op="sub"]'); await sleep(500);
+  check('تعديل الفوزات من الصف: لينا 12 ← 10', (await db()).strA['tiktok:lina'].wins === 10);
+  // تحديد الدمج: عمر + عمر الجديد
+  await f.click('#bd-mode'); await sleep(200);
+  await f.click('#bd-rows [data-id]:has-text("عمر الجديد")'); await f.click('#bd-rows [data-id]:has-text("38")'); await sleep(300);
+  check('وضع تحديد الدمج: زر «دمج المحدد (2/2)» مفعّل', await f.evaluate(() => { const b = document.getElementById('bd-do'); return !!b && !b.disabled && /2\/2/.test(b.innerText); }));
+  await f.click('#bd-do'); await sleep(300);
+  await f.check('input[name=keep][value="0"]'); await f.click('.dialog [data-ok]'); await sleep(600);
+  const d4 = await db();
+  check('الدمج: عمر الجديد عنده 43 (30+8+5) والقديم مدموج', d4.strA['tiktok:omar2'].wins === 35 && d4.strB['tiktok:omar2'] && d4.strB['tiktok:omar2'].wins === 8 && d4.strA['tiktok:omar'].mergedInto && d4.strB['tiktok:omar'].mergedInto, d4);
+  check('ترتيب اللوحة العامة بعد الدمج: عمر الجديد 43', await page.evaluate(() => scoreBuildRanking(null).some(([k, v]) => /omar2/.test(k) && v.wins === 43) && !scoreBuildRanking(null).some(([k]) => /omar$/.test(k))));
+  // الحفظ بفايرستور
+  await sleep(500);
+  const sets = await page.evaluate(() => window.__sets);
+  const lastA = sets.filter(([p]) => p === 'leaderboards/strA').pop(), lastB = sets.filter(([p]) => p === 'leaderboards/strB').pop();
+  check('الحفظ: كُتبت وثائق leaderboards/strA وstrB بفايرستور بالقيم الجديدة', !!lastA && !!lastB && lastA[1]['tiktok:lina'].wins === 10 && lastA[1]['tiktok:omar2'].wins === 35 && lastB[1]['tiktok:omar2'].wins === 8, sets.map((x) => x[0]));
+  // الظهور لناس: جهاز آخر بنسخة قديمة يستلم ما كُتب بفايرستور
+  const other = await page.evaluate(([a, b]) => { const merged = scoreMergeBoards(window.__stale, { strA: a, strB: b }); return { lina: merged.strA['tiktok:lina'].wins, omar2: merged.strA['tiktok:omar2'].wins, omarTomb: !!merged.strA['tiktok:omar'].mergedInto, rank: Object.values(merged).flatMap((bk) => Object.entries(bk)).filter(([k, v]) => !v.mergedInto && /omar/.test(k)).reduce((s2, [, v]) => s2 + v.wins, 0) }; }, [lastA[1], lastB[1]]);
+  check('جهاز آخر بنسخة قديمة: يرى لينا 10 (الخصم لا يرجع) وعمر الجديد 35 والقديم مدموج وإجمالي عمر 43', other.lina === 10 && other.omar2 === 35 && other.omarTomb && other.rank === 43, other);
   const realErr = perr.filter((m) => !/getIdToken/.test(m)); // getIdToken: من محاكي Firebase بالاختبار لا من الكود
   check('لا أخطاء JavaScript', realErr.length === 0, realErr);
 

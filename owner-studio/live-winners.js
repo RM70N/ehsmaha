@@ -65,7 +65,7 @@
     if (!key) { key = mk(person.handle); db[streamer][key] = { nickname: person.nick || strip(person.handle), wins: 0, games: {} }; }
     const e = db[streamer][key]; const before = e.wins || 0;
     let next = mode === 'add' ? before + amount : mode === 'sub' ? before - amount : amount;
-    next = Math.max(0, Math.round(next)); e.wins = next;
+    next = Math.max(0, Math.round(next)); e.wins = next; e.ownerEditAt = Date.now();   // الأحدث يفوز عند المزامنة (يمنع رجوع الخصم من نسخة قديمة)
     if (!e.nickname) e.nickname = person.nick || strip(person.handle);
     save(db); return { before, after: next };
   }
@@ -78,6 +78,29 @@
     const db = load(); let n = 0;
     Object.keys(db).forEach((s) => { const b = db[s] || {}; Object.keys(b).forEach((k) => { const e = b[k]; if (e && !e.mergedInto && ((e.sid && e.sid === person.id) || person.handles.has(norm(k)))) { b[k] = { nickname: e.nickname || k, wins: 0, games: {}, mergedInto: '__removed__' }; n++; } }); });
     if (n) save(db); return n;
+  }
+
+  /* دمج لاعبين كاملين (كل حساباتهما بكل الستريمرز): نقاط الأول تنضم للثاني ويُعلَّم سجل الأول «مدموج» */
+  function mergePeople(from, to) {
+    const db = load(); const mk = keyFormat(db); let moved = 0;
+    const streamers = new Set(from.buckets.map((b) => b.streamer));
+    streamers.forEach((streamer) => {
+      const b = db[streamer] || {}; const now = Date.now();
+      const fromKeys = Object.keys(b).filter((k) => b[k] && !b[k].mergedInto && ((b[k].sid && b[k].sid === from.id) || from.handles.has(norm(k))));
+      if (!fromKeys.length) return;
+      let tk = findEntry(db, streamer, to);
+      if (!tk) { tk = mk(to.handle); b[tk] = { nickname: to.nick || strip(to.handle), wins: 0, games: {} }; }
+      const t = b[tk]; t.games = t.games || {};
+      fromKeys.forEach((k) => {
+        const e = b[k]; if (k === tk) return;
+        t.wins = (t.wins || 0) + (e.wins || 0); moved += (e.wins || 0);
+        Object.entries(e.games || {}).forEach(([g, c]) => { t.games[g] = (t.games[g] || 0) + (c || 0); });
+        if (e.sid && !t.sid) t.sid = e.sid;   // نفس الشخص لو لعب بالاسم القديم لاحقاً تكمل نقاطه على السجل الجديد
+        b[k] = { nickname: e.nickname || k, wins: 0, games: {}, mergedInto: tk };
+      });
+      t.ownerEditAt = now;
+    });
+    if (moved || streamers.size) save(db); return moved;
   }
 
   /* ---- الواجهة ---- */
@@ -112,12 +135,80 @@
       </div>`;
   }
 
+  /* ---- لوحة الفائزين كاملة: صف لكل لاعب مع «تعديل الفوزات» و«دمج»، ووضع «تحديد الدمج» لاختيار حسابين ودمجهما ---- */
+  function openBoard(onChange) {
+    let mergeMode = false, picked = [], filter = '';
+    const m = UI.modal({ title: 'لوحة الفائزين كاملة', wide: true, html: '<div id="bd-root"></div>' });
+    const root = m.el.querySelector('#bd-root');
+    const ranked = () => people().sort((a, b) => b.wins - a.wins);
+    function paint() {
+      const all = ranked(); const f = norm(filter);
+      const list = f ? all.filter((p) => norm(p.handle).includes(f) || String(p.nick || '').toLowerCase().includes(f) || Array.from(p.handles).some((h) => h.includes(f))) : all;
+      const rows = list.slice(0, 300).map((p) => {
+        const idx = all.indexOf(p) + 1; const on = picked.includes(p.id);
+        return `<div class="u-row" data-id="${esc(p.id)}" style="gap:10px;${on ? 'outline:2px solid #7C3AED;' : ''}">
+          ${mergeMode ? `<input type="checkbox" data-chk ${on ? 'checked' : ''} aria-label="تحديد" style="width:22px;height:22px">` : ''}
+          <b class="num" style="min-width:34px">${idx}</b>
+          <span style="flex:1;min-width:0"><b>${esc(p.nick || p.handle)}</b><span class="hint" style="display:block">@${esc(p.handle)}${p.handles.size > 1 ? ' (+' + (p.handles.size - 1) + ')' : ''}</span></span>
+          <span class="chip" style="cursor:default;min-height:32px">${fmt(p.wins)} 🏆</span>
+          ${mergeMode ? '' : '<button class="btn btn-ghost btn-sm" data-edit>تعديل الفوزات</button><button class="btn btn-ghost btn-sm" data-merge>دمج</button>'}
+        </div>`; }).join('');
+      root.innerHTML = `<div class="cluster" style="gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+          <div class="search" style="flex:1;min-width:200px"><label class="sr-only" for="bd-q">بحث</label>${icon('search')}<input id="bd-q" class="input" placeholder="ابحث باسم الحساب أو يوزر تيك توك…" autocomplete="off" value="${esc(filter)}"></div>
+          <button class="btn ${mergeMode ? 'btn-primary' : 'btn-ghost'}" id="bd-mode">${mergeMode ? 'إلغاء تحديد الدمج' : 'تحديد الدمج'}</button>
+          ${mergeMode ? `<button class="btn btn-primary" id="bd-do" ${picked.length === 2 ? '' : 'disabled'}>دمج المحدد (${picked.length}/2)</button>` : ''}
+        </div>
+        ${mergeMode ? '<p class="hint">حدّد حسابين ثم اضغط «دمج المحدد» واختر أيهما يبقى.</p>' : ''}
+        <div class="stack-s" id="bd-rows" style="max-height:60vh;overflow:auto">${rows || '<p class="hint">لا نتائج.</p>'}</div>
+        <p class="hint" style="margin-top:8px">${fmt(list.length)} لاعب${list.length > 300 ? ' (أول 300)' : ''}</p>`;
+      const q = root.querySelector('#bd-q'); q.addEventListener('input', () => { filter = q.value; const pos = q.selectionStart; paint(); const nq = root.querySelector('#bd-q'); nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} });
+    }
+    const personOf = (el) => { const r = el.closest('[data-id]'); return r ? personById(r.dataset.id) : null; };
+    function editModal(p) {
+      const db = load(); const buckets = Object.keys(db).filter((x) => findEntry(db, x, p));
+      const st = buckets.length ? buckets : [GLOBAL];
+      const em = UI.modal({ title: 'تعديل فوزات: ' + (p.nick || p.handle), html: `
+        <p class="hint">@${esc(p.handle)} — المجموع الحالي ${fmt(p.wins)} 🏆</p>
+        <div class="field"><label for="ed-amt">عدد النقاط</label><input id="ed-amt" class="input" type="number" min="0" step="1" value="1"></div>
+        <div class="field"><label for="ed-st">عند أي ستريمر</label><select id="ed-st" class="input">${st.map((x) => `<option value="${esc(x)}">${x === GLOBAL ? 'عام' : '@' + esc(x)} — ${fmt((p.buckets.find((b) => b.streamer === x) || {}).wins || 0)}</option>`).join('')}</select></div>`,
+        foot: '<button class="btn btn-primary" data-op="add">إضافة</button><button class="btn btn-ghost" data-op="sub">خصم</button><button class="btn btn-ghost" data-op="set">تحديد الرقم</button>' });
+      em.el.querySelectorAll('[data-op]').forEach((b) => { b.onclick = () => {
+        const amt = Math.round(+em.el.querySelector('#ed-amt').value); const op = b.dataset.op;
+        if (!(amt >= 0) || (op !== 'set' && amt < 1)) { UI.toast('اكتب عدد نقاط صحيح', 'bad'); return; }
+        const r = applyPoints(p, em.el.querySelector('#ed-st').value, amt, op);
+        UI.toast(`تم: ${fmt(r.before)} ← ${fmt(r.after)} 🏆`); em.close(); paint(); onChange && onChange();
+      }; });
+    }
+    function mergeModal(a, b) {
+      const mm = UI.modal({ title: 'دمج حسابين', html: `<p class="hint">اختر الحساب الذي يبقى (تنتقل إليه كل الفوزات):</p>
+        <div class="stack-s">${[a, b].map((p, i) => `<label class="u-row" style="gap:10px;cursor:pointer"><input type="radio" name="keep" value="${i}" ${i === 1 ? 'checked' : ''}><span style="flex:1"><b>${esc(p.nick || p.handle)}</b><span class="hint" style="display:block">@${esc(p.handle)}</span></span><span class="chip" style="cursor:default;min-height:32px">${fmt(p.wins)} 🏆</span></label>`).join('')}</div>
+        <p class="hint" id="mm-sum" style="margin-top:10px">المجموع بعد الدمج: <b class="num">${fmt(a.wins + b.wins)}</b> 🏆</p>`,
+        foot: '<button class="btn btn-primary" data-ok>دمج</button><button class="btn btn-ghost" data-no>تراجع</button>' });
+      mm.el.querySelector('[data-no]').onclick = mm.close;
+      mm.el.querySelector('[data-ok]').onclick = () => {
+        const keep = +mm.el.querySelector('input[name=keep]:checked').value; const to = keep ? b : a, from = keep ? a : b;
+        const moved = mergePeople(from, to); mm.close(); picked = []; mergeMode = false;
+        UI.toast(`تم الدمج: ${fmt(moved)} نقطة انتقلت إلى «${to.nick || to.handle}»`); paint(); onChange && onChange();
+      };
+    }
+    root.addEventListener('click', (e) => {
+      if (e.target.closest('#bd-mode')) { mergeMode = !mergeMode; picked = []; paint(); return; }
+      if (e.target.closest('#bd-do')) { const [a, b] = picked.map(personById); if (a && b) mergeModal(a, b); return; }
+      const row = e.target.closest('[data-id]'); if (!row) return; const p = personOf(row); if (!p) return;
+      if (e.target.closest('[data-edit]')) { editModal(p); return; }
+      if (e.target.closest('[data-merge]')) { mergeMode = true; picked = [p.id]; paint(); UI.toast('حدّد الحساب الثاني ثم «دمج المحدد»'); return; }
+      if (mergeMode && !e.target.closest('button')) { picked = picked.includes(p.id) ? picked.filter((x) => x !== p.id) : picked.length < 2 ? picked.concat(p.id) : [picked[1], p.id]; paint(); }
+    });
+    paint();
+  }
+
   Studio.register({
     id: 'winners', title: 'لوحة الفائزين', en: 'WINNERS CONTROL', icon: 'trophy',
     desc: 'أعطِ نقاطاً لأي لاعب بيوزر تيك توك أو اسم الحساب، وادمج حسابين، وتحكّم بكل شيء في لوحة الفائزين.',
     html() {
       return `<div class="split">
-        <div>${box('١) ابحث عن لاعب (يوزر تيك توك أو اسم الحساب — يكفي كم حرف)', searchBox('wn-q', 'اكتب كم حرف من يوزر تيك توك أو الاسم…'))}
+        <div><button class="btn btn-primary" id="wn-board" style="width:100%;margin-bottom:16px">${icon('trophy')}عرض لوحة الفائزين كاملة (تعديل ودمج)</button>
+          ${box('١) ابحث عن لاعب (يوزر تيك توك أو اسم الحساب — يكفي كم حرف)', searchBox('wn-q', 'اكتب كم حرف من يوزر تيك توك أو الاسم…'))}
           ${box('٢) دمج حسابين', `<p class="hint">مثلاً لاعب غيّر اسم حسابه: اكتب القديم والجديد وتنتقل كل فوزاته للجديد.</p>
             <div class="field"><label for="mg-old">الحساب القديم</label>${searchBox('mg-old', 'اكتب كم حرف…')}</div>
             <div class="field"><label for="mg-new">الحساب الجديد (يبقى هذا)</label>${searchBox('mg-new', 'اكتب كم حرف…')}</div>
@@ -140,6 +231,7 @@
         });
         return { inp, out };
       };
+      $('#wn-board', v).onclick = () => openBoard(() => paintDetail());
       bindSearch('wn-q', (p, inp, out) => { sel = p; inp.value = ''; out.innerHTML = ''; paintDetail(); });
       const mgOld = bindSearch('mg-old', (p, inp, out) => { inp.value = p.handle; out.innerHTML = ''; mgInfo(); });
       const mgNew = bindSearch('mg-new', (p, inp, out) => { inp.value = p.handle; out.innerHTML = ''; mgInfo(); });
