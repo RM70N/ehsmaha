@@ -11,7 +11,7 @@ const OUT = process.env.SWEEP_OUT || '/tmp/subathon-sweep.json';
   const games = await page.evaluate(() => SubathonEngine.games());
   const say = async (text) => { await H.ctl(H.PRIMARY, { cmd: 'chat', user: U, viewer: 'viewer1', text, identity: { isFollowerOfAnchor: true } }); await sleep(380); };
   const rows = [];
-  for (const g of games) {
+  for (const g of games.filter((x) => !(process.env.ONLY || '').split(',').filter(Boolean).length || (process.env.ONLY || '').split(',').includes(x.tag))) {
     const row = { tag: g.tag, name: g.name, open: false, start: false, back: false, note: '' };
     try {
       await page.evaluate(() => { try { show('home'); } catch (e) {} homeClearGameListeners && homeClearGameListeners(); });
@@ -26,8 +26,8 @@ const OUT = process.env.SWEEP_OUT || '/tmp/subathon-sweep.json';
         const s = await page.evaluate(() => ({ pg: document.querySelector('.page.active').id, ls: Object.keys(homeGameListeners || {}), err: !!document.querySelector('.toast.error') }));
         row.start = s.ls.length > 0 || s.pg !== o.pg; row.after = s.pg; row.listeners = s.ls;
         if (!row.start) row.note = 'لم يبدأ: يبقى في ' + s.pg;
-        await say('الألعاب'); await sleep(300);
-        row.back = await page.evaluate(() => document.getElementById('pg-home').classList.contains('active'));
+        await say('الألعاب');
+        for (let i = 0; i < 10 && !row.back; i++) { await sleep(300); row.back = await page.evaluate(() => document.getElementById('pg-home').classList.contains('active')); }   // ألعاب الـ3D تفرّغ الإطار قبل العودة
       }
     } catch (e) { row.note = 'استثناء: ' + e.message.slice(0, 80); try { await page.close(); } catch (x) {} page = await H.newPage(b, { query: '?debug=0' }); await sleep(2500); await H.linkAccount(page, U).catch(() => {}); await setup(); }
     rows.push(row); console.log((row.open && row.start && row.back ? 'OK   ' : 'PART ') + g.tag + ' | ' + g.name + ' | ' + (row.note || row.after));

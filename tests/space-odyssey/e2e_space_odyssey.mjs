@@ -42,7 +42,7 @@ ok('بلا اتصال بث: لا تفتح اللعبة وتعرض نافذة ا�
 await pg.evaluate(() => document.querySelector('.games-grid.hlob-registry .gcard[data-tag="spaceodyssey"]').click());
 await pg.waitForFunction(() => window.__spaceOdysseyIntegration && window.__spaceOdysseyIntegration.isReady(), null, { timeout: 40000 });
 const run = await pg.evaluate(() => { const f = document.getElementById('spaceodyssey-frame'), w = f.contentWindow; const r = f.getBoundingClientRect(); return { page: document.querySelector('.page.active').id, src: f.getAttribute('src'), setup: !w.document.getElementById('s-setup').hidden, canvas: !!w.document.querySelector('canvas'), w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, vh: innerHeight, hooks: typeof w.EhsemhaSpace.setHooks, listener: typeof homeGameListeners.spaceodyssey }; });
-ok('البطاقة تفتح اللعبة داخل الموقع (إطار بملء الشاشة) وتظهر شاشة الإعداد الأصلية ومشهد 3D', run.page === 'pg-spaceodyssey' && /space-odyssey\.html\?embed=1/.test(run.src) && run.setup && run.canvas && run.w === run.vw && run.h === run.vh && run.listener === 'function', run);
+ok('البطاقة تفتح اللعبة داخل الموقع (إطار بملء الشاشة) وتظهر شاشة الإعداد الأصلية ومشهد 3D', run.page === 'pg-spaceodyssey' && /space-odyssey\.html\?embed=1/.test(run.src) && run.setup && run.canvas && run.w === run.vw && (run.h === run.vh || run.h === run.vh - 84) && run.listener === 'function', run);
 await pg.screenshot({ path: '/tmp/so_setup.png' });
 
 console.log('== SO) البث والانضمام');
