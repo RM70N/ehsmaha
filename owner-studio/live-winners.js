@@ -58,16 +58,27 @@
     const keys = Object.keys(b).filter((k) => b[k] && !b[k].mergedInto && ((b[k].sid && person.id === b[k].sid) || person.handles.has(norm(k))));
     return keys.length ? keys[0] : null;
   }
-  function applyPoints(person, streamer, amount, mode) {
-    const db = load(); const mk = keyFormat(db);
-    if (!db[streamer]) db[streamer] = {};
-    let key = findEntry(db, streamer, person);
-    if (!key) { key = mk(person.handle); db[streamer][key] = { nickname: person.nick || strip(person.handle), wins: 0, games: {} }; }
-    const e = db[streamer][key]; const before = e.wins || 0;
-    let next = mode === 'add' ? before + amount : mode === 'sub' ? before - amount : amount;
-    next = Math.max(0, Math.round(next)); e.wins = next; e.ownerEditAt = Date.now();   // الأحدث يفوز عند المزامنة (يمنع رجوع الخصم من نسخة قديمة)
-    if (!e.nickname) e.nickname = person.nick || strip(person.handle);
-    save(db); return { before, after: next };
+  /* نقاط عامة بدون اختيار ستريمر: تُحسب على المجموع العام للاعب. الزيادة تُسجَّل بحزمة «عام» (__global__)،
+     والخصم يُنقص أولاً من حزمة «عام» ثم من أكبر حزمة عند ستريمر حتى يكتمل المقدار. */
+  function applyPoints(person, amount, mode) {
+    const db = load(); const mk = keyFormat(db); const now = Date.now();
+    const ents = [];
+    Object.keys(db).forEach((st) => { const k = findEntry(db, st, person); if (k) ents.push({ st, k, e: db[st][k] }); });
+    const before = ents.reduce((a, x) => a + (x.e.wins || 0), 0);
+    let target = mode === 'add' ? before + amount : mode === 'sub' ? before - amount : amount;
+    target = Math.max(0, Math.round(target));
+    let delta = target - before;
+    if (delta > 0) {
+      if (!db[GLOBAL]) db[GLOBAL] = {};
+      let g = ents.find((x) => x.st === GLOBAL);
+      if (!g) { const k = mk(person.handle); db[GLOBAL][k] = { nickname: person.nick || strip(person.handle), wins: 0, games: {} }; g = { st: GLOBAL, k, e: db[GLOBAL][k] }; }
+      g.e.wins = (g.e.wins || 0) + delta; g.e.ownerEditAt = now; if (!g.e.nickname) g.e.nickname = person.nick || strip(person.handle);
+    } else if (delta < 0) {
+      let need = -delta;
+      ents.sort((a, b) => (a.st === GLOBAL ? -1 : b.st === GLOBAL ? 1 : (b.e.wins || 0) - (a.e.wins || 0)));   // «عام» أولاً ثم الأكبر
+      for (const x of ents) { if (need <= 0) break; const cut = Math.min(need, x.e.wins || 0); if (cut > 0) { x.e.wins -= cut; x.e.ownerEditAt = now; need -= cut; } }
+    }
+    save(db); return { before, after: target };
   }
   function rename(person, nick) {
     const db = load(); let n = 0;
@@ -111,18 +122,14 @@
 
   function detail(p) {
     if (!p) return `<p class="hint">ابحث عن لاعب أو اكتب يوزر تيك توك جديد لتبدأ.</p>`;
-    const db = load(); const buckets = Object.keys(db).filter((s) => findEntry(db, s, p));
-    const opts = [GLOBAL].concat(buckets.filter((s) => s !== GLOBAL)).concat(Object.keys(db).filter((s) => !buckets.includes(s) && s !== GLOBAL).slice(0, 300));
-    const def = buckets.length === 1 ? buckets[0] : (buckets.length ? p.buckets.slice().sort((a, b) => b.wins - a.wins)[0].streamer : GLOBAL);
-    const label = (s) => (s === GLOBAL ? 'عام (بدون ستريمر محدد)' : '@' + s) + (buckets.includes(s) ? ' — عنده ' + fmt((p.buckets.find((x) => x.streamer === s) || {}).wins || 0) : '');
     return `
       <div class="cluster" style="justify-content:space-between;align-items:center;margin-bottom:12px">
         <div><div class="h2" style="font-size:22px">${esc(p.nick || p.handle)}</div><div class="hint">@${esc(p.handle)}${p.handles.size > 1 ? ' · حسابات مرتبطة: ' + esc(Array.from(p.handles).join('، ')) : ''}</div></div>
         <span class="chip" style="cursor:default">المجموع <b class="num">${fmt(p.wins)}</b> 🏆</span>
       </div>
-      ${p.buckets.length ? `<div class="stack-s" style="margin-bottom:14px">${p.buckets.map((b) => `<div class="cluster" style="justify-content:space-between"><span>${b.streamer === GLOBAL ? 'عام' : '@' + esc(b.streamer)}</span><b class="num">${fmt(b.wins)}</b></div>`).join('')}</div>` : '<p class="hint">لاعب جديد: ما عنده نقاط بعد.</p>'}
+      ${p.buckets.length ? '' : '<p class="hint">لاعب جديد: ما عنده نقاط بعد.</p>'}
+      <p class="hint" style="margin-bottom:10px">التعديل على المجموع العام للاعب في لوحة الفائزين (بدون اختيار ستريمر).</p>
       <div class="field"><label for="wn-amt">عدد النقاط</label><input id="wn-amt" class="input" type="number" min="0" step="1" value="1"></div>
-      <div class="field"><label for="wn-st">عند أي ستريمر</label><select id="wn-st" class="input">${opts.map((s) => `<option value="${esc(s)}" ${s === def ? 'selected' : ''}>${esc(label(s))}</option>`).join('')}</select></div>
       <div class="cluster" style="gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn btn-primary" data-op="add">${icon('plus')}إضافة نقاط</button>
         <button class="btn btn-ghost" data-op="sub">خصم نقاط</button>
@@ -165,17 +172,14 @@
     }
     const personOf = (el) => { const r = el.closest('[data-id]'); return r ? personById(r.dataset.id) : null; };
     function editModal(p) {
-      const db = load(); const buckets = Object.keys(db).filter((x) => findEntry(db, x, p));
-      const st = buckets.length ? buckets : [GLOBAL];
       const em = UI.modal({ title: 'تعديل فوزات: ' + (p.nick || p.handle), html: `
         <p class="hint">@${esc(p.handle)} — المجموع الحالي ${fmt(p.wins)} 🏆</p>
-        <div class="field"><label for="ed-amt">عدد النقاط</label><input id="ed-amt" class="input" type="number" min="0" step="1" value="1"></div>
-        <div class="field"><label for="ed-st">عند أي ستريمر</label><select id="ed-st" class="input">${st.map((x) => `<option value="${esc(x)}">${x === GLOBAL ? 'عام' : '@' + esc(x)} — ${fmt((p.buckets.find((b) => b.streamer === x) || {}).wins || 0)}</option>`).join('')}</select></div>`,
+        <div class="field"><label for="ed-amt">عدد النقاط</label><input id="ed-amt" class="input" type="number" min="0" step="1" value="1"></div>`,
         foot: '<button class="btn btn-primary" data-op="add">إضافة</button><button class="btn btn-ghost" data-op="sub">خصم</button><button class="btn btn-ghost" data-op="set">تحديد الرقم</button>' });
       em.el.querySelectorAll('[data-op]').forEach((b) => { b.onclick = () => {
         const amt = Math.round(+em.el.querySelector('#ed-amt').value); const op = b.dataset.op;
         if (!(amt >= 0) || (op !== 'set' && amt < 1)) { UI.toast('اكتب عدد نقاط صحيح', 'bad'); return; }
-        const r = applyPoints(p, em.el.querySelector('#ed-st').value, amt, op);
+        const r = applyPoints(p, amt, op);
         UI.toast(`تم: ${fmt(r.before)} ← ${fmt(r.after)} 🏆`); em.close(); paint(); onChange && onChange();
       }; });
     }
@@ -253,9 +257,9 @@
         if (!sel) return;
         const op = e.target.closest('[data-op]');
         if (op) {
-          const amt = Math.round(+$('#wn-amt', v).value); const st = $('#wn-st', v).value;
+          const amt = Math.round(+$('#wn-amt', v).value);
           if (!(amt >= 0) || (op.dataset.op !== 'set' && amt < 1)) { UI.toast('اكتب عدد نقاط صحيح', 'bad'); return; }
-          const r = applyPoints(sel, st, amt, op.dataset.op);
+          const r = applyPoints(sel, amt, op.dataset.op);
           UI.toast(`تم: ${fmt(r.before)} ← ${fmt(r.after)} 🏆`); paintDetail(); return;
         }
         const act = e.target.closest('[data-act]'); if (!act) return;
