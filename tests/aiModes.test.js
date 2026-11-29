@@ -412,3 +412,14 @@ test('الشات العام: لا تحويل للدعم على الطفش، ور
   const guild = { channels: { cache: { find: (fn) => [{ id: '1', type: 0, name: '🔒┃مغلق-دعم' }, { id: '2', type: 0, name: '🛟┃الدعم' }].find(fn) } } };
   assert.equal(ai.supportChannelMention(guild), '<#2>');
 });
+
+test('plan: النموذج المفضّل بمفتاح واحد بس، والباقي للنماذج الأساسية', () => {
+  const g = require('../services/gemini');
+  g._internal.reset();
+  const cfg = { geminiApiKeys: ['a', 'b', 'c'], geminiApiKey: 'a', geminiModel: 'm-base', geminiFallbackModels: [] };
+  const order = g._internal.plan(cfg, Date.now(), ['m-pref']).map((a) => a.model);
+  assert.equal(order.filter((m) => m === 'm-pref').length, 1);
+  assert.equal(order.filter((m) => m === 'm-base').length, 3);
+  const { PERSONA } = require('../config/aiPersona');
+  assert.ok(/ممنوع تألف كلمات/.test(PERSONA) && /إملاء سليم/.test(PERSONA));
+});
