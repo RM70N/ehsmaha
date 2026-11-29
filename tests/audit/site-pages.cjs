@@ -4,7 +4,8 @@ const H = require('../bridge/harness'); const sleep = (ms) => new Promise((r) =>
 (async () => {
   await H.serveSite(); const b = await H.launchBrowser();
   let total = 0, bad = 0;
-  for (const [mode, vp] of [['mobile', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ['desktop', { viewport: { width: 1280, height: 800 } }]]) {
+  const MODES = [['mobile', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }], ['desktop', { viewport: { width: 1280, height: 800 } }]].filter((m) => !process.env.MODE || m[0] === process.env.MODE);
+  for (const [mode, vp] of MODES) {
     const page = await H.newPage(b, { query: '?debug=0', context: vp }); await sleep(2500);
     await H.linkAccount(page, 'auditor'); await sleep(500);
     const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.page')).map((p) => p.id.replace(/^pg-/, '')));
