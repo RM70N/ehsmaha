@@ -150,6 +150,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check('قاعدة عامة تعمل قبل السحب: 2', (await win('tiktok:ali', 'Ali', 'الدول')) === 2);
   await setCfg({ perms: ALL, rest: { enabled: false } }); await sleep(400);
   check('بعد سحب الوصول (enabled=false): لا زر ولا أثر على أي فوز (1)', await page.evaluate(() => !window.Lia.allowed && !document.getElementById('lia-fab').classList.contains('on')) && (await win('tiktok:ali', 'Ali', 'الدول')) === 1);
+  await setCfg({ perms: ALL, rest: { enabled: true, uid: 'owner1' } }); await page.evaluate(() => window.__authCb({ uid: 'owner1', email: 'malshaifan1@gmail.com' })); await sleep(700);
+  check('المالك (MZX) لا يرى اللوحة ولا الزر ولو كان uid مطابقاً', await page.evaluate(() => !window.Lia.allowed && !document.getElementById('lia-fab').classList.contains('on')) && (await win('tiktok:ali', 'Ali', 'الدول')) === 1);
   check('لا أخطاء JavaScript', errors.length === 0, errors);
   const ok = results.filter(Boolean).length; console.log('\n' + ok + '/' + results.length + ' passed'); await browser.close(); process.exit(ok === results.length ? 0 : 1);
 })().catch((e) => { console.log('FATAL', e.stack || e.message); process.exit(2); });
