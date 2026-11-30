@@ -1,0 +1,55 @@
+// قواعد RTDB الحقيقية لـ liaOnTop على المُحاكي (بلا mocks للقواعد).
+import { createRequire } from 'module'; import fs from 'fs';
+const require = createRequire((process.env.FBEMU || '/tmp/fbemu') + '/');
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const { ref, set, get, update, serverTimestamp } = require('firebase/database');
+const ROOT = new URL('../../', import.meta.url).pathname; const OWNER = 'malshaifan1@gmail.com';
+let pass = 0, fail = 0;
+const ok = async (n, p) => { try { await assertSucceeds(p); pass++; console.log('  ✔', n); } catch (e) { fail++; console.log('  ✘', n, String(e.message || e).slice(0, 140)); } };
+const no = async (n, p) => { try { await assertFails(p); pass++; console.log('  ✔ (مرفوض)', n); } catch (e) { fail++; console.log('  ✘ (كان يجب رفضه)', n); } };
+const env = await initializeTestEnvironment({ projectId: 'demo-ehsmaha', database: { host: '127.0.0.1', port: 9006, rules: fs.readFileSync(ROOT + 'database.rules.json', 'utf8') } });
+const O = env.authenticatedContext('owner1', { email: OWNER }).database(), L = env.authenticatedContext('lia1', { email: 'l@x.com' }).database();
+const S = env.authenticatedContext('str1', { email: 's@x.com' }).database(), N = env.unauthenticatedContext().database();
+const cfg = (over) => Object.assign({ uid: 'lia1', username: 'lia', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true, rules: true } }, over || {});
+
+console.log('== 1) config');
+await ok('المالك يكتب config', set(ref(O, 'liaOnTop/config'), cfg()));
+await no('LiA لا تكتب config (لا ترفع صلاحياتها)', set(ref(L, 'liaOnTop/config'), cfg({ x2MaxMinutes: 9999 })));
+await no('LiA لا تعدّل صلاحية واحدة داخل config', set(ref(L, 'liaOnTop/config/x2MaxMinutes'), 600));
+await no('مستخدم آخر لا يكتب config', set(ref(S, 'liaOnTop/config'), cfg({ uid: 'str1' })));
+await ok('LiA تقرأ config', get(ref(L, 'liaOnTop/config')));
+await ok('المالك يقرأ config', get(ref(O, 'liaOnTop/config')));
+await no('مستخدم آخر لا يقرأ config', get(ref(S, 'liaOnTop/config')));
+await no('زائر بلا تسجيل لا يقرأ config', get(ref(N, 'liaOnTop/config')));
+
+console.log('== 2) X2 (وقت الخادم + حد المالك)');
+await ok('LiA تبدأ X2 15 دقيقة بوقت الخادم', set(ref(L, 'liaOnTop/x2'), { startedAt: serverTimestamp(), minutes: 15, by: 'lia1' }));
+await ok('أي حساب مسجّل يقرأ X2 (لتزامن الأجهزة)', get(ref(S, 'liaOnTop/x2')));
+await no('زائر بلا تسجيل لا يقرأ X2', get(ref(N, 'liaOnTop/x2')));
+await no('تجاوز الحد الأقصى (31 > 30)', set(ref(L, 'liaOnTop/x2'), { startedAt: serverTimestamp(), minutes: 31, by: 'lia1' }));
+await no('وقت بداية مزيّف (ماضٍ)', set(ref(L, 'liaOnTop/x2'), { startedAt: 1000, minutes: 5, by: 'lia1' }));
+await no('وقت بداية مزيّف (مستقبلي)', set(ref(L, 'liaOnTop/x2'), { startedAt: Date.now() + 86400000, minutes: 5, by: 'lia1' }));
+await no('تمديد المدة أثناء التشغيل', update(ref(L, 'liaOnTop/x2'), { minutes: 30 }));
+await ok('إيقاف X2 بوقت الخادم', update(ref(L, 'liaOnTop/x2'), { stoppedAt: serverTimestamp() }));
+await no('إيقاف بوقت مزيّف', update(ref(L, 'liaOnTop/x2'), { stoppedAt: 5 }));
+await no('مستخدم آخر لا يشغّل X2', set(ref(S, 'liaOnTop/x2'), { startedAt: serverTimestamp(), minutes: 5, by: 'str1' }));
+await ok('المالك يوقف/يشغّل X2 دائماً', set(ref(O, 'liaOnTop/x2'), { startedAt: serverTimestamp(), minutes: 10, by: 'owner1' }));
+await ok('المالك يسحب صلاحية X2', set(ref(O, 'liaOnTop/config'), cfg({ perms: { access: true, x2: false, stats: true, rules: true } })));
+await no('بعد سحب الصلاحية: LiA لا تشغّل X2', set(ref(L, 'liaOnTop/x2'), { startedAt: serverTimestamp(), minutes: 5, by: 'lia1' }));
+await ok('المالك يعطّل الحساب كاملاً', set(ref(O, 'liaOnTop/config'), cfg({ enabled: false })));
+await no('بعد التعطيل: LiA لا تقرأ ولا تكتب شيئاً', set(ref(L, 'liaOnTop/sessions/s1'), { totals: 1 }));
+
+console.log('== 3) الجلسات والنسخ والسجل');
+await ok('المالك يعيد التفعيل', set(ref(O, 'liaOnTop/config'), cfg()));
+await ok('LiA تكتب جلسة إحصائيات', set(ref(L, 'liaOnTop/sessions/s1'), { startedAt: 1, totals: { wins: 1 } }));
+await ok('LiA تقرأ جلساتها', get(ref(L, 'liaOnTop/sessions')));
+await no('مستخدم آخر لا يقرأ الجلسات', get(ref(S, 'liaOnTop/sessions')));
+await no('مستخدم آخر لا يكتب جلسة', set(ref(S, 'liaOnTop/sessions/s2'), { totals: 1 }));
+await ok('LiA تحفظ نسخة إعدادات', set(ref(L, 'liaOnTop/presets/p1'), { name: 'LIA HARD MODE', game: 'colorrush', values: { a: 1 } }));
+await no('نسخة بلا اسم/لعبة مرفوضة', set(ref(L, 'liaOnTop/presets/p2'), { values: { a: 1 } }));
+await no('مستخدم آخر لا يكتب نسخة', set(ref(S, 'liaOnTop/presets/p3'), { name: 'x', game: 'y' }));
+await ok('LiA تكتب سجل عمليات', set(ref(L, 'liaOnTop/audit/a1'), { at: serverTimestamp(), by: 'lia1', type: 'x2.start' }));
+await no('LiA لا تقرأ السجل (للمالك فقط)', get(ref(L, 'liaOnTop/audit')));
+await ok('المالك يقرأ السجل', get(ref(O, 'liaOnTop/audit')));
+await no('مستخدم آخر لا يكتب السجل', set(ref(S, 'liaOnTop/audit/a2'), { type: 'x' }));
+console.log(`\nنجح ${pass} / فشل ${fail}`); await env.cleanup(); process.exit(fail ? 1 : 0);

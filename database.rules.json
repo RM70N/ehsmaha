@@ -1117,6 +1117,37 @@
           ".validate": "newData.val() === now"
         }
       }
+    },
+    "liaOnTop": {
+      "config": {
+        ".read": "auth != null && (auth != null && auth.token.email === 'malshaifan1@gmail.com' || root.child('liaOnTop/config/uid').val() === auth.uid)",
+        ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com'",
+        ".validate": "newData.hasChildren(['uid','enabled','x2MaxMinutes']) && newData.child('enabled').isBoolean() && newData.child('x2MaxMinutes').isNumber() && newData.child('x2MaxMinutes').val() >= 1 && newData.child('x2MaxMinutes').val() <= 240"
+      },
+      "x2": {
+        ".read": "auth != null",
+        ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/x2').val() === true)",
+        ".validate": "newData.hasChildren(['startedAt','minutes']) && newData.child('startedAt').isNumber() && newData.child('minutes').isNumber() && newData.child('minutes').val() >= 1 && newData.child('minutes').val() <= root.child('liaOnTop/config/x2MaxMinutes').val() && (newData.child('startedAt').val() === now || (data.exists() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('minutes').val() === data.child('minutes').val())) && (!newData.hasChild('stoppedAt') || newData.child('stoppedAt').val() === now || (data.exists() && newData.child('stoppedAt').val() === data.child('stoppedAt').val()))"
+      },
+      "sessions": {
+        ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+        "$sid": {
+          ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/stats').val() === true)"
+        }
+      },
+      "presets": {
+        ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+        "$pid": {
+          ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/rules').val() === true)",
+          ".validate": "newData.hasChildren(['name','game'])"
+        }
+      },
+      "audit": {
+        ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com'",
+        "$id": {
+          ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)"
+        }
+      }
     }
   }
 }
