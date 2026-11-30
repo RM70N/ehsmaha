@@ -300,8 +300,33 @@ const EMOJI_RE = /\p{Extended_Pictographic}(?:‍\p{Extended_Pictographic}|️)*
  *  • مع المشاكل والزعل ← بدون إيموجي أبداً
  *  • بغير ذلك: إيموجي واحد كحد أقصى
  */
+
+// أسماء الملاك ما تنذكر إلا لو أحد سأل عن صاحب احسمها، وكلام "يراقبونا/المشرفين يشوفونا" ممنوع نهائياً
+const OWNER_NAMES_RE = /مشاري|غنام/;
+const WATCH_RE = /يراقب|مراقب|يشوفونا|يشوفوننا|يسمعونا|يتجسس|(?:ال)?مشرف\S*\s+(?:يشوف|يراقب|يسمع)/;
+const ASKS_OWNER_RE = /صاحب|مالك|اونر|أونر|owner|مؤسس|مطور|مبرمج|مين\s+(?:سوا|سوى|صنع|مسوي|ساوي)|من\s+(?:سوا|سوى|صنع)|وراء|ادارة|إدارة|مين\s+(?:المسؤول|مسؤول)/i;
+const CONNECTOR_RE = /(?:^|\s)(?:بس|لكن|ترا|تراه|وبعدين|الا|لا|لان|لأن)(?=\s)/g;
+
+/** يشيل الجمل/المقاطع الدخيلة (أسماء الملاك بدون سؤال + كلام المراقبة) من الرد */
+function stripIntrusions(reply, userText) {
+  const askedOwner = ASKS_OWNER_RE.test(String(userText || ''));
+  const bad = (t) => WATCH_RE.test(t) || (!askedOwner && OWNER_NAMES_RE.test(t));
+  const parts = String(reply || '').split(/(?<=[.!؟?\n])/);
+  const kept = [];
+  for (const part of parts) {
+    if (!bad(part)) { kept.push(part); continue; }
+    const re = new RegExp(`${WATCH_RE.source}|${askedOwner ? '(?!)' : OWNER_NAMES_RE.source}`);
+    const at = part.search(re);
+    let cut = -1;
+    for (const m of part.slice(0, at).matchAll(CONNECTOR_RE)) cut = m.index;
+    if (cut > 0) kept.push(part.slice(0, cut).trimEnd());
+  }
+  const out = kept.join('').trim();
+  return out || reply;
+}
+
 function cleanReply(reply, userText) {
-  let out = String(reply || '');
+  let out = stripIntrusions(reply, userText);
   const u = norm(userText || '');
   const raw = String(userText || '');
   const userLaughs = USER_LAUGH_RE.test(raw) || USER_LAUGH_RE.test(u);
@@ -321,4 +346,4 @@ function _reset() {
   cache.clear();
 }
 
-module.exports = { detect, detectNickname, inferFromName, inferFromStyle, observe, profile, get, remember, roleHint, resolve, tagOf, promptLine, cleanReply, _reset, _internal: { norm, cache } };
+module.exports = { detect, detectNickname, inferFromName, inferFromStyle, observe, profile, get, remember, roleHint, resolve, tagOf, promptLine, cleanReply, stripIntrusions, _reset, _internal: { norm, cache } };

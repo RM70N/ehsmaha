@@ -874,16 +874,24 @@ async function handleAdminChannel(message, botUser) {
 const CHAT_TIMEOUT_MS = 9000;
 const CHAT_MAX_ATTEMPTS = 4;
 // نماذج أذكى من lite أولاً (ردود أترابط وأفهم للطلبات) — لو ما توفرت يكمل بالترتيب المعتاد
-const CHAT_MODELS = (process.env.AI_CHAT_MODELS ? process.env.AI_CHAT_MODELS.split(',').map((s) => s.trim()).filter(Boolean) : ['gemini-2.5-flash']);
+const CHAT_MODELS = (process.env.AI_CHAT_MODELS ? process.env.AI_CHAT_MODELS.split(',').map((s) => s.trim()).filter(Boolean) : []);
 const chatUserGap = new Map(); // userId -> at (حماية من السبام بالمنشن)
 
 function supportChannelMention(guild) {
   try {
-    const ch = guild.channels.cache.find((c) => c && c.type === 0 && /دعم|support/i.test(c.name || '') && !/^(تكت|ticket)/i.test(c.name || ''));
+    const ch = guild.channels.cache.find((c) => c && c.type === 0 && /دعم|support/i.test(c.name || '') && !/^(تكت|ticket)/i.test(c.name || '') && !/مغلق|closed|archive|أرشيف|ارشيف|سجل|log/i.test(c.name || ''));
     return ch ? `<#${ch.id}>` : 'روم الدعم';
   } catch {
     return 'روم الدعم';
   }
+}
+
+// نادراً (~1 من 8 ردود) نسمح للبوت يذكر احسمها بجملة قصيرة — مو كل رد
+const PROMO_RATE = 0.12;
+function promoteHint(rand = Math.random) {
+  return rand() < PROMO_RATE
+    ? '## تلميح هالرد\nلو يناسب سياق كلامه طبيعي، اذكر احسمها (منصة اللايفات والمسابقات والجوائز) بجملة قصيرة وحدة بدون إعلان ولا مبالغة؛ ولو ما يناسب تجاهل هالتلميح تماماً.'
+    : '';
 }
 
 async function handleGeneralChat(message, botUser) {
@@ -925,7 +933,7 @@ async function handleGeneralChat(message, botUser) {
     const r = await generateGuarded({
       guildId: message.guild.id,
       persona: true,
-      systemInstruction: await systemPromptFor(message.guild.id, [aiPersona.block(), aiModes.CHAT, aiGender.promptLine(who, prof.gender, { justSet: !!declared, source: prof.source, nickname: prof.nickname }), `روم الدعم للإحالة: ${supportChannelMention(message.guild)}`].join('\n\n')),
+      systemInstruction: await systemPromptFor(message.guild.id, [aiPersona.block(), aiModes.CHAT, aiGender.promptLine(who, prof.gender, { justSet: !!declared, source: prof.source, nickname: prof.nickname }), `روم الدعم للإحالة (استخدمه فقط لو الشخص عنده مشكلة فعلية): ${supportChannelMention(message.guild)}`, promoteHint()].join('\n\n')),
       // سجل الكلام مع نفس الشخص بنفس الروم (عشان "طيب هات" تنربط بكلامه قبل) + سياق القناة
       messages: [...historyFor(chatKey), { role: 'user', text: withContext(`${hint}\n${text || IMAGE_MARK}`, who, ctx), images: loaded.length ? loaded : undefined }],
       maxOutputTokens: 260,
@@ -974,5 +982,5 @@ module.exports = {
   extractSuggestions,
   systemPromptFor,
   setImageFetcher,
-  _internal: { BUSY_ERROR, mentionHistory, repliesToBot, chatUserGap, imageAttachments, IMAGE_MARK, TEXT_ONLY_REPLY, IMAGE_FAILED_REPLY, MAX_IMAGE_BYTES, conversations, mentionCooldowns, stripMention, mentionsBot, chatMessages, transcriptText, SUMMARY_INSTRUCTION }
+  _internal: { promoteHint, supportChannelMention, BUSY_ERROR, mentionHistory, repliesToBot, chatUserGap, imageAttachments, IMAGE_MARK, TEXT_ONLY_REPLY, IMAGE_FAILED_REPLY, MAX_IMAGE_BYTES, conversations, mentionCooldowns, stripMention, mentionsBot, chatMessages, transcriptText, SUMMARY_INSTRUCTION }
 };

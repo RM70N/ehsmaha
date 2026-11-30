@@ -50,6 +50,7 @@ const DIRS = [
   'blhh-5k',
   'c7-welcome',
   'batmish',
+  'lia',
   'owner-studio',
   'admin-center',
   'ops',

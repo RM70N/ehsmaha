@@ -124,10 +124,13 @@ function plan(cfg, now, prefer = []) {
   const keys = cfg.geminiApiKeys && cfg.geminiApiKeys.length ? cfg.geminiApiKeys : [cfg.geminiApiKey];
   // prefer: نماذج نقدّمها بأول الدور لطلب معيّن (مثلاً الشات العام يبي نموذج أذكى من lite) ثم الترتيب المعتاد
   const base = [cfg.geminiModel, ...(cfg.geminiFallbackModels || []).filter((m) => m !== cfg.geminiModel)];
-  const models = [...new Set([...(prefer || []), ...base])];
+  const preferred = [...new Set(prefer || [])];
+  const models = [...new Set([...preferred, ...base])];
   const all = [];
   for (const model of models) {
-    for (let i = 0; i < keys.length; i++) {
+    // النموذج المفضّل نجرّبه بمفتاح واحد بس: لو انسحب/خلص حده ما نحرق كل المحاولات عليه ونكمل بالنموذج الأساسي
+    const keyCount = preferred.includes(model) && !base.includes(model) ? 1 : keys.length;
+    for (let i = 0; i < keyCount; i++) {
       const keyIndex = (activeKey + i) % keys.length;
       all.push({ model, keyIndex, apiKey: keys[keyIndex], cooling: coolingFor(keyIndex, model, now) });
     }
