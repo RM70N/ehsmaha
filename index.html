@@ -29300,6 +29300,10 @@ function recordWin(user, gameName, count) {
   // دقيقة من لوحة "هدايا"، منفصلة عن evtFrozen العام لفعاليات لوحة "فعاليات".
   if (giftsAllStreamersFrozen) return;
   if (giftsFrozenStreamers.has(streamer)) return;
+  // LIA ON TOP — مضاعفة الفوزات X2 (لستريمر واحد فقط، يفرضها الخادم بالقواعد): لا تتراكم فوق مضاعفات أخرى (ما فيه X4):
+  // الناتج = الأكبر بين (الحالي) و(ضعف الأساس). لو غير مفعّلة أو لغير ستريمرها يبقى n كما هو بالضبط.
+  const liaBaseN = n;
+  try { if (typeof window.__liaWinMultiplier === 'function' && window.__liaWinMultiplier(streamer) > 1) n = Math.max(n, (count || 1) * 2); } catch (e) {}
 
   const db = scoreLoad();
   if (!db[streamer]) db[streamer] = {};
@@ -29318,6 +29322,7 @@ function recordWin(user, gameName, count) {
   }
   scoreSave(db);
   renderScorePanel(scoreFilterStreamer);
+  try { if (typeof window.__liaOnWin === 'function') window.__liaOnWin({ streamer, uid: uid, name: user.nickname || uid, game: gameName || '', base: liaBaseN, counted: n }); } catch (e) {}
 
   // يعكس نفس هذا الفوز (نفس n، بعد كل الشروط فوق: مو مجمّد، مو جولة خفية،
   // مو ستريمر مقفول هداياه) بفعالية "أفضل ستريمر" الشغّالة إن وُجدت — بدون
@@ -87061,6 +87066,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 <script src="/dhmx-welcome/dhmx-welcome-integration.js"></script>
 <script src="/blhh-5k/blhh-5k-integration.js"></script>
 <script src="/batmish/batmish-core.js" defer></script>
+<script src="/lia/lia-core.js" defer></script>
 <script src="/ops/ops-games.js"></script>
 <script src="/ops/ops-core.js"></script>
 <script src="/ops/ops-tournament-site.js"></script>

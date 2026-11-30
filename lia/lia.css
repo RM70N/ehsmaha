@@ -1,0 +1,72 @@
+/* LIA ON TOP — الهوية: Dark Gothic Fantasy × بنفسجي ملكي × فضي قديم. الخلفية للقراءة أولاً، الزخرفة عند الأطراف فقط. */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap');
+.lia-root{--k:#070509;--mid:#100919;--plum:#190D29;--ame:#29133F;--roy:#49276D;--mys:#70439B;--orc:#9564BF;--lav:#C4A9DF;--sil:#BDB8C8;--moon:#F2EDF8;--mut:#9685A8;
+  position:fixed;inset:0;z-index:2147482000;display:none;color:var(--moon);font-family:'Tajawal','Segoe UI',system-ui,sans-serif;direction:rtl;background:var(--k);overflow:hidden}
+.lia-root.on{display:flex;animation:lia-in .32s ease both}
+@keyframes lia-in{from{opacity:0;transform:scale(1.01)}to{opacity:1;transform:none}}
+/* خلفية: طبقات هادئة لا تمسّ مناطق القراءة */
+.lia-bg{position:absolute;inset:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(112,67,155,.28),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(73,39,109,.35),transparent 60%),linear-gradient(180deg,var(--mid),var(--k));pointer-events:none}
+.lia-rose{position:absolute;width:340px;height:340px;opacity:.16;pointer-events:none;filter:saturate(1.2)}
+.lia-rose.a{inset-block-end:-90px;inset-inline-start:-80px}.lia-rose.b{inset-block-start:-100px;inset-inline-end:-90px;transform:rotate(180deg)}
+.lia-stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,rgba(196,169,223,.55),transparent),radial-gradient(1px 1px at 70% 20%,rgba(242,237,248,.5),transparent),radial-gradient(1px 1px at 40% 80%,rgba(196,169,223,.4),transparent),radial-gradient(1.5px 1.5px at 85% 65%,rgba(149,100,191,.6),transparent);opacity:.7;pointer-events:none}
+.lia-shell{position:relative;display:flex;flex-direction:column;width:100%;height:100%}
+/* الهيدر */
+.lia-head{display:flex;align-items:center;gap:16px;padding:12px clamp(14px,3vw,28px);border-bottom:1px solid rgba(189,184,200,.18);background:linear-gradient(180deg,rgba(25,13,41,.92),rgba(16,9,25,.7));backdrop-filter:blur(6px)}
+.lia-avatar{position:relative;width:72px;height:72px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--sil),var(--roy),var(--lav),var(--sil));box-shadow:0 0 0 1px rgba(189,184,200,.35),0 10px 30px -10px rgba(112,67,155,.7)}
+.lia-avatar img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;border:2px solid var(--k)}
+.lia-avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:250% 100%;mix-blend-mode:overlay;animation:lia-sheen 2.4s .5s 1 ease-out both;pointer-events:none}
+@keyframes lia-sheen{from{background-position:130% 0}to{background-position:-30% 0}}
+.lia-brand{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lia-title{white-space:nowrap;font-family:'Cinzel','Times New Roman',serif;font-weight:900;font-size:clamp(24px,4.2vw,40px);letter-spacing:.12em;line-height:1;background:linear-gradient(180deg,#fff,var(--lav) 55%,var(--orc));-webkit-background-clip:text;background-clip:text;color:transparent;animation:lia-reveal .7s .15s both cubic-bezier(.2,.8,.2,1)}
+@keyframes lia-reveal{from{opacity:0;transform:translateY(8px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.lia-sub{font:600 10.5px/1 'Cinzel',serif;letter-spacing:.28em;color:var(--sil);opacity:.85}
+.lia-status{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.lia-chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(189,184,200,.25);background:rgba(41,19,63,.55);font-size:12.5px;font-weight:700;color:var(--moon);white-space:nowrap}
+.lia-chip i{width:8px;height:8px;border-radius:50%;background:var(--mut)}.lia-chip.live i{background:#34d399;box-shadow:0 0 8px #34d399}.lia-chip.x2 i{background:var(--lav);box-shadow:0 0 8px var(--orc)}
+.lia-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;appearance:none;border:1px solid rgba(189,184,200,.3);background:rgba(41,19,63,.6);color:var(--moon);font:700 13.5px/1 inherit;border-radius:12px;min-height:40px;padding:0 16px;cursor:pointer;transition:transform .16s,background .16s,border-color .16s}
+.lia-btn svg{width:18px;height:18px;display:block}
+.lia-btn:hover{background:rgba(73,39,109,.7);border-color:var(--lav)}.lia-btn:active{transform:scale(.97)}
+.lia-btn.pri{background:linear-gradient(180deg,var(--mys),var(--roy));border-color:var(--lav);box-shadow:0 8px 24px -10px rgba(149,100,191,.9)}
+.lia-btn.dng{border-color:rgba(248,113,113,.5);color:#fecaca}.lia-btn[disabled]{opacity:.45;cursor:not-allowed}
+/* التنقل + المحتوى */
+.lia-body{flex:1;display:flex;min-height:0}
+.lia-nav{width:230px;flex:none;overflow:auto;padding:16px 12px;border-inline-start:1px solid rgba(189,184,200,.14);background:rgba(16,9,25,.55)}
+.lia-nav h6{margin:14px 8px 6px;font:700 10.5px/1 'Cinzel',serif;letter-spacing:.2em;color:var(--mut)}
+.lia-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:start;margin:2px 0;padding:11px 12px;border-radius:12px;border:1px solid transparent;background:none;color:var(--lav);font:700 14px/1.2 inherit;cursor:pointer;transition:background .16s,border-color .16s}
+.lia-nav button:hover{background:rgba(73,39,109,.35)}.lia-nav button.on{background:linear-gradient(90deg,rgba(112,67,155,.45),rgba(73,39,109,.2));border-color:rgba(196,169,223,.45);color:#fff}
+.lia-nav svg{width:19px;height:19px;flex:none}
+.lia-nav .soon{opacity:.5;cursor:default}.lia-nav .soon small{margin-inline-start:auto;font-size:10px;color:var(--mut)}
+.lia-main{flex:1;overflow:auto;padding:clamp(14px,2.4vw,28px);scroll-behavior:smooth}
+.lia-sec{animation:lia-sec .28s ease both}
+@keyframes lia-sec{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lia-h{font:900 22px/1.2 inherit;margin:0 0 4px}.lia-p{margin:0 0 18px;color:var(--mut);font-size:13.5px}
+.lia-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.lia-card{position:relative;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(41,19,63,.62),rgba(25,13,41,.7));border:1px solid rgba(189,184,200,.18);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.lia-card .k{font-size:12px;color:var(--mut);font-weight:700}.lia-card .v{font:800 30px/1.1 inherit;margin-top:6px;font-variant-numeric:tabular-nums}
+.lia-card .s{font-size:12px;color:var(--lav);margin-top:3px}
+/* منصة التتويج */
+.lia-pod{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:6px 0 20px}
+.lia-pod>div{flex:1;max-width:210px;text-align:center;padding:14px 10px;border-radius:16px;border:1px solid rgba(189,184,200,.25);background:rgba(25,13,41,.7)}
+.lia-pod .p1{padding-block:22px;border-color:var(--sil);background:linear-gradient(180deg,rgba(112,67,155,.35),rgba(25,13,41,.8));box-shadow:0 0 30px -8px rgba(149,100,191,.7)}
+.lia-pod b{display:block;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lia-pod .n{font:900 26px/1 'Cinzel',serif;color:var(--lav)}
+.lia-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.lia-tbl th{font:700 11.5px/1 inherit;color:var(--mut);text-align:start;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.lia-tbl td{padding:9px 10px;border-top:1px solid rgba(189,184,200,.1);font-variant-numeric:tabular-nums}.lia-tbl tr:hover td{background:rgba(73,39,109,.2)}
+.lia-in{width:100%;box-sizing:border-box;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(189,184,200,.28);background:rgba(7,5,9,.6);color:var(--moon);font:600 14px inherit}
+.lia-in:focus{outline:2px solid var(--orc);outline-offset:1px}
+.lia-empty{padding:26px;text-align:center;color:var(--mut);border:1px dashed rgba(189,184,200,.25);border-radius:14px}
+/* X2 */
+.lia-x2{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.lia-x2 .mark{width:150px;height:150px;flex:none;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#d9d4e4,#8f88a3 40%,#3a2858 62%,#70439B);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 18px rgba(7,5,9,.45),0 16px 40px -14px rgba(112,67,155,.9);font:900 64px/1 'Cinzel',serif;color:#190D29;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.lia-x2.on .mark{animation:lia-pulse 2.4s ease-in-out infinite}@keyframes lia-pulse{50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -8px 18px rgba(7,5,9,.45),0 16px 54px -8px rgba(196,169,223,.95)}}
+.lia-x2 .count{font:800 40px/1 'Cinzel',serif;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--lav)}
+.lia-dur{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lia-dur button.on{background:linear-gradient(180deg,var(--mys),var(--roy));border-color:var(--lav)}
+/* زر LIA العائم + إعلان X2 */
+.lia-fab{position:fixed;inset-block-end:92px;inset-inline-start:14px;z-index:2147481000;width:54px;height:54px;border-radius:50%;padding:2px;border:0;cursor:pointer;background:conic-gradient(from 210deg,var(--sil),var(--roy),var(--lav),var(--sil));box-shadow:0 10px 28px -8px rgba(112,67,155,.9);display:none}
+.lia-fab.on{display:block;animation:lia-in .4s ease both}.lia-fab img{width:100%;height:100%;border-radius:50%;border:2px solid var(--k);display:block}
+.lia-toast{position:fixed;inset-block-end:92px;left:50%;transform:translateX(-50%);z-index:2147483000;padding:12px 20px;border-radius:14px;background:rgba(25,13,41,.95);border:1px solid var(--lav);color:var(--moon);font-weight:700;animation:lia-in .25s both}
+.lia-banner{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;background:radial-gradient(closest-side,rgba(73,39,109,.55),transparent 70%);animation:lia-banner 3.6s ease both}
+.lia-banner .mark{font:900 clamp(90px,22vw,200px)/1 'Cinzel',serif;color:#fff;text-shadow:0 0 40px var(--orc),0 0 90px var(--roy);text-align:center}.lia-banner small{display:block;font:700 clamp(14px,3vw,24px)/1.4 inherit;letter-spacing:.1em;color:var(--lav)}
+@keyframes lia-banner{0%{opacity:0;transform:scale(.8)}15%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.06)}}
+@media (max-width:760px){.lia-head{flex-wrap:wrap;row-gap:8px}.lia-brand{flex:1;min-width:0}.lia-status{order:5;flex:1 0 100%;justify-content:flex-start}.lia-title{font-size:23px;letter-spacing:.08em}.lia-sub{font-size:8px;letter-spacing:.16em;white-space:nowrap}.lia-nav{position:absolute;inset-block-end:0;inset-inline:0;width:auto;height:auto;display:flex;overflow-x:auto;padding:6px;border:0;border-top:1px solid rgba(189,184,200,.2);background:rgba(16,9,25,.96);z-index:3}.lia-nav h6,.lia-nav .soon{display:none}.lia-nav button{flex:none;width:auto;flex-direction:column;gap:4px;font-size:11px;padding:8px 12px}
+  .lia-main{padding-bottom:84px}.lia-avatar{width:56px;height:56px}.lia-x2 .mark{width:110px;height:110px;font-size:46px}.lia-head{gap:10px}}
+@media (prefers-reduced-motion:reduce){.lia-root *,.lia-fab,.lia-banner{animation:none!important;transition:none!important}}
