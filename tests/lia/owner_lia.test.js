@@ -22,13 +22,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await f.waitForFunction(() => window.Studio && Studio.cur, null, { timeout: 20000 });
   check('قسم LIA ON TOP موجود ضمن الأنظمة', await f.evaluate(() => !!Studio.sections.lia));
   await f.evaluate(() => { location.hash = '#/lia'; }); await sleep(1200);
-  await f.fill('#lo-tt', '@LiA_TT'); await f.fill('#lo-max', '45'); await f.click('[data-perm="stats"]'); // يلغي stats
+  await f.fill('#lo-tt', '@LiA_TT'); await f.fill('#lo-max', '45'); await f.fill('#lo-mb', '4'); await f.click('[data-perm="stats"]'); await f.click('[data-perm="abilities"]'); // يلغي stats والقدرات
   await f.click('[data-save="1"]'); await sleep(2500);
   let c = await page.evaluate(() => window.__rtdb.liaOnTop && window.__rtdb.liaOnTop.config);
   check('الحفظ: UID استُخرج من اسم المستخدم، تيك توك بلا @ وبأحرف صغيرة، الحد 45، مفعّل', c && c.uid === 'UID_LIA' && c.tiktok === 'lia_tt' && c.x2MaxMinutes === 45 && c.enabled === true, c);
   check('الصلاحيات المستقلة محفوظة (x2 مفعّلة، stats ملغاة)', c && c.perms.x2 === true && c.perms.stats === false, c && c.perms);
+  check('حد الفوزات الإضافية 4 محفوظ، والصلاحيات الجديدة موجودة (القواعد مفعّلة، القدرات ملغاة)', c && c.maxBonus === 4 && c.perms.rules === true && c.perms.abilities === false && c.perms.challenges === true && c.perms.tournaments === true && c.perms.community === true, c);
   check('سُجّلت العملية في السجل', await page.evaluate(() => Object.values(window.__rtdb.liaOnTop.audit || {}).some((a) => a.type === 'config.save')));
   await f.fill('#lo-max', '999'); await f.click('[data-save="1"]'); await sleep(600);
+  await f.fill('#lo-max', '45'); await f.fill('#lo-mb', '99'); await f.click('[data-save="1"]'); await sleep(600);
+  check('حد فوزات إضافية خارج 1–50 مرفوض قبل الحفظ', (await page.evaluate(() => window.__rtdb.liaOnTop.config.maxBonus)) === 4);
   check('مدة X2 خارج 1–240 مرفوضة قبل الحفظ', (await page.evaluate(() => window.__rtdb.liaOnTop.config.x2MaxMinutes)) === 45);
   await f.click('[data-revoke]'); await sleep(400); await f.click('.dialog [data-ok]'); await sleep(900);
   check('السحب الفوري: enabled=false والسجل يحفظ العملية', await page.evaluate(() => window.__rtdb.liaOnTop.config.enabled === false && Object.values(window.__rtdb.liaOnTop.audit).some((a) => a.type === 'access.revoke')));

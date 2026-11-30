@@ -69,3 +69,19 @@
 @media (max-width:760px){.lia-head{flex-wrap:wrap;row-gap:8px}.lia-brand{flex:1;min-width:0}.lia-status{order:5;flex:1 0 100%;justify-content:flex-start}.lia-title{font-size:23px;letter-spacing:.08em}.lia-sub{font-size:8px;letter-spacing:.16em;white-space:nowrap}.lia-nav{position:absolute;inset-block-end:0;inset-inline:0;width:auto;height:auto;display:flex;overflow-x:auto;padding:6px;border:0;border-top:1px solid rgba(189,184,200,.2);background:rgba(16,9,25,.96);z-index:3}.lia-nav h6{display:none}.lia-nav button{flex:none;width:auto;flex-direction:column;gap:4px;font-size:11px;padding:8px 12px}
   .lia-main{padding-bottom:84px}.lia-avatar{width:56px;height:56px}.lia-x2 .mark{width:110px;height:110px;font-size:46px}.lia-head{gap:10px}}
 @media (prefers-reduced-motion:reduce){.lia-root *,.lia-fab,.lia-banner{animation:none!important;transition:none!important}}
+
+/* ---------- المرحلة 2: التحكم المباشر / القواعد / القدرات / التحديات / البطولات / المجتمع ---------- */
+.lx-card{margin-bottom:12px}.lx-t{font:800 15px/1.3 inherit;margin-bottom:8px;color:var(--moon)}
+.lx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.lx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.lx-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.lx-f{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:12.5px;color:var(--mut);font-weight:700}.lx-f>span{color:var(--lav)}
+select.lia-in{appearance:auto;color-scheme:dark}.lia-in[type=number]{font-variant-numeric:tabular-nums}
+.lx-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-bottom:8px;border-radius:14px;border:1px solid rgba(189,184,200,.16);background:rgba(25,13,41,.55)}
+.lx-prev{margin:12px 0 4px;padding:11px 14px;border-radius:12px;border:1px dashed rgba(196,169,223,.45);background:rgba(41,19,63,.4);color:var(--moon);font-size:13.5px;font-weight:700}
+.lx-st{margin:10px 0 2px;padding:9px 12px;border-radius:11px;background:rgba(7,5,9,.45);border:1px solid rgba(189,184,200,.14);font-size:13px;color:var(--lav)}
+.lx-chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--moon);padding:4px 0;cursor:pointer}.lx-chk input{width:18px;height:18px;accent-color:#9564BF}
+.lx-det{margin-top:6px}.lx-det summary{cursor:pointer;color:var(--lav);font-weight:700;font-size:13px;padding:6px 0}.lx-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 12px;max-height:220px;overflow:auto;padding:8px;border-radius:12px;background:rgba(7,5,9,.45)}
+.lx-tag{display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(149,100,191,.25);border:1px solid rgba(196,169,223,.4);color:var(--moon);font-size:12px;font-weight:800}
+.lx-bar{display:grid;grid-template-columns:minmax(80px,160px) 1fr auto;gap:10px;align-items:center;margin:6px 0;font-size:13px}.lx-bar>div{height:8px;border-radius:99px;background:rgba(7,5,9,.6);overflow:hidden}.lx-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--roy),var(--lav));border-radius:99px}
+.lia-btn.on{background:linear-gradient(180deg,var(--mys),var(--roy));border-color:var(--lav)}
+@media (max-width:640px){.lx-bar{grid-template-columns:1fr auto}.lx-bar>div{grid-column:1/-1;order:3}}

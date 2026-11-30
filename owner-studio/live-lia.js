@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { esc, icon, fmt, $ } = UI, L = Studio.live, { H } = L;
-  const PERMS = [['access', 'الوصول إلى اللوحة'], ['x2', 'تفعيل X2'], ['stats', 'الإحصائيات وحفظ الجلسات']];
+  const PERMS = [['access', 'الوصول إلى اللوحة'], ['x2', 'تفعيل X2'], ['stats', 'الإحصائيات وحفظ الجلسات'], ['rules', 'منشئ القواعد المخصصة'], ['abilities', 'القدرات الحصرية'], ['challenges', 'استوديو التحديات'], ['tournaments', 'البطولات'], ['community', 'مجتمع LiA']];
   let cfg = null, loaded = false, audit = [];
   const fb = () => H.__fb, ref = (p) => fb().rtdbRef(fb().rtdb, p);
   async function load(v) {
@@ -14,13 +14,14 @@
   const row = (k, l, on) => `<label class="u-row" style="gap:10px;cursor:pointer"><input type="checkbox" data-perm="${k}" ${on ? 'checked' : ''} style="width:22px;height:22px"><span style="flex:1">${esc(l)}</span></label>`;
   function body() {
     if (!loaded) return '<div class="skel"></div>';
-    const c = cfg || { uid: '', username: '418_', tiktok: '', enabled: false, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true } }, P = c.perms || {};
+    const c = cfg || { uid: '', username: '418_', tiktok: '', enabled: false, x2MaxMinutes: 30, maxBonus: 3, perms: { access: true, x2: true, stats: true, rules: true, abilities: true, challenges: true, tournaments: true, community: true } }, P = c.perms || {};
     return `<div class="panel stack-s">
       <div class="section-label">حساب LiA</div>
       <div class="field"><label for="lo-user">اسم مستخدم LiA في احسمها</label><input id="lo-user" class="input" value="418_" readonly title="اللوحة مقفلة على الحساب 418_ وحساب المالك فقط" autocomplete="off"></div>
       <div class="field"><label for="lo-uid">معرّف الحساب (UID) — يُملأ تلقائياً من الاسم، أو الصقه يدوياً</label><input id="lo-uid" class="input" value="${esc(c.uid || '')}" dir="ltr"></div>
       <div class="field"><label for="lo-tt">حساب تيك توك المرتبط ببثها (بدون @)</label><input id="lo-tt" class="input" value="${esc(c.tiktok || '')}" dir="ltr" placeholder="tiktok_handle"></div>
       <div class="field"><label for="lo-max">أقصى مدة لـ X2 (دقيقة، 1–240)</label><input id="lo-max" class="input" type="number" min="1" max="240" value="${esc(c.x2MaxMinutes || 30)}"></div>
+      <div class="field"><label for="lo-mb">أقصى فوزات إضافية لكل فوز (1–50) — يحدّ القواعد والقدرات والتحديات، ويفرضه الخادم</label><input id="lo-mb" class="input" type="number" min="1" max="50" value="${esc(c.maxBonus || 3)}"></div>
       <div class="section-label" style="margin-top:8px">الصلاحيات المستقلة</div>${PERMS.map(([k, l]) => row(k, l, P[k] === true)).join('')}
       <div class="cluster" style="gap:8px;margin-top:10px"><button class="btn btn-primary" data-save="1">${icon('check')}حفظ وتفعيل</button><button class="btn btn-ghost" data-save="0">حفظ كمعطّل</button><button class="btn btn-ghost" data-revoke style="color:var(--bad,#f87171)">سحب الوصول فوراً</button></div>
       <p class="hint">الحالة الحالية: <b>${c.enabled ? 'مفعّلة' : 'معطّلة'}</b>. السحب يوقف الوصول فوراً من الخادم، والعمليات السابقة تبقى في السجل.</p></div>
@@ -51,9 +52,10 @@
         if (!uid) { UI.toast('لم أجد حساباً بهذا الاسم — الصق معرّف الحساب (UID) يدوياً', 'bad'); return; }
         if (!tiktok) { UI.toast('اكتب حساب تيك توك المرتبط ببثها', 'bad'); return; }
         if (!(max >= 1 && max <= 240)) { UI.toast('مدة X2 بين 1 و240 دقيقة', 'bad'); return; }
+        const maxBonus = Math.round(+$('#lo-mb', v).value); if (!(maxBonus >= 1 && maxBonus <= 50)) { UI.toast('الحد الأقصى للفوزات الإضافية بين 1 و50', 'bad'); return; }
         const perms = {}; PERMS.forEach(([k]) => { const c = v.querySelector('[data-perm="' + k + '"]'); perms[k] = !!(c && c.checked); });
-        const next = { uid, username, tiktok, enabled: sv.dataset.save === '1', x2MaxMinutes: max, perms, updatedAt: fb().rtdbServerTimestamp() };
-        try { await fb().rtdbSet(ref('liaOnTop/config'), next); await fb().rtdbSet(ref('liaOnTop/audit/' + Date.now().toString(36)), { at: fb().rtdbServerTimestamp(), by: 'owner', type: 'config.save', data: { enabled: next.enabled, x2MaxMinutes: max, perms } }); UI.toast(next.enabled ? 'تم الحفظ والتفعيل' : 'تم الحفظ (معطّل)'); load(v); } catch (er) { UI.toast('تعذّر الحفظ: ' + er.message, 'bad'); }
+        const next = { uid, username, tiktok, enabled: sv.dataset.save === '1', x2MaxMinutes: max, maxBonus, perms, updatedAt: fb().rtdbServerTimestamp() };
+        try { await fb().rtdbSet(ref('liaOnTop/config'), next); await fb().rtdbSet(ref('liaOnTop/audit/' + Date.now().toString(36)), { at: fb().rtdbServerTimestamp(), by: 'owner', type: 'config.save', data: { enabled: next.enabled, x2MaxMinutes: max, maxBonus, perms } }); UI.toast(next.enabled ? 'تم الحفظ والتفعيل' : 'تم الحفظ (معطّل)'); load(v); } catch (er) { UI.toast('تعذّر الحفظ: ' + er.message, 'bad'); }
       });
     }
   });

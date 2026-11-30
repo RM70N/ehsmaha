@@ -12,10 +12,10 @@
 
   var Lia = window.Lia = {
     config: null, allowed: false, isOwner: false, uid: '',
-    x2: {}, offset: 0,
+    x2: {}, offset: 0, _gifting: false,
     session: null, listeners: [], _unsubs: [], _loaded: false,
     on: function (fn) { this.listeners.push(fn); return function () { Lia.listeners = Lia.listeners.filter(function (f) { return f !== fn; }); }; },
-    emit: function (what) { this.listeners.forEach(function (f) { try { f(what); } catch (e) {} }); },
+    emit: function (what, arg) { this.listeners.forEach(function (f) { try { f(what, arg); } catch (e) {} }); },
     now: function () { return Date.now() + this.offset; },               // وقت الخادم التقريبي
     // نهاية X2 = بداية الخادم + المدة، أو لحظة الإيقاف إن كانت أبكر (كلها قيم يفرضها الخادم بالقواعد)
     x2EndsAt: function () { var x = this.x2 || {}; if (!x.startedAt || !x.minutes) return 0; var e = x.startedAt + x.minutes * 60000; return x.stoppedAt ? Math.min(e, x.stoppedAt) : e; },
@@ -31,7 +31,7 @@
   /* ---------- مضاعفة الفوزات: يستدعيها recordWin بمعرّف ستريمر البث الحالي ---------- */
   window.__liaWinMultiplier = function (streamer) {
     try {
-      if (!Lia.allowed || !Lia.x2Active() || !Lia.config) return 1;
+      if (!Lia.allowed || Lia._gifting || !Lia.x2Active() || !Lia.config) return 1;
       return norm(streamer) && norm(streamer) === norm(Lia.config.tiktok) ? 2 : 1;
     } catch (e) { return 1; }
   };
@@ -39,7 +39,7 @@
   /* ---------- جمع إحصائيات الجلسة من الفوزات الحقيقية ---------- */
   var GAP = 3 * 3600 * 1000;           // فجوة 3 ساعات بلا فوز = جلسة بث جديدة
   var saveTimer = null;
-  function newSession(t) { return { id: 's' + t.toString(36), startedAt: t, lastAt: t, totals: { wins: 0, counted: 0, extra: 0 }, games: {}, players: {}, x2Runs: 0 }; }
+  function newSession(t) { return { id: 's' + t.toString(36), startedAt: t, lastAt: t, totals: { wins: 0, counted: 0, extra: 0, bonus: 0 }, games: {}, players: {}, x2Runs: 0 }; }
   function persistSoon() {
     if (saveTimer || !Lia.session || !Lia.perm('stats')) return;
     saveTimer = setTimeout(function () {
@@ -51,14 +51,20 @@
   window.__liaOnWin = function (ev) {
     try {
       if (!Lia.allowed || !Lia.config || norm(ev.streamer) !== norm(Lia.config.tiktok)) return;
-      var t = Date.now(), s = Lia.session;
+      var t = Date.now(), s = Lia.session, counted = +ev.counted || 0, pk = enc(norm(ev.uid) || ev.name || '?');
       if (!s || t - s.lastAt > GAP) { s = Lia.session = newSession(t); }
-      var counted = +ev.counted || 0, base = +ev.base || 0, extra = Math.max(0, counted - base);
-      s.lastAt = t; s.totals.wins += 1; s.totals.counted += counted; s.totals.extra += extra;
+      s.totals.bonus = s.totals.bonus || 0;
+      if (Lia._gifting) {   // هدية/جائزة من LiA: فوزات إضافية محتسبة، وليست انتصاراً فعلياً
+        s.totals.counted += counted; s.totals.bonus += counted;
+        var gp = s.players[pk] || (s.players[pk] = { name: ev.name || norm(ev.uid), uid: norm(ev.uid), raw: String(ev.uid || ''), wins: 0, counted: 0, extra: 0, bonus: 0, games: {}, first: t, last: t });
+        gp.counted += counted; gp.bonus = (gp.bonus || 0) + counted; Lia.emit('stats'); persistSoon(); return;
+      }
+      var base = +ev.base || 0, bonus = Math.max(0, +ev.bonus || 0), extra = Math.max(0, counted - base - bonus);
+      s.lastAt = t; s.totals.wins += 1; s.totals.counted += counted; s.totals.extra += extra; s.totals.bonus += bonus;
       var g = s.games[enc(ev.game || '—')] || (s.games[enc(ev.game || '—')] = { name: ev.game || '—', wins: 0, counted: 0 }); g.wins++; g.counted += counted;
-      var pk = enc(norm(ev.uid) || ev.name || '?');
-      var p = s.players[pk] || (s.players[pk] = { name: ev.name || norm(ev.uid), uid: norm(ev.uid), wins: 0, counted: 0, extra: 0, games: {}, first: t, last: t });
-      p.name = ev.name || p.name; p.wins++; p.counted += counted; p.extra += extra; p.last = t; p.games[enc(ev.game || '—')] = (p.games[enc(ev.game || '—')] || 0) + 1;
+      var p = s.players[pk] || (s.players[pk] = { name: ev.name || norm(ev.uid), uid: norm(ev.uid), raw: String(ev.uid || ''), wins: 0, counted: 0, extra: 0, bonus: 0, games: {}, first: t, last: t });
+      p.name = ev.name || p.name; p.wins++; p.counted += counted; p.extra += extra; p.bonus = (p.bonus || 0) + bonus; p.last = t; p.games[enc(ev.game || '—')] = (p.games[enc(ev.game || '—')] || 0) + 1;
+      try { if (Lia.afterWin) Lia.afterWin(ev, s, pk, t); } catch (e) {}
       Lia.emit('stats'); persistSoon();
       if (Lia.x2Active()) audit('x2.win', { player: norm(ev.uid), game: ev.game, base: base, counted: counted });
     } catch (e) { /* لا نكسر احتساب الفوز أبداً */ }
@@ -105,7 +111,7 @@
   function loadUi() {
     if (Lia._loaded) return; Lia._loaded = true;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'lia.css'; document.head.appendChild(l);
-    var s = document.createElement('script'); s.src = BASE + 'lia-ui.js'; s.defer = true; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = BASE + 'lia-engine.js'; s.onload = function () { var u = document.createElement('script'); u.src = BASE + 'lia-ui.js'; u.onload = function () { var x = document.createElement('script'); x.src = BASE + 'lia-sections.js'; document.head.appendChild(x); }; document.head.appendChild(u); }; document.head.appendChild(s);
   }
   Lia.BASE = BASE;
   if (fbx() && fbx().auth) boot(); else window.addEventListener('fb-ready', boot, { once: true });
