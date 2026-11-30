@@ -102,7 +102,8 @@
       Lia._unsubs.push(fb.rtdbOnValue(rref('.info/serverTimeOffset'), function (s) { Lia.offset = +s.val() || 0; }, function () {}));
       Lia._unsubs.push(fb.rtdbOnValue(rref('liaOnTop/config'), function (snap) {
         var c = snap.exists() ? snap.val() : null; Lia.config = c;
-        Lia.allowed = !!(c && ((c.uid === user.uid && c.enabled === true) || Lia.isOwner));
+        // المالك لا يرى اللوحة ولا يستخدمها: تظهر لحساب LiA المثبَّت (uid) فقط. المالك يضبط الإعدادات من لوحة المالك لا من هنا.
+        Lia.allowed = !!(c && c.uid === user.uid && c.enabled === true && !Lia.isOwner);
         if (Lia.allowed) { loadUi(); Lia._unsubs.push(fb.rtdbOnValue(rref('liaOnTop/x2'), function (s) { Lia.x2 = s.exists() ? s.val() : {}; Lia.emit('x2'); }, function () {})); }
         Lia.emit('config');
       }, function () { Lia.allowed = false; Lia.emit('config'); }));   // مرفوض بالقواعد = ليست LiA ولا المالك: لا شيء يظهر
