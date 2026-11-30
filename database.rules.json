@@ -1122,7 +1122,7 @@
       "config": {
         ".read": "auth != null && (auth != null && auth.token.email === 'malshaifan1@gmail.com' || root.child('liaOnTop/config/uid').val() === auth.uid)",
         ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com'",
-        ".validate": "newData.hasChildren(['uid','enabled','x2MaxMinutes']) && newData.child('enabled').isBoolean() && newData.child('x2MaxMinutes').isNumber() && newData.child('x2MaxMinutes').val() >= 1 && newData.child('x2MaxMinutes').val() <= 240"
+        ".validate": "newData.hasChildren(['uid','username','enabled','x2MaxMinutes']) && newData.child('username').isString() && newData.child('username').val().toLowerCase() === '418_' && newData.child('enabled').isBoolean() && newData.child('x2MaxMinutes').isNumber() && newData.child('x2MaxMinutes').val() >= 1 && newData.child('x2MaxMinutes').val() <= 240"
       },
       "x2": {
         ".read": "auth != null",

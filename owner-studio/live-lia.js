@@ -14,10 +14,10 @@
   const row = (k, l, on) => `<label class="u-row" style="gap:10px;cursor:pointer"><input type="checkbox" data-perm="${k}" ${on ? 'checked' : ''} style="width:22px;height:22px"><span style="flex:1">${esc(l)}</span></label>`;
   function body() {
     if (!loaded) return '<div class="skel"></div>';
-    const c = cfg || { uid: '', username: '', tiktok: '', enabled: false, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true } }, P = c.perms || {};
+    const c = cfg || { uid: '', username: '418_', tiktok: '', enabled: false, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true } }, P = c.perms || {};
     return `<div class="panel stack-s">
       <div class="section-label">حساب LiA</div>
-      <div class="field"><label for="lo-user">اسم مستخدم LiA في احسمها</label><input id="lo-user" class="input" value="${esc(c.username || '')}" placeholder="مثال: lia" autocomplete="off"></div>
+      <div class="field"><label for="lo-user">اسم مستخدم LiA في احسمها</label><input id="lo-user" class="input" value="418_" readonly title="اللوحة مقفلة على الحساب 418_ وحساب المالك فقط" autocomplete="off"></div>
       <div class="field"><label for="lo-uid">معرّف الحساب (UID) — يُملأ تلقائياً من الاسم، أو الصقه يدوياً</label><input id="lo-uid" class="input" value="${esc(c.uid || '')}" dir="ltr"></div>
       <div class="field"><label for="lo-tt">حساب تيك توك المرتبط ببثها (بدون @)</label><input id="lo-tt" class="input" value="${esc(c.tiktok || '')}" dir="ltr" placeholder="tiktok_handle"></div>
       <div class="field"><label for="lo-max">أقصى مدة لـ X2 (دقيقة، 1–240)</label><input id="lo-max" class="input" type="number" min="1" max="240" value="${esc(c.x2MaxMinutes || 30)}"></div>
@@ -45,7 +45,7 @@
           return;
         }
         const sv = e.target.closest('[data-save]'); if (!sv) return;
-        const username = $('#lo-user', v).value.trim(); let uid = $('#lo-uid', v).value.trim();
+        const username = '418_'; let uid = $('#lo-uid', v).value.trim();
         const tiktok = $('#lo-tt', v).value.trim().replace(/^@+/, '').toLowerCase(), max = Math.round(+$('#lo-max', v).value);
         if (!uid && username) { uid = await resolveUid(username); if (uid) $('#lo-uid', v).value = uid; }
         if (!uid) { UI.toast('لم أجد حساباً بهذا الاسم — الصق معرّف الحساب (UID) يدوياً', 'bad'); return; }

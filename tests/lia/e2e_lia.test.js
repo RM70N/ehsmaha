@@ -35,7 +35,7 @@ const loginAs = (page, uid, email) => page.evaluate(([uid, email]) => { const fb
   await page.evaluate((mock) => { (0, eval)('(' + mock + ')()'); const fb = window.__fb; window.__authCb = null; fb.onAuthStateChanged = (a, cb) => { window.__authCb = cb; return () => {}; }; delete window.Lia; }, MOCK.toString());
   await page.evaluate(() => new Promise((res) => { const s = document.createElement('script'); s.src = '/lia/lia-core.js?x=' + Date.now(); s.onload = res; document.head.appendChild(s); }));
   await sleep(300);
-  const cfg = (o) => Object.assign({ uid: 'lia1', username: 'lia', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true } }, o || {});
+  const cfg = (o) => Object.assign({ uid: 'lia1', username: '418_', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true } }, o || {});
   await page.evaluate((c) => { window.__rtdb.liaOnTop = { config: c }; window.__fire(); }, cfg());
 
   // 1) مستخدم غير مصرّح: لا واجهة ولا زر

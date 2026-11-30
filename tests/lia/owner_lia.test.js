@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const res = (v) => JSON.parse(JSON.stringify(v, (k, x) => (x && x.__ts ? Date.now() : x))); const snap = (v) => ({ exists: () => v !== undefined, val: () => v });
     window.__rtdb = db;
     const fbx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === 'rtdb' ? {} : function () { return {}; })) });
-    fbx.collection = (d, n) => ({ name: n }); fbx.query = (c) => c; fbx.where = () => ({}); fbx.onSnapshot = (c, cb) => { if (c && c.name === 'users') setTimeout(() => cb({ forEach(f) { f({ id: 'UID_LIA', data: () => ({ username: 'Lia' }) }); } }), 0); return () => {}; };
+    fbx.collection = (d, n) => ({ name: n }); fbx.query = (c) => c; fbx.where = () => ({}); fbx.onSnapshot = (c, cb) => { if (c && c.name === 'users') setTimeout(() => cb({ forEach(f) { f({ id: 'UID_LIA', data: () => ({ username: '418_' }) }); } }), 0); return () => {}; };
     fbx.getDocs = async () => ({ forEach() {} }); fbx.setDoc = async () => {}; fbx.doc = () => ({}); fbx.db = {}; fbx.getCountFromServer = async () => ({ data: () => ({ count: 1 }) });
     fbx.rtdbRef = (r, p) => ({ path: p }); fbx.rtdbServerTimestamp = () => ({ __ts: 1 }); fbx.rtdbSet = async (r, v) => put(r.path, res(v)); fbx.rtdbGet = async (r) => snap(get(r.path));
     window.__fbx = fbx; window.__fb = fbx; (0, eval)('fb = window.__fbx; currentUser = { uid: "owner", email: "malshaifan1@gmail.com" }; currentUsername = "owner"');
@@ -22,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await f.waitForFunction(() => window.Studio && Studio.cur, null, { timeout: 20000 });
   check('قسم LIA ON TOP موجود ضمن الأنظمة', await f.evaluate(() => !!Studio.sections.lia));
   await f.evaluate(() => { location.hash = '#/lia'; }); await sleep(1200);
-  await f.fill('#lo-user', 'lia'); await f.fill('#lo-tt', '@LiA_TT'); await f.fill('#lo-max', '45'); await f.click('[data-perm="stats"]'); // يلغي stats
+  await f.fill('#lo-tt', '@LiA_TT'); await f.fill('#lo-max', '45'); await f.click('[data-perm="stats"]'); // يلغي stats
   await f.click('[data-save="1"]'); await sleep(2500);
   let c = await page.evaluate(() => window.__rtdb.liaOnTop && window.__rtdb.liaOnTop.config);
   check('الحفظ: UID استُخرج من اسم المستخدم، تيك توك بلا @ وبأحرف صغيرة، الحد 45، مفعّل', c && c.uid === 'UID_LIA' && c.tiktok === 'lia_tt' && c.x2MaxMinutes === 45 && c.enabled === true, c);

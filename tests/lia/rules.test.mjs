@@ -10,10 +10,12 @@ const no = async (n, p) => { try { await assertFails(p); pass++; console.log('  
 const env = await initializeTestEnvironment({ projectId: 'demo-ehsmaha', database: { host: '127.0.0.1', port: 9006, rules: fs.readFileSync(ROOT + 'database.rules.json', 'utf8') } });
 const O = env.authenticatedContext('owner1', { email: OWNER }).database(), L = env.authenticatedContext('lia1', { email: 'l@x.com' }).database();
 const S = env.authenticatedContext('str1', { email: 's@x.com' }).database(), N = env.unauthenticatedContext().database();
-const cfg = (over) => Object.assign({ uid: 'lia1', username: 'lia', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true, rules: true } }, over || {});
+const cfg = (over) => Object.assign({ uid: 'lia1', username: '418_', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 30, perms: { access: true, x2: true, stats: true, rules: true } }, over || {});
 
 console.log('== 1) config');
 await ok('المالك يكتب config', set(ref(O, 'liaOnTop/config'), cfg()));
+await no('المالك لا يثبّت أي حساب غير 418_', set(ref(O, 'liaOnTop/config'), cfg({ username: 'someone' })));
+await ok('اسم 418_ بأي حالة أحرف مقبول', set(ref(O, 'liaOnTop/config'), cfg({ username: '418_' })));
 await no('LiA لا تكتب config (لا ترفع صلاحياتها)', set(ref(L, 'liaOnTop/config'), cfg({ x2MaxMinutes: 9999 })));
 await no('LiA لا تعدّل صلاحية واحدة داخل config', set(ref(L, 'liaOnTop/config/x2MaxMinutes'), 600));
 await no('مستخدم آخر لا يكتب config', set(ref(S, 'liaOnTop/config'), cfg({ uid: 'str1' })));

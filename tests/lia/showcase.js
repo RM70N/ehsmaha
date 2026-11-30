@@ -7,7 +7,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.addStyleTag({ content: '#auth-loader,#wlc-root{display:none!important}' }); await sleep(2500);
   await page.evaluate((mock) => { (0, eval)('(' + mock + ')()'); const fb = window.__fb; fb.onAuthStateChanged = (a, cb) => { window.__authCb = cb; return () => {}; }; delete window.Lia; }, MOCK.toString());
   await page.evaluate(() => new Promise((res) => { const s = document.createElement('script'); s.src = '/lia/lia-core.js?x=' + Date.now(); s.onload = res; document.head.appendChild(s); }));
-  await page.evaluate(() => { window.__rtdb.liaOnTop = { config: { uid: 'lia1', username: 'lia', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 60, perms: { access: true, x2: true, stats: true } } }; window.__fire(); window.__authCb({ uid: 'lia1', email: 'l@x.com' }); });
+  await page.evaluate(() => { window.__rtdb.liaOnTop = { config: { uid: 'lia1', username: '418_', tiktok: 'lia_tt', enabled: true, x2MaxMinutes: 60, perms: { access: true, x2: true, stats: true } } }; window.__fire(); window.__authCb({ uid: 'lia1', email: 'l@x.com' }); });
   await sleep(1500);
   const win = (uid, nick, g) => page.evaluate(([uid, nick, g]) => { scoreCurrentStreamer = 'lia_tt'; recordWin({ uniqueId: 'tiktok:' + uid, nickname: nick }, g, 1); }, [uid, nick, g]);
   // قبل X2: بعض الفوزات
