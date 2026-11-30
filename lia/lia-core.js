@@ -108,10 +108,11 @@
       }, function () { Lia.allowed = false; Lia.emit('config'); }));   // مرفوض بالقواعد = ليست LiA ولا المالك: لا شيء يظهر
     });
   }
+  function chain(files) { var f = files.shift(); if (!f) return; var x = document.createElement('script'); x.src = BASE + f; x.onload = function () { chain(files); }; document.head.appendChild(x); }
   function loadUi() {
     if (Lia._loaded) return; Lia._loaded = true;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'lia.css'; document.head.appendChild(l);
-    var s = document.createElement('script'); s.src = BASE + 'lia-engine.js'; s.onload = function () { var u = document.createElement('script'); u.src = BASE + 'lia-ui.js'; u.onload = function () { var x = document.createElement('script'); x.src = BASE + 'lia-sections.js'; document.head.appendChild(x); }; document.head.appendChild(u); }; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = BASE + 'lia-engine.js'; s.onload = function () { chain(['lia-sprite.js', 'lia-ui.js', 'lia-sections.js']); }; document.head.appendChild(s);
   }
   Lia.BASE = BASE;
   if (fbx() && fbx().auth) boot(); else window.addEventListener('fb-ready', boot, { once: true });

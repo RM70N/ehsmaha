@@ -61,7 +61,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await go('live');
   await page.click('#lx-pause'); await sleep(400);
   check('إيقاف التأثيرات: الفوز يعود 1 رغم القواعد', (await win('tiktok:ali', 'Ali', 'الكرسي المتحرك')) === 1);
-  check('الواجهة تعرض حالة الإيقاف', await page.evaluate(() => /استئناف التأثيرات/.test(document.getElementById('lx-pause').innerText) && /موقوفة مؤقتاً/.test(document.getElementById('lx-live').innerText)));
+  check('الواجهة تعرض حالة الإيقاف', await page.evaluate(() => /استئناف التأثيرات/.test(document.getElementById('lx-pause').innerText) && /موقوفة مؤقتاً/.test(document.getElementById('lx-cells').innerText)));
   await page.click('#lx-pause'); await sleep(400);
   check('الاستئناف يعيد القواعد', (await win('tiktok:ali', 'Ali', 'الكرسي المتحرك')) === 6);
   check('التحكم المباشر يعرض آخر الفوزات الحقيقية مع أثر القاعدة', await page.evaluate(() => { const t = document.getElementById('lx-live').innerText; return /Ali/.test(t) && /قاعدة: /.test(t); }));
