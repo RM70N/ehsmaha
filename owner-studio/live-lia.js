@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { esc, icon, fmt, $ } = UI, L = Studio.live, { H } = L;
-  const PERMS = [['access', 'الوصول إلى اللوحة'], ['x2', 'تفعيل X2'], ['stats', 'الإحصائيات وحفظ الجلسات'], ['rules', 'تخصيص الألعاب والنسخ (لاحقاً)'], ['frame', 'منح الإطار الحصري (لاحقاً)']];
+  const PERMS = [['access', 'الوصول إلى اللوحة'], ['x2', 'تفعيل X2'], ['stats', 'الإحصائيات وحفظ الجلسات']];
   let cfg = null, loaded = false, audit = [];
   const fb = () => H.__fb, ref = (p) => fb().rtdbRef(fb().rtdb, p);
   async function load(v) {

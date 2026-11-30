@@ -19,7 +19,6 @@
     { g: 'إدارة الألعاب', items: [['x2', 'مضاعفة الفوزات X2', 'x2']] },
     { g: 'الإعدادات', items: [['settings', 'الإعدادات والصلاحيات', 'gear']] }
   ];
-  var SOON = ['استوديو قوانين الألعاب', 'القدرات الحصرية', 'الأحداث المفاجئة', 'استوديو التحديات', 'تحكم الجمهور', 'البطولات', 'مجتمع LiA', 'الإطار الحصري', 'المؤثرات', 'مخرج البث', 'صناعة المقاطع', 'تخصيص الهوية'];
 
   var cur = 'overview', dur = 15, sort = { k: 'wins', d: -1 }, q = '', timer = null, hist = null, histSel = null;
   var root, main, nav, fab;
@@ -58,8 +57,7 @@
       (x ? '<span class="lia-chip x2"><i></i>X2 ' + mmss(Lia.x2Remaining()) + '</span>' : '');
   }
   function renderNav() {
-    nav.innerHTML = SECS.map(function (g) { return '<h6>' + esc(g.g) + '</h6>' + g.items.map(function (i) { return '<button data-s="' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '">' + icon(i[2]) + '<span>' + esc(i[1]) + '</span></button>'; }).join(''); }).join('') +
-      '<h6>قريباً (مراحل لاحقة)</h6>' + SOON.map(function (n) { return '<button class="soon" disabled>' + icon('gem') + '<span>' + esc(n) + '</span><small>قريباً</small></button>'; }).join('');
+    nav.innerHTML = SECS.map(function (g) { return '<h6>' + esc(g.g) + '</h6>' + g.items.map(function (i) { return '<button data-s="' + i[0] + '" class="' + (cur === i[0] ? 'on' : '') + '">' + icon(i[2]) + '<span>' + esc(i[1]) + '</span></button>'; }).join(''); }).join('');
   }
   function renderAll() { renderStatus(); renderNav(); main.innerHTML = '<section class="lia-sec" id="lia-sec">' + sectionHtml() + '</section>'; if (cur === 'x2') renderX2Live(); }
   function refresh(what) {
@@ -83,8 +81,7 @@
       card('الانتصارات الفعلية', fmt(t.wins)) + card('الفوزات المحتسبة', fmt(t.counted), 'الفوزات الإضافية من X2: ' + fmt(t.extra)) + card('لاعبون فازوا', fmt(ps.length)) +
       card('ألعاب فاز فيها لاعبون', fmt(gm.length), gm[0] ? 'الأكثر: ' + esc(gm[0].name) : '') + '</div>' +
       '<h3 class="lia-h" style="font-size:16px">أكثر ثلاثة لاعبين فوزاً</h3>' + pod +
-      '<div class="lia-card"><div class="k">إجراءات سريعة</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="lia-btn pri" data-a="go-x2">' + icon('x2').replace('<svg', '<svg width="16" height="16" style="vertical-align:middle;margin-inline-end:6px"') + 'مضاعفة الفوزات</button><button class="lia-btn" data-a="go-stats">إحصائيات البث</button></div></div>' +
-      '<p class="lia-p" style="margin-top:14px">الألعاب المتاحة لك وقوانينها المخصصة والأحداث والبطولات والمجتمع تأتي في المراحل التالية (مذكورة بالقائمة «قريباً»).</p>';
+      '<div class="lia-card"><div class="k">إجراءات سريعة</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="lia-btn pri" data-a="go-x2">' + icon('x2').replace('<svg', '<svg width="16" height="16" style="vertical-align:middle;margin-inline-end:6px"') + 'مضاعفة الفوزات</button><button class="lia-btn" data-a="go-stats">إحصائيات البث</button></div></div>';
   }
   function stats() {
     var list = players().filter(function (p) { return !q || p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0 || p.uid.indexOf(q.toLowerCase()) >= 0; });
@@ -113,7 +110,7 @@
     var max = +(Lia.config && Lia.config.x2MaxMinutes) || 60, opts = [5, 10, 15, 30, 45, 60].filter(function (m) { return m <= max; }); if (max > 0 && opts.indexOf(max) < 0 && max <= 240) opts.push(max);
     if (opts.indexOf(dur) < 0) dur = opts[0] || 1;
     var can = Lia.perm('x2');
-    return '<h2 class="lia-h">مضاعفة الفوزات X2</h2><p class="lia-p">كل فوز في ألعاب بثك أثناء التفعيل يُحتسب فوزين. لا تتراكم فوق مضاعفات أخرى ولا تُطبَّق بأثر رجعي. مدتها ووقتها يحددهما الخادم.</p>' +
+    return '<h2 class="lia-h">مضاعفة الفوزات X2</h2><p class="lia-p">كل فوز في ألعاب بثك أثناء التفعيل يُسجَّل في لوحة الفائزين العامة فوزين بدل فوز. لا تتراكم فوق مضاعفات أخرى ولا تُطبَّق بأثر رجعي. مدتها ووقتها يحددهما الخادم.</p>' +
       '<div class="lia-card"><div class="lia-x2" id="lia-x2box"><div class="mark">X2</div><div style="flex:1;min-width:230px"><div id="lia-x2state"></div>' +
       (can ? '<div class="lia-dur" id="lia-dur">' + opts.map(function (m) { return '<button class="lia-btn ' + (m === dur ? 'on' : '') + '" data-d="' + m + '">' + (m === 60 ? 'ساعة' : m + ' دقيقة') + '</button>'; }).join('') + '</div><div style="display:flex;gap:8px"><button class="lia-btn pri" data-a="x2-start" id="lia-x2go">تفعيل X2</button><button class="lia-btn dng" data-a="x2-stop" id="lia-x2off">إيقاف</button></div>' : '<div class="lia-empty">لا تملك صلاحية تفعيل X2.</div>') +
       '</div></div></div><div class="lia-grid" style="margin-top:14px" id="lia-x2stats"></div>';
@@ -126,7 +123,7 @@
     var sx = document.getElementById('lia-x2stats'); if (sx) sx.innerHTML = card('الانتصارات الفعلية (الجلسة)', fmt(t.wins)) + card('الفوزات المحتسبة', fmt(t.counted)) + card('الفوزات الإضافية من X2', fmt(t.extra));
   }
   function settings() {
-    var c = Lia.config || {}, P = c.perms || {}, names = { access: 'الوصول إلى اللوحة', x2: 'تفعيل X2', stats: 'الإحصائيات وحفظ الجلسات', rules: 'تخصيص الألعاب والنسخ', frame: 'منح الإطار الحصري' };
+    var c = Lia.config || {}, P = c.perms || {}, names = { access: 'الوصول إلى اللوحة', x2: 'تفعيل X2', stats: 'الإحصائيات وحفظ الجلسات' };
     return '<h2 class="lia-h">الإعدادات والصلاحيات</h2><p class="lia-p">يحدّدها مالك احسمها ويفرضها الخادم (قواعد قاعدة البيانات). لا تُعدَّل من هنا.</p><div class="lia-grid">' +
       card('حساب البث المرتبط', esc(c.tiktok ? '@' + c.tiktok : '—')) + card('الحد الأقصى لـ X2', fmt(c.x2MaxMinutes) + ' دقيقة') + card('الحالة', c.enabled ? 'مفعّلة' : 'معطّلة') + '</div>' +
       '<div class="lia-card"><div class="k">الصلاحيات</div><div style="margin-top:8px">' + Object.keys(names).map(function (k) { return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(189,184,200,.1)"><span>' + names[k] + '</span><b style="color:' + (P[k] === true ? '#34d399' : 'var(--mut)') + '">' + (P[k] === true ? 'مفعّلة' : 'غير مفعّلة') + '</b></div>'; }).join('') + '</div></div>';

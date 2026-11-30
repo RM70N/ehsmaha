@@ -46,7 +46,12 @@ const loginAs = (page, uid, email) => page.evaluate(([uid, email]) => { const fb
   check('LiA المصرّح لها: يظهر زر LIA وتُحمَّل الواجهة', await page.evaluate(() => window.Lia.allowed && !!document.getElementById('lia-fab') && document.getElementById('lia-fab').classList.contains('on')), await page.evaluate(() => [window.Lia.allowed, !!document.getElementById('lia-fab')]));
   await page.click('#lia-fab'); await sleep(500);
   check('اللوحة تفتح بالهيدر والأفتار واسم LIA ON TOP', await page.evaluate(() => { const r = document.getElementById('lia-root'); return r.classList.contains('on') && /LIA ON TOP/.test(r.innerText) && !!r.querySelector('.lia-avatar img') && r.querySelector('.lia-avatar img').naturalWidth > 0; }));
-  check('لا إيموجي وأقسام «قريباً» معطّلة وليست أزراراً وهمية', await page.evaluate(() => { const soon = document.querySelectorAll('.lia-nav .soon'); return soon.length > 5 && Array.from(soon).every((b) => b.disabled); }));
+  check('لا شيء «قريباً/لاحقاً» في اللوحة، وكل أزرار التنقل فعّالة وتعرض قسماً غير فارغ', await page.evaluate(async () => {
+    const r = document.getElementById('lia-root'); if (/قريباً|لاحقاً|مراحل/.test(r.innerText)) return 'soon-text';
+    const btns = Array.from(r.querySelectorAll('.lia-nav button')); if (btns.length < 5) return 'few:' + btns.length;
+    for (const b of btns) { if (b.disabled) return 'disabled:' + b.innerText; b.click(); await new Promise((x) => setTimeout(x, 150)); if (document.getElementById('lia-main').innerText.trim().length < 20) return 'empty:' + b.innerText; if (/قريباً|لاحقاً/.test(document.getElementById('lia-main').innerText)) return 'soon-in:' + b.innerText; }
+    Lia.ui.go('overview'); return true; }));
+  check('لا إيموجي في اللوحة', await page.evaluate(() => !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(document.getElementById('lia-root').innerText)));
   // 3) نظرة عامة فارغة بصدق
   check('بلا فوزات: تعرض صفراً ورسالة فارغة (لا بيانات وهمية)', await page.evaluate(() => /لا توجد فوزات مسجّلة/.test(document.getElementById('lia-main').innerText) && document.querySelector('.lia-card .v').textContent === '0'));
   // 4) فوز بلا X2 لستريمر LiA: 1
@@ -60,6 +65,7 @@ const loginAs = (page, uid, email) => page.evaluate(([uid, email]) => { const fb
   check('الواجهة تعرض العداد وتفعّل الإيقاف', await page.evaluate(() => /[0-9]+:[0-9]{2}/.test(document.getElementById('lia-x2state').innerText) && !document.getElementById('lia-x2off').disabled && document.getElementById('lia-x2go').disabled));
   check('إعلان X2 السينمائي ظهر', await page.evaluate(() => !!document.querySelector('.lia-banner') || window.Lia.x2Active()));
   check('فوز أثناء X2 لستريمر LiA = 2', (await win('tiktok:sara', 'Sara', 'الدول', 'lia_tt')) === 2);
+  check('X2 يضاعف لوحة الفائزين العامة نفسها: Sara = 2 في الترتيب العام ويظهر في صفحة اللوحة', await page.evaluate(() => { const r = scoreBuildRanking(null).find(([k]) => /sara/.test(k)); renderScorePanel(null); return !!r && r[1].wins === 2 && /Sara/.test(document.getElementById('lb-podium').innerText + document.getElementById('lb-list').innerText); }));
   check('فوز أثناء X2 لستريمر آخر = 1 (لا تتأثر بقية الستريمرز)', (await win('tiktok:omar', 'Omar', 'الدول', 'other_streamer')) === 1);
   check('لا X4: مضاعفة موجودة مسبقاً (×3) لا تُضرب بـ2', await page.evaluate(() => { const o = f100WinMultiplierValue; f100WinMultiplierValue = 3; scoreCurrentStreamer = 'lia_tt'; const b = scoreLoad().lia_tt['tiktok:noor'] ? scoreLoad().lia_tt['tiktok:noor'].wins : 0; recordWin({ uniqueId: 'tiktok:noor', nickname: 'Noor' }, 'g', 1); const a = scoreLoad().lia_tt['tiktok:noor'].wins; f100WinMultiplierValue = o; return a - b === 3; }));
   const t = await page.evaluate(() => window.Lia.session.totals);
