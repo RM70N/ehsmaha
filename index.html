@@ -47922,6 +47922,8 @@ function drawClearCanvas() {
   #cw-stage .cw-turn-banner{border-radius:1.5cqw;padding:1.2cqw 1.5cqw;border-width:.2cqw;gap:1.5cqw;}
   #cw-stage .cw-turn-title{font-size:1.6cqw;}
   #cw-stage .cw-turn-name{font-size:3cqw;}
+  #cw-stage .cw-turn-kick{gap:.7cqw;padding:.85cqw 1.7cqw;border-radius:1.2cqw;border-width:.16cqw;font-size:1.7cqw;}
+  #cw-stage .cw-turn-kick svg{width:1.7cqw;height:1.7cqw;}
   #cw-stage .cw-spin-result{font-size:1.6cqw;min-height:2cqw;padding:0 1cqw;}
 
   #cw-stage .rd-foot{gap:.8cqw;}
@@ -47988,7 +47990,17 @@ function drawClearCanvas() {
 .cw-turn-banner{display:none;flex:0 0 auto;border-radius:3cqw;padding:2.4cqw 3cqw;background:linear-gradient(90deg,rgba(227,195,106,.16),rgba(232,160,200,.14));border:.4cqw solid rgba(227,195,106,.5);align-items:center;justify-content:center;gap:3cqw;transform-origin:top;}
 .cw-turn-banner.show{display:flex;animation:rdBannerIn .5s cubic-bezier(.16,1,.3,1) both;}
 .cw-turn-title{font-size:4cqw;font-weight:700;color:#C9B7E8;flex:0 0 auto;}
-.cw-turn-name{font-family:'Amiri',serif;font-size:10cqw;font-weight:700;color:#FFF3D4;line-height:1;text-shadow:0 0 5cqw rgba(227,195,106,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cw-turn-name{font-family:'Amiri',serif;font-size:10cqw;font-weight:700;color:#FFF3D4;line-height:1;text-shadow:0 0 5cqw rgba(227,195,106,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+/* زر "طرد" صاحب الدور: يطرده من الراوند وتبدأ قرعة جديدة لاختيار غيره */
+.cw-turn-kick{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:1.4cqw;padding:2cqw 3.4cqw;border-radius:2.6cqw;border:.35cqw solid rgba(255,140,150,.6);cursor:pointer;
+  font-family:inherit;font-size:3.8cqw;font-weight:800;line-height:1;letter-spacing:.02em;color:#FFE6E8;
+  background:linear-gradient(145deg,rgba(220,64,84,.4),rgba(112,16,36,.62));box-shadow:0 0 3cqw rgba(220,64,84,.28),inset 0 .25cqw 0 rgba(255,255,255,.2);
+  text-shadow:0 .2cqw .4cqw rgba(60,0,10,.6);transition:transform .15s ease,filter .2s ease,box-shadow .2s ease,background .2s ease;-webkit-tap-highlight-color:transparent;}
+.cw-turn-kick svg{width:3.8cqw;height:3.8cqw;flex:none;filter:drop-shadow(0 0 .8cqw rgba(255,160,170,.7));}
+.cw-turn-kick:hover{filter:brightness(1.18);transform:translateY(-.25cqw);box-shadow:0 .6cqw 3.6cqw rgba(220,64,84,.45),inset 0 .25cqw 0 rgba(255,255,255,.26);}
+.cw-turn-kick:active{transform:translateY(.1cqw) scale(.96);filter:brightness(.95);}
+.cw-turn-kick:focus-visible{outline:.4cqw solid #FFD0D6;outline-offset:.4cqw;}
+.cw-turn-kick:disabled{opacity:.5;cursor:not-allowed;filter:saturate(.5);transform:none;}
 
 /* Elim log */
 .cw-elim-log{width:100%;max-width:760px;margin-top:18px;display:flex;flex-direction:column;gap:8px;}
@@ -48150,6 +48162,9 @@ function drawClearCanvas() {
               <div class="cw-turn-banner" id="cw-turn-banner">
                 <div class="cw-turn-title">الدور على</div>
                 <div class="cw-turn-name" id="cw-turn-name">—</div>
+                <button type="button" class="cw-turn-kick" id="cw-turn-kick" onclick="cwKickTurnPlayer()" title="اطرد صاحب الدور من الراوند وابدأ قرعة جديدة" aria-label="طرد صاحب الدور من الراوند">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>طرد</span>
+                </button>
               </div>
               <div class="rd-cgrid" id="cw-countries-grid"></div>
             </div>
@@ -48580,7 +48595,7 @@ function cwJoinParticipant(user) {
   cwOwnerSessionMirror(); // مرآة لوحة المالك فقط (إضافي، best-effort)
 }
 
-function cwRemoveParticipant(uniqueId) {
+function cwRemoveParticipant(uniqueId, source) {
   if (!cwParticipants.has(uniqueId)) return;
 
   if (cwGameStatus === 'active') {
@@ -48589,7 +48604,7 @@ function cwRemoveParticipant(uniqueId) {
     // force=true: طرد يدوي لازم يتجاوز أي حصانة/إعادة محاولة/إنعاش، وإلا
     // يضل زر "لف الروليت" معطّل للأبد لو المطرود كان صاحب الدور الحالي.
     const countryName = cwAssignments.get(uniqueId);
-    if (countryName) cwEliminateCountry(countryName, 'مغادرة', true);
+    if (countryName) cwEliminateCountry(countryName, source || 'مغادرة', true);
   }
 
   cwParticipants.delete(uniqueId);
@@ -48611,6 +48626,35 @@ function cwKickParticipant(uniqueId) {
 
 function cwOpenKickModal() {
   kickModalOpen('cw', cwParticipants, cwKickParticipant);
+}
+
+// زر "طرد" بلافتة "الدور على": يطرد صاحب الدور الحالي من الراوند (تُقصى دولته بالقوة، بلا حصانة/إعادة
+// محاولة/إنعاش، ولا يرجع للراوند نفسه)، ثم تبدأ قرعة جديدة تلقائياً لاختيار لاعب آخر.
+function cwKickTurnPlayer() {
+  if (cwGameStatus !== 'active' || !cwTurnUid || cwSpinning) return;
+  if (isGamePausedForRevival('cw')) { toast('⏸️ الجولة متوقفة مؤقتاً بسبب إنعاش لاعب...'); return; }
+  const uid = cwTurnUid;
+  if (!cwParticipants.has(uid)) return;
+  const u = cwParticipants.get(uid), nm = u ? (u.nickname || u.uniqueId) : uid;
+  // ما نترك أي حالة لـ"القصي الثنائي" تُبقي الدور عند المطرود
+  cwDoubleElimActivated = false; cwDoubleElimArmed = false; cwDoubleElimEliminationsThisTurn = 0;
+  const btn = document.getElementById('cw-turn-kick'); if (btn) btn.disabled = true;
+  cwKickedDuringRound.add(uid);              // ممنوع من الرجوع لنفس الراوند
+  cwRemoveParticipant(uid, 'طرد');           // يقصي دولته (force) ويكمل: فحص الفائز أو قرعة جديدة تلقائياً بعد لحظة
+  if (btn) btn.disabled = false;
+  if (cwTurnUid === uid) { // احتياط: لو ما انقصت دولة (لا دولة مسجّلة) لا نترك الدور معلّقاً على المطرود
+    cwTurnUid = null; cwTurnTimerUid = null;
+    const bn = document.getElementById('cw-turn-banner'); if (bn) bn.className = 'cw-turn-banner';
+    drawCWWheel(0);
+    const __tokK = cwRoundToken;
+    setTimeout(function cwAutoSpinRetry() {
+      if (__tokK !== cwRoundToken) return;
+      if (cwGameStatus !== 'active' || cwActiveCountries.length <= 1 || cwSpinning || cwTurnUid) return;
+      if (isGamePausedForRevival('cw')) { setTimeout(cwAutoSpinRetry, 600); return; }
+      spinCountryWarWheel();
+    }, 1600);
+  }
+  toast('🚫 تم طرد ' + nm + ' — قرعة جديدة لاختيار لاعب آخر');
 }
 
 function cwForceWin(user) {
@@ -48985,6 +49029,7 @@ function cwEliminateCountry(countryName, source, force) {
   const byUser = cwParticipants.get(cwTurnUid);
   const byName = byUser ? byUser.nickname : cwTurnUid;
   const isSelfElim = eliminatedEntry.uid === cwTurnUid;
+  const isKick = source === 'طرد'; // طرد صاحب الدور بزر "طرد" من لافتة الدور
 
   // force=true (طرد يدوي من لوحة الستريمر): تجاوز كل حصانات الإقصاء أدناه —
   // اللاعب طُرد فعلياً، مو مجرد "وقع عليه الدور"، فما ينفع يترد بحصانة/إعادة
@@ -49057,7 +49102,7 @@ function cwEliminateCountry(countryName, source, force) {
   // مؤثر إقصاء: بطاقة أفتار+يوزر تيك توك للاعب صاحب الدولة المقصية + صوت كف + اهتزاز الشبكة
   try {
     rdElimOverlay('cw-stage', eliminatedUser || { nickname: countryName, avatar: '' },
-      isSelfElim ? (byName + ' أقصى نفسه') : ('أقصاها ' + byName + ' · ' + countryName), 'cw_slap');
+      isKick ? ('طُرد من الراوند · ' + countryName) : (isSelfElim ? (byName + ' أقصى نفسه') : ('أقصاها ' + byName + ' · ' + countryName)), 'cw_slap');
   } catch (e) {}
   const __cwGrid = document.getElementById('cw-countries-grid');
   if (__cwGrid) { __cwGrid.classList.remove('fx-shake'); void __cwGrid.offsetWidth; __cwGrid.classList.add('fx-shake'); }
@@ -49071,14 +49116,16 @@ function cwEliminateCountry(countryName, source, force) {
   if (!stillMyTurn) cwTurnUid = null;
 
   const result = document.getElementById('cw-spin-result');
-  result.textContent = isSelfElim
+  result.textContent = isKick
+    ? `🚫 تم طرد ${eliminatedUser ? eliminatedUser.nickname : '?'} من الراوند (دولة ${countryName})`
+    : isSelfElim
     ? `💀 ${byName} قصى نفسه! (دولة ${countryName})`
     : `💀 ${byName} قصى دولة ${countryName} (${eliminatedUser ? eliminatedUser.nickname : '?'})`;
   result.className = 'cw-spin-result show';
 
   if (!stillMyTurn) document.getElementById('cw-turn-banner').className = 'cw-turn-banner';
 
-  addCWElimItem(countryName, eliminatedUser ? eliminatedUser.nickname : eliminatedEntry.uid, byName, source + (cwDoubleElimActivated ? ' — قصي ثنائي' : ''));
+  addCWElimItem(countryName, eliminatedUser ? eliminatedUser.nickname : eliminatedEntry.uid, isKick ? 'الستريمر (طرد)' : byName, source + (cwDoubleElimActivated ? ' — قصي ثنائي' : ''));
   renderCWCountriesGrid();
 
   // فحص الفائز
