@@ -35,9 +35,9 @@ async function waitFor(page, fn, arg, timeout = 20000) { const t0 = Date.now(); 
     const cs = getComputedStyle(b);
     return { text: b.textContent.trim(), hasX: !!b.querySelector('svg path'), size: Math.round(r.width), inLens: r.left >= l.left && r.right <= l.right && r.top >= l.top && r.bottom <= l.bottom,
       besideRight: r.left >= c.right - 1 && Math.abs((r.top + r.height / 2) - (c.top + c.height / 2)) < c.height * 0.3, noOverlap: r.left >= c.right - 1,
-      plain: cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none' && cs.borderTopWidth === '0px', oldBtn: !!document.querySelector('#cw-turn-banner button'), one: document.querySelectorAll('.rd-lens-x').length };
+      red: (m => !!m && +m[0] >= 200 && +m[1] <= 90 && +m[2] <= 110)(cs.color.match(/\d+/g)), plain: cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none' && cs.borderTopWidth === '0px', oldBtn: !!document.querySelector('#cw-turn-banner button'), one: document.querySelectorAll('.rd-lens-x').length };
   });
-  check('X فقط بلا نص ولا خلفية حمراء، بجانب الأفتار على اليمين (بلا تداخل) وضمن المنشور، ولا زر بلافتة الدور', ui.text === '' && ui.hasX && ui.size >= 20 && ui.inLens && ui.besideRight && ui.noOverlap && ui.plain && !ui.oldBtn && ui.one === 1, ui);
+  check('X فقط بلا نص ولا خلفية، باللون الأحمر وبحجم كبير، بجانب الأفتار على اليمين (بلا تداخل) وضمن المنشور، ولا زر بلافتة الدور', ui.text === '' && ui.hasX && ui.size >= 40 && ui.red && ui.inLens && ui.besideRight && ui.noOverlap && ui.plain && !ui.oldBtn && ui.one === 1, ui);
   await page.screenshot({ path: '/tmp/cw-kick-banner.png' }).catch(() => {});
 
   // ضغط الزر: يُطرد صاحب الدور ويُقصى بلا حصانة، وتبدأ قرعة جديدة لغيره
