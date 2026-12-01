@@ -26,14 +26,18 @@ async function waitFor(page, fn, arg, timeout = 20000) { const t0 = Date.now(); 
   await page.evaluate(() => spinCountryWarWheel());
   check('القرعة اختارت صاحب دور وظهرت اللافتة', await waitFor(page, () => !!cwTurnUid && document.getElementById('cw-turn-banner').classList.contains('show')));
 
-  // الزر موجود داخل اللافتة، بعد الاسم، ومكتوب عليه «طرد» مع علامة X
+  await sleep(600); // تنتهي حركة ظهور العلامة قبل قياسها
+  // علامة ✕ فقط (بلا نص) فوق جنب أفتار صاحب الدور على اليمين، داخل منشور القرعة؛ ولا زر قديم باللافتة
   const ui = await page.evaluate(() => {
-    const b = document.getElementById('cw-turn-kick'), banner = document.getElementById('cw-turn-banner'), nm = document.getElementById('cw-turn-name');
-    const r = b.getBoundingClientRect(), n = nm.getBoundingClientRect(), br = banner.getBoundingClientRect();
-    return { inBanner: banner.contains(b), text: b.textContent.trim(), hasX: !!b.querySelector('svg path'), visible: r.width > 20 && r.height > 12, left: r.right <= n.left + 2 && r.left >= br.left - 1, inside: r.top >= br.top - 1 && r.bottom <= br.bottom + 1 };
+    const b = document.getElementById('cw-turn-kick'), lens = document.querySelector('#cw-stage .rd-lens'), row = document.getElementById('cw-lens-track').children[1];
+    const chip = row.querySelector('.rd-lens-chip'), nm = row.querySelector('.rd-lens-name');
+    const r = b.getBoundingClientRect(), c = chip.getBoundingClientRect(), n = nm.getBoundingClientRect(), l = lens.getBoundingClientRect();
+    return { text: b.textContent.trim(), hasX: !!b.querySelector('svg path'), size: Math.round(r.width), inLens: r.left >= l.left && r.right <= l.right && r.top >= l.top && r.bottom <= l.bottom,
+      rightOfAvatar: (r.left + r.width / 2) >= (c.left + c.width / 2), aboveAvatarCenter: (r.top + r.height / 2) <= (c.top + c.height / 2), nearChip: Math.abs((r.right) - c.right) < c.width * 0.6 && Math.abs(r.bottom - c.top) < c.height * 0.6,
+      rightOfName: r.left > n.left, oldBtn: !!document.querySelector('#cw-turn-banner button'), one: document.querySelectorAll('.rd-lens-x').length };
   });
-  check('الزر داخل اللافتة، نصّه «طرد» وفيه علامة X، ويظهر يسار الاسم داخل حدودها', ui.inBanner && ui.text === 'طرد' && ui.hasX && ui.visible && ui.left && ui.inside, ui);
-  await page.screenshot({ path: '/tmp/cw-kick-banner.png', clip: { x: 0, y: 0, width: 1280, height: 800 } }).catch(() => {});
+  check('✕ فقط بلا نص، فوق-جنب الأفتار على اليمين وضمن المنشور، وحجمه مناسب للمس، ولا زر بلافتة الدور', ui.text === '' && ui.hasX && ui.size >= 26 && ui.inLens && ui.rightOfAvatar && ui.aboveAvatarCenter && ui.nearChip && ui.rightOfName && !ui.oldBtn && ui.one === 1, ui);
+  await page.screenshot({ path: '/tmp/cw-kick-banner.png' }).catch(() => {});
 
   // ضغط الزر: يُطرد صاحب الدور ويُقصى بلا حصانة، وتبدأ قرعة جديدة لغيره
   const before = await page.evaluate(() => ({ uid: cwTurnUid, n: cwActiveCountries.length, parts: cwParticipants.size, country: cwAssignments.get(cwTurnUid) }));
@@ -41,7 +45,7 @@ async function waitFor(page, fn, arg, timeout = 20000) { const t0 = Date.now(); 
   const after = await page.evaluate((b) => ({ has: cwParticipants.has(b.uid), n: cwActiveCountries.length, parts: cwParticipants.size, kicked: cwKickedDuringRound.has(b.uid), elim: cwEliminatedNames.has(b.country), turn: cwTurnUid, banner: document.getElementById('cw-turn-banner').classList.contains('show'), res: document.getElementById('cw-spin-result').textContent, log: document.querySelectorAll('#cw-elim-log .cw-elim-item').length }), before);
   check('المطرود خرج من المشاركين ودولته أُقصيت (4→3)', !after.has && after.parts === 3 && after.n === 3 && after.elim, after);
   check('مُنع من الرجوع لنفس الراوند', after.kicked);
-  check('اللافتة اختفت والدور صُفِّر بانتظار القرعة', after.turn === null && !after.banner, after);
+  check('اللافتة اختفت والدور صُفِّر بانتظار القرعة وعلامة ✕ اختفت', after.turn === null && !after.banner && (await page.evaluate(() => document.querySelectorAll('.rd-lens-x').length)) === 0, after);
   check('رسالة النتيجة تقول «تم طرد» وسُجّل الطرد بسجل الإقصاء', /تم طرد/.test(after.res) && after.log === 1, after);
   const rej = await page.evaluate((b) => { cwJoinParticipant({ uniqueId: b.uid, nickname: 'X', avatar: '' }); return cwParticipants.has(b.uid); }, before);
   check('محاولة إعادة انضمام المطرود بنفس الراوند مرفوضة', !rej);
