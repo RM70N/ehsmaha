@@ -49000,7 +49000,7 @@ function cwTurnTimeout() {
   try { sfx.click(soundManager.gain('cw_spin_start')); } catch (e) {}
   if (cwTimeoutKick && timedOutUid && cwParticipants.has(timedOutUid)) {
     cwKickedDuringRound.add(timedOutUid);   // لا يرجع للراوند نفسه
-    cwRemoveParticipant(timedOutUid);       // تُقصى دولته بنفس منطق الطرد
+    cwRemoveParticipant(timedOutUid, 'مهلة'); // تُقصى دولته بنفس منطق الطرد
     if (result) { result.textContent = '⏰ انتهى وقت ' + nm + ' — تم طرده من الراوند!'; result.className = 'cw-spin-result show'; }
   }
   drawCWWheel(0);
@@ -49052,7 +49052,7 @@ function cwEliminateCountry(countryName, source, force) {
   const byUser = cwParticipants.get(cwTurnUid);
   const byName = byUser ? byUser.nickname : cwTurnUid;
   const isSelfElim = eliminatedEntry.uid === cwTurnUid;
-  const isKick = source === 'طرد'; // طرد صاحب الدور بزر "طرد" من لافتة الدور
+  const isKick = source === 'طرد' || source === 'مهلة'; // طرد صاحب الدور (علامة X أو انتهاء مهلة الدور) — نصوص واضحة بدل «أقصاها null»
 
   // force=true (طرد يدوي من لوحة الستريمر): تجاوز كل حصانات الإقصاء أدناه —
   // اللاعب طُرد فعلياً، مو مجرد "وقع عليه الدور"، فما ينفع يترد بحصانة/إعادة
@@ -49140,7 +49140,7 @@ function cwEliminateCountry(countryName, source, force) {
 
   const result = document.getElementById('cw-spin-result');
   result.textContent = isKick
-    ? `🚫 تم طرد ${eliminatedUser ? eliminatedUser.nickname : '?'} من الراوند (دولة ${countryName})`
+    ? (source === 'مهلة' ? `⏰ انتهى وقت ${eliminatedUser ? eliminatedUser.nickname : '?'} — طُرد من الراوند (دولة ${countryName})` : `🚫 تم طرد ${eliminatedUser ? eliminatedUser.nickname : '?'} من الراوند (دولة ${countryName})`)
     : isSelfElim
     ? `💀 ${byName} قصى نفسه! (دولة ${countryName})`
     : `💀 ${byName} قصى دولة ${countryName} (${eliminatedUser ? eliminatedUser.nickname : '?'})`;
@@ -49148,7 +49148,7 @@ function cwEliminateCountry(countryName, source, force) {
 
   if (!stillMyTurn) document.getElementById('cw-turn-banner').className = 'cw-turn-banner';
 
-  addCWElimItem(countryName, eliminatedUser ? eliminatedUser.nickname : eliminatedEntry.uid, isKick ? 'الستريمر (طرد)' : byName, source + (cwDoubleElimActivated ? ' — قصي ثنائي' : ''));
+  addCWElimItem(countryName, eliminatedUser ? eliminatedUser.nickname : eliminatedEntry.uid, isKick ? (source === 'مهلة' ? 'انتهاء وقت الدور' : 'الستريمر (طرد)') : byName, source + (cwDoubleElimActivated ? ' — قصي ثنائي' : ''));
   renderCWCountriesGrid();
 
   // فحص الفائز
