@@ -9,6 +9,8 @@
 const ROOT_FILES = [
   'ehsemha-perf.js',
   'fs-failover.js',
+  'kick-chat-adapter.js',
+  'kick-live-test.html',
   'ehsemha-perf.css',
   'index.html',
   'roulette3d.html',
@@ -51,6 +53,7 @@ const DIRS = [
   'c7-welcome',
   'batmish',
   'lia',
+  'vendor',
   'owner-studio',
   'admin-center',
   'ops',

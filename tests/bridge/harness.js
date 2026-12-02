@@ -96,6 +96,7 @@ async function newPage(browser, opts = {}) {
   // Three.js (المدفع البشري) يُحمَّل من CDN بالموقع؛ بيئة الاختبار محجوبة عن الإنترنت فنخدمه من نسخة r128 المحلية بنفس الملفات
   await routeThree(page);
   if (opts.init) await page.addInitScript(opts.init);
+  if (opts.pre) await opts.pre(page); // خطّاف اختياري قبل التنقّل (مثلاً شبكة كيك الوهمية)
   await page.goto('http://localhost:8765/' + (opts.query || ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForTimeout(opts.settleMs || 2000);
   return page;

@@ -1,6 +1,7 @@
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="/kick-chat-adapter.js?v=1"></script>
 <script>if(/[?&]opslab=1/.test(location.search))document.write('<script src="/ops/ops-lab-boot.js"><\/script>');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24325,7 +24326,7 @@ function tiktokBridgeWarmUp() {
 }
 
 // ==================== TIKTOK (سيرفر الجسر المستضاف) — نسخة مشتركة (مطابقة
-// لشكل twitchOpenIRC/kickBridgeOpenWS/youtubeBridgeOpenWS) عشان يقدر وضع "أكثر
+// لشكل twitchOpenIRC/kickChatOpenWS/youtubeBridgeOpenWS) عشان يقدر وضع "أكثر
 // من منصة" يفتح اتصال تيك توك بالتوازي مع باقي المنصات بنفس الطريقة، بدل ما
 // يبقى تيك توك مكتوب داخل كل دالة connect<Game>TikTok بمفرده. onEvent هنا
 // يستقبل الحدث الخام كامل ({messages:[...]} أو {type:'bridge_status',...})،
@@ -25176,8 +25177,9 @@ function profileTiktokStatusRefresh() {
   el.className = 'status-msg ok';
 }
 
-// ==================== YOUTUBE + KICK — عبر سيرفر الجسر المستضاف (مشترك
+// ==================== YOUTUBE — عبر سيرفر الجسر المستضاف (مشترك
 // بين كل الألعاب) ====================
+// (كيك لم يعد يمرّ من هنا: يتصل من المتصفح مباشرةً عبر kick-chat-adapter.js)
 // نفس فكرة tiktokBridgeWsUrl/tiktokOpenWS بالضبط (السيرفر تُوسِّع ليدعم
 // المنصتين أيضاً عبر platform=)، لكن دالة منفصلة تماماً عن منطق تيك توك —
 // tiktokOpenWS/tiktokBridgeWsUrl لم يُلمسا إطلاقاً. لا مفتاح API لليوتيوب
@@ -25206,9 +25208,6 @@ function otherPlatformBridgeOpenWS(platform, identifier, onEvent, onOpen, onClos
 }
 function youtubeBridgeOpenWS(usernameOrLink, onEvent, onOpen, onClose) {
   return otherPlatformBridgeOpenWS('youtube', usernameOrLink, onEvent, onOpen, onClose);
-}
-function kickBridgeOpenWS(usernameOrLink, onEvent, onOpen, onClose) {
-  return otherPlatformBridgeOpenWS('kick', usernameOrLink, onEvent, onOpen, onClose);
 }
 
 // ==================== ديسكورد — ربط روم بالألعاب (عبر بوت احسمها) ====================
@@ -25254,7 +25253,7 @@ function discordRelayEventShape(m) {
   }] };
 }
 
-// نفس واجهة فاتحات المنصات الثانية (kickBridgeOpenWS...): يرجّع كائن فيه
+// نفس واجهة فاتحات المنصات الثانية (kickChatOpenWS...): يرجّع كائن فيه
 // close()، ويستدعي onOpen أول ما يأكد البوت الربط، و onClose عند الانقطاع.
 // الكود 4404 = الروم مرفوض (رقم غلط/خاص/البوت ما يشوفه) — ما يفيد نعيد المحاولة.
 function discordRelayOpenStream(channelInput, onEvent, onOpen, onClose) {
@@ -25697,7 +25696,7 @@ function platformConnect(platform, creds, onEvent, onStatus) {
       (displayName, uniqueId, message) => dispatch(twitchEventShape(displayName, uniqueId, message)),
       onOpen, onClose);
   } else if (platform === 'kick') {
-    slot.ws = kickBridgeOpenWS(user, dispatch, onOpen, onClose);
+    slot.ws = kickChatOpenWS(user, dispatch, onOpen, onClose);
   } else if (platform === 'youtube') {
     slot.ws = youtubeBridgeOpenWS(user, dispatch, onOpen, onClose);
   } else if (platform === 'discord') {
@@ -26920,7 +26919,7 @@ function gwConnectMainKick() {
   gwSetDot('connecting');
   const kickUser = (gwKickUser || '').trim();
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); gwSetDot('off'); return; }
-  gwWs = kickBridgeOpenWS(kickUser,
+  gwWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; gwHandleTikTokEvent(evt); },
     () => { gwSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -27638,7 +27637,7 @@ function connectMainKick() {
   setDot('connecting');
   const kickUser = (document.getElementById('main-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDot('off'); return; }
-  ws = kickBridgeOpenWS(kickUser,
+  ws = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleTikTokEvent(evt); },
     () => { setDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -32731,7 +32730,7 @@ function connectBatteryKick() {
   setDotById('battery-dot','connecting');
   const kickUser = (document.getElementById('battery-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('battery-dot','off'); return; }
-  batteryWs = kickBridgeOpenWS(kickUser,
+  batteryWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleBatteryTikTokEvent(evt); },
     () => { setDotById('battery-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -33061,7 +33060,7 @@ function connectSniperKick() {
   setDotById('sniper-dot','connecting');
   const kickUser = (document.getElementById('sniper-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('sniper-dot','off'); return; }
-  sniperWs = kickBridgeOpenWS(kickUser,
+  sniperWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleSniperTikTokEvent(evt); },
     () => { setDotById('sniper-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -34977,7 +34976,7 @@ function connectRouKick() {
   setDotById('rou-dot','connecting');
   const kickUser = (document.getElementById('rou-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('rou-dot','off'); return; }
-  rouWs = kickBridgeOpenWS(kickUser,
+  rouWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleRouTikTokEvent(evt); },
     () => { setDotById('rou-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -36036,7 +36035,7 @@ function connectTmrKick() {
   setDotById('tmr-dot','connecting');
   const kickUser = (document.getElementById('tmr-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('tmr-dot','off'); return; }
-  tmrWs = kickBridgeOpenWS(kickUser,
+  tmrWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleTimerTikTokEvent(evt); },
     () => { setDotById('tmr-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -37023,7 +37022,7 @@ function connectBoxKick() {
   setDotById('box-dot','connecting');
   const kickUser = (document.getElementById('box-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('box-dot','off'); return; }
-  boxWs = kickBridgeOpenWS(kickUser,
+  boxWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleBoxTikTokEvent(evt); },
     () => { setDotById('box-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -37943,7 +37942,7 @@ function connectCrKick() {
   setDotById('cr-dot','connecting');
   const kickUser = (document.getElementById('cr-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('cr-dot','off'); return; }
-  crWs = kickBridgeOpenWS(kickUser,
+  crWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleCrTikTokEvent(evt); },
     () => { setDotById('cr-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -38576,7 +38575,7 @@ function connectMzKick() {
   setDotById('mz-dot', 'connecting');
   const kickUser = (document.getElementById('mz-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('mz-dot', 'off'); return; }
-  mzWs = kickBridgeOpenWS(kickUser,
+  mzWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleMzTikTokEvent(evt); },
     () => { setDotById('mz-dot', 'on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -39320,7 +39319,7 @@ function connectEvKick() {
   setDotById('ev-dot','connecting');
   const kickUser = (document.getElementById('ev-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('ev-dot','off'); return; }
-  evWs = kickBridgeOpenWS(kickUser,
+  evWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleEvTikTokEvent(evt); },
     () => { setDotById('ev-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -40164,7 +40163,7 @@ function connectLlKick() {
   setDotById('ll-dot','connecting');
   const kickUser = (document.getElementById('ll-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); setDotById('ll-dot','off'); return; }
-  llWs = kickBridgeOpenWS(kickUser,
+  llWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; handleLLTikTokEvent(evt); },
     () => { setDotById('ll-dot','on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -41093,7 +41092,7 @@ function connectWaiKick() {
   waiSetDot('connecting');
   const kickUser = (document.getElementById('wai-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); waiSetDot('off'); return; }
-  waiWs = kickBridgeOpenWS(kickUser,
+  waiWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; waiHandleEvent(evt); },
     () => { waiSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -42107,7 +42106,7 @@ function connectIgKick() {
   igSetDot('connecting');
   const kickUser = (document.getElementById('ig-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); igSetDot('off'); return; }
-  igWs = kickBridgeOpenWS(kickUser,
+  igWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; igHandleEvent(evt); },
     () => { igSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -42852,7 +42851,7 @@ function connectRwKick() {
   rwSetDot('connecting');
   const kickUser = (document.getElementById('rw-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); rwSetDot('off'); return; }
-  rwWs = kickBridgeOpenWS(kickUser,
+  rwWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; rwHandleEvent(evt); },
     () => { rwSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -43569,7 +43568,7 @@ function connectPgsKick() {
   pgsSetDot('connecting');
   const kickUser = (document.getElementById('pgs-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); pgsSetDot('off'); return; }
-  pgsWs = kickBridgeOpenWS(kickUser,
+  pgsWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; pgsHandleEvent(evt); },
     () => { pgsSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -44297,7 +44296,7 @@ function connectLscKick() {
   lscSetDot('connecting');
   const kickUser = (document.getElementById('lsc-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); lscSetDot('off'); return; }
-  lscWs = kickBridgeOpenWS(kickUser,
+  lscWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; lscHandleEvent(evt); },
     () => { lscSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -44930,7 +44929,7 @@ function connectWrKick() {
   wrSetDot('connecting');
   const kickUser = (document.getElementById('wr-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); wrSetDot('off'); return; }
-  wrWs = kickBridgeOpenWS(kickUser,
+  wrWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; wrHandleEvent(evt); },
     () => { wrSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -46426,7 +46425,7 @@ function connectDrawKick() {
   drawSetDot('connecting');
   const kickUser = (document.getElementById('draw-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { drawNotify('⚠️ أدخل يوزر أو رابط قناتك على كيك'); drawSetDot('off'); return; }
-  drawWs = kickBridgeOpenWS(kickUser,
+  drawWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; drawHandleEvent(evt); },
     () => { drawSetDot('on'); },
     (e) => {
@@ -48393,7 +48392,7 @@ function connectCwKick() {
   cwSetDot('connecting');
   const kickUser = (document.getElementById('cw-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); cwSetDot('off'); return; }
-  cwWs = kickBridgeOpenWS(kickUser,
+  cwWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; cwHandleEvent(evt); },
     () => { cwSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -49806,7 +49805,7 @@ function connectCsKick() {
   csSetDot('connecting');
   const kickUser = (document.getElementById('cs-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); csSetDot('off'); return; }
-  csWs = kickBridgeOpenWS(kickUser,
+  csWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; csHandleEvent(evt); },
     () => { csSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -52197,7 +52196,7 @@ function connectFindballKick() {
   findballSetDot('connecting');
   const kickUser = (document.getElementById('findball-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); findballSetDot('off'); return; }
-  findballWs = kickBridgeOpenWS(kickUser,
+  findballWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; findballHandleEvent(evt); },
     () => { findballSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -53398,7 +53397,7 @@ function connectChairsKick() {
   chairsSetDot('connecting');
   const kickUser = (document.getElementById('chairs-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); chairsSetDot('off'); return; }
-  chairsWs = kickBridgeOpenWS(kickUser,
+  chairsWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; chairsHandleEvent(evt); },
     () => { chairsSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -54426,7 +54425,7 @@ function connectRlglKick() {
   rlglSetDot('connecting');
   const kickUser = (document.getElementById('rlgl-kickuser') || {}).value?.trim() || '';
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); rlglSetDot('off'); return; }
-  rlglWs = kickBridgeOpenWS(kickUser,
+  rlglWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; rlglHandleEvent(evt); },
     () => { rlglSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -82152,7 +82151,7 @@ function tt10ConnectMainKick() {
   tt10SetDot('connecting');
   const kickUser = (tt10KickUser || '').trim();
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); tt10SetDot('off'); return; }
-  tt10Ws = kickBridgeOpenWS(kickUser,
+  tt10Ws = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; tt10HandleTikTokEvent(evt); },
     () => { tt10SetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
@@ -83341,7 +83340,7 @@ function glzConnectMainKick() {
   glzSetDot('connecting');
   const kickUser = (glzKickUser || '').trim();
   if (!kickUser) { toast('⚠️ أدخل يوزر أو رابط قناتك على كيك'); glzSetDot('off'); return; }
-  glzWs = kickBridgeOpenWS(kickUser,
+  glzWs = kickChatOpenWS(kickUser,
     (evt) => { if (evt && evt.type === 'bridge_status') return; glzHandleTikTokEvent(evt); },
     () => { glzSetDot('on'); toast('✅ متصل بشات كيك'); },
     (e) => {
