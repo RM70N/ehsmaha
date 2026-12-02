@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار شات كيك المباشر</title>
+<!-- أداة مستقلة: تعمل من ملف محلي (file://) أو من الموقع. تجرّب نفس المحوّل الذي تستخدمه الألعاب (kick-chat-adapter.js)
+     على قناة حقيقية وتعرض زمن كل مرحلة وسبب الفشل بالعربي. لا تلمس أي لعبة ولا أي حساب. -->
+<style>
+  :root { --bg:#0f1218; --card:#171c25; --line:#2a3242; --tx:#e8ecf3; --mut:#97a1b5; --ok:#3ecf8e; --bad:#ff6b6b; --warn:#f5b84a; --acc:#6aa6ff; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f3f5f9; --card:#ffffff; --line:#d5dbe6; --tx:#18202e; --mut:#566179; --ok:#12804f; --bad:#c63b3b; --warn:#a96a00; --acc:#1f5fd1; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; padding:16px; }
+  main { max-width:860px; margin:0 auto; display:grid; gap:14px; }
+  h1 { font-size:20px; margin:0 0 2px; }
+  .sub { color:var(--mut); font-size:13px; margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input[type=text] { flex:1 1 220px; min-width:0; background:var(--bg); color:var(--tx); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font:inherit; direction:ltr; text-align:left; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:10px 16px; font:inherit; cursor:pointer; }
+  button.sec { background:transparent; color:var(--tx); border:1px solid var(--line); }
+  button:disabled { opacity:.45; cursor:default; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; }
+  th { color:var(--mut); font-weight:600; font-size:13px; }
+  .num { font-variant-numeric: tabular-nums; direction:ltr; text-align:left; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); } .mut { color:var(--mut); }
+  #verdict { font-size:16px; font-weight:600; }
+  #log { max-height:300px; overflow:auto; font:13px/1.5 ui-monospace, Consolas, monospace; direction:ltr; text-align:left; }
+  #log div { padding:2px 0; border-bottom:1px dashed var(--line); word-break:break-word; }
+  .help { font-size:13px; color:var(--mut); }
+  .help li { margin:2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>اختبار شات كيك المباشر</h1>
+    <p class="sub">يفتح نفس اتصال الألعاب (kick-chat-adapter.js + مكتبة kichat.js) على قناة تكتبها، ويقيس كل مرحلة ويشرح سبب أي فشل.</p>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <input id="chan" type="text" placeholder="اسم القناة أو رابطها، مثل: kick.com/username" autocomplete="off" spellcheck="false">
+      <button id="go">ابدأ الاختبار</button>
+      <button id="stop" class="sec" disabled>إيقاف</button>
+    </div>
+    <p class="help" style="margin:10px 0 0">لأفضل نتيجة اختر قناة بثها شغّال الآن ولديها رسائل. الاتصال بالشات نفسه لا يحتاج أن يكون البث شغّالاً، لكن لن تظهر رسائل بدون نشاط.</p>
+  </section>
+
+  <section class="card">
+    <div id="verdict" class="mut">لم يبدأ الاختبار بعد</div>
+    <p id="reason" class="help" style="margin:6px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead><tr><th>المرحلة</th><th>الزمن</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td>تحميل المكتبة</td><td class="num" id="t-lib">—</td><td id="s-lib" class="mut">بانتظار</td></tr>
+        <tr><td>جلب رقم غرفة الشات من كيك</td><td class="num" id="t-info">—</td><td id="s-info" class="mut">بانتظار</td></tr>
+        <tr><td>اتصال Pusher (WebSocket)</td><td class="num" id="t-socket">—</td><td id="s-socket" class="mut">بانتظار</td></tr>
+        <tr><td>الاشتراك بالشات</td><td class="num" id="t-join">—</td><td id="s-join" class="mut">بانتظار</td></tr>
+        <tr><td>أول رسالة</td><td class="num" id="t-message">—</td><td id="s-message" class="mut">بانتظار</td></tr>
+      </tbody>
+    </table>
+    <p class="help" style="margin:8px 0 0">زمن المرحلة بالمللي ثانية؛ «أول رسالة» محسوبة من لحظة الضغط على ابدأ.</p>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><b>الرسائل كما تصل للألعاب</b><span class="mut" id="count">0 رسالة</span></div>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button id="copy" class="sec">نسخ التقرير</button>
+      <span id="copied" class="mut"></span>
+    </div>
+    <p class="help" style="margin:8px 0 0">انسخ التقرير وأرسله لي كما هو؛ يحتوي النتائج والمتصفح والصفحة المصدر بدون أي بيانات حساب.</p>
+    <details style="margin-top:8px"><summary class="help">إن ظهر «تعذّر الوصول لكيك من المتصفح»</summary>
+      <ul class="help">
+        <li>إذا فتحت هذه الصفحة من ملف محلي، جرّب فتحها من الموقع نفسه (ehsmaha.com/kick-live-test.html) لأن المتصفح يعامل الأصل مختلفاً.</li>
+        <li>الفشل المتكرر بنفس السبب على الموقع = الجلب المباشر من المتصفح غير ممكن حالياً، وهناك خيارات بديلة مشروحة في تقرير الاختبار (لا تُنفَّذ دون موافقتك).</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<script src="kick-chat-adapter.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ws = null, t0 = 0, started = false, firstMsgAt = null, total = 0, report = null;
+  var STAGES = ['lib', 'info', 'socket', 'join', 'message'];
+
+  // أسباب الفشل بالعربي (نفس مفاتيح المحوّل)
+  var WHY = {
+    blocked_403: 'كيك رفض الطلب (403) — غالباً حماية Cloudflare تمنع الجلب من المتصفح.',
+    blocked_challenge: 'كيك أعاد صفحة تحقق بدل البيانات — حماية Cloudflare.',
+    network_or_cors: 'تعذّر الوصول لكيك من المتصفح: إمّا CORS (المتصفح منع قراءة الرد) أو انقطاع شبكة. افتح الصفحة من الموقع بدل الملف المحلي وأعد المحاولة.',
+    not_found: 'القناة غير موجودة على كيك — اكتب الاسم بالضبط كما في الرابط.',
+    invalid: 'اسم القناة غير صالح.', empty: 'اكتب اسم القناة أولاً.', too_short: 'الاسم قصير جداً.', too_long: 'الاسم طويل جداً.',
+    timeout: 'انتهت مهلة الاتصال بكيك.', rate_limited: 'كيك يحدّ الطلبات مؤقتاً (429).', server_error: 'خطأ مؤقت من خادم كيك.',
+    bad_response: 'ردّ غير متوقع من كيك (ربما تغيّر شكل الواجهة).', lib_load: 'تعذّر تحميل المكتبة — تأكد أن مجلد vendor بجانب هذا الملف.',
+    join_timeout: 'اتصل السوكت لكن لم يكتمل الاشتراك بغرفة الشات.', disconnected: 'انقطع الاتصال بشات كيك.', stalled: 'الاتصال صامت (ميت).', socket: 'تعذّر فتح WebSocket مع Pusher.'
+  };
+
+  function setStage(name, ms, state, cls) {
+    $('t-' + name).textContent = ms == null ? '—' : ms + ' ms';
+    var s = $('s-' + name); s.textContent = state; s.className = cls || 'mut';
+  }
+  function reset() {
+    STAGES.forEach(function (n) { setStage(n, null, 'بانتظار', 'mut'); });
+    $('log').innerHTML = ''; $('count').textContent = '0 رسالة'; total = 0; firstMsgAt = null;
+    $('verdict').textContent = 'جارٍ الاختبار…'; $('verdict').className = 'warn'; $('reason').textContent = '';
+    report = { startedAt: new Date().toISOString(), stages: {}, events: [], result: null, reason: null };
+  }
+  function addLog(text, cls) {
+    var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = text;
+    var box = $('log'); box.insertBefore(d, box.firstChild); while (box.childNodes.length > 200) box.removeChild(box.lastChild);
+  }
+  function verdict(kind, text, reason) {
+    $('verdict').textContent = text; $('verdict').className = kind; $('reason').textContent = reason || '';
+    if (report) { report.result = text; report.reason = reason || null; }
+  }
+  function stop(silent) {
+    if (ws) { try { ws.close(1000); } catch (e) {} ws = null; }
+    started = false; $('go').disabled = false; $('stop').disabled = true;
+    if (!silent && report && !report.result) verdict('mut', 'أُوقف الاختبار', '');
+  }
+
+  function start() {
+    stop(true); reset();
+    var name = $('chan').value;
+    var n = window.kickChatOpenWS.normalize(name);
+    if (!n.ok) { verdict('bad', 'اسم غير صالح', WHY[n.reason] || ''); return; }
+    window.kickChatOpenWS.config.emitProgress = true;
+    started = true; t0 = Date.now(); $('go').disabled = true; $('stop').disabled = false;
+    setStage('lib', null, 'جارٍ…', 'warn');
+    ws = window.kickChatOpenWS(name, function (ev) {
+      if (ev && ev.type === 'bridge_status') {
+        if (report) report.events.push({ at: Date.now() - t0, state: ev.state, stage: ev.stage || null, code: ev.code || null, ms: ev.ms == null ? null : ev.ms });
+        if (ev.state === 'progress' && ev.stage) {
+          report.stages[ev.stage] = ev.ms;
+          setStage(ev.stage, ev.ms, 'تم', 'ok');
+          var next = STAGES[STAGES.indexOf(ev.stage) + 1];
+          if (next && next !== 'message') setStage(next, null, 'جارٍ…', 'warn');
+          if (ev.stage === 'join') setStage('message', null, 'بانتظار رسالة…', 'warn');
+        } else if (ev.state === 'reconnecting') {
+          addLog('إعادة محاولة: ' + (ev.message || ''), 'warn');
+        } else if (ev.state === 'error') {
+          addLog('خطأ: ' + (ev.message || ev.code), 'bad');
+        }
+        return;
+      }
+      var m = ev && ev.messages && ev.messages[0]; if (!m) return;
+      total++; $('count').textContent = total + ' رسالة';
+      if (firstMsgAt == null) { firstMsgAt = Date.now() - t0; report.stages.message = firstMsgAt; setStage('message', firstMsgAt, 'وصلت', 'ok'); }
+      addLog(m.user.uniqueId + ' : ' + m.comment + '    {type:' + m.type + ', followRole:' + m.user.followRole + ', isFollower:' + m.user.isFollower + '}');
+    }, function () {
+      verdict('ok', 'متصل بشات القناة', 'الاتصال والاشتراك نجحا من هذا المتصفح. إن كانت القناة هادئة فلن تظهر رسائل حتى يكتب أحد.');
+    }, function (c) {
+      var kind = (c && c.reason) || 'socket';
+      verdict('bad', 'فشل الاتصال', (WHY[kind] || (c && c.message) || 'سبب غير معروف') + '  [' + kind + ' / ' + (c && c.code) + ']');
+      // علّم المرحلة العالقة بالفشل
+      for (var i = 0; i < STAGES.length; i++) { var el = $('s-' + STAGES[i]); if (el.className === 'warn') { el.textContent = 'فشل'; el.className = 'bad'; break; } }
+      ws = null; started = false; $('go').disabled = false; $('stop').disabled = true;
+    });
+  }
+
+  function buildReport() {
+    var d = {}; try { d = window.kickChatDiag(); } catch (e) {}
+    return JSON.stringify({
+      tool: 'kick-live-test', version: 1, when: new Date().toISOString(),
+      origin: location.origin, page: location.protocol + '//' + location.host + location.pathname, ua: navigator.userAgent,
+      channel: (window.kickChatOpenWS.normalize($('chan').value) || {}).slug || null,
+      result: report && report.result, reason: report && report.reason, stages: report && report.stages, messages: total,
+      events: report && report.events, diag: d
+    }, null, 2);
+  }
+
+  $('go').addEventListener('click', start);
+  $('stop').addEventListener('click', function () { stop(false); });
+  $('chan').addEventListener('keydown', function (e) { if (e.key === 'Enter') start(); });
+  $('copy').addEventListener('click', function () {
+    var txt = buildReport();
+    var done = function () { $('copied').textContent = 'تم النسخ'; setTimeout(function () { $('copied').textContent = ''; }, 2500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { fallback(txt, done); });
+    else fallback(txt, done);
+  });
+  function fallback(txt, done) {
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { $('copied').textContent = 'تعذّر النسخ تلقائياً'; }
+    document.body.removeChild(ta);
+  }
+  window.addEventListener('pagehide', function () { stop(true); });
+})();
+</script>
+</body>
+</html>

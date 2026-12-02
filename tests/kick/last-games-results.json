@@ -1,0 +1,807 @@
+[
+ {
+  "n": 1,
+  "game": "main (اوجد الكلمة)",
+  "tag": "main",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 2,
+  "game": "gw (خمّن الموضوع)",
+  "tag": "gw",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=null، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 3,
+  "game": "battery",
+  "tag": "battery",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "وصلت الرسائل (2)",
+   "recover": "OK",
+   "play": "OK status=null",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "وصلت الرسائل (2)",
+   "recover": "OK",
+   "play": "OK status=null",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null
+  }
+ },
+ {
+  "n": 4,
+  "game": "sniper",
+  "tag": "sniper",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 5,
+  "game": "hz",
+  "tag": "hz",
+  "direct": {
+   "skipped": "لا دالة اتصال مباشر معروفة للّعبة (مسار موحّد فقط)"
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 6,
+  "game": "roulette",
+  "tag": "rou",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 7,
+  "game": "timer",
+  "tag": "tmr",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null
+  }
+ },
+ {
+  "n": 8,
+  "game": "bomb (القنبلة 3D)",
+  "tag": "bomb",
+  "direct": {
+   "skipped": "لا دالة اتصال مباشر معروفة للّعبة (مسار موحّد فقط)"
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 9,
+  "game": "box",
+  "tag": "box",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 10,
+  "game": "crown (cr)",
+  "tag": "cr",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "FAIL {\"open\":1,\"listeners\":0,\"wrappers\":[1]}",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث) | FAIL يعيد المحاولة بعد الإيقاف",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 11,
+  "game": "maze",
+  "tag": "mz",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 12,
+  "game": "event (ev)",
+  "tag": "ev",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "FAIL {\"open\":1,\"listeners\":0,\"wrappers\":[1]}",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث) | FAIL يعيد المحاولة بعد الإيقاف",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 13,
+  "game": "lastletter",
+  "tag": "ll",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 14,
+  "game": "whoami",
+  "tag": "wai",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 15,
+  "game": "ig",
+  "tag": "ig",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "FAIL {\"open\":1,\"listeners\":0,\"wrappers\":[1]}",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث) | FAIL يعيد المحاولة بعد الإيقاف",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 16,
+  "game": "reverseword",
+  "tag": "rw",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 17,
+  "game": "priceguess",
+  "tag": "pgs",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 18,
+  "game": "letterscramble",
+  "tag": "lsc",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 19,
+  "game": "wordrace",
+  "tag": "wr",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 20,
+  "game": "draw",
+  "tag": "draw",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null
+  }
+ },
+ {
+  "n": 21,
+  "game": "countrywar",
+  "tag": "cw",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 22,
+  "game": "crownsteal",
+  "tag": "cs",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=active",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 23,
+  "game": "chairs",
+  "tag": "chairs",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=spinning",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=spinning",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 24,
+  "game": "tug (شد الحبل 3D)",
+  "tag": "tug",
+  "direct": {
+   "skipped": "لا دالة اتصال مباشر معروفة للّعبة (مسار موحّد فقط)"
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 25,
+  "game": "rlgl (إشارة المرور)",
+  "tag": "rlgl",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "FAIL {\"open\":1,\"listeners\":0,\"wrappers\":[1]}",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث) | FAIL يعيد المحاولة بعد الإيقاف",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 26,
+  "game": "tt10",
+  "tag": "tt10",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "FAIL {\"open\":1,\"listeners\":0,\"wrappers\":[1]}",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث) | FAIL يعيد المحاولة بعد الإيقاف",
+   "notes": [],
+   "launchErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=waiting",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null
+  }
+ },
+ {
+  "n": 27,
+  "game": "glz (الزجاج)",
+  "tag": "glz",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=on",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=lobby",
+   "stop": "FAIL {\"open\":1,\"listeners\":0,\"wrappers\":[1]}",
+   "notfound": "OK (4404، dot=off، 1 طلب خلال 2.5ث) | FAIL يعيد المحاولة بعد الإيقاف",
+   "notes": [],
+   "launchErr": null
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=lobby",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null
+  }
+ },
+ {
+  "n": 28,
+  "game": "volcanic-lands",
+  "tag": "volcanic-lands",
+  "direct": {
+   "skipped": "لا دالة اتصال مباشر معروفة للّعبة (مسار موحّد فقط)"
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "وصلت الرسائل (2)",
+   "recover": "OK",
+   "play": "OK status=null",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 29,
+  "game": "cannon (المدفع البشري)",
+  "tag": "cannon",
+  "direct": {
+   "skipped": "لا دالة اتصال مباشر معروفة للّعبة (مسار موحّد فقط)"
+  },
+  "unified": {
+   "mode": "unified",
+   "conn": "OK",
+   "join": "OK",
+   "recover": "OK",
+   "play": "OK status=launching",
+   "stop": "OK (المستمعون أُزيلوا؛ الربط الموحّد باقٍ بقصد)",
+   "notfound": "-",
+   "notes": [],
+   "launchErr": null,
+   "roundErr": null
+  }
+ },
+ {
+  "n": 30,
+  "game": "findball (3D)",
+  "tag": "findball",
+  "direct": {
+   "mode": "direct",
+   "conn": "OK dot=null",
+   "join": "FAIL {\"j1\":false,\"j2\":false,\"gotMsgs\":2}",
+   "recover": "FAIL {\"rec\":true,\"m0\":2,\"m1\":3,\"j3\":false,\"onOpenCount\":[1,1]}",
+   "play": "OK status=waiting",
+   "stop": "OK",
+   "notfound": "OK (4404، dot=null، 1 طلب خلال 2.5ث)",
+   "notes": [],
+   "roundErr": null
+  },
+  "unified": {
+   "skipped": "لعبة 3D بملف تكامل منفصل — لا يمكن إطلاقها هنا"
+  }
+ }
+]
