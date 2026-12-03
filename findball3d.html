@@ -280,7 +280,6 @@ body.embed .demo,body.embed .ptabs,body.embed .field.emb-hide{display:none !impo
   <div class="tb-ctrl">
     <span class="chip" style="height:34px"><span class="dot connecting" id="findball-dot"></span><span id="findball-live-user">وضع تجريبي</span></span>
     <button class="ibtn opt" id="btn-cam" title="وضع الكاميرا">كاميرا: سينمائية</button>
-    <button class="ibtn opt" id="btn-q" title="جودة الرسوم">جودة: عالية</button>
     <button class="ibtn" id="btn-snd" title="الصوت">صوت</button>
     <input type="range" id="vol" min="0" max="100" value="60" style="width:70px;accent-color:#7C3AED" aria-label="مستوى الصوت">
   </div>
@@ -317,7 +316,6 @@ body.embed .demo,body.embed .ptabs,body.embed .field.emb-hide{display:none !impo
 
     <div class="sect">العرض (بصري فقط — لا يؤثر على قواعد اللعب)</div>
     <div class="field"><label>الكاميرا</label><select id="set-cam"><option value="cinematic">سينمائية (ثابتة أثناء الخلط والتخمين)</option><option value="static">ثابتة بالكامل</option></select></div>
-    <div class="field"><label>جودة الرسوم</label><select id="set-quality"><option value="high">عالية</option><option value="medium">متوسطة</option><option value="low">منخفضة</option></select></div>
     <button class="btn" id="btn-connect" type="button">دخول اللوبي</button>
   </div>
 </aside>
@@ -367,6 +365,7 @@ body.embed .demo,body.embed .ptabs,body.embed .field.emb-hide{display:none !impo
 </footer>
 <div id="toasts"></div>
 
+<script src="ehs-adaptive-quality.js"></script>
 <script>
 /* ===================== THREE loader (نفس نسخة الموقع r128 + بدائل) ===================== */
 (function(){
@@ -771,7 +770,7 @@ const MIN_CUP_DIST=2.1;   // قطر قاعدة الكوب (1.0 + حزام الح
 /* --- renderer / scene --- */
 const canvas=$('fb3d-canvas');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:QS.has('shot')});}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:QS.has('shot')});}
 catch(e){throw new Error('المتصفح لا يدعم WebGL');}
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
@@ -1059,11 +1058,11 @@ class Plaque{
    VIS controller
    ===================================================================== */
 const VIS={
-  ready:false,quality:(['low','medium','high'].includes(QS.get('q'))?QS.get('q'):'high'),camMode:'cinematic',now:performance.now(),
+  ready:false,quality:'high',camMode:'cinematic',now:performance.now(),
   ballCupId:null,ballActive:false,ballShown:false,
   numbersOn:false,swapPending:null,settleAt:0,shuffleInfo:null,tensionOn:false,lastSwapSign:1,
   revealed:null,hoverSlot:0,roundBanner:null,timerOn:false,
-  q:{high:{pr:2,shadow:4096,seg:128,env:true},medium:{pr:1.5,shadow:2048,seg:72,env:true},low:{pr:1,shadow:1024,seg:40,env:true}},
+  q:{high:{pr:2,shadow:2048,seg:128,env:true},medium:{pr:1.5,shadow:2048,seg:72,env:true},low:{pr:1,shadow:1024,seg:40,env:true}},
 
   init(){
     buildStudio();buildLights();this.applyQuality(this.quality,true);
@@ -1075,13 +1074,14 @@ const VIS={
   },
   applyQuality(q,first){
     this.quality=q;const cfg=this.q[q];
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,cfg.pr));
+    this._prReq=Math.min(window.devicePixelRatio||1,cfg.pr);renderer.setPixelRatio(EhsAdaptive.pr(this._prReq));
     if(L.key){L.key.shadow.mapSize.set(cfg.shadow,cfg.shadow);if(L.key.shadow.map){L.key.shadow.map.dispose();L.key.shadow.map=null;}}
     if(!scene.environment||first||this._envQ!==q){ if(scene.environment)scene.environment.dispose&&scene.environment.dispose(); scene.environment=makeEnv(cfg.env);this._envQ=q;}
     // هندسة الأكواب بحسب الجودة (نفس الشكل، تقسيم مختلف) — تُعاد فقط عند تغيير الجودة
     if(!CUP_GEO||this._segQ!==q){const g=buildCupGeometries(cfg.seg);if(CUP_GEO){Object.values(CUP_GEO).flat().forEach(x=>x.dispose&&x.dispose());for(const id in RIGS){const r=RIGS[id];r.body.geometry=g.body;r.rim.geometry=g.rim;r.gband.geometry=g.gband;}}CUP_GEO=g;this._segQ=q;}
     this.resize();
   },
+  rePR(){renderer.setPixelRatio(EhsAdaptive.pr(this._prReq));this.resize();}, /* يُستدعى من محرك الجودة التلقائي عند تغيّر المستوى */
   resize(){
     const W=window.innerWidth,H=window.innerHeight;renderer.setSize(W,H,false);this.layout();
   },
@@ -1426,15 +1426,13 @@ const findballLastUsers={};
 const _join=findballJoinParticipant; // نحفظ بيانات المستخدمين للإنعاش التجريبي
 findballJoinParticipant=function(u){findballLastUsers[u.uniqueId]=u;return _join(u);};
 // عند الإقصاء نبقي بياناتهم لوضع الإنعاش التجريبي
-['set-cam','set-quality'].forEach(id=>$(id).addEventListener('change',syncDisplay));
+['set-cam'].forEach(id=>$(id).addEventListener('change',syncDisplay));
 function syncDisplay(){
-  VIS.camMode=$('set-cam').value;VIS.applyQuality($('set-quality').value);
+  VIS.camMode=$('set-cam').value;
   $('btn-cam').textContent='كاميرا: '+(VIS.camMode==='static'?'ثابتة':'سينمائية');
-  $('btn-q').textContent='جودة: '+({high:'عالية',medium:'متوسطة',low:'منخفضة'}[VIS.quality]);
   if(['waiting','finished-round','finished'].includes(findballGameStatus))VIS.setShot('A',{rate:2});
 }
 $('btn-cam').onclick=()=>{$('set-cam').value=VIS.camMode==='static'?'cinematic':'static';syncDisplay();};
-$('btn-q').onclick=()=>{const o=['high','medium','low'];$('set-quality').value=o[(o.indexOf(VIS.quality)+1)%3];syncDisplay();};
 $('btn-snd').onclick=()=>{SFX.setMuted(!SFX.muted);$('btn-snd').classList.toggle('on',!SFX.muted);$('btn-snd').textContent=SFX.muted?'صامت':'صوت';SFX.resume();};
 $('vol').oninput=e=>{SFX.setVolume(e.target.value/100);SFX.resume();};
 $('btn-snd').classList.add('on');
@@ -1468,7 +1466,7 @@ function loop(t){
 }
 function boot(){
   VIS.init();
-  $('set-quality').value=VIS.quality;$('btn-q').textContent='جودة: '+({high:'عالية',medium:'متوسطة',low:'منخفضة'}[VIS.quality]);
+  EhsAdaptive.attach('findball',()=>VIS.rePR());
   UI.reset();
   $('findball-kw-show').textContent=$('findball-kw').value;
   findballSetGameStatus('waiting');

@@ -1084,6 +1084,7 @@ const AlmeezanLogic = (function () {
 if (typeof module !== 'undefined' && module.exports) module.exports = AlmeezanLogic;
 
 </script>
+<script src="ehs-adaptive-quality.js"></script>
 <script>
 /* ═════════ الميزان — الصوت (Web Audio، بدون ملفات خارجية) ═════════ */
 const AlmeezanAudio = (function () {
@@ -1559,7 +1560,7 @@ const AlmeezanScene = (function () {
     const snd = opts.sound || function () { };
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: false });
     } catch (e) { return null; }
     if (!renderer.getContext()) return null;
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1572,7 +1573,7 @@ const AlmeezanScene = (function () {
     const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 600);
     scene.add(camera);
 
-    let quality = 'medium', reduced = false, lod = false;
+    let quality = 'medium', reduced = false, lod = false, prReq = 1;
     let W = 1, H = 1;
 
     /* ---- بيئة انعكاسات إجرائية ---- */
@@ -2505,7 +2506,7 @@ const AlmeezanScene = (function () {
     function setQuality(q) {
       quality = q;
       const dpr = window.devicePixelRatio || 1;
-      renderer.setPixelRatio(q === 'high' ? Math.min(dpr, 2) : q === 'medium' ? Math.min(dpr, 1.5) : 1);
+      prReq = q === 'high' ? Math.min(dpr, 2) : Math.min(dpr, 1.5); renderer.setPixelRatio(EhsAdaptive.pr(prReq));
       const sh = q !== 'low';
       renderer.shadowMap.enabled = sh; key.castShadow = sh;
       if (sh) { const sz = q === 'high' ? 2048 : 1024; if (key.shadow.mapSize.x !== sz) { key.shadow.mapSize.set(sz, sz); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } } }
@@ -2541,6 +2542,7 @@ const AlmeezanScene = (function () {
     canvas.addEventListener('webglcontextrestored', () => { resize(); if (opts.onContext) opts.onContext('restored'); }, false);
 
     setQuality('medium'); resize();
+    EhsAdaptive.attach('almeezan3d', () => { renderer.setPixelRatio(EhsAdaptive.pr(prReq)); resize(); });
     return { frame, setQuality, setReducedMotion: v => { reduced = !!v; }, resize, clearAll, fx, dispose, renderer, camera, getCharCount: () => chars.size, state: S, quality: () => quality };
   }
   return { create };

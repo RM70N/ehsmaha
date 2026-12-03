@@ -10,6 +10,7 @@ const ROOT_FILES = [
   'ehsemha-perf.js',
   'fs-failover.js',
   'kick-chat-adapter.js',
+  'ehs-adaptive-quality.js',
   'kick-live-test.html',
   'ehsemha-perf.css',
   'index.html',
