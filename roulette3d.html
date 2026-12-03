@@ -220,6 +220,7 @@ details code{font:11px ui-monospace,monospace;direction:ltr;unicode-bidi:isolate
   </div>
   <div id="nogl" hidden>جهازك أو متصفحك لا يدعم الرسم ثلاثي الأبعاد (WebGL).<br>جرّب متصفح Chrome أو Edge محدّث، أو فعّل تسريع الرسوميات.</div>
 </div></div>
+<script src="ehs-adaptive-quality.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -484,7 +485,7 @@ window.AUD=AUD;
 
 /* ===================== المشهد: الغرفة السينمائية ===================== */
 var app=$('#app'), canvas=$('#gl'), renderer;
-try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false,powerPreference:'high-performance'}); if(!renderer.getContext()) throw 0; }
+try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false}); if(!renderer.getContext()) throw 0; }
 catch(e){ $('#nogl').hidden=false; throw new Error('no webgl'); }
 var DEV_WEAK=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<4||Math.min(screen.width,screen.height)<500;
 function qualityTier(){ return 'low'; }
@@ -1000,16 +1001,17 @@ function initComposer(){
   }catch(e){ composer=null; return false; }
 }
 if(!initComposer()){ renderer.toneMapping=THREE.ACESFilmicToneMapping; }
-var pixelRatio=Math.min(window.devicePixelRatio||1,Q.prMax);
-function resize(){
+var prReq=Math.min(window.devicePixelRatio||1,Math.max(Q.prMax,1.5)), pixelRatio=EhsAdaptive.pr(prReq);
+function resize(){ pixelRatio=EhsAdaptive.pr(prReq); /* دقة التصيير تلقائية (EhsAdaptive) */
   var w=app.clientWidth||800,h=app.clientHeight||600; renderer.setPixelRatio(pixelRatio); renderer.setSize(w,h,false);
   if(composer){ composer.setPixelRatio(pixelRatio); composer.setSize(w,h); }
   camera.aspect=w/h; camera.updateProjectionMatrix(); app.classList.toggle('port',camera.aspect<0.9);
 }
 if(window.ResizeObserver) new ResizeObserver(resize).observe(app); window.addEventListener('resize',resize); resize();
-/* دقة ديناميكية حسب الأداء */
+/* دقة ديناميكية حسب الأداء: يتولاها EhsAdaptive (وتتبعها كثافة مؤثرات المفاعل بدون واجهة) */
+EhsAdaptive.attach('roulette3d',function(){ resize(); try{ reactorSetQuality(EhsAdaptive.tier()); }catch(e){} });
 var perf={t:0,n:0,cool:0};
-function adaptPerf(rd){ perf.t+=rd; perf.n++; perf.cool-=rd; if(perf.t<2) return; var fps=perf.n/perf.t; perf.t=0; perf.n=0; if(perf.cool>0) return;
+function adaptPerf(rd){ return; /* استُبدل بمحرك EhsAdaptive */ perf.t+=rd; perf.n++; perf.cool-=rd; if(perf.t<2) return; var fps=perf.n/perf.t; perf.t=0; perf.n=0; if(perf.cool>0) return;
   if(fps<34&&pixelRatio>0.75){ pixelRatio=Math.max(0.75,pixelRatio-0.2); resize(); perf.cool=3; if(fps<24&&bokeh){ bokeh.enabled=false; } }
   else if(fps>57&&pixelRatio<Math.min(window.devicePixelRatio||1,Q.prMax)-0.05){ pixelRatio=Math.min(Math.min(window.devicePixelRatio||1,Q.prMax),pixelRatio+0.15); resize(); perf.cool=4; } }
 
@@ -1891,7 +1893,6 @@ window.EhsemhaReactor={setQuality:reactorSetQuality,getQuality:function(){return
     'نتيجة النجاة':lock(async function(){ await activate(); var pl=alive()[0]; if(pl){ devState.manual=false; await playEnergyRetraction(runId,pl); await sleep(1800); clearSeatFx(); } else { AUD.play('retract'); devState.apT=0; devState.ball=0; big('✦ تم العبور بنجاح','معاينة','safe'); await sleep(1800); } }),
     'نتيجة الإقصاء':lock(async function(){ var al=alive(); if(!al.length){ big('ابدأ مباراة تجريبية أولاً','','safe'); await sleep(1500); return; } await activate(); await elimScene(runId,al[0],'preview'); }),
     'كاميرا: واسعة':function(){ shot('wide'); }, 'كاميرا: دوران':function(){ shot('spin'); }, 'كاميرا: جهاز':function(){ shot('device'); },
-    'جودة: عالية':function(){ reactorSetQuality('high'); }, 'جودة: متوسطة':function(){ reactorSetQuality('medium'); }, 'جودة: منخفضة':function(){ reactorSetQuality('low'); },
     'اختبار الشكل (بدون توهج)':function(){ PVs.sil=!PVs.sil; devLight.visible=!PVs.sil; dev.traverse(function(o){ if(o.material&&o.material.blending===THREE.AdditiveBlending) o.visible=!PVs.sil; }); },
     'مباراة تجريبية (لاعبون)':function(){ try{ window.EhsemhaRoulette.settings({demo:true}); window.EhsemhaRoulette.start(); }catch(e){} }
   };

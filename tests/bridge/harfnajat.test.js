@@ -10,8 +10,8 @@ const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
 const STREAMER = 'streamer1';
-const ORIGINAL_SHA256 = '358d0c2571937339'; // بصمة الملف بعد نقل مشهد الإقصاء «الشقوق البركانية» (VolcanicFractureFX) وحذف الإقصاء القديم (قبلها: 93ee3f12c5eb6d16)
-const ORIGINAL_SIZE = 858776;
+const ORIGINAL_SHA256 = 'b41320e80124684b' /* حُدِّثت بعد تحسين الأداء (ehs-adaptive-quality) */; // بصمة الملف بعد نقل مشهد الإقصاء «الشقوق البركانية» (VolcanicFractureFX) وحذف الإقصاء القديم (قبلها: 93ee3f12c5eb6d16)
+const ORIGINAL_SIZE = 857976;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + name + (!ok && detail !== undefined ? '  ' + JSON.stringify(detail).slice(0, 600) : '')); };

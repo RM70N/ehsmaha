@@ -3458,7 +3458,7 @@ html,body{margin:0;height:100%;background:var(--cc-bg);color:var(--cc-text);over
     out.musicMuted = !!s.musicMuted;
     out.sens = num(s.sens, 0.2, 3, 1); out.invertY = !!s.invertY; out.headBob = s.headBob !== false; out.reduceShake = !!s.reduceShake;
     out.reduceMotion = typeof s.reduceMotion === 'boolean' ? s.reduceMotion : out.reduceMotion;
-    out.quality = ['auto', 'low', 'medium', 'high'].indexOf(s.quality) >= 0 ? s.quality : 'auto';
+    out.quality = 'auto'; /* الجودة تلقائية دائماً: تُتجاهل أي قيمة يدوية قديمة */
     out.showFps = !!s.showFps; out.captions = s.captions !== false; out.textScale = num(s.textScale, 0.9, 1.3, 1);
     if (s.keys) Object.keys(out.keys).forEach(function (k) { if (typeof s.keys[k] === 'string' && /^[A-Za-z0-9]{2,20}$/.test(s.keys[k])) out.keys[k] = s.keys[k]; });
     // الافتراضي ضغطة وحدة + إرسال تلقائي؛ إعدادات قديمة محفوظة بدون اختيار صريح من اللاعب تتحول للافتراضي الجديد
@@ -4886,7 +4886,7 @@ html,body{margin:0;height:100%;background:var(--cc-bg);color:var(--cc-text);over
     W.quality = quality;
     var canvas = document.createElement('canvas');
     var gl = null;
-    try { W.renderer = new T.WebGLRenderer({ canvas: canvas, antialias: quality !== 'low' && !G.device.mobile, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: false }); gl = W.renderer.getContext(); }
+    try { W.renderer = new T.WebGLRenderer({ canvas: canvas, antialias: quality !== 'low' && !G.device.mobile, alpha: false, preserveDrawingBuffer: false }); gl = W.renderer.getContext(); }
     catch (e) { return { ok: false, error: 'webgl' }; }
     if (!gl) return { ok: false, error: 'webgl' };
     var R = W.renderer;
@@ -7274,7 +7274,7 @@ html,body{margin:0;height:100%;background:var(--cc-bg);color:var(--cc-text);over
   UI.settings = function (back) {
     var S = G.settings, tab = 'sound';
     var m = UI.modal('<div class="cc-panel" style="max-width:620px"><h2>الإعدادات</h2><div class="cc-tabs" role="tablist" id="st-tabs"></div><div id="st-body" class="cc-set"></div><div class="cc-row" style="margin-top:16px"><button class="cc-btn primary" id="st-ok">تم</button></div></div>', back || function () {});
-    var tabs = [['sound', 'الصوت'], ['control', 'التحكم'], ['quality', 'الجودة'], ['mic', 'المايك'], ['access', 'الوصول']];
+    var tabs = [['sound', 'الصوت'], ['control', 'التحكم'], ['quality', 'الأداء'], ['mic', 'المايك'], ['access', 'الوصول']];
     function sw(id, on) { return '<button class="cc-switch" role="switch" aria-checked="' + !!on + '" id="' + id + '"></button>'; }
     function range(id, v, min, max, step) { return '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + (step || 0.05) + '" value="' + v + '">'; }
     function draw() {
@@ -7294,9 +7294,7 @@ html,body{margin:0;height:100%;background:var(--cc-bg);color:var(--cc-text);over
         h += [['interact', 'التفاعل'], ['stand', 'القيام من الكمبيوتر'], ['ptt', 'اضغط وتكلم'], ['photo', 'التصوير']].map(function (k) { return '<div class="row"><span>زر ' + k[1] + '</span><button class="cc-key" data-key="' + k[0] + '">' + U.esc(G.keyLabel(S.keys[k[0]])) + '</button></div>'; }).join('');
       }
       if (tab === 'quality') {
-        h += '<div class="row"><span>جودة الرسوم<small>التلقائي يقيس زمن الإطار ويخفف بالتدريج بدون تذبذب.</small></span><select id="q-sel">' + [['auto', 'تلقائي'], ['low', 'منخفضة'], ['medium', 'متوسطة'], ['high', 'عالية']].map(function (o) { return '<option value="' + o[0] + '"' + (S.quality === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
         h += '<div class="row"><span>عرض عداد الإطارات</span>' + sw('q-fps', S.showFps) + '</div>';
-        h += '<p style="font-size:.85em">المنخفضة: بدون ظلال حية ودقة أقل وتحديث أبطأ للموظفين البعيدين. العالية: ظلال الشمس من النوافذ.</p>';
       }
       if (tab === 'mic') {
         h += '<div class="row"><span>طريقة المايك<small>الافتراضي: ضغطة وحدة تبدأ الاستماع، وضغطة ثانية أو سكوت قصير يوقفه.</small></span><select id="m-mode"><option value="toggle"' + (S.mic.mode === 'toggle' ? ' selected' : '') + '>ضغطة واحدة (تشغيل وإيقاف)</option><option value="ptt"' + (S.mic.mode === 'ptt' ? ' selected' : '') + '>ضغط مطوّل (اضغط وتكلم واترك)</option></select></div>';
@@ -7324,7 +7322,6 @@ html,body{margin:0;height:100%;background:var(--cc-bg);color:var(--cc-text);over
         ({ 's-mute': function () { S.musicMuted = on; }, 's-dv': function () { S.deviceVoice = on; }, 'c-inv': function () { S.invertY = on; }, 'c-bob': function () { S.headBob = on; }, 'c-shake': function () { S.reduceShake = on; }, 'q-fps': function () { S.showFps = on; document.getElementById('cc-fps').hidden = !on; }, 'm-rev': function () { S.mic.review = on; S.mic.set = true; }, 'a-rm': function () { S.reduceMotion = on; G.applyA11y(); }, 'a-cap': function () { S.captions = on; } })[b.id]();
         G.saveSettings();
       }; });
-      var qs = U.$('#q-sel', m); if (qs) qs.onchange = function () { S.quality = qs.value; G.saveSettings(); G.perf.applyQuality(); };
       var mm = U.$('#m-mode', m); if (mm) mm.onchange = function () { S.mic.mode = mm.value; S.mic.set = true; G.saveSettings(); G.calls.render(); };
       var mg = U.$('#m-gap', m); if (mg) mg.onchange = function () { S.gap = mg.value; G.saveSettings(); };
       var md = U.$('#m-dev', m);

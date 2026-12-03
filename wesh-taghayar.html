@@ -134,6 +134,7 @@ table.t th{color:var(--mut);position:sticky;top:0;background:var(--panel)}
 <div id="app"></div>
 <div id="modal" hidden></div>
 <div id="toast" aria-live="polite"></div>
+<script src="ehs-adaptive-quality.js"></script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -949,7 +950,7 @@ const WtWorld = (function (T, P, E, K) {
     scene.add(hemi, sun, sun.target);
     const W = { renderer, scene, cam, comp: null, items: {}, order: [], env: null, disp: [], t: 0, W: 0, H: 0, state: [] };
 
-    function setSize(w, h) { W.W = w; W.H = h; renderer.setPixelRatio(opt.fixedPR || Math.min(q.pr, (window.devicePixelRatio || 1))); renderer.setSize(w, h, false); }
+    function setSize(w, h) { W.W = w; W.H = h; renderer.setPixelRatio(EhsAdaptive.pr(opt.fixedPR || Math.min(Math.max(q.pr, 1.25), (window.devicePixelRatio || 1)))); renderer.setSize(w, h, false); }
     function setQuality(name) { q = QUAL[name] || QUAL.low; renderer.shadowMap.type = q.soft ? T.PCFSoftShadowMap : T.PCFShadowMap; sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } if (W.W) setSize(W.W, W.H); scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
     sun.shadow.mapSize.set(q.sh, q.sh);
 
@@ -1054,7 +1055,8 @@ const WtWorld = (function (T, P, E, K) {
       saved.forEach(([o, m]) => { o.material = m; }); scene.background = bg; Object.values(mats).forEach(m => m.dispose());
       return res;
     };
-    W.dispose = function () { clear(); renderer.dispose(); };
+    const detachAQ = EhsAdaptive.attach('wesh', () => { if (W.W) setSize(W.W, W.H); });
+    W.dispose = function () { if (detachAQ) detachAQ(); clear(); renderer.dispose(); };
     return W;
   }
   return { create, QUAL, ASPECT };
@@ -1451,13 +1453,13 @@ const WT = (function () {
     const joinI = h('input', { id: 'su-join', value: c.joinWord, maxlength: 16 });
     const rnd = sel('su-rounds', [3, 5, 8, 10, 12, 15, 20].map(n => [n, n + ' جولات']), c.rounds), dif = sel('su-diff', Object.entries(L.DIFFS), c.difficulty);
     const wt = sel('su-watch', [5, 6, 8, 10, 12, 15].map(n => [n, n + ' ثواني']), c.watchSec), an = sel('su-ans', [10, 15, 20, 30, 40].map(n => [n, n + ' ثانية']), c.answerSec);
-    const mode = sel('su-mode', Object.entries(L.MODES), c.mode), cat = sel('su-cat', [[-1, 'كل البيئات']].concat(CATN.map((n, i) => [i, n])), c.category), q = sel('su-q', [['low', 'منخفضة (أسلس)'], ['med', 'متوسطة'], ['high', 'عالية']], c.quality);
+    const mode = sel('su-mode', Object.entries(L.MODES), c.mode), cat = sel('su-cat', [[-1, 'كل البيئات']].concat(CATN.map((n, i) => [i, n])), c.category);
     const red = h('input', { type: 'checkbox', id: 'su-red', checked: !!c.reduced }), nr = h('input', { type: 'checkbox', id: 'su-nr', checked: !!c.noRepeat });
     const info = h('p', { class: 'muted' });
     const upd = () => { const t = M.cfg; t.mode = mode.value; t.category = +cat.value; t.difficulty = dif.value; const n = M.panelCount(); info.textContent = 'تركيبات مناسبة لهذه الإعدادات: ' + n; };
     [mode, cat, dif].forEach(e => e.addEventListener('change', upd)); upd();
-    b.append(h('div', { class: 'wrap' }, h('h2', { text: 'إعداد المباراة', style: 'margin-bottom:12px' }), h('div', { class: 'card' }, h('div', { class: 'form' }, f('كلمة الانضمام', joinI), f('عدد الجولات', rnd), f('الصعوبة', dif), f('وقت المشاهدة', wt), f('وقت الإجابة', an), f('نمط اللعب', mode), f('البيئة', cat), f('جودة الرسم', q)), h('div', { class: 'row', style: 'margin-top:14px;gap:22px' }, h('label', { class: 'chk' }, red, 'تقليل الحركة'), h('label', { class: 'chk' }, nr, 'عدم تكرار التركيبات'))), info,
-      h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn pri big', type: 'button', text: 'افتح الردهة', onclick: () => { const t = M.cfg; t.joinWord = joinI.value.trim() || 'انا'; t.rounds = +rnd.value; t.difficulty = dif.value; t.watchSec = +wt.value; t.answerSec = +an.value; t.mode = mode.value; t.category = +cat.value; t.quality = q.value; t.reduced = red.checked; t.noRepeat = nr.checked; saveCfg(); document.body.classList.toggle('reduced', t.reduced); G.setupOpen = false; M.openLobby(); render(true); } }), h('button', { class: 'btn big', type: 'button', text: 'رجوع', onclick: () => { G.setupOpen = false; render(true); } }))));
+    b.append(h('div', { class: 'wrap' }, h('h2', { text: 'إعداد المباراة', style: 'margin-bottom:12px' }), h('div', { class: 'card' }, h('div', { class: 'form' }, f('كلمة الانضمام', joinI), f('عدد الجولات', rnd), f('الصعوبة', dif), f('وقت المشاهدة', wt), f('وقت الإجابة', an), f('نمط اللعب', mode), f('البيئة', cat)), h('div', { class: 'row', style: 'margin-top:14px;gap:22px' }, h('label', { class: 'chk' }, red, 'تقليل الحركة'), h('label', { class: 'chk' }, nr, 'عدم تكرار التركيبات'))), info,
+      h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn pri big', type: 'button', text: 'افتح الردهة', onclick: () => { const t = M.cfg; t.joinWord = joinI.value.trim() || 'انا'; t.rounds = +rnd.value; t.difficulty = dif.value; t.watchSec = +wt.value; t.answerSec = +an.value; t.mode = mode.value; t.category = +cat.value; t.reduced = red.checked; t.noRepeat = nr.checked; saveCfg(); document.body.classList.toggle('reduced', t.reduced); G.setupOpen = false; M.openLobby(); render(true); } }), h('button', { class: 'btn big', type: 'button', text: 'رجوع', onclick: () => { G.setupOpen = false; render(true); } }))));
   }
   /* — ردهة — */
   function vLobby(b) {
