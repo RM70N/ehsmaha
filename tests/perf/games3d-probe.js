@@ -18,10 +18,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const errs = [], cerr = [];
     page.on('pageerror', (e) => errs.push(e.message.slice(0, 160)));
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::|ERR_/.test(m.text())) cerr.push(m.text().slice(0, 160)); });
+    await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); // أولاً (الأحدث تسجيلاً يغلب)
     const ful = (rel) => async (route) => { const f = path.join(THREE, rel); if (!fs.existsSync(f)) return route.abort(); await route.fulfill({ status: 200, body: fs.readFileSync(f), contentType: 'application/javascript' }); };
     await page.route(/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/, ful('build/three.min.js'));
     await page.route(/(cdn\.jsdelivr\.net\/npm|unpkg\.com)\/three@0\.128\.0\/(.*)$/, async (route) => { const m = route.request().url().match(/three@0\.128\.0\/(.*)$/); return ful(m[1])(route); });
-    await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
     const t0 = Date.now();
     try { await page.goto(`http://localhost:${PORT}/${g}.html`, { waitUntil: 'load', timeout: 60000 }); } catch (e) { errs.push('goto:' + e.message.slice(0, 80)); }
     await sleep(6000);
@@ -31,7 +31,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const ft = []; let last = performance.now(); const end = last + 3000;
       await new Promise((res) => { (function f(t) { ft.push(t - last); last = t; if (t < end) requestAnimationFrame(f); else res(); })(performance.now()); });
       ft.shift(); const s = ft.slice().sort((a, b) => b - a), avg = ft.reduce((a, b) => a + b, 0) / ft.length;
-      return { qualityUi: q, canvases: cv.slice(0, 3), avgFrameMs: +avg.toFixed(1), p99FrameMs: +s[Math.floor(s.length * 0.01)].toFixed(1), frames: ft.length, adaptive: window.EhsAdaptive ? window.EhsAdaptive.stats() : null, webgl: !![...document.querySelectorAll('canvas')].some((c) => { try { return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }) };
+      const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
+      const errUi = [...document.querySelectorAll('#nogl,#hn-err,#glfail,.nogl,[id*=err]')].filter(vis).map((e) => e.id + ':' + (e.textContent || '').trim().slice(0, 40));
+      return { errUi, qualityUi: q, canvases: cv.slice(0, 3), avgFrameMs: +avg.toFixed(1), p99FrameMs: +s[Math.floor(s.length * 0.01)].toFixed(1), frames: ft.length, adaptive: window.EhsAdaptive ? window.EhsAdaptive.stats() : null, webgl: !![...document.querySelectorAll('canvas')].some((c) => { try { return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }) };
     }).catch((e) => ({ evalErr: e.message.slice(0, 100) }));
     out.push(Object.assign({ game: g, loadMs: Date.now() - t0, errors: errs.slice(0, 3), consoleErrors: cerr.slice(0, 3) }, r));
     await ctx.close();
