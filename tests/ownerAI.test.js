@@ -127,7 +127,10 @@ test('المالك يمنشن ويطلب إرسال رسالة ← تُرسل ف
   assert.match(calls[0].systemInstruction, /لهجة سعودية/);
   assert.equal(w.updates.messagesMap.size, 1);
   assert.equal([...w.updates.messagesMap.values()][0].content, 'نزل تحديث جديد للموقع');
-  assert.equal(w.replyTo(msg), `✅ تم إرسال الرسالة في <#${w.updates.id}>.`);
+  // تأكيد الإرسال يوصل للمالك بالخاص فقط (محد بالروم يشوفه)، بدون رد عام على رسالة الأمر
+  assert.equal(w.replyTo(msg), "", "ما فيه رد عام بالروم");
+  assert.equal(w.log('dm').length, 1);
+  assert.equal(w.log('dm')[0][2].content, `✅ تم إرسال الرسالة في <#${w.updates.id}>.`);
   assert.equal(w.general.messagesMap.size, 0, 'ما انرسل شي بروم ثاني');
 });
 
@@ -603,7 +606,8 @@ test('انقطاع شبكة مؤقت أثناء الإرسال: إعادة مح�
   on('ارسل', plan([null, 'send_message', { channel: 'التحديثات', content: 'إعلان واحد' }]));
   const m = await send(w, w.general, w.owner, 'ارسل إعلان');
   assert.equal(w.updates.messagesMap.size, 1);
-  assert.match(w.replyTo(m), /^✅ تم إرسال الرسالة/);
+  assert.equal(w.replyTo(m), "", "ما فيه رد عام بالروم");
+  assert.match(w.log('dm').at(-1)[2].content, /^✅ تم إرسال الرسالة/);
   const payload = w.log('send')[0][2];
   assert.equal(payload.enforceNonce, true);
   assert.equal(payload.nonce.length, 24);
@@ -992,3 +996,11 @@ test('Gemini: مفتاح غلط (403) يُتخطى بدون إعادة تجرب�
   assert.equal(loadConfig().geminiApiKeys.length, 3);
 });
 
+
+test('تأكيد الإرسال بالخاص: لو خاص المالك مقفل يرجع الرد بالروم، والفشل يبقى بالروم', async () => {
+  const w = baseWorld();
+  w.owner.user.send = async () => { throw Object.assign(new Error('Cannot send messages to this user'), { code: 50007 }); };
+  on('قول', plan([null, 'send_message', { channel: 'التحديثات', content: 'اختبار', verbatim: true }]));
+  const m = await send(w, w.general, w.owner, 'قول اختبار بالتحديثات');
+  assert.match(w.replyTo(m), /^✅ تم إرسال الرسالة/);
+});
