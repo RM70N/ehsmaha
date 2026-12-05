@@ -47,6 +47,24 @@ async function say(message, text) {
 }
 
 /** ينفّذ خطوات جاهزة ويرجّع تقرير نصي حقيقي (كل سطر نتيجة فعلية) */
+// أدوات إرسال الرسائل: تأكيد نجاحها ما يلزم يشوفه أحد بالروم العام
+const PRIVATE_CONFIRM_TOOLS = new Set(['send_message', 'send_embed', 'send_announcement', 'send_file', 'send_in_thread', 'reply_to_message']);
+
+/**
+ * تقرير النجاح يوصل للمالك بالخاص فقط (محد بالروم يشوفه) — الديسكورد ما يدعم ردود "فقط أنت تشوفها" على رسائل المنشن العادية.
+ * نضيف ✅ على رسالة الأمر، ولو الخاص مقفل نرجع للرد بالروم.
+ */
+async function sayPrivate(message, text) {
+  try {
+    await message.author.send({ content: String(text || '').slice(0, 1900), allowedMentions: NO_MENTIONS });
+    if (typeof message.react === 'function') await message.react('✅').catch(() => null);
+    return;
+  } catch (err) {
+    logger.warn('🛠️ Owner AI: تعذّر إرسال التقرير بالخاص، نرد بالروم', { code: err && err.code });
+  }
+  await say(message, text);
+}
+
 async function runPlan({ guild, client, actor, taskId, steps, replyRef, message }) {
   audit.log('بدء التنفيذ', { taskId, guildId: guild.id, ownerId: actor.userId, steps: steps.map((s) => s.tool) });
   await audit.save(taskId, { status: 'running' });
@@ -143,7 +161,10 @@ async function pipeline({ message, text, replyRef, taskId }) {
   }
   await audit.save(taskId, { plan_json: planJson, plan_hash: confirmation.sha(planJson) });
   const report = await runPlan({ guild, client: message.client, actor, taskId, steps, replyRef, message });
-  await say(message, report);
+  // نجاح كامل ← بالخاص للمالك فقط؛ أي فشل/تنبيه يبقى بالروم عشان يشوفه
+  const onlySends = steps.length > 0 && steps.every((s) => PRIVATE_CONFIRM_TOOLS.has(s.tool));
+  if (onlySends && String(report).startsWith('✅') && !/[❌❓⚠]/.test(String(report))) await sayPrivate(message, report);
+  else await say(message, report);
   return true;
 }
 
