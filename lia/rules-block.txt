@@ -1,0 +1,110 @@
+"liaOnTop": {
+  "config": {
+    ".read": "auth != null && (auth != null && auth.token.email === 'malshaifan1@gmail.com' || root.child('liaOnTop/config/uid').val() === auth.uid)",
+    ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com'",
+    ".validate": "newData.hasChildren(['uid','username','enabled','x2MaxMinutes','maxBonus']) && newData.child('username').isString() && newData.child('username').val().toLowerCase() === '418_' && newData.child('enabled').isBoolean() && newData.child('x2MaxMinutes').isNumber() && newData.child('x2MaxMinutes').val() >= 1 && newData.child('x2MaxMinutes').val() <= 240 && newData.child('maxBonus').isNumber() && newData.child('maxBonus').val() >= 1 && newData.child('maxBonus').val() <= 50"
+  },
+  "x2": {
+    ".read": "auth != null",
+    ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/x2').val() === true)",
+    ".validate": "newData.hasChildren(['startedAt','minutes']) && newData.child('startedAt').isNumber() && newData.child('minutes').isNumber() && newData.child('minutes').val() >= 1 && newData.child('minutes').val() <= root.child('liaOnTop/config/x2MaxMinutes').val() && (newData.child('startedAt').val() === now || (data.exists() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('minutes').val() === data.child('minutes').val())) && (!newData.hasChild('stoppedAt') || newData.child('stoppedAt').val() === now || (data.exists() && newData.child('stoppedAt').val() === data.child('stoppedAt').val()))"
+  },
+  "sessions": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$sid": {
+      ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/stats').val() === true)"
+    }
+  },
+  "presets": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$pid": {
+      ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/rules').val() === true)",
+      ".validate": "newData.hasChildren(['name','game'])"
+    }
+  },
+  "audit": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com'",
+    "$id": {
+      ".write": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)"
+    }
+  },
+  "rules": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$id": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/rules').val() === true)",
+      ".validate": "newData.hasChildren(['name','games','cond','condN','mode','value','enabled']) && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('name').val().length >= 1 && newData.child('games').isString() && newData.child('games').val().length <= 200 && (newData.child('cond').val() === 'any' || newData.child('cond').val() === 'first' || newData.child('cond').val() === 'streak' || newData.child('cond').val() === 'nth' || newData.child('cond').val() === 'member') && newData.child('condN').isNumber() && newData.child('condN').val() >= 1 && newData.child('condN').val() <= 100 && (newData.child('mode').val() === 'add' || newData.child('mode').val() === 'mult') && ((newData.child('mode').val() === 'add' && newData.child('value').isNumber() && newData.child('value').val() >= 1 && newData.child('value').val() <= root.child('liaOnTop/config/maxBonus').val()) || (newData.child('mode').val() === 'mult' && newData.child('value').isNumber() && newData.child('value').val() >= 2 && newData.child('value').val() <= 3)) && newData.child('enabled').isBoolean() && (!newData.hasChild('tag') || (newData.child('tag').isString() && newData.child('tag').val().length <= 20))",
+      "$f": {
+        ".validate": "$f === 'name' || $f === 'games' || $f === 'cond' || $f === 'condN' || $f === 'mode' || $f === 'value' || $f === 'enabled' || $f === 'createdAt' || $f === 'tag'"
+      }
+    }
+  },
+  "abilities": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "crown": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/abilities').val() === true)",
+      ".validate": "newData.hasChildren(['startedAt','minutes','target']) && newData.child('minutes').isNumber() && newData.child('minutes').val() >= 1 && newData.child('minutes').val() <= 30 && newData.child('target/uid').isString() && newData.child('target/uid').val().length <= 120 && newData.child('target/name').isString() && newData.child('target/name').val().length <= 60 && ((newData.child('startedAt').val() === now && (!data.exists() || data.child('stoppedAt').exists() || now >= data.child('startedAt').val() + data.child('minutes').val() * 60000)) || (data.exists() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('minutes').val() === data.child('minutes').val() && newData.child('stoppedAt').val() === now))"
+    },
+    "boost": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/abilities').val() === true)",
+      ".validate": "newData.hasChildren(['armedAt','extra']) && newData.child('extra').isNumber() && newData.child('extra').val() >= 1 && newData.child('extra').val() <= root.child('liaOnTop/config/maxBonus').val() && ((newData.child('armedAt').val() === now && !newData.hasChild('usedAt') && (!data.exists() || data.child('usedAt').exists() || now >= data.child('armedAt').val() + 600000)) || (data.exists() && !data.child('usedAt').exists() && newData.child('armedAt').val() === data.child('armedAt').val() && newData.child('extra').val() === data.child('extra').val() && newData.child('usedAt').val() === now))"
+    },
+    "gift": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/abilities').val() === true)",
+      ".validate": "newData.hasChildren(['at','extra','target']) && newData.child('at').val() === now && newData.child('extra').isNumber() && newData.child('extra').val() >= 1 && newData.child('extra').val() <= root.child('liaOnTop/config/maxBonus').val() && newData.child('target/uid').isString() && newData.child('target/uid').val().length <= 120 && newData.child('target/name').isString() && newData.child('target/name').val().length <= 60 && (!data.exists() || now >= data.child('at').val() + 20000)"
+    }
+  },
+  "challenges": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$id": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/challenges').val() === true)",
+      ".validate": "newData.hasChildren(['title','kind','target','games','reward','minutes','startedAt','status']) && newData.child('title').isString() && newData.child('title').val().length <= 60 && (newData.child('kind').val() === 'wins' || newData.child('kind').val() === 'streak') && newData.child('target').isNumber() && newData.child('target').val() >= 1 && newData.child('target').val() <= 50 && newData.child('games').isString() && newData.child('games').val().length <= 200 && newData.child('reward').isNumber() && newData.child('reward').val() >= 1 && newData.child('reward').val() <= root.child('liaOnTop/config/maxBonus').val() && newData.child('minutes').isNumber() && newData.child('minutes').val() >= 1 && newData.child('minutes').val() <= 240 && (newData.child('status').val() === 'active' || newData.child('status').val() === 'done' || newData.child('status').val() === 'stopped') && ((!data.exists() && newData.child('startedAt').val() === now && newData.child('status').val() === 'active') || (data.exists() && data.child('status').val() === 'active' && newData.child('title').val() === data.child('title').val() && newData.child('kind').val() === data.child('kind').val() && newData.child('target').val() === data.child('target').val() && newData.child('games').val() === data.child('games').val() && newData.child('reward').val() === data.child('reward').val() && newData.child('minutes').val() === data.child('minutes').val() && newData.child('startedAt').val() === data.child('startedAt').val() && (newData.child('status').val() === 'active' || newData.child('endedAt').val() === now)))",
+      "$f": {
+        ".validate": "$f === 'title' || $f === 'kind' || $f === 'target' || $f === 'games' || $f === 'reward' || $f === 'minutes' || $f === 'startedAt' || $f === 'status' || $f === 'winner' || $f === 'endedAt'"
+      }
+    }
+  },
+  "chProgress": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$cid": {
+      "$pk": {
+        ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/challenges').val() === true && root.child('liaOnTop/challenges/' + $cid + '/status').val() === 'active')",
+        ".validate": "newData.hasChildren(['name','count']) && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('count').isNumber() && newData.child('count').val() >= 0 && newData.child('count').val() <= 1000"
+      }
+    }
+  },
+  "tournaments": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$id": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/tournaments').val() === true)",
+      ".validate": "newData.hasChildren(['name','games','pointsPerWin','minutes','startedAt','status']) && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('games').isString() && newData.child('games').val().length <= 200 && newData.child('pointsPerWin').isNumber() && newData.child('pointsPerWin').val() >= 1 && newData.child('pointsPerWin').val() <= 10 && newData.child('minutes').isNumber() && newData.child('minutes').val() >= 0 && newData.child('minutes').val() <= 720 && (newData.child('status').val() === 'active' || newData.child('status').val() === 'ended' || newData.child('status').val() === 'stopped') && ((!data.exists() && newData.child('startedAt').val() === now && newData.child('status').val() === 'active') || (data.exists() && data.child('status').val() === 'active' && newData.child('name').val() === data.child('name').val() && newData.child('games').val() === data.child('games').val() && newData.child('pointsPerWin').val() === data.child('pointsPerWin').val() && newData.child('minutes').val() === data.child('minutes').val() && newData.child('startedAt').val() === data.child('startedAt').val() && (newData.child('status').val() === 'active' || newData.child('endedAt').val() === now)))",
+      "$f": {
+        ".validate": "$f === 'name' || $f === 'games' || $f === 'pointsPerWin' || $f === 'minutes' || $f === 'startedAt' || $f === 'status' || $f === 'champion' || $f === 'endedAt'"
+      }
+    }
+  },
+  "tourStandings": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "$tid": {
+      "$pk": {
+        ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/tournaments').val() === true && root.child('liaOnTop/tournaments/' + $tid + '/status').val() === 'active')",
+        ".validate": "newData.hasChildren(['name','points','wins']) && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('points').isNumber() && newData.child('points').val() >= 0 && newData.child('points').val() <= 100000 && newData.child('wins').isNumber() && newData.child('wins').val() >= 0 && newData.child('wins').val() <= 100000"
+      }
+    }
+  },
+  "community": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "members": {
+      "$mk": {
+        ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/community').val() === true)",
+        ".validate": "newData.hasChildren(['name','tag']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('name').val().length >= 1 && (newData.child('tag').val() === 'vip' || newData.child('tag').val() === 'member' || newData.child('tag').val() === 'fighter') && (!newData.hasChild('uid') || (newData.child('uid').isString() && newData.child('uid').val().length <= 120)) && (!newData.hasChild('note') || (newData.child('note').isString() && newData.child('note').val().length <= 80))"
+      }
+    }
+  },
+  "live": {
+    ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com' || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true)",
+    "paused": {
+      ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/access').val() === true)",
+      ".validate": "newData.isBoolean()"
+    }
+  }
+}

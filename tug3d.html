@@ -180,6 +180,7 @@ html,body{margin:0;height:100%;background:var(--eht-bg);color:var(--eht-ink);fon
 </style>
 
 <!-- Three.js r128 (MIT) مضمّنة محليا: الملف يعمل بدون إنترنت. الخط Cairo اختياري ويسقط إلى خط النظام -->
+<script src="ehs-adaptive-quality.js"></script>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -510,7 +511,7 @@ function available(){ if(typeof THREE==='undefined')return false; try{var c=docu
 function create(host,opt){
 var T=THREE; opt=opt||{};
 var qual=opt.quality||'med',reduced=!!opt.reduced,shakeOn=opt.shake!==false;
-var renderer=new T.WebGLRenderer({antialias:qual!=='low',powerPreference:'high-performance',alpha:false});
+var renderer=new T.WebGLRenderer({antialias:qual!=='low',alpha:false});
 renderer.setClearColor(0x160F22,1); renderer.outputEncoding=T.sRGBEncoding; renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=0.82;
 var canvas=renderer.domElement; canvas.className='eht-canvas'; canvas.setAttribute('aria-hidden','true'); host.appendChild(canvas);
 var scene=new T.Scene(); scene.background=new T.Color(0x160F22); scene.fog=new T.FogExp2(0x160F22,0.03);
@@ -799,14 +800,14 @@ function cameraUpdate(dt,kx,data){
   var sh=cam.shake;cam.shake*=Math.exp(-dt*5);var sx=0,sy=0;if(sh>0.002&&shakeOn&&!reduced){sx=(Math.random()-0.5)*sh;sy=(Math.random()-0.5)*sh;}
   camera.position.set(cx+dist*0.16+sx,cy+sy,cz);camera.lookAt(cx,1.1,0);camera.updateMatrixWorld();
 }
-function resize(){var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);W=w;H=h;aspect=w/h;var pr={low:1,med:1.5,high:2}[qual]||1;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,pr));renderer.setSize(w,h,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=aspect;camera.updateProjectionMatrix();}
+function resize(){var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);W=w;H=h;aspect=w/h;var pr={low:1.5,med:1.5,high:2}[qual]||1;renderer.setPixelRatio(EhsAdaptive.pr(Math.min(window.devicePixelRatio||1,pr)));renderer.setSize(w,h,false);canvas.style.width='100%';canvas.style.height='100%';camera.aspect=aspect;camera.updateProjectionMatrix();}
 function applyQuality(q){qual=q;renderer.shadowMap.enabled=(q!=='low');renderer.shadowMap.type=T.PCFSoftShadowMap;key.castShadow=(q!=='low');
   if(key.castShadow){var sz=q==='high'?2048:1024;if(key.shadow.mapSize.x!==sz){key.shadow.mapSize.set(sz,sz);if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}}var c=key.shadow.camera;c.left=-16;c.right=16;c.top=8;c.bottom=-4;c.near=2;c.far=40;c.updateProjectionMatrix();key.shadow.bias=-0.0006;}
   floor.receiveShadow=(q!=='low');resize();}
 function onLost(e){e.preventDefault();lost=true;if(opt.onLost)opt.onLost();}
 function onRestored(){lost=false;if(opt.onRestored)opt.onRestored();}
 canvas.addEventListener('webglcontextlost',onLost,false);canvas.addEventListener('webglcontextrestored',onRestored,false);
-applyQuality(qual);setNames('','');
+applyQuality(qual);setNames('','');EhsAdaptive.attach('tug3d',resize);
 
 return {kind:'3d',canvas:canvas,addPlayer:addPlayer,removePlayer:removePlayer,clearPlayers:clearPlayers,pulse:pulse,frame:frame,resize:resize,setNames:setNames,setQuality:applyQuality,
   setReduced:function(v){reduced=!!v;},setShake:function(v){shakeOn=!!v;},shake:function(a){if(!reduced&&shakeOn)cam.shake=Math.max(cam.shake,a);},
@@ -889,7 +890,6 @@ var view=null,mode='demo',linkLive=false,linkCount=0,quality='auto',reducedMq=wi
 var testPause=false,shakeOn=true,rafId=0,lastT=0,lastSec=-1,resultToken=0,resultTimer=0,toastTimer=0,destroyed=false,loopCount=0,cleanups=[],simOpen=!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||Math.min(window.innerWidth,window.innerHeight)<700);
 var EMBED=/[?&]embed=1/.test(location.search)||(function(){try{return window.self!==window.top;}catch(e){return true;}})();
 function post(type,data){if(!EMBED)return;try{window.parent.postMessage({source:'ehsemha-tug3d',type:type,data:data||null},'*');}catch(e){}}
-var QN={auto:'تلقائي',high:'عالية',med:'متوسطة',low:'منخفضة'},QORDER=['auto','high','med','low'];
 function isMobile(){return Math.min(window.innerWidth,window.innerHeight)<700||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);}
 function effQuality(){return 'low';}
 function on(el,ev,fn,opt){el.addEventListener(ev,fn,opt);cleanups.push(function(){el.removeEventListener(ev,fn,opt);});}
@@ -1039,7 +1039,6 @@ function bindUI(){
   on($('eht-simt'),'click',function(){simOpen=!simOpen;refreshSim();});
   on($('eht-mute'),'click',function(){var m=!AUD.isMuted();AUD.setMuted(m);$('eht-mute').setAttribute('aria-pressed',m);$('eht-mute').textContent=m?'تشغيل الصوت':'كتم الصوت';if(!m)AUD.unlock();});
   on($('eht-shake'),'click',function(){shakeOn=!shakeOn;view.setShake(shakeOn);$('eht-shake').setAttribute('aria-pressed',shakeOn);});
-  if($('eht-qual'))on($('eht-qual'),'click',function(){quality=QORDER[(QORDER.indexOf(quality)+1)%QORDER.length];$('eht-qual').textContent='الجودة: '+QN[quality];var q=effQuality();view.setQuality(q);});
   on($('eht-fs'),'click',function(){try{if(document.fullscreenElement)document.exitFullscreen();else if(root.requestFullscreen)root.requestFullscreen().catch(function(){toast('الشاشة الكاملة غير متاحة هنا');});else toast('الشاشة الكاملة غير متاحة هنا');}catch(e){toast('الشاشة الكاملة غير متاحة هنا');}});
   on($('eht-back'),'click',backToSetup);on($('eht-late'),'click',function(){post('late-open');});on($('eht-home'),'click',function(){post('home');});
   /* المحاكي */

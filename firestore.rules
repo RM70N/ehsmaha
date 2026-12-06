@@ -603,6 +603,15 @@ service cloud.firestore {
       allow update, delete: if isOwner();
     }
 
+    // تقدّم الألعاب الفردية لكل حساب (لا تسمع كلامي…): خاص بصاحبه فقط، بلا حذف، بحجم محدود
+    match /soloGameData/{uid}/games/{gameId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.keys().hasOnly(['v', 'blob', 'updatedAt'])
+                            && request.resource.data.blob is string && request.resource.data.blob.size() < 60000;
+      allow delete: if false;
+    }
+
     match /userGames/{gameId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.uid;
       allow create: if request.auth != null && request.auth.uid == request.resource.data.uid;

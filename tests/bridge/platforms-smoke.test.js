@@ -1,6 +1,6 @@
 'use strict';
 // دخان تويتش/كيك/يوتيوب/ديسكورد (انضمام ولعب فقط). الشبكة لهذه المنصات محجوبة
-// ببيئة الاختبار، فنستبدل دوال الفتح (twitchOpenIRC/kickBridgeOpenWS/...) بمحاكي
+// ببيئة الاختبار، فنستبدل دوال الفتح (twitchOpenIRC/kickChatOpenWS/...) بمحاكي
 // يرسل نفس شكل الرسائل الحقيقي (twitchEventShape / buildKickComment بالسيرفر /
 // discordRelayEventShape)، والباقي حقيقي: platformConnect يوسم المنصة ويوزّع للناقل.
 //   node tests/bridge/platforms-smoke.test.js
@@ -18,7 +18,7 @@ const games = require('./games');
       setTimeout(onOpen, 10);
       return { close() {}, send() {}, readyState: 1 };
     };
-    window.kickBridgeOpenWS = fake('kick');
+    window.kickChatOpenWS = fake('kick');
     window.youtubeBridgeOpenWS = fake('youtube');
     window.discordRelayOpenStream = fake('discord');
     window.twitchOpenIRC = function (ch, onChat, onOpen) { emitters.twitch = (d, u, m) => onChat(d, u, m); setTimeout(onOpen, 10); return { close() {}, send() {}, readyState: 1 }; };

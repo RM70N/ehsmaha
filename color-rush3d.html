@@ -630,7 +630,7 @@ function loadSettings(){
   const o=Object.assign({},DEFAULTS,s);o.rounds=Array.isArray(s.rounds)&&s.rounds.length===6?s.rounds.map((v,i)=>clamp(+v||DEFAULTS.rounds[i],1,60)):DEFAULTS.rounds.slice();
   o.prep=clamp(+o.prep||3,1,15);o.maxPlayers=clamp(Math.round(+o.maxPlayers||200),2,400);o.latencyComp=clamp(Math.round(+o.latencyComp||0),0,5000);
   if(!['classic','trick','memory','master'].includes(o.mode))o.mode='classic';
-  if(!['ultra','high','medium','low','auto'].includes(o.quality))o.quality='auto';
+  o.quality='auto'; /* الجودة تلقائية دائماً: تُتجاهل أي قيمة يدوية قديمة */
   if(!['auto','fixed'].includes(o.camera))o.camera='auto';
   if(!['auto',25,36].includes(o.gridSize=(o.gridSize==='auto'?'auto':+o.gridSize)))o.gridSize='auto';
   if(!['auto','landscape','portrait'].includes(o.layout))o.layout='auto';
@@ -842,7 +842,7 @@ const Q={ultra:{pr:2,sh:2048,shadows:true,part:3000,labels:170,decor:1,charShado
 const GQ={tier:'high',dyn:1,pr:1,w:1,h:1,aspect:1.78,portrait:false,frameMs:16,hist:[],lastTune:0,drop:0};
 function initRenderer(){
   glCanvas=$('gl');
-  try{renderer=new THREE.WebGLRenderer({canvas:glCanvas,antialias:SET.quality!=='low',powerPreference:'high-performance',alpha:false,stencil:false});}
+  try{renderer=new THREE.WebGLRenderer({canvas:glCanvas,antialias:SET.quality!=='low',alpha:false,stencil:false});}
   catch(e){glFail=true;$('glfail').hidden=false;console.error(e);return false;}
   renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(col('#0B0618'),1);
@@ -874,8 +874,10 @@ function applyQuality(){
 function perfTune(dtMs,t){
   GQ.frameMs=GQ.frameMs*.94+dtMs*.06;
   if(SET.quality!=='auto'||t-GQ.lastTune<1.8)return;GQ.lastTune=t;
-  if(GQ.frameMs>23){if(GQ.dyn>.58){GQ.dyn=Math.max(.58,GQ.dyn*.88);resize();}else if(GQ.tier!=='low'){GQ.tier=GQ.tier==='high'?'medium':'low';GQ.dyn=.9;applyQuality();}}
+  if(GQ.frameMs>23){if(GQ.dyn>.58){GQ.dyn=Math.max(.58,GQ.dyn*.88);resize();}else if(GQ.tier!=='low'){GQ.tier=GQ.tier==='high'?'medium':'low';GQ.dyn=.9;GQ.tierAt=t;applyQuality();}}
   else if(GQ.frameMs<13.5&&GQ.dyn<1){GQ.dyn=Math.min(1,GQ.dyn*1.08);resize();}
+  /* رفع الفئة تدريجياً بعد استقرار طويل (25ث) وبفاصل بين التغييرات — بعد أن كان الخفض فقط */
+  if(GQ.frameMs<14.2&&GQ.dyn>=1&&GQ.tier!=='high'){GQ.good=(GQ.good||0)+1.8;if(GQ.good>=25&&t-(GQ.tierAt||0)>25){GQ.good=0;GQ.tierAt=t;GQ.tier=GQ.tier==='low'?'medium':'high';applyQuality();}}else GQ.good=0;
 }
 const S3={};
 
@@ -2107,7 +2109,7 @@ function drawerHTML(){
   const game='<div class="sec-t">وضع اللعب</div><div class="modes">'+Object.keys(MODES).map(k=>'<button class="mode-c'+(SET.mode===k?' on':'')+'" data-mode="'+k+'"'+(locked?' disabled':'')+'><i>'+MODES[k].en+'</i><b>'+MODES[k].ar+'</b><span>'+MODES[k].desc+'</span></button>').join('')+'</div>'+(locked?'<div class="note warn">لا يمكن تغيير الوضع أثناء المباراة.</div>':'')
    +'<div class="sec-t">أزمنة الاختيار لكل جولة (ثانية)</div>'+SET.rounds.map((v,i)=>'<label class="fld"><span>الجولة '+(i+1)+(i===5?' وما بعدها':'')+'</span><input type="number" data-r="'+i+'" min="1" max="60" value="'+v+'"></label>').join('')
    +'<div class="sec-t">اللاعبون والانضمام</div><label class="fld"><span>كلمة الانضمام</span><input type="text" data-k="joinKw" maxlength="20" value="'+esc(SET.joinKw)+'"></label>'+sel('gridSize','حجم شبكة المنصات',[['auto','تلقائي حسب العدد'],[25,'25 منصة (5×5)'],[36,'36 منصة (6×6)']],'يتثبّت عند بدء المباراة ولا يتغير طوالها')+num('maxPlayers','الحد الأقصى للاعبين','حتى 400 (الأداء يتأثر مع العدد الكبير)',2,400)+num('prep','زمن التحضير بين الجولات (ث)','',1,15)+num('latencyComp','تعويض تأخير البث (مللي ثانية)','يمدّ زمن الاختيار لمن يصله البث متأخرًا',0,5000,100)+chk('autoPause','إيقاف تلقائي عند انقطاع الشات','يحفظ الحالة ولا يُقصي أحدًا بسبب الانقطاع');
-  const view='<div class="sec-t">الجودة والعرض</div>'+sel('quality','جودة الرسوميات',[['auto','تلقائي'],['ultra','فائقة'],['high','عالية'],['medium','متوسطة'],['low','منخفضة']],'التلقائي يخفّض الدقة عند التعثّر')+sel('camera','الكاميرا',[['auto','سينمائية'],['fixed','ثابتة']])+sel('layout','التخطيط',[['auto','تلقائي'],['landscape','أفقي 16:9'],['portrait','عمودي 9:16']])
+  const view='<div class="sec-t">الجودة والعرض</div>'+sel('camera','الكاميرا',[['auto','سينمائية'],['fixed','ثابتة']])+sel('layout','التخطيط',[['auto','تلقائي'],['landscape','أفقي 16:9'],['portrait','عمودي 9:16']])
    +chk('labels','إظهار أسماء اللاعبين')+chk('skipIntro','تخطي المقدمة')+chk('assist','وضع المساعدة','يكتب اسم اللون على المنصة وفوق الشاشة')+chk('showName','إظهار اسم اللون على الشاشة','للاعبين الجدد')+chk('reduced','تقليل الحركة والاهتزاز');
   const snd='<div class="sec-t">الصوت</div>'+chk('mute','كتم الكل')+chk('music','الموسيقى')+rng('volMaster','المستوى العام')+rng('volMusic','الموسيقى')+rng('volSfx','المؤثرات');
   const link='<div class="sec-t">الوضع الحالي</div><div class="note'+(LINK.mode==='demo'?' warn':'')+'">'+(LINK.mode==='demo'?'الوضع التجريبي: الشات الحقيقي غير متصل، ويمكنك إضافة لاعبين وهميين للتجربة فقط. لا تُستخدم في مباراة حقيقية.':'وضع الربط: اللعبة تستقبل رسائل الشات من الصفحة المضيفة.')+'</div>'
@@ -2133,7 +2135,6 @@ function bindDrawer(){
     if(k==='gridSize')v=(v==='auto'?'auto':+v);if(k==='maxPlayers')v=clamp(Math.round(v||200),2,400);if(k==='prep')v=clamp(Math.round(v||3),1,15);if(k==='latencyComp')v=clamp(Math.round(v||0),0,5000);
     if(k==='joinKw'){v=String(v||'').trim().slice(0,20)||'انضم';el.value=v;}
     SET[k]=v;saveSettings();
-    if(k==='quality'){GQ.dyn=1;if(v!=='auto')GQ.tier=v;applyQuality();}
     if(k==='layout'){resize();relayoutWait();snapCamera();}
     if(['mute','music','volMaster','volMusic','volSfx'].includes(k)){AUD.applyVol();if(k==='music'){v?AUD.startMusic():AUD.stopMusic();}}
     if(k==='gridSize'){if(G.state==='lobby'&&FL.exp.state==='lobby'){floorConfigure(chooseGridN(rosterCount(),SET.mode));CAMFIT.dirty=true;}}

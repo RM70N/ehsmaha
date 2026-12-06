@@ -1,0 +1,276 @@
+./bomb3d.html:1293:  if(HOOKS.consumeImmunity(uid,p.name)){ V.immune(p); UI.toast('🛡 '+p.name+' محصّن — استُهلكت الحصانة ولم يُطرد','info'); emit('immunity',{id:uid,na
+./bomb3d.html:1295:  removeParticipant(uid,'kick'); UI.toast('🚫 تم طرد المشارك','warn'); return true;
+./bomb3d.html:1409:  kick:function(m){ var s=m.sender||{}; return receiveChat({uid:s.id||s.username||m.userId,name:s.username||s.slug||m.name,avatar:(s.profile_pic||m.avatar),isFollower:m.isFollower},
+./jam3atna/app.js:187:    main.querySelectorAll('[data-kick]').forEach((b) => { b.onclick = () => net.send({ t: 'kick', id: b.dataset.kick }); });
+./subathon/subathon-core.js:62:    var order = ['kick', 'scrollDown', 'scrollUp', 'startRound', 'newRound', 'games', 'settings', 'next', 'back', 'close', 'down', 'up', 'right', 'left'];
+./subathon/subathon-engine.js:333:      var v = /(^|-)(user|kickuser|ytuser)$|user$/.test(id) ? me : (/(kw|keyword)$/.test(id) ? 'العب' : (/word$/.test(id) ? 'قمر' : ''));
+./color-rush3d.html:423:  var ORDER = ['home', 'kick', 'late', 'reset'];
+./color-rush3d.html:465:        (k === 'kick' || k === 'late' ? ' aria-haspopup="dialog"' : '') + '>' +
+./owner-studio/ops-room.js:182:      <div class="ops-tabs" role="group" aria-label="المنصة">${[['all', 'الكل'], ['tiktok', 'تيك توك'], ['twitch', 'تويتش'], ['kick', 'كيك'], ['y
+./owner-studio/ops-health.js:19:    { id: 'kick', name: 'Kick', ic: 'radio', kind: 'plat', plat: 'kick' },
+./index.html:10766:        <button type="button" class="ptab" data-platform="kick" onclick="homeQcPickPlatform('kick')">🥊 كيك</button>
+./index.html:10794:          <label class="qc-multi-check"><input type="checkbox" id="qc-multi-check-kick" onchange="homeQcToggleCheck('kick', this.checked)" /> 🟢 كيك</label>
+./index.html:12115:      <button type="button" class="ptab plat-kick" id="gw-tab-kick" onclick="setPlatform('gw','kick')">🟢 كيك</button>
+./index.html:12158:      <input type="text" id="gw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:12338:      <button type="button" class="ptab plat-kick" id="main-tab-kick" onclick="setPlatform('main','kick')">🟢 كيك</button>
+./index.html:12381:      <input type="text" id="main-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:24328:// لشكل twitchOpenIRC/kickBridgeOpenWS/youtubeBridgeOpenWS) عشان يقدر وضع "أكثر
+./index.html:25210:function kickBridgeOpenWS(usernameOrLink, onEvent, onOpen, onClose) {
+./index.html:25211:  return otherPlatformBridgeOpenWS('kick', usernameOrLink, onEvent, onOpen, onClose);
+./index.html:25257:// نفس واجهة فاتحات المنصات الثانية (kickBridgeOpenWS...): يرجّع كائن فيه
+./index.html:25361:  ['tiktok','twitch','kick','youtube'].forEach(p => {
+./index.html:25368:  if (kf) kf.style.display = platform === 'kick' ? '' : 'none';
+./index.html:25374:                     : platform === 'kick' ? 'اسم قناتك على كيك (للعرض فقط)'
+./index.html:25699:  } else if (platform === 'kick') {
+./index.html:25700:    slot.ws = kickBridgeOpenWS(user, dispatch, onOpen, onClose);
+./index.html:25974:  } else if (platform === 'kick') {
+./index.html:26813:let gwKickUser = '';
+./index.html:26825:  if (gamePlatform['gw'] === 'kick') gwKickUser = (document.getElementById('gw-kickuser')||{value:''}).value.trim();
+./index.html:26826:  if (gamePlatform['gw'] === 'kick' && !gwKickUser) return gwSetStatus('err','⚠️ أدخل يوزر أو رابط قناتك على كيك');
+./index.html:26921:  const kickUser = (gwKickUser || '').trim();
+./index.html:26923:  gwWs = kickBridgeOpenWS(kickUser,
+./index.html:26928:      if (gamePlatform['gw'] !== 'kick') return;
+./index.html:26970:  if (gamePlatform['gw'] === 'kick') { gwConnectMainKick(); return; }
+./index.html:27635:function connectMainKick() {
+./index.html:27639:  const kickUser = (document.getElementById('main-kickuser') || {}).value?.trim() || '';
+./index.html:27641:  ws = kickBridgeOpenWS(kickUser,
+./index.html:27646:      if (gamePlatform['main'] !== 'kick') return;
+./index.html:27648:      reconnectTimer = setTimeout(connectMainKick, 4000);
+./index.html:27688:  if (gamePlatform['main'] === 'kick') { connectMainKick(); return; }
+./index.html:32362:      <button type="button" class="ptab plat-kick" id="sniper-tab-kick" onclick="setPlatform('sniper','kick')">🟢 كيك</button>
+./index.html:32405:      <input type="text" id="sniper-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:32464:      <button type="button" class="ptab plat-kick" id="battery-tab-kick" onclick="setPlatform('battery','kick')">🟢 كيك</button>
+./index.html:32507:      <input type="text" id="battery-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:32728:function connectBatteryKick() {
+./index.html:32732:  const kickUser = (document.getElementById('battery-kickuser') || {}).value?.trim() || '';
+./index.html:32734:  batteryWs = kickBridgeOpenWS(kickUser,
+./index.html:32739:      if (gamePlatform['battery'] !== 'kick') return;
+./index.html:32743:      batteryReconnectTimer = setTimeout(connectBatteryKick, 4000);
+./index.html:32787:  if (gamePlatform['battery'] === 'kick') { connectBatteryKick(); return; }
+./index.html:33058:function connectSniperKick() {
+./index.html:33062:  const kickUser = (document.getElementById('sniper-kickuser') || {}).value?.trim() || '';
+./index.html:33064:  sniperWs = kickBridgeOpenWS(kickUser,
+./index.html:33069:      if (gamePlatform['sniper'] !== 'kick') return;
+./index.html:33073:      sniperReconnectTimer = setTimeout(connectSniperKick, 4000);
+./index.html:33117:  if (gamePlatform['sniper'] === 'kick') { connectSniperKick(); return; }
+./index.html:33683:      <button type="button" class="ptab plat-kick" id="hz-tab-kick" onclick="setPlatform('hz','kick')">🟢 كيك</button>
+./index.html:33726:      <input type="text" id="hz-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:34649:      <button type="button" class="ptab plat-kick" id="rou-tab-kick" onclick="setPlatform('rou','kick')">🟢 كيك</button>
+./index.html:34692:      <input type="text" id="rou-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:34974:function connectRouKick() {
+./index.html:34978:  const kickUser = (document.getElementById('rou-kickuser') || {}).value?.trim() || '';
+./index.html:34980:  rouWs = kickBridgeOpenWS(kickUser,
+./index.html:34985:      if (gamePlatform['rou'] !== 'kick') return;
+./index.html:34989:      rouReconnectTimer = setTimeout(connectRouKick, 4000);
+./index.html:35033:  if (gamePlatform['rou'] === 'kick') { connectRouKick(); return; }
+./index.html:35773:      <button type="button" class="ptab plat-kick" id="tmr-tab-kick" onclick="setPlatform('tmr','kick')">🟢 كيك</button>
+./index.html:35816:      <input type="text" id="tmr-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:36033:function connectTmrKick() {
+./index.html:36037:  const kickUser = (document.getElementById('tmr-kickuser') || {}).value?.trim() || '';
+./index.html:36039:  tmrWs = kickBridgeOpenWS(kickUser,
+./index.html:36044:      if (gamePlatform['tmr'] !== 'kick') return;
+./index.html:36048:      tmrReconnectTimer = setTimeout(connectTmrKick, 4000);
+./index.html:36092:  if (gamePlatform['tmr'] === 'kick') { connectTmrKick(); return; }
+./index.html:36756:      <button type="button" class="ptab plat-kick" id="box-tab-kick" onclick="setPlatform('box','kick')">🟢 كيك</button>
+./index.html:36798:      <input type="text" id="box-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:37020:function connectBoxKick() {
+./index.html:37024:  const kickUser = (document.getElementById('box-kickuser') || {}).value?.trim() || '';
+./index.html:37026:  boxWs = kickBridgeOpenWS(kickUser,
+./index.html:37031:      if (gamePlatform['box'] !== 'kick') return;
+./index.html:37035:      boxReconnectTimer = setTimeout(connectBoxKick, 4000);
+./index.html:37079:  if (gamePlatform['box'] === 'kick') { connectBoxKick(); return; }
+./index.html:37704:      <button type="button" class="ptab plat-kick" id="cr-tab-kick" onclick="setPlatform('cr','kick')">🟢 كيك</button>
+./index.html:37746:      <input type="text" id="cr-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:37940:function connectCrKick() {
+./index.html:37944:  const kickUser = (document.getElementById('cr-kickuser') || {}).value?.trim() || '';
+./index.html:37946:  crWs = kickBridgeOpenWS(kickUser,
+./index.html:37951:      if (gamePlatform['cr'] !== 'kick') return;
+./index.html:37955:      crReconnectTimer = setTimeout(connectCrKick, 4000);
+./index.html:37999:  if (gamePlatform['cr'] === 'kick') { connectCrKick(); return; }
+./index.html:38296:      <button type="button" class="ptab plat-kick" id="mz-tab-kick" onclick="setPlatform('mz','kick')">🟢 كيك</button>
+./index.html:38338:      <input type="text" id="mz-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:38573:function connectMzKick() {
+./index.html:38577:  const kickUser = (document.getElementById('mz-kickuser') || {}).value?.trim() || '';
+./index.html:38579:  mzWs = kickBridgeOpenWS(kickUser,
+./index.html:38584:      if (gamePlatform['mz'] !== 'kick') return;
+./index.html:38588:      mzReconnectTimer = setTimeout(connectMzKick, 4000);
+./index.html:38632:  if (gamePlatform['mz'] === 'kick') { connectMzKick(); return; }
+./index.html:39019:      <button type="button" class="ptab plat-kick" id="ev-tab-kick" onclick="setPlatform('ev','kick')">🟢 كيك</button>
+./index.html:39061:      <input type="text" id="ev-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:39317:function connectEvKick() {
+./index.html:39321:  const kickUser = (document.getElementById('ev-kickuser') || {}).value?.trim() || '';
+./index.html:39323:  evWs = kickBridgeOpenWS(kickUser,
+./index.html:39328:      if (gamePlatform['ev'] !== 'kick') return;
+./index.html:39332:      evReconnectTimer = setTimeout(connectEvKick, 4000);
+./index.html:39376:  if (gamePlatform['ev'] === 'kick') { connectEvKick(); return; }
+./index.html:39876:      <button type="button" class="ptab plat-kick" id="ll-tab-kick" onclick="setPlatform('ll','kick')">🟢 كيك</button>
+./index.html:39919:      <input type="text" id="ll-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:40161:function connectLlKick() {
+./index.html:40165:  const kickUser = (document.getElementById('ll-kickuser') || {}).value?.trim() || '';
+./index.html:40167:  llWs = kickBridgeOpenWS(kickUser,
+./index.html:40172:      if (gamePlatform['ll'] !== 'kick') return;
+./index.html:40176:      llReconnectTimer = setTimeout(connectLlKick, 4000);
+./index.html:40220:  if (gamePlatform['ll'] === 'kick') { connectLlKick(); return; }
+./index.html:40816:      <button type="button" class="ptab plat-kick" id="wai-tab-kick" onclick="setPlatform('wai','kick')">🟢 كيك</button>
+./index.html:40859:      <input type="text" id="wai-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:41090:function connectWaiKick() {
+./index.html:41094:  const kickUser = (document.getElementById('wai-kickuser') || {}).value?.trim() || '';
+./index.html:41096:  waiWs = kickBridgeOpenWS(kickUser,
+./index.html:41101:      if (gamePlatform['wai'] !== 'kick') return;
+./index.html:41105:      waiReconnectTimer = setTimeout(connectWaiKick, 4000);
+./index.html:41149:  if (gamePlatform['wai'] === 'kick') { connectWaiKick(); return; }
+./index.html:41565:      <button type="button" class="ptab plat-kick" id="ig-tab-kick" onclick="setPlatform('ig','kick')">🟢 كيك</button>
+./index.html:41608:      <input type="text" id="ig-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:42104:function connectIgKick() {
+./index.html:42108:  const kickUser = (document.getElementById('ig-kickuser') || {}).value?.trim() || '';
+./index.html:42110:  igWs = kickBridgeOpenWS(kickUser,
+./index.html:42115:      if (gamePlatform['ig'] !== 'kick') return;
+./index.html:42119:      igReconnectTimer = setTimeout(connectIgKick, 4000);
+./index.html:42163:  if (gamePlatform['ig'] === 'kick') { connectIgKick(); return; }
+./index.html:42589:      <button type="button" class="ptab plat-kick" id="rw-tab-kick" onclick="setPlatform('rw','kick')">🟢 كيك</button>
+./index.html:42632:      <input type="text" id="rw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:42849:function connectRwKick() {
+./index.html:42853:  const kickUser = (document.getElementById('rw-kickuser') || {}).value?.trim() || '';
+./index.html:42855:  rwWs = kickBridgeOpenWS(kickUser,
+./index.html:42860:      if (gamePlatform['rw'] !== 'kick') return;
+./index.html:42864:      rwReconnectTimer = setTimeout(connectRwKick, 4000);
+./index.html:42908:  if (gamePlatform['rw'] === 'kick') { connectRwKick(); return; }
+./index.html:43301:      <button type="button" class="ptab plat-kick" id="pgs-tab-kick" onclick="setPlatform('pgs','kick')">🟢 كيك</button>
+./index.html:43344:      <input type="text" id="pgs-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:43566:function connectPgsKick() {
+./index.html:43570:  const kickUser = (document.getElementById('pgs-kickuser') || {}).value?.trim() || '';
+./index.html:43572:  pgsWs = kickBridgeOpenWS(kickUser,
+./index.html:43577:      if (gamePlatform['pgs'] !== 'kick') return;
+./index.html:43581:      pgsReconnectTimer = setTimeout(connectPgsKick, 4000);
+./index.html:43625:  if (gamePlatform['pgs'] === 'kick') { connectPgsKick(); return; }
+./index.html:44025:      <button type="button" class="ptab plat-kick" id="lsc-tab-kick" onclick="setPlatform('lsc','kick')">🟢 كيك</button>
+./index.html:44068:      <input type="text" id="lsc-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:44294:function connectLscKick() {
+./index.html:44298:  const kickUser = (document.getElementById('lsc-kickuser') || {}).value?.trim() || '';
+./index.html:44300:  lscWs = kickBridgeOpenWS(kickUser,
+./index.html:44305:      if (gamePlatform['lsc'] !== 'kick') return;
+./index.html:44309:      lscReconnectTimer = setTimeout(connectLscKick, 4000);
+./index.html:44353:  if (gamePlatform['lsc'] === 'kick') { connectLscKick(); return; }
+./index.html:44703:      <button type="button" class="ptab plat-kick" id="wr-tab-kick" onclick="setPlatform('wr','kick')">🟢 كيك</button>
+./index.html:44746:      <input type="text" id="wr-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:44927:function connectWrKick() {
+./index.html:44931:  const kickUser = (document.getElementById('wr-kickuser') || {}).value?.trim() || '';
+./index.html:44933:  wrWs = kickBridgeOpenWS(kickUser,
+./index.html:44938:      if (gamePlatform['wr'] !== 'kick') return;
+./index.html:44942:      wrReconnectTimer = setTimeout(connectWrKick, 4000);
+./index.html:44986:  if (gamePlatform['wr'] === 'kick') { connectWrKick(); return; }
+./index.html:46032:      <button type="button" class="ptab plat-kick" id="draw-tab-kick" onclick="setPlatform('draw','kick')">🟢 كيك</button>
+./index.html:46075:      <input type="text" id="draw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:46423:function connectDrawKick() {
+./index.html:46427:  const kickUser = (document.getElementById('draw-kickuser') || {}).value?.trim() || '';
+./index.html:46429:  drawWs = kickBridgeOpenWS(kickUser,
+./index.html:46434:      if (gamePlatform['draw'] !== 'kick') return;
+./index.html:46438:      drawReconnectTimer = setTimeout(connectDrawKick, 4000);
+./index.html:46482:  if (gamePlatform['draw'] === 'kick') { connectDrawKick(); return; }
+./index.html:48027:      <button type="button" class="ptab plat-kick" id="cw-tab-kick" onclick="setPlatform('cw','kick')">🟢 كيك</button>
+./index.html:48070:      <input type="text" id="cw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:48390:function connectCwKick() {
+./index.html:48394:  const kickUser = (document.getElementById('cw-kickuser') || {}).value?.trim() || '';
+./index.html:48396:  cwWs = kickBridgeOpenWS(kickUser,
+./index.html:48401:      if (gamePlatform['cw'] !== 'kick') return;
+./index.html:48405:      cwReconnectTimer = setTimeout(connectCwKick, 4000);
+./index.html:48449:  if (gamePlatform['cw'] === 'kick') { connectCwKick(); return; }
+./index.html:49555:      <button type="button" class="ptab plat-kick" id="cs-tab-kick" onclick="setPlatform('cs','kick')">🟢 كيك</button>
+./index.html:49598:      <input type="text" id="cs-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:49803:function connectCsKick() {
+./index.html:49807:  const kickUser = (document.getElementById('cs-kickuser') || {}).value?.trim() || '';
+./index.html:49809:  csWs = kickBridgeOpenWS(kickUser,
+./index.html:49814:      if (gamePlatform['cs'] !== 'kick') return;
+./index.html:49818:      csReconnectTimer = setTimeout(connectCsKick, 4000);
+./index.html:49862:  if (gamePlatform['cs'] === 'kick') { connectCsKick(); return; }
+./index.html:50720:      <button type="button" class="ptab plat-kick" id="chairs-tab-kick" onclick="setPlatform('chairs','kick')">🟢 كيك</button>
+./index.html:50763:      <input type="text" id="chairs-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:50935:      <button type="button" class="ptab plat-kick" id="tug-tab-kick" onclick="setPlatform('tug','kick')">🟢 كيك</button>
+./index.html:50978:      <input type="text" id="tug-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:51265:      <button type="button" class="ptab plat-kick" id="rlgl-tab-kick" onclick="setPlatform('rlgl','kick')">🟢 كيك</button>
+./index.html:51308:      <input type="text" id="rlgl-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:52194:function connectFindballKick() {
+./index.html:52198:  const kickUser = (document.getElementById('findball-kickuser') || {}).value?.trim() || '';
+./index.html:52200:  findballWs = kickBridgeOpenWS(kickUser,
+./index.html:52205:      if (gamePlatform['findball'] !== 'kick') return;
+./index.html:52209:      findballReconnectTimer = setTimeout(connectFindballKick, 4000);
+./index.html:52253:  if (gamePlatform['findball'] === 'kick') { connectFindballKick(); return; }
+./index.html:53395:function connectChairsKick() {
+./index.html:53399:  const kickUser = (document.getElementById('chairs-kickuser') || {}).value?.trim() || '';
+./index.html:53401:  chairsWs = kickBridgeOpenWS(kickUser,
+./index.html:53406:      if (gamePlatform['chairs'] !== 'kick') return;
+./index.html:53410:      chairsReconnectTimer = setTimeout(connectChairsKick, 4000);
+./index.html:53454:  if (gamePlatform['chairs'] === 'kick') { connectChairsKick(); return; }
+./index.html:54366:  if (gamePlatform['rlgl'] === 'kick') { connectRlglKick(); return; }
+./index.html:54423:function connectRlglKick() {
+./index.html:54427:  const kickUser = (document.getElementById('rlgl-kickuser') || {}).value?.trim() || '';
+./index.html:54429:  rlglWs = kickBridgeOpenWS(kickUser,
+./index.html:54434:      if (gamePlatform['rlgl'] !== 'kick') return;
+./index.html:54438:      rlglReconnectTimer = setTimeout(connectRlglKick, 4000);
+./index.html:73919:        <button type="button" class="ptab plat-kick" id="volcanic-lands-tab-kick" onclick="setPlatform('volcanic-lands','kick')">🟢 كيك</button>
+./index.html:78718:    W('kick').addEventListener('click', openKick);
+./index.html:79018:        <button type="button" class="ptab plat-kick" id="brg-tab-kick" onclick="brgSetPlatform('kick')">🟢 كيك</button>
+./index.html:80197:    ['tiktok', 'twitch', 'kick', 'youtube'].forEach(function (k) {
+./index.html:81967:      <button type="button" class="ptab plat-kick" id="tt10-tab-kick" onclick="setPlatform('tt10','kick')">🟢 كيك</button>
+./index.html:82010:      <input type="text" id="tt10-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:82131:let tt10TiktokUser = '', tt10KickUser = '', tt10YtUser = '';
+./index.html:82153:  const kickUser = (tt10KickUser || '').trim();
+./index.html:82155:  tt10Ws = kickBridgeOpenWS(kickUser,
+./index.html:82160:      if (gamePlatform['tt10'] !== 'kick') return;
+./index.html:82202:  if (gamePlatform['tt10'] === 'kick') { tt10ConnectMainKick(); return; }
+./index.html:82657:      <button type="button" class="ptab plat-kick" id="glz-tab-kick" onclick="setPlatform('glz','kick')">🟢 كيك</button>
+./index.html:82700:      <input type="text" id="glz-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+./index.html:83319:let glzTiktokUser = '', glzKickUser = '', glzYtUser = '';
+./index.html:83342:  const kickUser = (glzKickUser || '').trim();
+./index.html:83344:  glzWs = kickBridgeOpenWS(kickUser,
+./index.html:83349:      if (gamePlatform['glz'] !== 'kick') return;
+./index.html:83391:  if (gamePlatform['glz'] === 'kick') { glzConnectMainKick(); return; }
+./index.html:85388:  if (p === 'kick') {
+./ehsmaha-stream-header.js:12:  var ORDER = ['home', 'kick', 'late', 'reset'];
+./ehsmaha-stream-header.js:54:        (k === 'kick' || k === 'late' ? ' aria-haspopup="dialog"' : '') + '>' +
+./ehsmaha-stream-header-glue.js:81:    ['home', 'kick', 'reset'].forEach(function (act) {
+./ehsmaha-stream-header-glue.js:84:        : act === 'kick' ? '.btn-kick, .hcw-kick'
+./ehsmaha-stream-header-glue.js:112:    ['home', 'kick', 'reset'].forEach(function (act) { I.has[act] = !!FIND[act](page, id); });
+./ehsmaha-stream-header-glue.js:116:    ['home', 'kick', 'late', 'reset'].forEach(function (act) {
+./discord-bot/database/streamerAnnouncements.js:8:const PLATFORMS = Object.freeze(['tiktok', 'twitch', 'youtube', 'kick']);
+./discord-bot/services/liveStreams.js:27:const PLATFORMS = Object.freeze(['tiktok', 'twitch', 'kick', 'youtube']);
+./discord-bot/services/liveBoard.js:33:const PLAT_ORDER = ['tiktok', 'twitch', 'kick', 'youtube'];
+./discord-bot/services/streamLinkResolver.js:40:    case 'kick':
+./discord-bot/services/ownerAI/tools/moderation.js:34:    await logModeration({ guildId: ctx.guild.id, action: 'kick', targetId: id, moderatorId: ctx.actor.userId, channelId: ctx.actor.channelId, reas
+./discord-bot/services/discordRounds/http.js:115:      case 'kick':
+./discord-bot/services/discordRounds/http.js:177:      if (!['join', 'leave', 'start', 'cancel', 'kick', 'act'].includes(req.params.kind)) return res.status(404).json(failBody('BAD_ACTION').body);
+./discord-bot/services/discordRounds/command.js:114:    if (action === 'kick') {
+./discord-bot/web/discord-rounds/lobby.js:37:      h('button', { class: 'kick', 'aria-label': 'طرد', title: 'طرد', hidden: true, onClick: () => { if (confirm('طرد هذا اللاعب؟')) api
+./discord-bot/api/services/activeStreams.js:35:const PLATFORMS = new Set(['tiktok', 'twitch', 'kick', 'youtube']);
+./discord-bot/tests/helpers/ownerFake.js:111:      async kick(reason) { maybeFail('kick'); guild.members.cache.delete(id); guild.log.push(['kick', id, reason]); }
+./discord-bot/tests/helpers/discordMock.js:96:      guild.log.push(['kick', id, reason]);
+./discord-bot/tests/moderation.test.js:212:  const order = w.guild.log.filter(([t, id]) => (t === 'dm' || t === 'kick') && id === w.target.id).map(([t]) => t);
+./discord-bot/tests/moderation.test.js:213:  assert.deepEqual(order, ['dm', 'kick']);
+./discord-bot/tests/moderation.test.js:215:  assert.equal((await store.moderationLog.recent(w.guild.id))[0].action, 'kick');
+./discord-bot/tests/discordRounds.web.test.js:105:  assert.equal((await h.post(id, 'kick', sessions[1], { playerId: members[2].id })).status, 403);
+./discord-bot/tests/discordRounds.web.test.js:153:  assert.equal((await h.post(id, 'kick', sessions[0], { playerId: members[0].id })).json.error.code, 'CANNOT_KICK_HOST');
+./discord-bot/tests/discordRounds.web.test.js:154:  assert.equal((await h.post(id, 'kick', sessions[0], { playerId: members[2].id })).status, 200);
+./discord-bot/tests/streams.test.js:167:  const platforms = ['tiktok', 'twitch', 'kick', 'youtube'];
+./discord-bot/tests/streams.test.js:195:  const p = liveCmd._internal.buildPage(live.list(), 0, 'u1', { filter: 'kick' });
+./discord-bot/tests/streams.test.js:234:  live.reconcile([{ sessionId: 'x', platform: 'kick', platformUsername: 'z', gameName: null }]);
+./discord-bot/tests/streams.test.js:278:      { id: 'link_u2', username: 'oldie', platform: 'kick', gameTag: 'link', uid: 'u2', updatedAtMs: now - 13 * 3600e3 },
+./discord-bot/tests/streams.test.js:380:  for (let n = 0; n < 5; n += 1) live.reconcile([{ sessionId: 'site:tiktok:a', platform: 'tiktok', platformUsername: 'a', gameName: 'x' }, { sessionId: 'site:ki
+./discord-bot/tests/streams.test.js:439:  other.values = ['kick'];
+./discord-bot/tests/liveStreams.realtime.test.js:111:    await db.collection('activeStreamers').doc('bomb').set({ username: 'Crashed', platform: 'kick', gameTag: 'bomb', gameName: 'القنبلة', ui
+./discord-bot/tests/liveStreams.realtime.test.js:126:    await rtdb.ref('fsMirror/activeStreamers/link_uidOld').set({ username: 'Ancient', platform: 'kick', gameTag: 'link', uid: 'uidOld', updatedAtMs
+./discord-bot/tests/adminControl.test.js:510:  await botDb.run("INSERT INTO streamer_announcements (guild_id, platform, username, normalized_username, enabled, added_by, created_at, updated_at) VALUES
+./discord-bot/tests/adminControl.test.js:512:  liveStreams.upsert({ sessionId: 'k1', platform: 'kick', platformUsername: 'some-user', source: 'poll' });
+./discord-bot/tests/streamerAnnouncer.test.js:99:  const same = await store.streamers.add({ guildId: 'g1', platform: 'kick', username: 'som3h.4', normalized: 'som3h.4', addedBy: OWNER });
+./discord-bot/tests/streamerAnnouncer.test.js:107:  assert.equal(resolver.canonicalUrl('kick', 'some-user'), 'https://kick.com/some-user');
+./discord-bot/tests/streamerAnnouncer.test.js:278:  await reg('kick', 'some-user');
+./discord-bot/tests/streamerAnnouncer.test.js:282:  live('kick', 'some-user');
+./discord-bot/tests/streamerAnnouncer.test.js:286:  assert.equal((await store.events.getOpen('kick', 'some-user')).status, 'sent_no_mention');
+./discord-bot/tests/streamerAnnouncer.test.js:373:  assert.deepEqual(json.options[0].options[1].choices.map((c) => c.value), ['tiktok', 'twitch', 'youtube', 'kick']);
+./discord-bot/tests/discordRounds.discord.test.js:201:  for (const act of ['start', 'kick', 'cancel']) {
+./discord-bot/tests/ownerAI.test.js:766:  assert.equal((await store.moderationLog.recent(w.guild.id, 3))[0].action, 'kick');
+./discord-bot/tests/api.integration.test.js:153:    await put('fsMirror/activeStreamers/link_uidRest', { username: 'RestLinker', platform: 'kick', gameTag: 'link', gameName: null, uid: 'uidRest', upda
+./discord-bot/tests/api.integration.test.js:156:    assert.equal(s.platform, 'kick');
+./discord-bot/tests/api.integration.test.js:159:    await put('fsMirror/activeStreamers/link_uidRest', { username: 'RestLinker', platform: 'kick', gameTag: 'link', gameName: 'الدول', uid: 'uidRes
+./discord-bot/utils/adminLog.js:77:    case 'kick':
+./discord-bot/commands/moderation/kick.js:60:    await logModeration({ guildId: guild.id, action: 'kick', targetId: target.id, moderatorId: interaction.user.id, channelId: interaction.channelId, reaso
+./discord-bot/commands/streams/addStreamer.js:28:  { name: 'Kick', value: 'kick' }

@@ -140,7 +140,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);overflow:hid
 .bomb3d-port .bomb3d-lbn{font-size:26px}
 .bomb3d-port #b3d-banner{top:30%}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</style><script src="ehs-adaptive-quality.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
@@ -720,7 +720,7 @@ window.AUD=AUD;
 var View3D=(function(){
 if(typeof THREE==='undefined') return null;
 var app=$('#b3d-app'), canvas=$('#b3d-gl'), renderer;
-try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false,powerPreference:'high-performance'}); if(!renderer.getContext()) throw 0; }catch(e){ return null; }
+try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false}); if(!renderer.getContext()) throw 0; }catch(e){ return null; }
 var DEV_WEAK=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<4||Math.min(screen.width,screen.height)<500;
 function qualityTier(){ return 'low'; }
 var Q={};
@@ -818,15 +818,15 @@ function initComposer(){
   }catch(e){ composer=null; return false; }
 }
 if(!initComposer()){ renderer.toneMapping=THREE.ACESFilmicToneMapping; }
-var pixelRatio=Math.min(window.devicePixelRatio||1,Q.prMax), W=800, H=600, port=false;
-function resize(){ _sh=-1;
+var prReq=Math.min(window.devicePixelRatio||1,Math.max(Q.prMax,1.5)), pixelRatio=EhsAdaptive.pr(prReq), W=800, H=600, port=false;
+function resize(){ _sh=-1; pixelRatio=EhsAdaptive.pr(prReq); /* دقة التصيير تلقائية (EhsAdaptive) */
   var w=app.clientWidth||800,h=app.clientHeight||600; W=w; H=h; renderer.setPixelRatio(pixelRatio); renderer.setSize(w,h,false);
   if(composer){ composer.setPixelRatio(pixelRatio); composer.setSize(w,h); }
   camera.aspect=w/h; camera.updateProjectionMatrix(); port=camera.aspect<0.9; app.classList.toggle('bomb3d-port',port);
 }
-var ro=null; if(window.ResizeObserver){ ro=new ResizeObserver(resize); ro.observe(app); } window.addEventListener('resize',resize); resize();
+var ro=null; if(window.ResizeObserver){ ro=new ResizeObserver(resize); ro.observe(app); } window.addEventListener('resize',resize); resize(); EhsAdaptive.attach('bomb3d',resize);
 var perf={t:0,n:0,cool:0};
-function adaptPerf(rd){ perf.t+=rd; perf.n++; perf.cool-=rd; if(perf.t<2) return; var fps=perf.n/perf.t; perf.t=0; perf.n=0; if(perf.cool>0) return;
+function adaptPerf(rd){ return; /* استُبدل بمحرك EhsAdaptive */ perf.t+=rd; perf.n++; perf.cool-=rd; if(perf.t<2) return; var fps=perf.n/perf.t; perf.t=0; perf.n=0; if(perf.cool>0) return;
   if(fps<34&&pixelRatio>0.75){ pixelRatio=Math.max(0.75,pixelRatio-0.2); resize(); perf.cool=3; }
   else if(fps>57&&pixelRatio<Math.min(window.devicePixelRatio||1,Q.prMax)-0.05){ pixelRatio=Math.min(Math.min(window.devicePixelRatio||1,Q.prMax),pixelRatio+0.15); resize(); perf.cool=4; } }
 
