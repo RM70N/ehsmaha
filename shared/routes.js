@@ -85,9 +85,9 @@
     G('pdraw', '/party-draw', 'خمن الرسمة (جماعي)', 'goSetupPDraw', 'setup-pdraw', 'party'),
     G('ptop10', '/party-top10', 'توب 10 (جماعي)', 'goSetupPTop10', 'setup-ptop10', 'party')
   ];
-  // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /admin-center/ /owner-studio/ /lia/ /ops/ /subathon/ …
+  // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /lia/ /ops/ /subathon/ …
   var EXTERNAL = [
-    { path: '/jam3atna/', name: 'جمعاتنا' }, { path: '/admin-center/', name: 'مركز الأدمن' }, { path: '/owner-studio/', name: 'استوديو المالك' },
+    { path: '/jam3atna/', name: 'جمعاتنا' },
     { path: '/lia/', name: 'LIA' }, { path: '/ops/', name: 'العمليات' }, { path: '/subathon/', name: 'ساباثون' }, { path: '/windows-app/', name: 'تطبيق ويندوز' }, { path: '/about-experience/', name: 'من نحن' }
   ];
   var api = { ROUTES: ROUTES, EXTERNAL: EXTERNAL };
