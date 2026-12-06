@@ -1,0 +1,107 @@
+<div id="pg-setup-rlgl" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🎎 إعداد لعبة الضوء الأخضر · الضوء الأحمر</div>
+    <div class="setup-sub">اكتبوا كلمة الحركة بالشات وقت الأخضر فقط — من يكتبها وقت الأحمر يُقصى فوراً!</div>
+
+    <div class="legacy-connect-box">
+    <div class="platform-toggle">
+      <button type="button" class="ptab active" id="rlgl-tab-tiktok" onclick="setPlatform('rlgl','tiktok')">📱 تيك توك</button>
+      <button type="button" class="ptab" id="rlgl-tab-twitch" onclick="setPlatform('rlgl','twitch')">🟣 تويتش</button>
+      <button type="button" class="ptab plat-kick" id="rlgl-tab-kick" onclick="setPlatform('rlgl','kick')">🟢 كيك</button>
+      <button type="button" class="ptab plat-youtube" id="rlgl-tab-youtube" onclick="setPlatform('rlgl','youtube')">▶️ يوتيوب</button>
+    </div>
+
+    <div class="api-section" id="rlgl-tiktok-section">
+      <div class="api-section-title">🔑 مفتاح API — تيك توك</div>
+      <div class="field-hint" id="rlgl-tiktok-apikey-hint" style="margin-bottom:0;font-size:13px;">
+        اربط مفتاح تيك توك مرة وحدة من <b>بروفايلي</b> (اضغط اسم حسابك فوق بالزاوية اليمنى) وبيشتغل تلقائياً هنا وبكل الألعاب.
+      </div>
+    </div>
+    <div class="api-section" id="rlgl-twitch-section" style="display:none">
+      <div class="api-section-title">🟣 ربط بث تويتش — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على تويتش الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب اسم قناتك بالضبط في الحقل تحت (نفس اللي بعد twitch.tv/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key!</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="rlgl-kick-section" style="display:none">
+      <div class="api-section-title">🟢 ربط بث كيك — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على كيك الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر قناتك بالضبط بالحقل تحت (نفس اللي بعد kick.com/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key! لو اليوزر ما ضبط، الصق رابط بثك كامل بدلاً منه</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="rlgl-youtube-section" style="display:none">
+      <div class="api-section-title">▶️ ربط بث يوتيوب — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على يوتيوب الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر/هاندل قناتك بالحقل تحت — بدون أي مفتاح API</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة. لو اليوزر ما ضبط، الصق رابط بثك المباشر كامل بدلاً منه</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="rlgl-user-label">يوزر تيك توك (بدون @)</label>
+      <input type="text" id="rlgl-user" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">يوزر حسابك على تيك توك</div>
+    </div>
+
+    <div class="field" id="rlgl-kick-field" style="display:none">
+      <label>🟢 يوزر قناتك على كيك</label>
+      <input type="text" id="rlgl-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي إعداد يدوي — لو ما ضبط، الصق رابط بثك (kick.com/username) بدلاً منه</div>
+    </div>
+    <div class="field" id="rlgl-youtube-field" style="display:none">
+      <label>▶️ يوزر قناتك على يوتيوب</label>
+      <input type="text" id="rlgl-ytuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي مفتاح API — لو ما ضبط، الصق رابط بثك المباشر بدلاً منه</div>
+    </div>
+    </div>
+
+    <div class="field">
+      <label>كلمة الانضمام</label>
+      <input type="text" id="rlgl-join-kw" placeholder="مثال: انضم" />
+      <div class="field-hint">المتابع يكتبها مرة واحدة بالشات للانضمام لخط البداية</div>
+    </div>
+
+    <div class="field">
+      <label>كلمة الحركة</label>
+      <input type="text" id="rlgl-move-kw" value="امشي" placeholder="مثال: امشي" />
+      <div class="field-hint">كل رسالة صحيحة بهذه الكلمة وقت الضوء الأخضر = خطوة للأمام. كتابتها وقت الأحمر = إقصاء فوري</div>
+    </div>
+
+    <div class="field">
+      <label>عدد الخطوات للوصول لخط النهاية</label>
+      <input type="number" id="rlgl-steps" min="4" max="40" value="12" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">كل لاعب يحتاج نفس عدد الرسائل الصحيحة بالضبط للفوز (4-40)</div>
+    </div>
+
+    <div class="field">
+      <label>مدة الجولة (بالثواني)</label>
+      <input type="number" id="rlgl-round-seconds" min="30" max="300" value="90" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">إذا انتهى الوقت بدون فائز تنتهي الجولة بلا فوز (30-300 ثانية)</div>
+    </div>
+
+    <div class="field">
+      <label>سرعة تبديل الضوء</label>
+      <select id="rlgl-light-speed">
+        <option value="slow">🐢 بطيء</option>
+        <option value="medium" selected>🚶 متوسط</option>
+        <option value="fast">⚡ سريع</option>
+      </select>
+      <div class="field-hint">يتحكم بمدى عشوائية توقيت التبديل بين الأخضر والأحمر</div>
+    </div>
+
+    <div class="field">
+      <label>أقصى عدد لاعبين</label>
+      <input type="number" id="rlgl-max-players" min="5" max="50" value="50" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">أقصى عدد أفتارات تظهر بخط البداية بنفس الوقت (5-50)</div>
+    </div>
+
+    <button class="btn-primary" id="btn-rlgl-launch" onclick="launchRlgl()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="rlgl-status"></div>
+  </div>
+</div>

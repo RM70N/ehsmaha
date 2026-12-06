@@ -1,0 +1,24 @@
+<div id="pg-setup-describechar" class="page" data-skin="legacy">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('party-home')">← رجوع</button>
+    <button class="back-btn" onclick="show('home')">رجوع</button>
+    <div class="setup-title">🎭 إعداد لعبة وصف الشخصية</div>
+    <div class="setup-sub">أدخل أسماء اللاعبين (من 12 إلى 15 لاعب) — كل واحد بدوره يوصف شخصية مشهورة لباقي المجموعة</div>
+
+    <div class="api-section">
+      <div class="api-section-title">🎮 كيف تلعب</div>
+      <div class="api-steps">
+        <div class="api-step"><span class="api-step-num">1</span> بالترتيب، كل لاعب يوصف شخصية مشهورة تظهر له وحده على الشاشة</div>
+        <div class="api-step"><span class="api-step-num">2</span> باقي المجموعة يحاولون يخمنون الشخصية من وصفه (بدون ما يذكر اسمها)</div>
+        <div class="api-step"><span class="api-step-num">3</span> بعد الشرح، اختاروا مين عرف الإجابة — أو لو محد عرفها، الواصف نفسه ياخذ النقطة</div>
+        <div class="api-step"><span class="api-step-num">4</span> في النهاية تطلع النتائج — وأعلى نقاط يفوز!</div>
+      </div>
+    </div>
+
+    <div class="dc-players-list" id="dc-players-list"></div>
+    <button type="button" class="btn-secondary" id="dc-btn-addplayer" onclick="dcAddPlayerField()">+ أضف لاعب</button>
+
+    <button class="btn-primary" id="dc-btn-start" onclick="dcStartGame()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="dc-setup-status"></div>
+  </div>
+</div>

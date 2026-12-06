@@ -1,0 +1,89 @@
+<div id="pg-setup-draw" class="page gd-page">
+  <div class="gd-setup">
+    <div class="gd-setup-card">
+      <button type="button" class="gd-back" onclick="show('home')" aria-label="رجوع"><svg class="gd-i"><use href="#gdi-back"/></svg><span>رجوع</span></button>
+      <div class="gd-setup-head">
+        <span class="gd-setup-logo"><svg class="gd-i"><use href="#gdi-brushlogo"/></svg></span>
+        <div>
+          <h1 class="gd-setup-title">إعداد خمن الرسمة</h1>
+          <p class="gd-setup-sub">ترسم أنت على لوحة بيضاء، والمتابعون يخمّنون بالشات. أول من يكتب الكلمة الصح يفوز.</p>
+        </div>
+      </div>
+
+    <div class="legacy-connect-box">
+    <div class="platform-toggle">
+      <button type="button" class="ptab active" id="draw-tab-tiktok" onclick="setPlatform('draw','tiktok')">📱 تيك توك</button>
+      <button type="button" class="ptab" id="draw-tab-twitch" onclick="setPlatform('draw','twitch')">🟣 تويتش</button>
+      <button type="button" class="ptab plat-kick" id="draw-tab-kick" onclick="setPlatform('draw','kick')">🟢 كيك</button>
+      <button type="button" class="ptab plat-youtube" id="draw-tab-youtube" onclick="setPlatform('draw','youtube')">▶️ يوتيوب</button>
+    </div>
+
+    <div class="api-section" id="draw-tiktok-section">
+      <div class="api-section-title">🔑 مفتاح API — تيك توك</div>
+      <div class="field-hint" id="draw-tiktok-apikey-hint" style="margin-bottom:0;font-size:13px;">
+        اربط مفتاح تيك توك مرة وحدة من <b>بروفايلي</b> (اضغط اسم حسابك فوق بالزاوية اليمنى) وبيشتغل تلقائياً هنا وبكل الألعاب.
+      </div>
+    </div>
+    <div class="api-section" id="draw-twitch-section" style="display:none">
+      <div class="api-section-title">🟣 ربط بث تويتش — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على تويتش الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب اسم قناتك بالضبط في الحقل تحت (نفس اللي بعد twitch.tv/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key!</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="draw-kick-section" style="display:none">
+      <div class="api-section-title">🟢 ربط بث كيك — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على كيك الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر قناتك بالضبط بالحقل تحت (نفس اللي بعد kick.com/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key! لو اليوزر ما ضبط، الصق رابط بثك كامل بدلاً منه</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="draw-youtube-section" style="display:none">
+      <div class="api-section-title">▶️ ربط بث يوتيوب — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على يوتيوب الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر/هاندل قناتك بالحقل تحت — بدون أي مفتاح API</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة. لو اليوزر ما ضبط، الصق رابط بثك المباشر كامل بدلاً منه</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="draw-user-label">يوزر تيك توك (بدون @)</label>
+      <input type="text" id="draw-user" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">يوزر حسابك على تيك توك</div>
+    </div>
+
+    <div class="field" id="draw-kick-field" style="display:none">
+      <label>🟢 يوزر قناتك على كيك</label>
+      <input type="text" id="draw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي إعداد يدوي — لو ما ضبط، الصق رابط بثك (kick.com/username) بدلاً منه</div>
+    </div>
+    <div class="field" id="draw-youtube-field" style="display:none">
+      <label>▶️ يوزر قناتك على يوتيوب</label>
+      <input type="text" id="draw-ytuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي مفتاح API — لو ما ضبط، الصق رابط بثك المباشر بدلاً منه</div>
+    </div>
+    </div>
+
+      <div class="gd-field">
+        <label for="draw-thing" class="gd-label">الشيء اللي راح ترسمه <em>سرّي</em></label>
+        <div class="gd-input-row">
+          <input type="password" id="draw-thing" class="gd-input" placeholder="مثال: قطة" autocomplete="off" spellcheck="false" />
+          <button type="button" class="gd-eye" id="gd-eye" aria-label="إظهار الكلمة" aria-pressed="false" onclick="gdToggleSecret()"><svg class="gd-i"><use href="#gdi-eye"/></svg></button>
+        </div>
+        <p class="gd-hint">أول متابع يكتب هذا الشيء بالشات (أو كلمة قريبة منه) يفوز. الكلمة لا تظهر في شاشة الراوند.</p>
+      </div>
+
+      <ul class="gd-steps">
+        <li><b>١</b><span>اضغط «ابدأ اللعبة» ثم «ابدأ الراوند».</span></li>
+        <li><b>٢</b><span>أي متابع يكتب بالشات يدخل الراوند تلقائياً وتتحقق محاولته.</span></li>
+        <li><b>٣</b><span>ارسم بأدوات اللوحة: أقلام، أشكال، ألوان، نص، تعبئة، تراجع وإعادة.</span></li>
+      </ul>
+
+      <div class="gd-status gd-setup-status" id="draw-status" role="status" aria-live="polite"></div>
+      <button type="button" class="gd-btn gd-btn-primary gd-btn-xl" id="btn-draw-launch" onclick="launchDraw()"><svg class="gd-i"><use href="#gdi-play"/></svg><span>ابدأ اللعبة</span></button>
+    </div>
+  </div>
+</div>

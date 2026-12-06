@@ -1,0 +1,81 @@
+<div id="pg-setup-reverseword" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🔁 إعداد لعبة عكس الكلمة</div>
+    <div class="setup-sub">الستريمر يكتب كلمة — أول متابع يكتب عكسها بالضبط يفوز!</div>
+
+    <div class="legacy-connect-box">
+    <div class="platform-toggle">
+      <button type="button" class="ptab active" id="rw-tab-tiktok" onclick="setPlatform('rw','tiktok')">📱 تيك توك</button>
+      <button type="button" class="ptab" id="rw-tab-twitch" onclick="setPlatform('rw','twitch')">🟣 تويتش</button>
+      <button type="button" class="ptab plat-kick" id="rw-tab-kick" onclick="setPlatform('rw','kick')">🟢 كيك</button>
+      <button type="button" class="ptab plat-youtube" id="rw-tab-youtube" onclick="setPlatform('rw','youtube')">▶️ يوتيوب</button>
+    </div>
+
+    <div class="api-section" id="rw-tiktok-section">
+      <div class="api-section-title">🔑 مفتاح API — تيك توك</div>
+      <div class="field-hint" id="rw-tiktok-apikey-hint" style="margin-bottom:0;font-size:13px;">
+        اربط مفتاح تيك توك مرة وحدة من <b>بروفايلي</b> (اضغط اسم حسابك فوق بالزاوية اليمنى) وبيشتغل تلقائياً هنا وبكل الألعاب.
+      </div>
+    </div>
+    <div class="api-section" id="rw-twitch-section" style="display:none">
+      <div class="api-section-title">🟣 ربط بث تويتش — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على تويتش الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب اسم قناتك بالضبط في الحقل تحت (نفس اللي بعد twitch.tv/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key!</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="rw-kick-section" style="display:none">
+      <div class="api-section-title">🟢 ربط بث كيك — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على كيك الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر قناتك بالضبط بالحقل تحت (نفس اللي بعد kick.com/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key! لو اليوزر ما ضبط، الصق رابط بثك كامل بدلاً منه</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="rw-youtube-section" style="display:none">
+      <div class="api-section-title">▶️ ربط بث يوتيوب — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على يوتيوب الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر/هاندل قناتك بالحقل تحت — بدون أي مفتاح API</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة. لو اليوزر ما ضبط، الصق رابط بثك المباشر كامل بدلاً منه</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="rw-user-label">يوزر تيك توك (بدون @)</label>
+      <input type="text" id="rw-user" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">يوزر حسابك على تيك توك</div>
+    </div>
+
+    <div class="field" id="rw-kick-field" style="display:none">
+      <label>🟢 يوزر قناتك على كيك</label>
+      <input type="text" id="rw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي إعداد يدوي — لو ما ضبط، الصق رابط بثك (kick.com/username) بدلاً منه</div>
+    </div>
+    <div class="field" id="rw-youtube-field" style="display:none">
+      <label>▶️ يوزر قناتك على يوتيوب</label>
+      <input type="text" id="rw-ytuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي مفتاح API — لو ما ضبط، الصق رابط بثك المباشر بدلاً منه</div>
+    </div>
+    </div>
+
+    <div class="field">
+      <label>كلمة مفتاحية للانضمام</label>
+      <input type="text" id="rw-kw" placeholder="مثال: العب" />
+      <div class="field-hint">المتابعون يكتبونها في الشات للدخول للعبة</div>
+    </div>
+
+    <div class="field">
+      <label>الكلمة التي يجب عكسها</label>
+      <input type="text" id="rw-word" placeholder="مثال: صالح" />
+      <div class="field-hint">اكتبها وستظهر في الشاشة — المتابعون يكتبون عكسها</div>
+    </div>
+
+    <div id="mod-advanced-reverseword"></div>
+
+    <button class="btn-primary" id="btn-rw-launch" onclick="launchReverseWord()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="rw-status"></div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div id="pg-setup-xo" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">إعداد إكس أو</div>
+    <div class="setup-sub">اكتب رقم المربع بدورك، وافز بمواجهتك عشان تتأهل للمرحلة التالية. يدخل الجمهور بالكلمة المفتاحية، تُخلط الأسماء عشوائياً، وتتواجه الأزواج مرحلة بعد مرحلة حتى يتبقى بطل واحد.</div>
+    <div class="xo-set-grid">
+      <div class="field"><label for="xo-join-kw">الكلمة المفتاحية للانضمام (إلزامية)</label><input type="text" id="xo-join-kw" value="العب" maxlength="30" autocomplete="off"><div class="field-hint">يكتبها المتابع مرة واحدة بالشات ليدخل البطولة. يمكن أن تكون رقماً (مثل 1): بعد الدخول يُحسب رقم اللاعب في دوره حركةً على اللوحة.</div></div>
+      <div class="field"><label for="xo-turn-sec">مدة الدور (ثانية)</label><input type="number" id="xo-turn-sec" value="20" min="10" max="60"><div class="field-hint">من 10 إلى 60. إذا انتهى وقت اللاعب دون رقم صحيح يخسر المواجهة.</div></div>
+    </div>
+    <div class="field"><label>حالة اتصال البث</label><div><span class="xo-link-state" id="xo-link-state"><i></i><span id="xo-link-state-t">—</span></span></div></div>
+    <div class="dev-visuals-toggle-row">
+      <label class="dev-visuals-toggle-label" for="xo-opt-lot">الحسم بالقرعة عند التعادل — قاعدة إضافية للبطولة: عند التعادل في المواجهة تُجرى قرعة متساوية الاحتمال بين اللاعبَين. عند التعطيل تُعاد المواجهة (مع تبديل الرمزين) حتى فوز أحدهما أو انتهاء وقته.</label>
+      <label class="mod-toggle"><input type="checkbox" id="xo-opt-lot" checked><span class="mod-toggle-slider"></span></label>
+    </div>
+    <div class="xo-set-note">من يكتب الكلمة بعد بدء البطولة ينتظر البطولة التالية ولا يُضاف لجدول جارٍ. الفوز الرسمي والنقاط للبطل النهائي فقط.</div>
+    <button class="btn-primary" id="btn-xo-launch" onclick="launchXo()">دخول شاشة الانتظار</button>
+    <div class="status-msg" id="xo-status"></div>
+  </div>
+</div>
