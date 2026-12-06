@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ترتيب الحروف | احسمها</title>
+<meta name="description" content="ترتيب الحروف على احسمها — ألعاب البث التفاعلية.">
+<link rel="canonical" href="https://ehsmaha.com/letter-scramble">
+<style>html,body{margin:0;background:#0b0518;color:#c4b0ff;font-family:system-ui,sans-serif}.l{position:fixed;inset:0;display:grid;place-items:center;font-size:15px}</style>
+</head>
+<body>
+<div class="l" id="l">جاري التحميل…</div>
+<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>
+<script>
+/* مدخل lsc — مولَّد من shared/routes.js (tools/build-routes.js). لا تعدّله يدوياً. */
+(function () {
+  function fb() { location.replace('/?r=lsc'); }
+  fetch('/index.html', { credentials: 'same-origin' }).then(function (x) { if (!x.ok) throw 0; return x.text(); }).then(function (h) {
+    if (h.indexOf('id="pg-home"') < 0) throw 0;                      // تأكد أنها صفحة التطبيق لا رد استضافة آخر
+    h = h.replace(/<head>/i, '<head><base href="/">');                // المسارات النسبية تُحلّ من الجذر
+    document.open('text/html', 'replace'); document.write(h); document.close();
+  }).catch(fb);
+})();
+</script>
+</body>
+</html>

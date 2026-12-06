@@ -34,6 +34,7 @@ function main() {
     if (!fs.existsSync(from)) { missing.push(d + '/'); continue; }
     fs.cpSync(from, path.join(SITE_DIR, d), { recursive: true });
   }
+  try { require('child_process').execFileSync('node', [path.join(REPO_ROOT, 'tools', 'assemble-routes.js'), SITE_DIR], { stdio: 'inherit' }); } catch (e) { missing.push('route-entries'); }
   if (missing.length) {
     console.error('[sync-site] ملفات مفقودة من المستودع: ' + missing.join(', '));
     process.exit(1);

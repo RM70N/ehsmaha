@@ -1,0 +1,172 @@
+<div id="pg-profile" class="page pfx">
+<main class="pf">
+  <div class="pf-top rv" style="--i:0">
+    <button type="button" class="profile-page-back" onclick="profileClose()"><svg class="ic ic-sm" aria-hidden="true"><use href="#pf-i-back"/></svg><span>رجوع</span></button>
+  </div>
+
+  <section class="pf-stage" aria-label="الهوية">
+    <div class="pf-avatar-slot avatar-in" id="pf-avatar-slot">
+      <div class="profile-avatar-ring-wrap" id="profile-avatar-ring-wrap">
+        <div class="profile-avatar-big" id="profile-avatar-big">؟</div>
+        <div class="profile-level-badge">
+          <svg class="ic" aria-hidden="true"><use href="#pf-b-lvl20"/></svg>
+          <span>لفل <b id="profile-level-num">1</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pf-who rv" style="--i:2">
+      <h1 class="profile-username-big" id="profile-username-big">-</h1>
+      <div class="profile-handle" id="profile-handle">@-</div>
+    </div>
+
+    <div class="pf-tt rv" style="--i:3">
+      <button type="button" class="profile-tiktok-link-btn" onclick="playerTiktokModalOpen()">
+        <span class="tt-av"><span class="profile-tiktok-link-icon" id="profile-tiktok-link-icon">؟</span><span class="tt-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#pf-i-tiktok"/></svg></span></span>
+        <span>ربط حسابي بتيك توك</span>
+        <svg class="ic" aria-hidden="true"><use href="#pf-i-link"/></svg>
+      </button>
+      <div aria-live="polite"><div class="pf-status" id="profile-playerlink-status"></div></div>
+      <div class="profile-tiktok-link-hint">يوحّد نقاط خبرتك ولفلك بين ألعاب البث والألعاب الفردية والجمعات</div>
+    </div>
+  </section>
+
+  <section class="stats rv" style="--i:4" aria-label="الإحصائيات">
+    <div class="stat">
+      <div class="profile-stat-num" id="profile-stat-solo" aria-hidden="true">0</div><span class="sr" id="profile-stat-solo-sr">0</span>
+      <div class="profile-stat-label">فوزات الألعاب الفردية</div>
+    </div>
+    <div class="stat stat-3">
+      <div class="profile-stat-num profile-stat-num-sm" id="profile-stat-mostplayed-name">-</div>
+      <div class="profile-stat-label">الأكثر لعباً <span id="profile-stat-mostplayed-count"></span></div>
+    </div>
+  </section>
+
+  <div class="groups">
+    <section class="rv" style="--i:5" aria-labelledby="g-link-h">
+      <h2 class="g-head" id="g-link-h">الربط والمظهر</h2>
+      <div class="g-grid g-link">
+        <button type="button" class="act bcast" onclick="homeOpenQuickConnect()">
+          <span class="act-ico"><svg class="ic ic-lg" aria-hidden="true"><use href="#pf-i-live"/></svg></span>
+          <span class="act-txt">
+            <span class="bcast-top"><b>ربط بثك</b><small>تيك توك · تويتش · كيك · يوتيوب</small></span>
+            <span class="profile-side-conn-status" id="profile-conn-status"><span class="profile-side-conn-dot" id="profile-conn-dot"></span><span id="profile-conn-text">غير متصل</span></span>
+          </span>
+          <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+        </button>
+        <button type="button" class="act" onclick="framesOpen('owned')">
+          <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-frame"/></svg></span>
+          <span class="act-txt"><b>إطارات</b><small>عاين إطارات صورتك واختر الحالي</small></span>
+          <span class="profile-side-badge" id="profile-frames-count-badge">0 مملوكة</span>
+        </button>
+        <button type="button" class="act" onclick="soundControlOpen()">
+          <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-sound"/></svg></span>
+          <span class="act-txt"><b>تحكم في أصوات اللعبة</b><small>مستوى المؤثرات والموسيقى داخل الألعاب</small></span>
+          <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="row-cols">
+      <section class="rv" style="--i:6" aria-labelledby="g-act-h">
+        <h2 class="g-head" id="g-act-h">نشاطك داخل احسمها</h2>
+        <div class="g-grid g-act">
+          <button type="button" class="act act-big" onclick="profileAchievementsOpen()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-medal"/></svg></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+            <span class="act-txt"><b>الإنجازات والشارات</b><small id="profile-achv-sub">0 من 0 وسام</small></span>
+          </button>
+          <button type="button" class="act" onclick="profilePinnedGamesOpen()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-heart"/></svg></span>
+            <span class="act-txt"><b>الألعاب المفضلة</b><small id="profile-pinned-sub">0 ألعاب مثبّتة</small></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+          </button>
+          <button type="button" class="act" onclick="profileActivityOpen()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-clock"/></svg></span>
+            <span class="act-txt"><b>سجل النشاط</b><small>آخر جلسات اللعب</small></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="rv" style="--i:7" aria-labelledby="g-acc-h">
+        <h2 class="g-head" id="g-acc-h">إعدادات الحساب</h2>
+        <div class="list">
+          <button type="button" class="act" id="profile-rename-toggle-btn" aria-expanded="false" aria-controls="profile-rename-panel" onclick="profileRenameToggle()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-pencil"/></svg></span>
+            <span class="act-txt"><b>تغيير اليوزر</b><small>مرة كل 7 يوم</small></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+          </button>
+          <div class="reveal" id="profile-rename-reveal">
+            <div>
+              <div class="profile-rename-panel" id="profile-rename-panel" inert>
+                <div class="pf-field">
+                  <label for="profile-new-username">يوزر جديد</label>
+                  <div class="rn-row">
+                    <input type="text" id="profile-new-username" placeholder="يوزر جديد..." minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="profile-rename-hint" />
+                    <button type="button" class="pf-btn" id="profile-rename-btn" onclick="profileRenameUsername()">حفظ اليوزر الجديد</button>
+                  </div>
+                  <div class="pf-field-hint" id="profile-rename-hint">أحرف إنجليزية وأرقام و _ فقط، بين 3 و20 حرف</div>
+                </div>
+                <div aria-live="polite"><div class="pf-status" id="profile-rename-status"></div></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="act" onclick="notifOpenPanel()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-bell"/></svg></span>
+            <span class="act-txt"><b>الإشعارات</b><small>تنبيهات الجلسات والتحديات</small></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+          </button>
+          <button type="button" class="act" onclick="showPrivacyPage()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-shield"/></svg></span>
+            <span class="act-txt"><b>الخصوصية</b><small>من يرى ملفك وإحصائياتك ونشاطك</small></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+          </button>
+          <button type="button" class="act" onclick="show('faq')">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-help"/></svg></span>
+            <span class="act-txt"><b>الدعم والمساعدة</b><small>أسئلة شائعة وتواصل مباشر</small></span>
+            <svg class="ic act-go" aria-hidden="true"><use href="#pf-i-chev"/></svg>
+          </button>
+          <button type="button" class="act profile-side-btn-logout" onclick="authLogout()">
+            <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-logout"/></svg></span>
+            <span class="act-txt"><b>تسجيل الخروج</b></span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- نوافذ البروفايل: نفس المعرّفات والسلوك -->
+<!-- نوافذ البروفايل: نفس المعرّفات والسلوك، معالجة بصرية مخصصة -->
+<div class="sheet pfx" id="profile-achievements-overlay" onclick="if(event.target===this) profileAchievementsClose()">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ttl-achv" tabindex="-1">
+    <div class="sheet-head">
+      <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-medal"/></svg></span>
+      <h2 class="sheet-title" id="ttl-achv">الإنجازات والشارات</h2>
+      <button type="button" class="sheet-close" aria-label="إغلاق" onclick="profileAchievementsClose()"><svg class="ic" aria-hidden="true"><use href="#pf-i-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="profile-achievements-list"></div>
+  </div>
+</div>
+<div class="sheet pfx" id="profile-pinned-overlay" onclick="if(event.target===this) profilePinnedGamesClose()">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ttl-pin" tabindex="-1">
+    <div class="sheet-head">
+      <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-heart"/></svg></span>
+      <h2 class="sheet-title" id="ttl-pin">الألعاب المفضلة</h2>
+      <button type="button" class="sheet-close" aria-label="إغلاق" onclick="profilePinnedGamesClose()"><svg class="ic" aria-hidden="true"><use href="#pf-i-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="profile-pinned-list"></div>
+  </div>
+</div>
+<div class="sheet pfx" id="profile-activity-overlay" onclick="if(event.target===this) profileActivityClose()">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ttl-act" tabindex="-1">
+    <div class="sheet-head">
+      <span class="act-ico"><svg class="ic" aria-hidden="true"><use href="#pf-i-clock"/></svg></span>
+      <h2 class="sheet-title" id="ttl-act">سجل النشاط</h2>
+      <button type="button" class="sheet-close" aria-label="إغلاق" onclick="profileActivityClose()"><svg class="ic" aria-hidden="true"><use href="#pf-i-close"/></svg></button>
+    </div>
+    <div class="sheet-body" id="profile-activity-list"></div>
+  </div>
+</div>

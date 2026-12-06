@@ -1,0 +1,18 @@
+<div id="pg-setup-roulette3d" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">إعداد لعبة الغرفة المظلمة</div>
+    <div class="setup-sub">محاكاة خيالية آمنة: أداة مسرحية تدور بين المشاركين، ومن تختاره يقرر بالشات. لا دماء ولا عنف — الإقصاء تلاشٍ ضوئي بنفسجي.</div>
+    <div class="rr3d-grid">
+      <div class="field"><label for="roulette3d-join-kw">كلمة الانضمام</label><input type="text" id="roulette3d-join-kw" value="دخول" maxlength="24"><div class="field-hint">يكتبها المتابع بالشات لينضم</div></div>
+      <div class="field"><label for="roulette3d-min">الحد الأدنى</label><input type="number" id="roulette3d-min" value="2" min="2" max="30"></div>
+      <div class="field"><label for="roulette3d-max">الحد الأقصى</label><input type="number" id="roulette3d-max" value="12" min="2" max="24"></div>
+      <div class="field"><label for="roulette3d-reg">مدة التسجيل (ثانية)</label><input type="number" id="roulette3d-reg" value="45" min="0" max="600"><div class="field-hint">٠ = تبدأ يدويًا</div></div>
+      <div class="field"><label for="roulette3d-dec">مدة القرار (ثانية)</label><input type="number" id="roulette3d-dec" value="15" min="5" max="60"></div>
+      <div class="field"><label for="roulette3d-passes">مرات الامتناع لكل لاعب</label><input type="number" id="roulette3d-passes" value="2" min="0" max="9"></div>
+    </div>
+    <div class="rr3d-note">باقي الإعدادات (احتمالية الإقصاء، قاعدة انتهاء المهلة، الصوت، الجودة، الإطار العمودي ٩:١٦…) من زر ⚙ «الإعدادات» داخل اللعبة. اضغط H داخل اللعبة لإخفاء أدوات التحكم أثناء البث.</div>
+    <button class="btn-primary" id="btn-roulette3d-launch" onclick="launchRoulette3d()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="roulette3d-status"></div>
+  </div>
+</div>

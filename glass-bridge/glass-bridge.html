@@ -1,0 +1,82 @@
+<div id="pg-setup-glz" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🧊 إعداد الطريق الزجاجي</div>
+    <div class="setup-sub">60 سؤال بخيارين — من يجاوب صح يعبر الزجاج السليم، ومن يخطئ ينكسر تحته وينسحب من الجسر. آخر صامد يفوز.</div>
+
+    <div class="legacy-connect-box">
+    <div class="platform-toggle">
+      <button type="button" class="ptab active" id="glz-tab-tiktok" onclick="setPlatform('glz','tiktok')">📱 تيك توك</button>
+      <button type="button" class="ptab" id="glz-tab-twitch" onclick="setPlatform('glz','twitch')">🟣 تويتش</button>
+      <button type="button" class="ptab plat-kick" id="glz-tab-kick" onclick="setPlatform('glz','kick')">🟢 كيك</button>
+      <button type="button" class="ptab plat-youtube" id="glz-tab-youtube" onclick="setPlatform('glz','youtube')">▶️ يوتيوب</button>
+    </div>
+
+    <div class="api-section" id="glz-tiktok-section">
+      <div class="api-section-title">🔑 مفتاح API — تيك توك</div>
+      <div class="field-hint" style="margin-bottom:0;font-size:13px;">
+        اربط مفتاح تيك توك مرة وحدة من <b>بروفايلي</b> (اضغط اسم حسابك فوق بالزاوية اليمنى) وبيشتغل تلقائياً هنا وبكل الألعاب.
+      </div>
+    </div>
+    <div class="api-section" id="glz-twitch-section" style="display:none">
+      <div class="api-section-title">🟣 ربط بث تويتش — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على تويتش الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب اسم قناتك بالضبط في الحقل تحت</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key!</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="glz-kick-section" style="display:none">
+      <div class="api-section-title">🟢 ربط بث كيك — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على كيك الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر قناتك بالضبط بالحقل تحت</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً! لو اليوزر ما ضبط، الصق رابط بثك كامل بدلاً منه</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="glz-youtube-section" style="display:none">
+      <div class="api-section-title">▶️ ربط بث يوتيوب — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على يوتيوب الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر/هاندل قناتك بالحقل تحت — بدون أي مفتاح API</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة. لو اليوزر ما ضبط، الصق رابط بثك المباشر كامل بدلاً منه</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="glz-user-label">يوزر تيك توك (بدون @)</label>
+      <input type="text" id="glz-user" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">يوزر حسابك</div>
+    </div>
+
+    <div class="field" id="glz-kick-field" style="display:none">
+      <label>🟢 يوزر قناتك على كيك</label>
+      <input type="text" id="glz-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+    </div>
+    <div class="field" id="glz-youtube-field" style="display:none">
+      <label>▶️ يوزر قناتك على يوتيوب</label>
+      <input type="text" id="glz-ytuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+    </div>
+    </div>
+
+    <div class="field">
+      <label>🔑 كلمة الانضمام للجسر</label>
+      <input type="text" id="glz-join-kw" placeholder="مثال: زجاج" value="زجاج" maxlength="14" />
+      <div class="field-hint">أي متابع يكتب هذي الكلمة بالشات قبل بدء الجولة الأولى ينضم كأفتار على الجسر</div>
+    </div>
+
+    <div class="field">
+      <label>👥 أقصى عدد متسابقين</label>
+      <input type="number" id="glz-maxplayers" min="2" max="40" step="1" value="20" dir="ltr" style="direction:ltr;text-align:right" />
+    </div>
+
+    <div class="field">
+      <label>⏱️ ثواني كل سؤال</label>
+      <input type="number" id="glz-round-seconds" min="8" max="30" step="1" value="15" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">من ما يجاوب قبل ما ينتهي الوقت يُوزَّع عشوائياً على أحد الزجاجين</div>
+    </div>
+
+    <button class="btn-primary" id="btn-glz-launch" onclick="glzLaunch()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="glz-setup-status"></div>
+  </div>
+</div>

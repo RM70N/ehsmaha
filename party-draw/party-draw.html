@@ -1,0 +1,24 @@
+<div id="pg-setup-pdraw" class="page" data-skin="legacy">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('party-home')">← رجوع</button>
+    <button class="back-btn" onclick="show('home')">رجوع</button>
+    <div class="setup-title">🎨 إعداد خمن الرسمة (جمعات)</div>
+    <div class="setup-sub">أدخل أسماء اللاعبين (3 على الأقل) — كل جولة لاعب عشوائي يرسم وباقي المجموعة يخمنون!</div>
+
+    <div class="api-section">
+      <div class="api-section-title">🎮 كيف تلعب</div>
+      <div class="api-steps">
+        <div class="api-step"><span class="api-step-num">1</span> كل جولة، النظام يختار لاعب عشوائي (يضمن إن الكل يرسم قبل ما يتكرر أحد)</div>
+        <div class="api-step"><span class="api-step-num">2</span> الراسم يضغط "أظهر الرسمة" ليشوف فكرة الرسمة وحده — تأكد محد غيره يشوف الشاشة</div>
+        <div class="api-step"><span class="api-step-num">3</span> بعدها يضغط "ابدأ الرسم" فتظهر لوحة رسم بيضاء يرسم فيها الفكرة لباقي المجموعة</div>
+        <div class="api-step"><span class="api-step-num">4</span> أول ما أحد يخمن الفكرة صح، اضغط "مين جاوب" واختار اسمه ليأخذ النقطة</div>
+      </div>
+    </div>
+
+    <div class="dc-players-list" id="pdraw-players-list"></div>
+    <button type="button" class="btn-secondary" id="pdraw-btn-addplayer" onclick="pdrawAddPlayerField()">+ أضف لاعب</button>
+
+    <button class="btn-primary" id="pdraw-btn-start" onclick="pdrawStartGame()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="pdraw-setup-status"></div>
+  </div>
+</div>

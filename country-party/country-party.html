@@ -1,0 +1,24 @@
+<div id="pg-setup-countrywarparty" class="page" data-skin="legacy">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('party-home')">← رجوع</button>
+    <button class="back-btn" onclick="show('home')">رجوع</button>
+    <div class="setup-title">🌍 إعداد لعبة الدول</div>
+    <div class="setup-sub">أدخل أسماء اللاعبين (من 2 إلى 20 لاعب) — كل واحد ياخذ دولة سرية، وآخر دولة تبقى تفوز!</div>
+
+    <div class="api-section">
+      <div class="api-section-title">🎮 كيف تلعب</div>
+      <div class="api-steps">
+        <div class="api-step"><span class="api-step-num">1</span> كل لاعب ياخذ دولة سرية بدون ما يعرف باقي اللاعبين دولته</div>
+        <div class="api-step"><span class="api-step-num">2</span> كل جولة، النظام يختار شخص عشوائي يضغط على أي دولة يبيها يقصيها من اللوحة</div>
+        <div class="api-step"><span class="api-step-num">3</span> تطلع رسالة بنص الشاشة تعلن مين انقصى، وتختفي وحدها بعد ثانيتين</div>
+        <div class="api-step"><span class="api-step-num">4</span> اللعبة تكمل جولة بعد جولة حتى تبقى دولة وحدة — وصاحبها يفوز!</div>
+      </div>
+    </div>
+
+    <div class="dc-players-list" id="pcw-players-list"></div>
+    <button type="button" class="btn-secondary" id="pcw-btn-addplayer" onclick="pcwAddPlayerField()">+ أضف لاعب</button>
+
+    <button class="btn-primary" id="pcw-btn-start" onclick="pcwStartGame()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="pcw-setup-status"></div>
+  </div>
+</div>

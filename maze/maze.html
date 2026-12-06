@@ -1,0 +1,88 @@
+<div id="pg-setup-maze" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🧩 إعداد لعبة المتاهة</div>
+    <div class="setup-sub">متاهة جديدة كل جولة — اكتبوا يمين / يسار / فوق / تحت بالشات عشان تتحركون، أول من يوصل للتاج يفوز!</div>
+
+    <div class="legacy-connect-box">
+    <div class="platform-toggle">
+      <button type="button" class="ptab active" id="mz-tab-tiktok" onclick="setPlatform('mz','tiktok')">📱 تيك توك</button>
+      <button type="button" class="ptab" id="mz-tab-twitch" onclick="setPlatform('mz','twitch')">🟣 تويتش</button>
+      <button type="button" class="ptab plat-kick" id="mz-tab-kick" onclick="setPlatform('mz','kick')">🟢 كيك</button>
+      <button type="button" class="ptab plat-youtube" id="mz-tab-youtube" onclick="setPlatform('mz','youtube')">▶️ يوتيوب</button>
+    </div>
+
+    <div class="api-section" id="mz-tiktok-section">
+      <div class="api-section-title">🔑 مفتاح API — تيك توك</div>
+      <div class="field-hint" id="mz-tiktok-apikey-hint" style="margin-bottom:0;font-size:13px;">
+        اربط مفتاح تيك توك مرة وحدة من <b>بروفايلي</b> (اضغط اسم حسابك فوق بالزاوية اليمنى) وبيشتغل تلقائياً هنا وبكل الألعاب.
+      </div>
+    </div>
+    <div class="api-section" id="mz-twitch-section" style="display:none">
+      <div class="api-section-title">🟣 ربط بث تويتش — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على تويتش الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب اسم قناتك بالضبط في الحقل تحت (نفس اللي بعد twitch.tv/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key!</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="mz-kick-section" style="display:none">
+      <div class="api-section-title">🟢 ربط بث كيك — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على كيك الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر قناتك بالضبط بالحقل تحت (نفس اللي بعد kick.com/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key! لو اليوزر ما ضبط، الصق رابط بثك كامل بدلاً منه</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="mz-youtube-section" style="display:none">
+      <div class="api-section-title">▶️ ربط بث يوتيوب — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على يوتيوب الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر/هاندل قناتك بالحقل تحت — بدون أي مفتاح API</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة. لو اليوزر ما ضبط، الصق رابط بثك المباشر كامل بدلاً منه</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="mz-user-label">يوزر تيك توك (بدون @)</label>
+      <input type="text" id="mz-user" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+    </div>
+
+    <div class="field" id="mz-kick-field" style="display:none">
+      <label>🟢 يوزر قناتك على كيك</label>
+      <input type="text" id="mz-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي إعداد يدوي — لو ما ضبط، الصق رابط بثك (kick.com/username) بدلاً منه</div>
+    </div>
+    <div class="field" id="mz-youtube-field" style="display:none">
+      <label>▶️ يوزر قناتك على يوتيوب</label>
+      <input type="text" id="mz-ytuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي مفتاح API — لو ما ضبط، الصق رابط بثك المباشر بدلاً منه</div>
+    </div>
+    </div>
+
+    <div class="field">
+      <label>كلمة مفتاحية للانضمام</label>
+      <input type="text" id="mz-kw" placeholder="مثال: العب" />
+      <div class="field-hint">المتابعون يكتبونها في الشات للدخول والحصول على أفتار داخل المتاهة</div>
+    </div>
+
+    <div class="field">
+      <label>حجم المتاهة</label>
+      <select id="mz-size">
+        <option value="small">صغيرة (سريعة)</option>
+        <option value="medium" selected>متوسطة</option>
+        <option value="large">كبيرة (تحدي أطول)</option>
+      </select>
+      <div class="field-hint">متاهة جديدة عشوائياً تُرسم كل جولة بنفس الحجم المختار</div>
+    </div>
+
+    <div class="field">
+      <label>أقصى عدد لاعبين</label>
+      <input type="number" id="mz-maxplayers" placeholder="مثال: 12" value="12" min="2" max="30" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بعد وصول هذا العدد، أي منضم جديد يُرفض لحد ما تبدأ جولة جديدة</div>
+    </div>
+
+    <button class="btn-primary" id="btn-mz-launch" onclick="launchMz()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="mz-status"></div>
+  </div>
+</div>

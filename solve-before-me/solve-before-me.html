@@ -1,0 +1,16 @@
+<div id="pg-setup-hq" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">إعداد لعبة حلّها قبلي</div>
+    <div class="setup-sub">خزنة برمز سرّي من 3 أرقام مختلفة. في كل مرحلة يرسل كل مشارك محاولة واحدة من الشات، وبعد إغلاق المرحلة تظهر محاولات الجميع ونتائجها («بمكانه» و«بمكان غلط») فيستنتج الجميع الرمز. من يحلّها في أسبق مرحلة يفتح الخزنة ويكسب النقاط.</div>
+    <div class="api-section">
+      <div class="api-section-title">طريقة التشغيل</div>
+      <div class="api-steps"><div class="api-step"><div class="api-step-num">1</div><span>اضغط ابدأ اللعبة ثم «ابدأ» داخل اللعبة واضبط الإعداد (عدد الخزنات، مدة المحاولات، كلمة الانضمام)</span></div><div class="api-step"><div class="api-step-num">2</div><span>افتح الردهة — المشاهدون يكتبون كلمة الانضمام بالشات (والانضمام المتأخر متاح أثناء المباراة)</span></div><div class="api-step"><div class="api-step-num">3</div><span>ابدأ المباراة — الجميع يرسل 3 أرقام مختلفة مثل 583 ويقرأ السجل بعد كل مرحلة</span></div></div>
+    </div>
+    <div class="api-section">
+      <div class="field-hint" style="margin-bottom:0;font-size:13px;">رسائل منصة البث علنية: اللعبة تخفي نتائج المرحلة حتى إغلاقها، لكنها لا تستطيع إخفاء رسائل الشات نفسها. اربط بثك مرة وحدة من الصفحة الرئيسية (زر «ابدأ بثاً سريعاً») — الألعاب كلها تقرأ شات بثك تلقائياً.</div>
+    </div>
+    <button class="btn-primary" id="btn-hq-launch" onclick="launchHq()">ابدأ اللعبة</button>
+    <div class="status-msg" id="hq-status"></div>
+  </div>
+</div>
