@@ -140,6 +140,11 @@ module.exports = {
     // صورة البوت بديسكورد = الشعار الحالي دائماً (تتحدّث تلقائياً لو تغيّر ملف assets/bot-avatar.png)
     require('../services/botAvatar').sync(client).catch(() => null);
 
+    // رتبة الدعم تشوف وترد على التكتات المفتوحة أصلاً (مو بس الجديدة)
+    Promise.resolve(ctx.dbReady)
+      .then((ok) => ok !== false && require('../services/tickets').syncOpenTicketAccess(client))
+      .catch((err) => logger.warn('تعذّر تحديث صلاحيات التكتات المفتوحة لرتبة الدعم', { error: err }));
+
     // تنبيه الإدارة بالتكتات المفتوحة من زمان (روم أخبار الأدمن)
     Promise.resolve(ctx.dbReady)
       .then((ok) => ok !== false && require('../services/ticketWatch').start(client))
