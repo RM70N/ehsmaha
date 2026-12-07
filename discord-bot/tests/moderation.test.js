@@ -942,3 +942,20 @@ test('/فك_كتم: يفك الكتم الكتابي (الحماية التلق�
   await dispatch(i);
   assert.match(lastPayload(i).text, /مو مكتوم/);
 });
+
+test('رتبة الدعم الرسمية (1552257188213563442) تُضاف تلقائياً لرتب الدعم، وتنمنح صلاحية التكتات المفتوحة أصلاً', async () => {
+  const tickets = require('../services/tickets');
+  const w = world();
+  const official = makeRole(w.guild, { id: '1552257188213563442', name: 'الدعم', position: 10 });
+  assert.ok((await tickets.getSupportRoleIds(w.guild)).includes(official.id), 'بدون أي إعداد محفوظ');
+  // تكت مفتوح قبل الرتبة: روم ما فيه تخصيص للرتبة
+  const ch = makeChannel(w.guild, { name: 'دعم-قديم' });
+  const t = await store.tickets.adopt({ guildId: w.guild.id, originChannelId: ch.id, discordId: w.target.id, channelId: ch.id, reason: 'قديم' });
+  assert.ok(t);
+  const client = { guilds: { cache: new Map([[w.guild.id, w.guild]]) } };
+  assert.equal(await tickets.syncOpenTicketAccess(client), 1);
+  const ow = w.guild.log.find(([k, c, id]) => k === 'overwrite' && c === ch.id && id === official.id);
+  assert.ok(ow, 'انمنحت صلاحية الرتبة بالروم');
+  assert.equal(ow[3].ViewChannel, true);
+  assert.equal(ow[3].SendMessages, true);
+});
