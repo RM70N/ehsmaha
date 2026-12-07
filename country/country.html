@@ -1,0 +1,192 @@
+<div id="pg-setup-countrywar" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🌍 إعداد لعبة الدول</div>
+    <div class="setup-sub">كل متابع ياخذ دولة سرية — الدائرة تختار من يقصي، آخر دولة تفوز!</div>
+
+    <div class="legacy-connect-box">
+    <div class="platform-toggle">
+      <button type="button" class="ptab active" id="cw-tab-tiktok" onclick="setPlatform('cw','tiktok')">📱 تيك توك</button>
+      <button type="button" class="ptab" id="cw-tab-twitch" onclick="setPlatform('cw','twitch')">🟣 تويتش</button>
+      <button type="button" class="ptab plat-kick" id="cw-tab-kick" onclick="setPlatform('cw','kick')">🟢 كيك</button>
+      <button type="button" class="ptab plat-youtube" id="cw-tab-youtube" onclick="setPlatform('cw','youtube')">▶️ يوتيوب</button>
+    </div>
+
+    <div class="api-section" id="cw-tiktok-section">
+      <div class="api-section-title">🔑 مفتاح API — تيك توك</div>
+      <div class="field-hint" id="cw-tiktok-apikey-hint" style="margin-bottom:0;font-size:13px;">
+        اربط مفتاح تيك توك مرة وحدة من <b>بروفايلي</b> (اضغط اسم حسابك فوق بالزاوية اليمنى) وبيشتغل تلقائياً هنا وبكل الألعاب.
+      </div>
+    </div>
+    <div class="api-section" id="cw-twitch-section" style="display:none">
+      <div class="api-section-title">🟣 ربط بث تويتش — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على تويتش الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب اسم قناتك بالضبط في الحقل تحت (نفس اللي بعد twitch.tv/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key!</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="cw-kick-section" style="display:none">
+      <div class="api-section-title">🟢 ربط بث كيك — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على كيك الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر قناتك بالضبط بالحقل تحت (نفس اللي بعد kick.com/)</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة — يتصل بشات بثك تلقائياً بدون أي API Key! لو اليوزر ما ضبط، الصق رابط بثك كامل بدلاً منه</span></div>
+      </div>
+    </div>
+    <div class="api-section" id="cw-youtube-section" style="display:none">
+      <div class="api-section-title">▶️ ربط بث يوتيوب — بدون مفتاح!</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>تأكد إن بثك شغال على يوتيوب الآن</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اكتب يوزر/هاندل قناتك بالحقل تحت — بدون أي مفتاح API</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>اضغط ابدأ اللعبة. لو اليوزر ما ضبط، الصق رابط بثك المباشر كامل بدلاً منه</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="cw-user-label">يوزر تيك توك (بدون @)</label>
+      <input type="text" id="cw-user" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">يوزر حسابك على تيك توك</div>
+    </div>
+
+    <div class="field" id="cw-kick-field" style="display:none">
+      <label>🟢 يوزر قناتك على كيك</label>
+      <input type="text" id="cw-kickuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي إعداد يدوي — لو ما ضبط، الصق رابط بثك (kick.com/username) بدلاً منه</div>
+    </div>
+    <div class="field" id="cw-youtube-field" style="display:none">
+      <label>▶️ يوزر قناتك على يوتيوب</label>
+      <input type="text" id="cw-ytuser" placeholder="مثال: username123" dir="ltr" style="direction:ltr;text-align:right" />
+      <div class="field-hint">بدون أي مفتاح API — لو ما ضبط، الصق رابط بثك المباشر بدلاً منه</div>
+    </div>
+    </div>
+
+    <div class="field">
+      <label>كلمة مفتاحية للانضمام</label>
+      <input type="text" id="cw-kw" placeholder="مثال: دولتي" />
+      <div class="field-hint">المتابعون يكتبونها في شات البث للدخول</div>
+    </div>
+
+    <div id="mod-advanced-countrywar"></div>
+
+    <button class="btn-primary" id="btn-cw-launch" onclick="launchCountryWar()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="cw-status"></div>
+  </div>
+</div>
+
+<!-- ====== COUNTRY WAR DASHBOARD ====== -->
+<div id="pg-countrywar" class="page">
+  <img class="rf-badge rf-badge-logo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ehsmaha.com" aria-hidden="true">
+  <img class="rf-badge rf-badge-tiktok" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="@ehsmaha7" aria-hidden="true">
+  <div class="cw-layout">
+
+    <div class="panel cw-center">
+      <div class="top-bar">
+        <div class="room-info">
+          <div class="dot connecting" id="cw-dot"></div>
+          <div class="room-username" id="cw-live-user">@username</div>
+        </div>
+      </div>
+
+      <div class="game-title-header">
+        <div class="gth-icon">🌍</div>
+        <div class="gth-name">الدول</div>
+        <div class="gth-desc">كل متابع ياخذ دولة سرية — الدائرة تختار من يقصي، آخر دولة تفوز!</div>
+      </div>
+
+      <div class="status-strip waiting" id="cw-status-strip">
+        ⏳ في انتظار المشاركين — اكتب الكلمة المفتاحية في الشات
+      </div>
+
+      <button class="game-special-btn" type="button" disabled>الكلمة المفتاحية: <b id="cw-kw-show">—</b> 🔑</button>
+
+      <!-- Participants (shown only before round starts) -->
+      <div class="participants-overlay" id="cw-participants-box">
+        <div class="participants-overlay-header">
+          <div class="participants-big-count" id="cw-p-count">0</div>
+          <div class="participants-label">مشارك دخل لعبة الدول</div>
+        </div>
+        <div class="participants-usernames" id="cw-p-usernames">
+          <span class="p-empty-placeholder" style="font-size:12px;color:var(--muted)">في انتظار المشاركين...</span>
+        </div>
+      </div>
+
+      <div class="game-bottom-row">
+        <button class="btn-start-round" id="cw-btn-round" onclick="startCountryWarRound()">▶ ابدأ الراوند</button>
+        <button class="btn-home" onclick="goHome()">🏠 رئيسية</button>
+        <button class="btn-reset" onclick="resetCountryWar()">🔄 ريست</button>
+        <button class="btn-kick" onclick="cwOpenKickModal()">🚫 اطرد لاعب</button>
+      </div>
+
+      <!-- ===== شاشة الراوند — التصميم الجديد ===== -->
+      <div id="cw-wheel-section" style="display:none;width:100%;flex-direction:column;align-items:center;gap:16px;">
+        <div class="rd-stage" id="cw-stage">
+          <div class="rd-l1"></div>
+          <div class="rd-l2"></div>
+          <div class="rd-l3"></div>
+          <div class="rd-inner">
+            <div class="rd-head">
+              <div class="rd-head-side"><span class="rd-num-gold" id="cw-remain-num">0</span><span class="rd-head-lbl">متبقّون</span></div>
+              <div class="rd-head-side"><span class="rd-head-lbl">الجولة</span><span class="rd-num-pink" id="cw-round-num">1</span></div>
+            </div>
+            <div class="rd-body">
+              <div class="rd-lens">
+                <div class="rd-lens-view"><div class="rd-lens-track" id="cw-lens-track"></div></div>
+                <div class="rd-lens-vig"></div>
+                <div class="rd-lens-line"></div>
+                <div class="rd-beam l"></div>
+                <div class="rd-beam r"></div>
+                <div class="rd-scan"></div>
+                <div class="cw-timer" id="cw-timer" aria-live="off" aria-label="مؤقت الدور">
+                  <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="cw-timer-bg" cx="50" cy="50" r="44"/><circle class="cw-timer-ring" id="cw-timer-ring" cx="50" cy="50" r="44"/></svg>
+                  <div class="cw-timer-num" id="cw-timer-num">15</div>
+                  <div class="cw-timer-lbl">ثانية</div>
+                </div>
+                <div class="rd-lens-tag">منشور القرعة</div>
+              </div>
+              <div class="cw-turn-banner" id="cw-turn-banner">
+                <div class="cw-turn-title">الدور على</div>
+                <div class="cw-turn-name" id="cw-turn-name">—</div>
+              </div>
+              <div class="rd-cgrid" id="cw-countries-grid"></div>
+            </div>
+            <div class="rd-foot">
+              <div class="cw-spin-result" id="cw-spin-result"></div>
+              <div class="rd-cta"><button class="rd-btn" id="btn-cw-spin" onclick="spinCountryWarWheel()">ابدأ الاختيار</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Elimination log -->
+        <div class="cw-elim-log" id="cw-elim-log"></div>
+      </div>
+    </div>
+
+    <div class="panel panel-right">
+      <div class="panel-head">
+        <div class="panel-label">شات البث</div>
+        <button type="button" class="chat-toggle-btn" onclick="toggleGameChatPanel(this)" title="إخفاء شات البث">◀</button>
+      </div>
+      <div class="chat-scroll" id="cw-chat-list">
+        <div class="empty"><div class="empty-icon">💬</div><div class="empty-txt">الشات سيظهر هنا</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ====== COUNTRY WAR WINNER ====== -->
+<div id="pg-countrywar-winner" class="page">
+  <!-- شاشة الفوز تُعرض عبر EhsemhaWin؛ هذه العناصر مخفية وتحمل بيانات اللعبة فقط -->
+  <div class="ehsemha-win-carrier" hidden aria-hidden="true">
+  <div class="winner-box">
+    
+    <div id="cww-avatar-wrap"></div>
+    <div class="w-congrats">🏆 مبروك للفائز!</div>
+    <div class="w-name" id="cww-name">—</div>
+    <div class="w-label" id="cww-label">آخر دولة بقيت في الحرب!</div>
+    <div id="cww-country-display" style="background:rgba(34,197,94,.15);border:1px solid #22c55e;border-radius:12px;padding:12px 28px;font-size:26px;font-weight:900;color:#4ade80;display:none;"></div>
+    <button type="button" data-win-act onclick="goHome()">🔁 العب مجدداً</button>
+  </div>
+  </div>
+</div>

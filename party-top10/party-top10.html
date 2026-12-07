@@ -1,0 +1,25 @@
+<div id="pg-setup-ptop10" class="page" data-skin="legacy">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('party-home')">← رجوع</button>
+    <button class="back-btn" onclick="show('home')">رجوع</button>
+    <div class="setup-title">🏆 إعداد توب 10</div>
+    <div class="setup-sub">أدخل أسماء اللاعبين (2 على الأقل) — الذكاء الاصطناعي يختار موضوعاً كل جولة ويرتّب أشهر 10 أشياء فيه</div>
+
+    <div class="api-section">
+      <div class="api-section-title">🎮 كيف تلعب</div>
+      <div class="api-steps">
+        <div class="api-step"><span class="api-step-num">1</span> كل جولة، الذكاء الاصطناعي يختار موضوع عشوائي (ألعاب، أكلات، مدن...) ويرتّب أشهر 10 أشياء فيه</div>
+        <div class="api-step"><span class="api-step-num">2</span> كل اللاعبين يكتبون بنفس الحقل — إذا الشيء موجود بالقائمة، تاخذ نقاط بقدر ترتيبه (رقم 1 = 10 نقاط، رقم 10 = نقطة وحدة)</div>
+        <div class="api-step"><span class="api-step-num">3</span> كل شيء يُذكر يختفي من القائمة (ما يتكرر) — أول لاعب يذكره يأخذ نقاطه</div>
+        <div class="api-step"><span class="api-step-num">4</span> أي جواب غلط (مو من القائمة) ينقص حياة — عندك حياتين بس! تنتهي الجولة إذا خلصت كل الأشياء، أو خلصت حياة الكل، أو انتهى الوقت</div>
+        <div class="api-step"><span class="api-step-num">5</span> 5 جولات — وأعلى نقاط بالنهاية يفوز!</div>
+      </div>
+    </div>
+
+    <div class="dc-players-list" id="ptop10-players-list"></div>
+    <button type="button" class="btn-secondary" id="ptop10-btn-addplayer" onclick="ptop10AddPlayerField()">+ أضف لاعب</button>
+
+    <button class="btn-primary" id="ptop10-btn-start" onclick="ptop10StartGame()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="ptop10-setup-status"></div>
+  </div>
+</div>

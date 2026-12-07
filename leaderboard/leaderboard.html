@@ -1,0 +1,17 @@
+<div id="pg-leaderboard" class="page">
+  <div class="lb-wrap">
+    <button type="button" class="lb-back" onclick="leaderboardBack()">↩ رجوع</button>
+    <header class="lb-header">
+      <div class="lb-title">🏆 لوحة الفائزين</div>
+      <div class="lb-sub" id="lb-scope">كل الستريمرز</div>
+    </header>
+    <div class="lb-filters">
+      <button type="button" class="lb-filter-btn active" id="lb-filter-all" onclick="showAllScores()">كل الستريمرز</button>
+      <button type="button" class="lb-filter-btn" id="lb-filter-streamer" onclick="filterScoreByCurrentStreamer()">الستريمر الحالي</button>
+      <button type="button" class="lb-filter-btn" id="lb-merge-btn" style="display:none" onclick="lbMergeOpen()">🔀 دمج فوزات</button>
+    </div>
+    <div class="lb-podium" id="lb-podium"></div>
+    <div class="lb-list" id="lb-list"></div>
+    <div class="lb-empty" id="lb-empty">لا توجد فوزات بعد 🎮<br><span style="font-size:12.5px;">العب أي لعبة وبتظهر الأسماء هنا</span></div>
+  </div>
+</div>

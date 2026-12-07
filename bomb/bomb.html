@@ -1,0 +1,23 @@
+<div id="pg-setup-bomb" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">💣 إعداد القنبلة المتحركة</div>
+    <div class="setup-sub">لاعبون مجسّمون ثلاثيو الأبعاد في ساحة مظلمة — القنبلة تنتقل بكتابة رقم اللاعب بالشات، ومن تنفجر عنده يُقصى.</div>
+    <div class="b3s-how">
+      <b>طريقة التمرير:</b> من معه القنبلة يكتب في الشات <b>رقم لاعب آخر فقط</b> مثل <span class="b3s-num">5</span>
+      <ul class="b3s-list">
+        <li>رقمان أو أكثر بدون كلام أو رموز أو منشن — الرقم وحده (حتى ٤ خانات)</li>
+        <li>يعمل بنفس الطريقة على تيك توك وتويتش وكيك ويوتيوب</li>
+        <li>تُتجاهل رسائل غير الحامل، والرقم غير الموجود، ورقمك أنت</li>
+      </ul>
+    </div>
+    <div class="field">
+      <label for="bomb-kw">كلمة مفتاحية للانضمام</label>
+      <input type="text" id="bomb-kw" placeholder="مثال: دخول" value="دخول" maxlength="24" />
+      <div class="field-hint">المتابعون يكتبونها في الشات للدخول — كل لاعب يأخذ رقماً ثابتاً فوق رأسه</div>
+    </div>
+    <div id="mod-advanced-bomb"></div>
+    <button class="btn-primary" id="btn-bomb-launch" onclick="launchBomb()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="bomb-status"></div>
+  </div>
+</div>

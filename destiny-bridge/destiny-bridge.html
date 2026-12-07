@@ -1,0 +1,41 @@
+<div id="pg-bridge-setup" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🌉 جسر المصير</div>
+    <div class="setup-sub">جمهورك يكتب رقم الإجابة في الشات — الأغلبية تبني لك لوحاً أو تكسره. ٣ صح متتالية = بطاقة عشوائية.</div>
+
+    <!-- يظهر فقط لو ما فيه حساب بث مربوط مسبقاً (راجع brgSetupRender) -->
+    <div id="brg-setup-userbox">
+      <div class="platform-toggle">
+        <button type="button" class="ptab active" id="brg-tab-tiktok" onclick="brgSetPlatform('tiktok')">📱 تيك توك</button>
+        <button type="button" class="ptab" id="brg-tab-twitch" onclick="brgSetPlatform('twitch')">🟣 تويتش</button>
+        <button type="button" class="ptab plat-kick" id="brg-tab-kick" onclick="brgSetPlatform('kick')">🟢 كيك</button>
+        <button type="button" class="ptab plat-youtube" id="brg-tab-youtube" onclick="brgSetPlatform('youtube')">▶️ يوتيوب</button>
+      </div>
+      <div class="field">
+        <label id="brg-user-label">يوزر حسابك على المنصة</label>
+        <input type="text" id="brg-username" placeholder="بدون @" autocomplete="off" />
+      </div>
+    </div>
+
+    <!-- يظهر بدل الحقل أعلاه لو الحساب مربوط مسبقاً -->
+    <div id="brg-setup-linked" style="display:none;">
+      <div class="brg-owner-row" style="margin-bottom:14px;">
+        <div class="brg-lobby-av" id="brg-linked-av">@</div>
+        <div style="flex:1;min-width:0;">
+          <div class="brg-lobby-name" id="brg-linked-name">—</div>
+          <div class="brg-lobby-plat">حسابك المربوط — سيُستخدم تلقائياً</div>
+        </div>
+        <button type="button" class="home-lib-filter" onclick="brgUnlinkAccount()">تغيير</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>الكلمة المفتاحية (يكتبها جمهورك للانضمام)</label>
+      <input type="text" id="brg-keyword" placeholder="مثال: جسر" autocomplete="off" />
+    </div>
+
+    <button type="button" class="btn-primary" onclick="brgJoinEvent()">بدأ</button>
+    <div class="status-msg" id="brg-setup-status"></div>
+  </div>
+</div>

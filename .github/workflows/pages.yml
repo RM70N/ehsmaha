@@ -64,6 +64,12 @@ on:
       - favicon.ico
       - discord-logo.png
       - CNAME
+      - '**/index.html'
+      - app/**
+      - shared/**
+      - tools/split.js
+      - tools/build-routes.js
+      - tools/assemble-routes.js
       - desktop/scripts/site-manifest.js
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -85,6 +91,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify generated files (index.html from app/shell.html + route entries)
+        run: |
+          node tools/split.js check
+          node tools/build-routes.js --check
 
       - name: Assemble site
         run: |
@@ -110,6 +121,8 @@ jobs:
           cp -r about-experience/previews-sq about-experience/posters _site/about-experience/
           # GitHub Pages لا يدعم _redirects/netlify.toml: روابط الإحالة مثل ehsmaha.com/ahmed-2024
           # لازم تحمّل نفس index.html، فنخلّي 404.html نسخة منه (تطبيق صفحة واحدة يقرأ المسار بنفسه).
+          # مداخل الروابط الثابتة (/profile و/country وغيرها): صفحات صغيرة تحمّل نفس index.html
+          node tools/assemble-routes.js _site
           cp index.html _site/404.html
           touch _site/.nojekyll
 

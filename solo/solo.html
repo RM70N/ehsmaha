@@ -1,0 +1,69 @@
+<div id="pg-solo-home" class="page">
+  <div class="home-wrap">
+    <div class="section-hero">
+      <button class="back-btn section-hero-back" onclick="show('home')">رجوع</button>
+      <div class="section-hero-icon" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
+      <div class="section-hero-title">ألعاب فردية</div>
+      <div class="section-hero-sub">لعبة واحدة، أنت والتحدي — اختر لعبتك وابدأ</div>
+    </div>
+    <div class="games-grid">
+
+    <div class="gcard" data-tag="callcenter" onclick="goCallCenter()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2.2 2A14.5 14.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/><path d="M15 4.5a5 5 0 0 1 4.5 4.5M15 8a2 2 0 0 1 1.5 1.5"/></svg></div>
+      <div class="gcard-name">انصب علي</div>
+      <div class="gcard-desc">ألعب موظف مركز اتصالات ثلاثي الأبعاد — متصلون أذكياء يردون عليك بحرية، وأنت تقنعهم وتجمع هدف اليوم من غير ما تنصب عليك المكالمة!</div>
+    </div>
+
+    <div class="gcard" data-tag="dontlisten" onclick="goDontListen()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.6 16.4V7.8M5.2 10.2l2.4-2.4 2.4 2.4"/><path d="M16.4 7.6v8.6M14 13.8l2.4 2.4 2.4-2.4"/></svg></div>
+      <div class="gcard-name">لا تسمع كلامي</div>
+      <div class="gcard-desc">مو كل شيء تشوفه هو الصح! اختبر تركيزك وسرعة بديهتك، تجاهل المعلومات المضللة واتبع القانون الصحيح قبل انتهاء الوقت. ثق بالقانون، مو بعينك.</div>
+    </div>
+
+    <div class="gcard" data-tag="oneletter" onclick="goSetupOneLetter()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4l6 16"/><path d="M6.5 14h7"/><path d="M19 16v4"/></svg></div>
+      <div class="gcard-name">تحدي الحرف الواحد</div>
+      <div class="gcard-desc">يعطيك النظام موضوعاً سهلاً — اكتب 5 أشياء مرتبطة فيه، والذكاء الاصطناعي يتحقق من كل إجابة !</div>
+    </div>
+
+    <div class="gcard" data-tag="guesscountry" onclick="goSetupGuessCountry()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="8" ry="3.5" fill="none"/><path d="M4 6.5v11c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-11"/><path d="M4 12c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5"/></svg></div>
+      <div class="gcard-name">توقع الدولة</div>
+      <div class="gcard-desc">يطلع لك اسم عملة، وعندك 30 ثانية و3 محاولات عشان تتوقع الدولة اللي تستخدمها!</div>
+    </div>
+
+    <div class="gcard" data-tag="timersolo" onclick="goSetupTimerSolo()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="none"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg></div>
+      <div class="gcard-name">لعبة التوقيت</div>
+      <div class="gcard-desc">النظام يختار وقتاً عشوائياً بين 0 و30 ثانية ويعرضه لك — اضغط ابدأ وحاول توقف بالضبط عند نفس الثانية عشان تفوز!</div>
+    </div>
+
+    <div class="gcard" data-tag="memorybuttons" onclick="goSetupMemoryButtons()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2" fill="none"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none"/><rect x="14" y="14" width="7" height="7" rx="2" fill="none"/></svg></div>
+      <div class="gcard-name">حفظ الأزرار</div>
+      <div class="gcard-desc">شبكة 9 أزرار تضيء بترتيب معيّن، وعليك تكرار نفس الترتيب — كل مستوى يضيف ومضة جديدة، وأي خطأ ينهي اللعبة!</div>
+    </div>
+
+    <div class="gcard" data-tag="gwsolo" onclick="goSetupGwSolo()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
+      <div class="gcard-name">خمّن الموضوع</div>
+      <div class="gcard-desc">النظام يختار كلمة سرية من بنك جاهز — خمّنها بمساعدة التلميح قبل ما تخلص محاولاتك!</div>
+    </div>
+
+    <div class="gcard" data-tag="findballsolo" onclick="goSetupFindballSolo()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="none"/><path d="M16.5 16.5 21 21"/><path d="M8.5 11h5"/></svg></div>
+      <div class="gcard-name">اعثر على الكورة</div>
+      <div class="gcard-desc">الكورة تختبئ تحت أحد 3 أكواب ثم تتبادل الأماكن — خمّن رقم الكوب قبل ما ينتهي الوقت!</div>
+    </div>
+
+    </div>
+  </div>
+</div>

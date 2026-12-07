@@ -1,0 +1,25 @@
+<div id="pg-setup-fastans" class="page" data-skin="legacy">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('party-home')">← رجوع</button>
+    <button class="back-btn" onclick="show('home')">رجوع</button>
+    <div class="setup-title">💣 إعداد لعبة أسرع جواب</div>
+    <div class="setup-sub">أدخل أسماء اللاعبين (2 على الأقل) — لاعب عشوائي ياخذ سؤال والقنبلة تعد تنازلياً!</div>
+
+    <div class="api-section">
+      <div class="api-section-title">🎮 كيف تلعب</div>
+      <div class="api-steps">
+        <div class="api-step"><span class="api-step-num">1</span> كل جولة، النظام يختار لاعب عشوائي وسؤال عشوائي</div>
+        <div class="api-step"><span class="api-step-num">2</span> القنبلة تعد تنازلياً بوقت عشوائي بين 15 و45 ثانية — جاوب بسرعة قبل ما تنفجر!</div>
+        <div class="api-step"><span class="api-step-num">3</span> إذا جاوب اللاعب صح، اضغط زر "مين جاوب؟" واختر اسمه من القائمة يفوز بالجولة</div>
+        <div class="api-step"><span class="api-step-num">4</span> إذا انتهى الوقت بدون إجابة، تطلع نفس القائمة لتختار الفائز يدوياً (أو محد فاز)</div>
+        <div class="api-step"><span class="api-step-num">5</span> أول لاعب يوصل 5 نقاط يفوز باللعبة كاملة!</div>
+      </div>
+    </div>
+
+    <div class="dc-players-list" id="fastans-players-list"></div>
+    <button type="button" class="btn-secondary" id="fastans-btn-addplayer" onclick="fastansAddPlayerField()">+ أضف لاعب</button>
+
+    <button class="btn-primary" id="fastans-btn-start" onclick="fastansStartGame()">🚀 ابدأ اللعبة</button>
+    <div class="status-msg" id="fastans-setup-status"></div>
+  </div>
+</div>

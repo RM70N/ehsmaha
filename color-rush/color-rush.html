@@ -1,0 +1,32 @@
+<div id="pg-setup-colorrush" class="page">
+  <div class="setup-box crl-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="crl-hero" id="crl-hero" role="img" aria-label="ساحة ثلاثية الأبعاد من منصات ملونة مرقّمة وشخصيات المتابعين">
+      <div class="crl-hero-txt">
+        <div class="crl-name">ركز <em>باللون</em></div>
+        <div class="crl-pills"><span class="crl-pill">سرعة وتركيز · إقصاء جماعي</span><span class="crl-pill v">ثلاثية الأبعاد</span></div>
+      </div>
+    </div>
+    <div class="setup-title">إعداد لعبة ركز باللون</div>
+    <div class="setup-sub">ركّز على اللون المعروض على الشاشة العملاقة، واختر المنصة الصحيحة من الشات قبل انتهاء الوقت. من يختار منصة خاطئة أو لا يختار شيئاً يسقط، وآخر لاعب متبقٍ هو الفائز.</div>
+    <div class="crl-rule"><span aria-hidden="true">🎯</span><div>كلمة الانضمام الافتراضية <span class="crl-kw">انضم</span> وتغيّرها من إعدادات اللعبة. الاختيار يكون بكتابة <b>اسم اللون</b> أو <b>رقم المنصة</b> حسب الوضع. التحكم (بدء، إيقاف، طرد، لاعب متأخر، ريست) من أزرار اللعبة نفسها.</div></div>
+    <div class="api-section">
+      <div class="api-section-title">أوضاع اللعب</div>
+      <div class="crl-modes">
+        <div class="crl-mode"><b>الكلاسيكي</b>عينة لون على الشاشة — اكتب اسم اللون أو رقم المنصة.</div>
+        <div class="crl-mode"><b>خداع الألوان</b>كلمة لون بلون مختلف — اختر لون الخط وليس معنى الكلمة.</div>
+        <div class="crl-mode"><b>ذاكرة الألوان</b>احفظ أماكن الألوان قبل أن تبيضّ المنصات — الإجابة برقم المنصة.</div>
+        <div class="crl-mode"><b>التركيز الاحترافي</b>درجات متقاربة من لون واحد — اختر المنصة بالرقم.</div>
+      </div>
+    </div>
+    <div class="api-section">
+      <div class="api-section-title">طريقة التشغيل</div>
+      <div class="api-steps"><div class="api-step"><div class="api-step-num">1</div><span>اضغط ابدأ اللعبة وانتظر تحميل الساحة ثلاثية الأبعاد</span></div><div class="api-step"><div class="api-step-num">2</div><span>المشاهدون يكتبون كلمة الانضمام بالشات فتظهر شخصياتهم بأسمائهم وصورهم (حتى ٢٠٠ لاعب افتراضياً، وتقدر ترفع الحد إلى ٤٠٠ من الإعدادات)</span></div><div class="api-step"><div class="api-step-num">3</div><span>اختر وضع اللعب ثم «ابدأ المباراة» — في كل جولة يكتب اللاعب اللون أو رقم المنصة قبل انتهاء المؤقت</span></div></div>
+    </div>
+    <div class="api-section">
+      <div class="field-hint" style="margin-bottom:0;font-size:13px;">اربط بثك مرة وحدة من الصفحة الرئيسية (زر «ابدأ بثاً سريعاً») — الألعاب كلها تقرأ شات بثك تلقائياً، سواء تيك توك أو تويتش أو كيك أو يوتيوب. لو انقطع الاتصال تتوقف المباراة بأمان وتكمل عند رجوعه. اللعبة ثلاثية الأبعاد وتحتاج متصفحاً يدعم WebGL.</div>
+    </div>
+    <button class="btn-primary" id="btn-colorrush-launch" onclick="launchColorRush()">ابدأ اللعبة</button>
+    <div class="status-msg" id="colorrush-status"></div>
+  </div>
+</div>

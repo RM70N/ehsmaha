@@ -1,0 +1,17 @@
+<div id="pg-levels" class="page" data-skin="legacy">
+  <div class="lb-wrap">
+    <button type="button" class="lb-back" onclick="levelsBack()">↩ رجوع</button>
+    <header class="lb-header">
+      <div class="lb-title">⭐ المستوى</div>
+      <div class="lb-sub" id="lvl-scope">الكل</div>
+    </header>
+    <div class="lb-filters">
+      <button type="button" class="lb-filter-btn active" id="lvl-filter-all" onclick="levelsSetFilter('all')">الكل</button>
+      <button type="button" class="lb-filter-btn" id="lvl-filter-players" onclick="levelsSetFilter('players')">لاعبين</button>
+      <button type="button" class="lb-filter-btn" id="lvl-filter-streamers" onclick="levelsSetFilter('streamers')">ستريمرز</button>
+      <button type="button" class="lb-filter-btn" id="lvl-filter-viewers" onclick="levelsSetFilter('viewers')">متابعين</button>
+    </div>
+    <div class="lb-list" id="lvl-list"></div>
+    <div class="lb-empty" id="lvl-empty">ما فيه بيانات مستوى بعد ⭐<br><span style="font-size:12.5px;">أول ما تنلعب راوندات بأي بث، تظهر هنا بطاقة لكل واحد مع لفله وشريط تقدمه</span></div>
+  </div>
+</div>

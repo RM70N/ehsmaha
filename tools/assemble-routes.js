@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+'use strict';
+/* ينسخ مداخل المسارات فقط (<مسار>/index.html) إلى مجلد الهدف. لا ينسخ ملفات المصدر (js/css/html الميزة).
+ *   node tools/assemble-routes.js <مجلد_الهدف> */
+const fs = require('fs'), path = require('path'), cp = require('child_process');
+const ROOT = path.resolve(__dirname, '..');
+const dest = process.argv[2];
+if (!dest) { console.error('الاستخدام: node tools/assemble-routes.js <dest>'); process.exit(2); }
+const dirs = cp.execFileSync('node', [path.join(__dirname, 'build-routes.js'), '--list'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+let n = 0;
+for (const d of dirs) {
+  const from = path.join(ROOT, d, 'index.html');
+  if (!fs.existsSync(from)) { console.error('مدخل مفقود:', d); process.exit(1); }
+  fs.mkdirSync(path.join(dest, d), { recursive: true });
+  fs.copyFileSync(from, path.join(dest, d, 'index.html')); n++;
+}
+console.log('نُسخ ' + n + ' مدخل مسار إلى ' + dest);
