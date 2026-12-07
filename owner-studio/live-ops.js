@@ -115,23 +115,24 @@
   const M={mode:'personal',pos:'top',dur:'timed',text:''};
   const sendMsg=async(kind,f)=>{
     mirror(f);
-    if(kind==='personal'){ H.ownerMsgSetPosition('personal',M.pos); H.ownerMsgSetDuration('personal',M.dur); await H.ownerSendPersonalMessage(); const n=T('msg-personal-note'); const e=document.getElementById('ms-note'); if(e&&n) e.textContent=n; if(!(el('msg-personal-text')||{}).value){ const t=document.getElementById('ms-t'); if(t){ t.value=''; t.dispatchEvent(new Event('input')); } } }
+    if(kind==='personal'||kind==='streamer'){ H.ownerMsgSetPosition('personal',M.pos); H.ownerMsgSetDuration('personal',M.dur); if(kind==='streamer') await H.ownerSendStreamerMessage(); else await H.ownerSendPersonalMessage(); const n=T('msg-personal-note'); const e=document.getElementById('ms-note'); if(e&&n) e.textContent=n; if(!(el('msg-personal-text')||{}).value){ const t=document.getElementById('ms-t'); if(t){ t.value=''; t.dispatchEvent(new Event('input')); } } }
     else { await H.ownerSendBroadcastMessage(); if(!(el('msg-broadcast-text')||{}).value){ const t=document.getElementById('ms-t'); if(t){ t.value=''; t.dispatchEvent(new Event('input')); } } }
   };
   L.calls.sendPersonal=(f)=>sendMsg('personal',f);
+  L.calls.sendStreamer=(f)=>sendMsg('streamer',f);
   L.calls.sendBroadcast=(f)=>sendMsg('broadcast',{msgText:f.msgText,bcText:f.msgText});
   L.override('messages',{
-    tools:()=>`<div class="seg" data-pickgroup id="ms-seg" role="group">${[['personal','رسالة لشخص'],['broadcast','رسالة للجميع']].map(([v,t])=>`<button data-pick="${v}" class="${v===M.mode?'on':''}" aria-pressed="${v===M.mode}">${t}</button>`).join('')}</div>`,
+    tools:()=>`<div class="seg" data-pickgroup id="ms-seg" role="group">${[['personal','رسالة لشخص'],['streamer','ستريمر يبث الآن'],['broadcast','رسالة للجميع']].map(([v,t])=>`<button data-pick="${v}" class="${v===M.mode?'on':''}" aria-pressed="${v===M.mode}">${t}</button>`).join('')}</div>`,
     html(){ const m=M.mode; return `<div class="ms-grid" data-form>
       <div class="stack">
-        <div class="field" id="ms-user" ${m==='broadcast'?'hidden':''}><label for="ms-u">اسم المستخدم (اليوزر)</label><input id="ms-u" class="input" data-bind="msgUser" ${m==='personal'?'data-required="اكتب اسم المستخدم"':''} placeholder="اسم المستخدم…" autocomplete="off" list="ms-users"><datalist id="ms-users">${L.usernames().slice(0,500).map(u=>`<option value="${esc(u)}">`).join('')}</datalist></div>
+        <div class="field" id="ms-user" ${m==='broadcast'?'hidden':''}><label for="ms-u">${m==='streamer'?'يوزر الستريمر (يوزر البث: تيك توك / كيك…)':'اسم المستخدم (اليوزر)'}</label><input id="ms-u" class="input" data-bind="msgUser" ${m!=='broadcast'?'data-required="'+(m==='streamer'?'اكتب يوزر الستريمر':'اكتب اسم المستخدم')+'"':''} placeholder="${m==='streamer'?'يوزر الستريمر الذي يبث الآن…':'اسم المستخدم…'}" autocomplete="off" list="ms-users"><datalist id="ms-users">${(m==='streamer'?(()=>{try{return H.ownerLiveStreamerHandles()||[]}catch(e){return []}})():L.usernames().slice(0,500)).map(u=>`<option value="${esc(u)}">`).join('')}</datalist></div>
         <div class="field"><label for="ms-t">الرسالة</label><textarea id="ms-t" class="textarea" style="min-height:220px;font-size:18px" maxlength="500" data-bind="msgText" data-required="اكتب نص الرسالة" placeholder="اكتب رسالتك هنا…">${esc(M.text)}</textarea><div class="hint"><span class="num" id="ms-n">0</span> من 500</div></div>
         <div class="ms-opts" id="ms-pos" ${m==='broadcast'?'hidden':''}>
           <div class="field"><span class="label">مكان الظهور</span><div class="seg" data-pickgroup id="ms-pos-seg">${[['top','فوق'],['center','منتصف']].map(([v,t])=>`<button data-pick="${v}" class="${v===M.pos?'on':''}" aria-pressed="${v===M.pos}">${t}</button>`).join('')}</div></div>
           <div class="field"><span class="label">المدة</span><div class="seg" data-pickgroup id="ms-dur-seg">${[['timed','7 ثوانٍ'],['permanent','دائم']].map(([v,t])=>`<button data-pick="${v}" class="${v===M.dur?'on':''}" aria-pressed="${v===M.dur}">${t}</button>`).join('')}</div></div>
         </div>
-        <p class="hint" id="ms-note">${m==='broadcast'?'تظهر بنص الشاشة لكل الموجودين بالموقع (حتى داخل الألعاب) لمدة 10 ثوانٍ.':''}</p>
-        <div class="cluster"><button class="btn btn-primary" id="ms-send" data-call="${m==='personal'?'sendPersonal':'sendBroadcast'}">${icon('send')}${m==='personal'?'إرسال':'أرسل للجميع'}</button>
+        <p class="hint" id="ms-note">${m==='broadcast'?'تظهر بنص الشاشة لكل الموجودين بالموقع (حتى داخل الألعاب) لمدة 10 ثوانٍ.':(m==='streamer'?'تصل فقط لستريمر يبث الآن وبثّه مربوط بالموقع؛ إن لم يكن مربوطاً ستظهر لك رسالة بذلك.':'')}</p>
+        <div class="cluster"><button class="btn btn-primary" id="ms-send" data-call="${m==='personal'?'sendPersonal':(m==='streamer'?'sendStreamer':'sendBroadcast')}">${icon('send')}${m==='broadcast'?'أرسل للجميع':'إرسال'}</button>
           ${m==='broadcast'?`<button class="btn btn-ghost" data-call="clearBroadcast">إخفاء الرسالة الحالية</button>`:''}</div>
       </div>
       <aside class="sticky"><div class="section-label">معاينة على شاشة اللاعب</div>
