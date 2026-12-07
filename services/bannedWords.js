@@ -305,106 +305,6 @@ async function trackLetters(message) {
   return current;
 }
 
-// ---------------- كاشف Gemini للتحايلات الجديدة ----------------
-// يفحص الرسائل اللي عدّت من الفلتر المحلي (المجاني) عشان يلقط أي طريقة كتابة جديدة (صوتية/مشفرة/بلغات ثانية).
-// توفير الحصة: (1) الرسائل تتجمّع بدفعة وحدة كل ~4 ثوانٍ لكل السيرفر (طلب واحد لعشرات الرسائل)،
-// (2) كاش بالنص (نفس الكلام ما ينفحص مرتين)، (3) تجاهل الرسائل اللي ما فيها حروف/كلمات، (4) سقف بالساعة واليوم،
-// (5) لو الحصة خلصت أو فيه خطأ نوقف الفحص الذكي دقائق ونكمل بالفلتر المحلي بس. تعطيل: BANNED_AI_CHECK=off.
-const AI_WINDOW_MS = () => Number(process.env.BANNED_AI_WINDOW_MS) || 4000;
-const AI_BATCH_MAX = 25;
-const AI_TEXT_MAX = 300;
-const AI_HOURLY = () => Number(process.env.BANNED_AI_HOURLY) || 90;
-const AI_DAILY = () => Number(process.env.BANNED_AI_DAILY) || 700;
-const AI_PAUSE_MS = 10 * 60 * 1000;
-const aiQueue = [];
-const aiVerdicts = new Map(); // نص موحّد ← true/false
-const aiCalls = []; // أوقات الطلبات (آخر 24 ساعة)
-let aiTimer = null;
-let aiPausedUntil = 0;
-
-const AI_SYSTEM =
-  'أنت فاحص رسائل آلي لسيرفر ديسكورد. مهمتك الوحيدة اكتشاف الرسائل اللي فيها الكلمات الممنوعة «دودو» أو «دادو» أو «ددو»، بأي شكل: ' +
-  'مكتوبة عادي، أو وسط كلام، أو بحروف متباعدة أو برموز/نقاط/إيموجي بين الحروف، أو بأحرف لاتينية أو أرقام أو أبجديات ثانية تشبهها (dodo, d0d0, дoдo)، ' +
-  'أو بنطق قريب جداً (حرف مختلف أو زايد)، أو مشفّرة (مورس، Base64، هيكس، ROT13، معكوسة، رموز)، أو بالحروف مفرّقة على أسطر. ' +
-  'لا تعتبر كلمات عادية لها معنى مختلف مخالفة: دودة، ودود، داود، حداد، عداد، سداد وما شابهها. ' +
-  'ردّك JSON فقط بهالشكل: {"delete":[أرقام الرسائل المخالفة]} وفاضي {"delete":[]} لو ما فيه مخالفة. عند الشك لا تضف الرقم.';
-
-function aiBudgetLeft() {
-  const now = Date.now();
-  while (aiCalls.length && now - aiCalls[0] > 24 * 3600 * 1000) aiCalls.shift();
-  const hour = aiCalls.filter((t) => now - t < 3600 * 1000).length;
-  return hour < AI_HOURLY() && aiCalls.length < AI_DAILY();
-}
-
-const aiKey = (text) => skeleton(text) + '|' + text.length;
-const looksChecked = (text) => /[\p{L}\p{N}]/u.test(text) && text.replace(/[\s\p{P}\p{S}]/gu, '').length >= 2;
-
-function enqueueAi(message, text) {
-  const mode = process.env.BANNED_AI_CHECK;
-  if (mode === 'off' || (process.env.NODE_TEST_CONTEXT && mode !== 'on') || Date.now() < aiPausedUntil) return; // تحت الاختبارات الآلية مطفي إلا لو انطلب
-
-  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, AI_TEXT_MAX);
-  if (!looksChecked(clean)) return;
-  // رابط/منشن فقط ← ما يحتاج فحص
-  if (/^(<[@#:][^>]+>\s*|https?:\/\/\S+\s*)+$/i.test(clean)) return;
-  const key = aiKey(clean);
-  if (aiVerdicts.has(key)) {
-    if (aiVerdicts.get(key)) removeMessage(message, 'كلمة ممنوعة (كشف ذكي)').catch(() => null);
-    return;
-  }
-  aiQueue.push({ message, text: clean, key });
-  if (aiQueue.length >= AI_BATCH_MAX) {
-    flushAi().catch(() => null);
-  } else if (!aiTimer) {
-    aiTimer = setTimeout(() => flushAi().catch(() => null), AI_WINDOW_MS());
-    if (aiTimer.unref) aiTimer.unref();
-  }
-}
-
-async function flushAi() {
-  if (aiTimer) clearTimeout(aiTimer);
-  aiTimer = null;
-  const batch = aiQueue.splice(0, AI_BATCH_MAX);
-  if (!batch.length) return 0;
-  if (aiQueue.length) aiTimer = setTimeout(() => flushAi().catch(() => null), AI_WINDOW_MS());
-  if (aiTimer && aiTimer.unref) aiTimer.unref();
-  if (Date.now() < aiPausedUntil || !aiBudgetLeft()) return 0;
-  aiCalls.push(Date.now());
-  let flagged = [];
-  try {
-    const list = batch.map((b, i) => `[${i + 1}] ${JSON.stringify(b.text)}`).join('\n');
-    const r = await require('./gemini').generate({
-      systemInstruction: AI_SYSTEM,
-      messages: [{ role: 'user', text: `افحص هذي الرسائل:\n${list}` }],
-      json: true,
-      maxOutputTokens: 120,
-      temperature: 0,
-      timeoutMs: 15000,
-      maxAttempts: 2,
-      meta: { context: 'banned_ai', guildId: batch[0].message.guild && batch[0].message.guild.id }
-    });
-    if (!r || !r.ok) {
-      aiPausedUntil = Date.now() + (['RATE_LIMIT', 'BILLING', 'MODEL_NOT_FOUND', 'AUTH'].includes(r && r.code) ? AI_PAUSE_MS : 60 * 1000);
-      return 0;
-    }
-    const parsed = JSON.parse(String(r.text || '{}').replace(/^```(?:json)?|```$/gim, '').trim());
-    flagged = (Array.isArray(parsed.delete) ? parsed.delete : []).map((n) => Number(n)).filter((n) => n >= 1 && n <= batch.length);
-  } catch (err) {
-    logger.warn('كلمة ممنوعة: تعذّر الكشف الذكي', { error: String((err && err.message) || err).slice(0, 160) });
-    aiPausedUntil = Date.now() + 60 * 1000;
-    return 0;
-  }
-  if (aiVerdicts.size > 3000) aiVerdicts.delete(aiVerdicts.keys().next().value);
-  batch.forEach((b, i) => aiVerdicts.set(b.key, flagged.includes(i + 1)));
-  let removed = 0;
-  for (const n of flagged) {
-    const b = batch[n - 1];
-    logger.info('🛡️ كشف ذكي لكلمة ممنوعة (أضفها للفلتر المحلي لو تتكرر)', { text: b.text.slice(0, 120) });
-    if (await removeMessage(b.message, 'كلمة ممنوعة (كشف ذكي)')) removed += 1;
-  }
-  return removed;
-}
-
 /**
  * @returns {Promise<boolean>} true لو الرسالة النصية انحذفت ← المسار يوقف. فحص الصور يشتغل بالخلفية
  * (ما يأخر بقية المعالجات) وتنحذف الرسالة لما يطلع الحكم.
@@ -414,7 +314,6 @@ async function handleMessage(message) {
     if (!message || !message.guild || !message.author || message.author.bot || message.webhookId || message.system) return false;
     if (hasBannedWord(textOf(message))) return await removeMessage(message, 'كلمة ممنوعة (حذف تلقائي)');
     if (await trackLetters(message)) return true;
-    enqueueAi(message, textOf(message));
     if (process.env.BANNED_IMAGE_CHECK !== 'off' && imageAttachments(message).length) {
       const p = scanImages(message).catch(() => false);
       handleMessage._lastImageScan = p; // للاختبارات
@@ -431,5 +330,5 @@ module.exports = {
   hasBannedWord,
   skeleton,
   BANNED,
-  _internal: { flushAi, aiQueue, aiVerdicts, aiCalls, resetAi: () => { aiQueue.length = 0; aiVerdicts.clear(); aiCalls.length = 0; aiPausedUntil = 0; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; }, getPausedUntil: () => aiPausedUntil, letterRuns, imageHasBannedWord, imageAttachments, imageVerdicts, setFetch: (f) => { fetchImpl = f; }, tokenHit }
+  _internal: { letterRuns, imageHasBannedWord, imageAttachments, imageVerdicts, setFetch: (f) => { fetchImpl = f; }, tokenHit }
 };
