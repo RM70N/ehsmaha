@@ -106,8 +106,36 @@ async function setReasons(guildId, list) {
 
 // ---------------- أدوات ----------------
 async function getSupportRoleIds(guild) {
-  const ids = (await store.guildConfig.get(guild.id, SUPPORT_ROLES_KEY, [])) || [];
+  const saved = (await store.guildConfig.get(guild.id, SUPPORT_ROLES_KEY, [])) || [];
+  // رتب الإعدادات الثابتة (SUPPORT_ROLE_IDS) + المحفوظة بـ/اعداد_رتب_الدعم
+  const ids = [...new Set([...(loadConfig().supportRoleIds || []), ...saved])];
   return ids.filter((id) => guild.roles.cache.has(id)); // رتب انحذفت من السيرفر تنتجاهل
+}
+
+/** يعطي رتب الدعم صلاحية رؤية/الرد على التكتات المفتوحة أصلاً (قبل ما تنضاف الرتبة). @returns {Promise<number>} عدد الرومات اللي تعدّلت */
+async function syncOpenTicketAccess(client) {
+  let changed = 0;
+  const perms = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles, PermissionFlagsBits.EmbedLinks];
+  for (const guild of client.guilds.cache.values()) {
+    try {
+      const roleIds = await getSupportRoleIds(guild);
+      if (!roleIds.length) continue;
+      for (const t of await store.tickets.openList(guild.id, 100)) {
+        const channel = t.channel_id ? await fetchChannel(guild, t.channel_id) : null;
+        if (!channel || !channel.permissionOverwrites) continue;
+        for (const id of roleIds) {
+          const ow = channel.permissionOverwrites.cache && channel.permissionOverwrites.cache.get(id);
+          if (ow && ow.allow && ow.allow.has && ow.allow.has(PermissionFlagsBits.ViewChannel) && ow.allow.has(PermissionFlagsBits.SendMessages)) continue;
+          const flags = Object.fromEntries(perms.map((p) => [Object.keys(PermissionFlagsBits).find((k) => PermissionFlagsBits[k] === p), true]));
+          await channel.permissionOverwrites.edit(id, flags, { reason: 'رتبة الدعم: رؤية التكتات المفتوحة' });
+          changed += 1;
+        }
+      }
+    } catch (err) {
+      logger.warn('🎫 تعذّر منح رتبة الدعم صلاحية التكتات المفتوحة', { guildId: guild.id, error: err });
+    }
+  }
+  return changed;
 }
 
 // اسم قناة صالح بديسكورد: أحرف (أي لغة) وأرقام و - و _ فقط، بدون مسافات، حتى 100 حرف
@@ -575,5 +603,6 @@ module.exports = {
   handleComponent,
   sweepPendingDeletions,
   getSupportRoleIds,
+  syncOpenTicketAccess,
   _internal: { channelNameFor, resolveExistingOpen, archiveChannel, parseTopic, ticketForChannel, adoptFromChannel }
 };
