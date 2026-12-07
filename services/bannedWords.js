@@ -10,13 +10,13 @@
 const { PermissionFlagsBits } = require('discord.js');
 const logger = require('../utils/logger');
 
-const BANNED = ['دودو', 'دادو'];
+const BANNED = ['دودو', 'دادو', 'ددو']; // «ددو» تُفحص بمنطق خاص (تكرار الدال) — انظر DD_RE
 const extra = (process.env.BANNED_WORDS || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 const DIACRITICS = /[ً-ٰٟـ]/g; // تشكيل + تطويل
 const ZERO_WIDTH = /[​-‏‪-‮⁦-⁩﻿­]/g;
-const LATIN = { d: 'د', o: 'و', u: 'و', a: 'ا', e: 'ا', '0': 'و', '@': 'ا', '4': 'ا', '$': 'س' };
-const ARABIC_FOLD = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ة': 'ه', 'ؤ': 'و', 'ۏ': 'و', 'ذ': 'د', 'ڈ': 'د', 'ڊ': 'د', 'ئ': 'ي' };
+const LATIN = { d: 'د', o: 'و', u: 'و', w: 'و', a: 'ا', e: 'ا', '0': 'و', '@': 'ا', '4': 'ا', '$': 'س' };
+const ARABIC_FOLD = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ى': 'ي', 'ة': 'ه', 'ؤ': 'و', 'ۏ': 'و', 'ۆ': 'و', 'ۇ': 'و', 'ۋ': 'و', 'ۉ': 'و', 'ۄ': 'و', 'ٶ': 'و', 'ٷ': 'و', 'ذ': 'د', 'ڈ': 'د', 'ڊ': 'د', 'ڏ': 'د', 'ڌ': 'د', 'ڍ': 'د', 'ډ': 'د', 'ڐ': 'د', 'ئ': 'ي', 'ٲ': 'ا', 'ٳ': 'ا', 'ٵ': 'ا' };
 const AR_DIGITS = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
 
 // حروف تشبه اللاتيني/العربي من أبجديات ثانية (سيريلي/يوناني/…) ← الحرف المقصود
@@ -54,6 +54,15 @@ function skeleton(token) {
   }
   return out;
 }
+
+/** مثل skeleton بدون دمج الحروف المكررة (لكلمة «ددو» اللي تكرار الدال جزء منها) */
+function fold(token) {
+  let out = '';
+  for (const ch of String(token || '').normalize('NFKC').replace(ZERO_WIDTH, '').replace(DIACRITICS, '')) out += foldChar(ch);
+  return out;
+}
+const DD_RE = /د{2,}و/; // «ددو» (وأي تطويل: دددوووو) وسط الكلام
+const DD_EXACT = /^د{2,}و+$/;
 
 const targetsOf = () => [...new Set([...BANNED, ...extra].map(skeleton).filter((s) => s.length >= 3))];
 const TARGETS = targetsOf();
@@ -141,7 +150,9 @@ function hasBannedWord(text, depth = 0) {
   if (!raw.trim()) return false;
   const tokens = raw.split(/\s+/).filter(Boolean);
   const sks = tokens.map(skeleton);
+  const folds = tokens.map(fold);
   if (sks.some(tokenHit)) return true;
+  if (folds.some((f) => DD_RE.test(f))) return true;
   // حروف متباعدة بمسافات: كل رمز بين المسافات حرف/حرفين ← "د و د و" / "د ودو" / "دو دو"
   for (let i = 0; i < sks.length; i++) {
     let joined = '';
@@ -150,6 +161,14 @@ function hasBannedWord(text, depth = 0) {
       joined += sks[j];
       if (j > i && TARGETS.includes(skeleton(joined))) return true;
       if (joined.length > 5) break;
+    }
+    // «ددو» بحروف متباعدة: د د و / د دو
+    let jf = '';
+    for (let j = i; j < folds.length && j < i + 4; j++) {
+      if (!folds[j]) continue;
+      jf += folds[j];
+      if (j > i && DD_EXACT.test(jf)) return true;
+      if (jf.length > 6) break;
     }
   }
   return false;
@@ -246,30 +265,33 @@ const SEQ_TTL_MS = 90 * 1000;
 const SEQ_MAX = 8;
 const letterRuns = new Map(); // guild:channel:user ← [{ at, sk, message }]
 
-const singleLetter = (message) => {
+// رسالة قصيرة (حرف إلى 3 حروف) ← قطعة محتملة من كلمة موزّعة على رسائل
+const shortPiece = (message) => {
   const raw = normalizeText(message.content).replace(/\s+/g, '');
-  if (!raw || raw.length > 3 || (message.attachments && message.attachments.size)) return null;
+  if (!raw || raw.length > 6 || (message.attachments && message.attachments.size)) return null;
   const sk = skeleton(raw);
-  return sk.length === 1 ? sk : null;
+  return sk.length >= 1 && sk.length <= 3 ? { sk, fk: fold(raw) } : null;
 };
 
 async function trackLetters(message) {
   const key = `${message.guild.id}:${message.channelId}:${message.author.id}`;
-  const sk = singleLetter(message);
-  if (!sk) {
+  const piece = shortPiece(message);
+  if (!piece) {
     letterRuns.delete(key);
     return false;
   }
+  const { sk, fk } = piece;
   const now = Date.now();
   if (letterRuns.size > 2000) for (const [k, v] of letterRuns) if (!v.length || now - v[v.length - 1].at > SEQ_TTL_MS) letterRuns.delete(k);
   const run = (letterRuns.get(key) || []).filter((e) => now - e.at < SEQ_TTL_MS).slice(-(SEQ_MAX - 1));
-  run.push({ at: now, sk, message });
+  run.push({ at: now, sk, fk, message });
   letterRuns.set(key, run);
   // د أو و لحالها ← تنحذف فوراً (نفس منطق "حرف من الكلمة")
-  const lone = sk === 'د' || sk === 'و';
-  // تسلسل حروف يكوّن الكلمة ← نحذف كل أجزائها
+  const lone = fk === 'د' || fk === 'و';
+  // تسلسل قطع يكوّن الكلمة ← نحذف كل أجزائها (قطعتين فأكثر)
   const joined = run.map((e) => e.sk).join('');
-  const seq = tokenHit(joined);
+  const joinedFold = run.map((e) => e.fk).join('');
+  const seq = run.length >= 2 && (tokenHit(skeleton(joined)) || DD_RE.test(joinedFold));
   if (!lone && !seq) return false;
   const victims = seq ? run : [run[run.length - 1]];
   if (seq) letterRuns.delete(key);
@@ -283,6 +305,106 @@ async function trackLetters(message) {
   return current;
 }
 
+// ---------------- كاشف Gemini للتحايلات الجديدة ----------------
+// يفحص الرسائل اللي عدّت من الفلتر المحلي (المجاني) عشان يلقط أي طريقة كتابة جديدة (صوتية/مشفرة/بلغات ثانية).
+// توفير الحصة: (1) الرسائل تتجمّع بدفعة وحدة كل ~4 ثوانٍ لكل السيرفر (طلب واحد لعشرات الرسائل)،
+// (2) كاش بالنص (نفس الكلام ما ينفحص مرتين)، (3) تجاهل الرسائل اللي ما فيها حروف/كلمات، (4) سقف بالساعة واليوم،
+// (5) لو الحصة خلصت أو فيه خطأ نوقف الفحص الذكي دقائق ونكمل بالفلتر المحلي بس. تعطيل: BANNED_AI_CHECK=off.
+const AI_WINDOW_MS = () => Number(process.env.BANNED_AI_WINDOW_MS) || 4000;
+const AI_BATCH_MAX = 25;
+const AI_TEXT_MAX = 300;
+const AI_HOURLY = () => Number(process.env.BANNED_AI_HOURLY) || 90;
+const AI_DAILY = () => Number(process.env.BANNED_AI_DAILY) || 700;
+const AI_PAUSE_MS = 10 * 60 * 1000;
+const aiQueue = [];
+const aiVerdicts = new Map(); // نص موحّد ← true/false
+const aiCalls = []; // أوقات الطلبات (آخر 24 ساعة)
+let aiTimer = null;
+let aiPausedUntil = 0;
+
+const AI_SYSTEM =
+  'أنت فاحص رسائل آلي لسيرفر ديسكورد. مهمتك الوحيدة اكتشاف الرسائل اللي فيها الكلمات الممنوعة «دودو» أو «دادو» أو «ددو»، بأي شكل: ' +
+  'مكتوبة عادي، أو وسط كلام، أو بحروف متباعدة أو برموز/نقاط/إيموجي بين الحروف، أو بأحرف لاتينية أو أرقام أو أبجديات ثانية تشبهها (dodo, d0d0, дoдo)، ' +
+  'أو بنطق قريب جداً (حرف مختلف أو زايد)، أو مشفّرة (مورس، Base64، هيكس، ROT13، معكوسة، رموز)، أو بالحروف مفرّقة على أسطر. ' +
+  'لا تعتبر كلمات عادية لها معنى مختلف مخالفة: دودة، ودود، داود، حداد، عداد، سداد وما شابهها. ' +
+  'ردّك JSON فقط بهالشكل: {"delete":[أرقام الرسائل المخالفة]} وفاضي {"delete":[]} لو ما فيه مخالفة. عند الشك لا تضف الرقم.';
+
+function aiBudgetLeft() {
+  const now = Date.now();
+  while (aiCalls.length && now - aiCalls[0] > 24 * 3600 * 1000) aiCalls.shift();
+  const hour = aiCalls.filter((t) => now - t < 3600 * 1000).length;
+  return hour < AI_HOURLY() && aiCalls.length < AI_DAILY();
+}
+
+const aiKey = (text) => skeleton(text) + '|' + text.length;
+const looksChecked = (text) => /[\p{L}\p{N}]/u.test(text) && text.replace(/[\s\p{P}\p{S}]/gu, '').length >= 2;
+
+function enqueueAi(message, text) {
+  const mode = process.env.BANNED_AI_CHECK;
+  if (mode === 'off' || (process.env.NODE_TEST_CONTEXT && mode !== 'on') || Date.now() < aiPausedUntil) return; // تحت الاختبارات الآلية مطفي إلا لو انطلب
+
+  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, AI_TEXT_MAX);
+  if (!looksChecked(clean)) return;
+  // رابط/منشن فقط ← ما يحتاج فحص
+  if (/^(<[@#:][^>]+>\s*|https?:\/\/\S+\s*)+$/i.test(clean)) return;
+  const key = aiKey(clean);
+  if (aiVerdicts.has(key)) {
+    if (aiVerdicts.get(key)) removeMessage(message, 'كلمة ممنوعة (كشف ذكي)').catch(() => null);
+    return;
+  }
+  aiQueue.push({ message, text: clean, key });
+  if (aiQueue.length >= AI_BATCH_MAX) {
+    flushAi().catch(() => null);
+  } else if (!aiTimer) {
+    aiTimer = setTimeout(() => flushAi().catch(() => null), AI_WINDOW_MS());
+    if (aiTimer.unref) aiTimer.unref();
+  }
+}
+
+async function flushAi() {
+  if (aiTimer) clearTimeout(aiTimer);
+  aiTimer = null;
+  const batch = aiQueue.splice(0, AI_BATCH_MAX);
+  if (!batch.length) return 0;
+  if (aiQueue.length) aiTimer = setTimeout(() => flushAi().catch(() => null), AI_WINDOW_MS());
+  if (aiTimer && aiTimer.unref) aiTimer.unref();
+  if (Date.now() < aiPausedUntil || !aiBudgetLeft()) return 0;
+  aiCalls.push(Date.now());
+  let flagged = [];
+  try {
+    const list = batch.map((b, i) => `[${i + 1}] ${JSON.stringify(b.text)}`).join('\n');
+    const r = await require('./gemini').generate({
+      systemInstruction: AI_SYSTEM,
+      messages: [{ role: 'user', text: `افحص هذي الرسائل:\n${list}` }],
+      json: true,
+      maxOutputTokens: 120,
+      temperature: 0,
+      timeoutMs: 15000,
+      maxAttempts: 2,
+      meta: { context: 'banned_ai', guildId: batch[0].message.guild && batch[0].message.guild.id }
+    });
+    if (!r || !r.ok) {
+      aiPausedUntil = Date.now() + (['RATE_LIMIT', 'BILLING', 'MODEL_NOT_FOUND', 'AUTH'].includes(r && r.code) ? AI_PAUSE_MS : 60 * 1000);
+      return 0;
+    }
+    const parsed = JSON.parse(String(r.text || '{}').replace(/^```(?:json)?|```$/gim, '').trim());
+    flagged = (Array.isArray(parsed.delete) ? parsed.delete : []).map((n) => Number(n)).filter((n) => n >= 1 && n <= batch.length);
+  } catch (err) {
+    logger.warn('كلمة ممنوعة: تعذّر الكشف الذكي', { error: String((err && err.message) || err).slice(0, 160) });
+    aiPausedUntil = Date.now() + 60 * 1000;
+    return 0;
+  }
+  if (aiVerdicts.size > 3000) aiVerdicts.delete(aiVerdicts.keys().next().value);
+  batch.forEach((b, i) => aiVerdicts.set(b.key, flagged.includes(i + 1)));
+  let removed = 0;
+  for (const n of flagged) {
+    const b = batch[n - 1];
+    logger.info('🛡️ كشف ذكي لكلمة ممنوعة (أضفها للفلتر المحلي لو تتكرر)', { text: b.text.slice(0, 120) });
+    if (await removeMessage(b.message, 'كلمة ممنوعة (كشف ذكي)')) removed += 1;
+  }
+  return removed;
+}
+
 /**
  * @returns {Promise<boolean>} true لو الرسالة النصية انحذفت ← المسار يوقف. فحص الصور يشتغل بالخلفية
  * (ما يأخر بقية المعالجات) وتنحذف الرسالة لما يطلع الحكم.
@@ -292,6 +414,7 @@ async function handleMessage(message) {
     if (!message || !message.guild || !message.author || message.author.bot || message.webhookId || message.system) return false;
     if (hasBannedWord(textOf(message))) return await removeMessage(message, 'كلمة ممنوعة (حذف تلقائي)');
     if (await trackLetters(message)) return true;
+    enqueueAi(message, textOf(message));
     if (process.env.BANNED_IMAGE_CHECK !== 'off' && imageAttachments(message).length) {
       const p = scanImages(message).catch(() => false);
       handleMessage._lastImageScan = p; // للاختبارات
@@ -308,5 +431,5 @@ module.exports = {
   hasBannedWord,
   skeleton,
   BANNED,
-  _internal: { letterRuns, imageHasBannedWord, imageAttachments, imageVerdicts, setFetch: (f) => { fetchImpl = f; }, tokenHit }
+  _internal: { flushAi, aiQueue, aiVerdicts, aiCalls, resetAi: () => { aiQueue.length = 0; aiVerdicts.clear(); aiCalls.length = 0; aiPausedUntil = 0; if (aiTimer) clearTimeout(aiTimer); aiTimer = null; }, getPausedUntil: () => aiPausedUntil, letterRuns, imageHasBannedWord, imageAttachments, imageVerdicts, setFetch: (f) => { fetchImpl = f; }, tokenHit }
 };
