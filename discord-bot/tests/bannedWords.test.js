@@ -81,3 +81,30 @@ test('الصور: صورة فيها دودو/دادو (حسب Gemini) تنحذف
     bannedWords._internal.imageVerdicts.clear();
   }
 });
+
+test('تشفيرات وأشكال زخرفية: مسافات/نقاط كثيرة، أسطر، أحرف مربعة/دايرية/أعلام، سيريلي، Morse/Base64/Hex/ROT13', () => {
+  const yes = ['د         و.       د.      و', 'د\nو\nد\nو', '🇩 🇴 🇩 🇴', '🅓🅞🅓🅞', 'ⓓⓞⓓⓞ', 'ｄｏｄｏ', '𝗱𝗼𝗱𝗼', 'ﺩﻭﺩﻭ', 'dоdо', 'dаdо', 'qbqb', 'qnqb',
+    '-.. --- -.. ---', '-.. .- -.. ---', 'ZG9kbw==', '64 6f 64 6f', '646f646f', '01100100 01101111 01100100 01101111', 'ZGFkbw=='];
+  for (const t of yes) assert.equal(bannedWords.hasBannedWord(t), true, t);
+  for (const t of ['hello world', 'test 123 abc', 'dad', 'ok', '2024-01-01', 'dodgy', 'نعم', 'وش علومك']) assert.equal(bannedWords.hasBannedWord(t), false, t);
+});
+
+test('حروف برسائل منفصلة: د أو و لحالها تنحذف فوراً، وتسلسل الحروف (د ا د و) ينحذف كله، وكلام الشخص العادي يفك التسلسل', async () => {
+  const w = world();
+  const m = (member, text) => makeUserMessage(w.channel, member, text);
+  // د و د و ← كل حرف يتحذف لحاله
+  for (const ch of ['د', 'و', 'د.', 'و']) assert.equal(await bannedWords.handleMessage(m(w.member, ch)), true, ch);
+  assert.equal(w.del(), 4);
+  // د ا د و ← "د" و"و" فوراً، و"ا" لحظة اكتمال الكلمة
+  const before = w.del();
+  assert.equal(await bannedWords.handleMessage(m(w.member, 'd')), true);
+  assert.equal(await bannedWords.handleMessage(m(w.member, 'a')), false, 'ا لحالها مو كلمة بعد');
+  assert.equal(await bannedWords.handleMessage(m(w.member, 'd')), true);
+  assert.equal(w.del() - before, 2);
+  assert.equal(await bannedWords.handleMessage(m(w.member, 'o')), true);
+  assert.equal(w.del() - before, 4, "انحذف حرف الـa أيضاً بعد اكتمال دادو");
+  // رسالة عادية بالنص تقطع التسلسل، وشخص ثاني ما يتأثر بحروف غيره
+  assert.equal(await bannedWords.handleMessage(m(w.member, 'a')), false);
+  assert.equal(await bannedWords.handleMessage(m(w.member, 'هلا فيكم')), false);
+  assert.equal(await bannedWords.handleMessage(m(w.admin, 'ا')), false);
+});
