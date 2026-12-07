@@ -918,3 +918,27 @@ test('/رسالة_خاصة: مخفي عن الأعضاء العاديين (Admin
   assert.equal(j.default_member_permissions, '0');
   assert.ok(j.contexts.includes(0) && j.contexts.includes(1), 'سيرفر + خاص البوت');
 });
+
+test('/فك_كتم: يفك الكتم الكتابي (الحماية التلقائية) حتى بدون Timeout، ويقول "مو مكتوم" بس لو ما فيه أي نوع كتم', async () => {
+  const w = await makeAdminWorld();
+  const textMute = require('../services/textMute');
+  const botDb = require('../database/botDb');
+  await botDb.run('DELETE FROM text_mutes');
+  // ما فيه كتم أصلاً
+  let i = cmd(w.guild, w.mod, 'فك_كتم', { 'عضو': w.target });
+  await dispatch(i);
+  assert.match(lastPayload(i).text, /مو مكتوم/);
+  // كتم كتابي بالروم (مو Timeout)
+  const ch = makeChannel(w.guild, { name: 'عام' });
+  assert.equal(await textMute.apply(w.target, ch, 10 * 60e3), true);
+  assert.equal(w.target.isCommunicationDisabled(), false, 'ما فيه Timeout');
+  i = cmd(w.guild, w.mod, 'فك_كتم', { 'عضو': w.target, 'السبب': 'صلحنا' });
+  await dispatch(i);
+  assert.match(lastPayload(i).text, /تم فك الكتم/);
+  assert.ok(w.guild.log.some(([t, c, id]) => t === 'overwriteDelete' && c === ch.id && id === w.target.id), 'رجعت صلاحيات الروم');
+  assert.equal((await botDb.query('SELECT * FROM text_mutes WHERE user_id = ?', [w.target.id])).length, 0);
+  // بعد الفك ما فيه كتم
+  i = cmd(w.guild, w.mod, 'فك_كتم', { 'عضو': w.target });
+  await dispatch(i);
+  assert.match(lastPayload(i).text, /مو مكتوم/);
+});
