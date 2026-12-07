@@ -6,6 +6,7 @@ const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
 const eb = require('../../utils/embedBuilder');
 const respond = require('../../utils/respond');
 const logger = require('../../utils/logger');
+const textMute = require('../../services/textMute');
 const { guardAdmin, STAFF_ROLE_RE } = require('../../utils/adminPermissions');
 const { missingBotPermissions, botPermissionsPayload } = require('../../utils/permissions');
 const { hierarchyProblem, dmUnmuted, logModeration } = require('../../utils/moderation');
@@ -28,22 +29,31 @@ module.exports = {
     const reason = (interaction.options.getString('السبب') || '').trim() || 'بدون سبب محدد';
     if (!target) return respond.send(interaction, { embeds: [eb.warning('العضو غير موجود بالسيرفر.')] });
 
-    const missing = missingBotPermissions(guild, ['ModerateMembers']);
-    if (missing.length) return respond.send(interaction, botPermissionsPayload(missing));
+    const timedOut = typeof target.isCommunicationDisabled === 'function' && target.isCommunicationDisabled();
+    const textMuted = (await textMute.activeFor(guild.id, target.id)).length > 0; // كتم كتابي من الحماية التلقائية (مو Timeout)
+    if (!timedOut && !textMuted) return respond.send(interaction, { embeds: [eb.info(`${target} مو مكتوم حالياً.`, 'ℹ️ ما فيه كتم')] });
 
     const problem = hierarchyProblem(guild, interaction.member, target);
     if (problem) return respond.send(interaction, { embeds: [eb.error(problem, '⛔ ما يمكن فك الكتم')] });
-    if (!target.moderatable) {
-      return respond.send(interaction, { embeds: [eb.error('ديسكورد ما يسمح بتعديل كتم هذا العضو.', '⛔ ما يمكن فك الكتم')] });
-    }
-    const muted = typeof target.isCommunicationDisabled === 'function' && target.isCommunicationDisabled();
-    if (!muted) return respond.send(interaction, { embeds: [eb.info(`${target} مو مكتوم حالياً.`, 'ℹ️ ما فيه كتم')] });
 
-    try {
-      await target.timeout(null, `${reason} — بواسطة ${interaction.user.tag || interaction.user.username}`);
-    } catch (err) {
-      logger.error('فشل فك الكتم', { guildId: guild.id, targetId: target.id, code: err.code, error: err });
-      return respond.send(interaction, { embeds: [eb.error(err.code === 50013 ? 'ديسكورد رفض العملية — تحقق من ترتيب رتبة البوت وصلاحية **كتم الأعضاء**.' : 'تعذّر فك الكتم، جرّب بعد قليل.')] });
+    if (timedOut) {
+      const missing = missingBotPermissions(guild, ['ModerateMembers']);
+      if (missing.length) return respond.send(interaction, botPermissionsPayload(missing));
+      if (!target.moderatable) {
+        return respond.send(interaction, { embeds: [eb.error('ديسكورد ما يسمح بتعديل كتم هذا العضو.', '⛔ ما يمكن فك الكتم')] });
+      }
+      try {
+        await target.timeout(null, `${reason} — بواسطة ${interaction.user.tag || interaction.user.username}`);
+      } catch (err) {
+        logger.error('فشل فك الكتم', { guildId: guild.id, targetId: target.id, code: err.code, error: err });
+        return respond.send(interaction, { embeds: [eb.error(err.code === 50013 ? 'ديسكورد رفض العملية — تحقق من ترتيب رتبة البوت وصلاحية **كتم الأعضاء**.' : 'تعذّر فك الكتم، جرّب بعد قليل.')] });
+      }
+    }
+    if (textMuted) {
+      const released = await textMute.releaseMember(guild.id, target.id, interaction.client);
+      if (!released && !timedOut) {
+        return respond.send(interaction, { embeds: [eb.error('تعذّر فك الكتم الكتابي (تحقق من صلاحية البوت «إدارة الصلاحيات» بالروم).')] });
+      }
     }
 
     const dmOk = await dmUnmuted(target.user, guild, { reason, by: interaction.user.tag || interaction.user.username, channel: interaction.channel });

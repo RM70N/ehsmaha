@@ -62,6 +62,23 @@ async function release(row, client = clientRef) {
   return true;
 }
 
+/** كتم كتابي فعّال لعضو (أي روم) — لـ/فك_كتم */
+async function activeFor(guildId, userId) {
+  try {
+    return await db.query('SELECT * FROM text_mutes WHERE guild_id = ? AND user_id = ? AND until_at > ?', [guildId, userId, Date.now()]);
+  } catch {
+    return [];
+  }
+}
+
+/** يفك كل كتم كتابي للعضو يدوياً. @returns {Promise<number>} عدد الرومات اللي انفكت */
+async function releaseMember(guildId, userId, client = clientRef) {
+  const rows = await db.query('SELECT * FROM text_mutes WHERE guild_id = ? AND user_id = ?', [guildId, userId]).catch(() => []);
+  let n = 0;
+  for (const r of rows) if (await release(r, client)) n += 1;
+  return n;
+}
+
 /** يفك كل كتم انتهى وقته. @returns {Promise<number>} */
 async function sweep(client = clientRef, now = Date.now()) {
   let n = 0;
@@ -86,4 +103,4 @@ function stop() {
   timer = null;
 }
 
-module.exports = { apply, sweep, start, stop, DENY };
+module.exports = { apply, activeFor, releaseMember, sweep, start, stop, DENY };
