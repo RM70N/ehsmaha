@@ -12,6 +12,7 @@ const { initializeApp, cert, applicationDefault, deleteApp } = require('firebase
 const { getFirestore, FieldValue, FieldPath, Timestamp, AggregateField } = require('firebase-admin/firestore');
 const { getAuth } = require('firebase-admin/auth');
 const { getDatabase } = require('firebase-admin/database');
+const fsFallback = require('./fsFallback');
 
 function parseServiceAccount(raw) {
   const text = String(raw || '').trim();
@@ -52,9 +53,18 @@ function init({ databaseURL } = {}) {
   return app;
 }
 
+let wrapped = null;
+let wrappedFor = null;
+// القراءات تنقلب تلقائياً لنسخة Realtime Database المنعكسة لما تخلص حصة Firestore (انظر fsFallback.js)
 function db() {
   if (!app) throw new Error('Firestore غير مهيأ — استدعِ init() أولاً');
-  return getFirestore(app);
+  const raw = getFirestore(app);
+  if (process.env.FIRESTORE_FALLBACK === 'off' || !app.options.databaseURL) return raw;
+  if (wrappedFor !== raw) {
+    wrapped = fsFallback.wrapDb(raw, rtdb);
+    wrappedFor = raw;
+  }
+  return wrapped;
 }
 
 // Realtime Database اختيارية: الموقع يكتب بعض حقول levels/{key} هناك كفولباك
