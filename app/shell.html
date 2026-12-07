@@ -20880,6 +20880,41 @@ function ownerMsgSetDuration(kind, dur) {
   document.getElementById('msg-' + kind + '-dur-permanent').classList.toggle('active', dur === 'permanent');
 }
 
+// يحدّد مستلم الرسالة الشخصية بعدة مصادر (لا نعتمد على usernames/{lower} وحده: بعض الحسابات القديمة ينقصها هذا المستند
+// رغم أنها موجودة بمجموعة users وتظهر باقتراحات اللوحة). يعيد { key, username, uid } أو null (لم يوجد) أو undefined (تعذّر التحقق).
+async function ownerMsgResolveRecipient(raw) {
+  const lower = String(raw || '').trim().replace(/^@/, '').toLowerCase();
+  if (!lower) return null;
+  let failed = 0;
+  // 1) كاش المستخدمين المحمّل أصلاً باللوحة (نفس مصدر الاقتراحات)
+  try {
+    const c = (typeof ownerUsersCache !== 'undefined' && ownerUsersCache) || [];
+    const hit = c.find(u => u && (String(u.usernameLower || '').toLowerCase() === lower || String(u.username || '').toLowerCase() === lower));
+    if (hit) return { key: lower, username: hit.username || lower, uid: hit._uid || hit.uid || null };
+  } catch (e) {}
+  // 2) usernames/{lower}
+  try {
+    const snap = await ownerMsgTimeout(fb.getDoc(fb.doc(fb.db, 'usernames', lower)), 3500);
+    if (snap.exists()) { const d = snap.data() || {}; return { key: lower, username: d.username || lower, uid: d.uid || null }; }
+  } catch (e) { failed++; }
+  // 3) users where usernameLower == lower
+  try {
+    const q = fb.query(fb.collection(fb.db, 'users'), fb.where('usernameLower', '==', lower));
+    const snap = await ownerMsgTimeout(fb.getDocs(q), 4000);
+    let r = null; snap.forEach(d => { if (!r) { const x = d.data() || {}; r = { key: lower, username: x.username || lower, uid: d.id }; } });
+    if (r) return r;
+  } catch (e) { failed++; }
+  return failed >= 2 ? undefined : null;
+}
+
+// يكتب الرسالة بالمسارين (RTDB + Firestore) كما كان، ويتحقق أن الكتابة نجحت فعلاً. يرمي خطأ عند الفشل.
+async function ownerMsgDeliver(key, base) {
+  const jobs = [];
+  if (fb.rtdb) jobs.push(ownerMsgTimeout(fb.rtdbSet(fb.rtdbRef(fb.rtdb, 'ownerMessages/personal/' + ownerMsgKey(key)), Object.assign({ sentAt: fb.rtdbServerTimestamp() }, base)), MSG_WRITE_TIMEOUT_MS));
+  jobs.push(ownerMsgTimeout(fb.setDoc(fb.doc(fb.db, 'personalMessages', key), Object.assign({ sentAt: fb.serverTimestamp() }, base)), MSG_WRITE_TIMEOUT_MS));
+  try { await Promise.any(jobs); } catch (agg) { throw (agg && agg.errors ? agg.errors[0] : agg); }
+}
+
 async function ownerSendPersonalMessage() {
   const usernameRaw = document.getElementById('msg-personal-username').value.trim().replace(/^@/, '');
   const text = document.getElementById('msg-personal-text').value.trim();
@@ -20887,35 +20922,74 @@ async function ownerSendPersonalMessage() {
   if (!usernameRaw) { toast('⚠️ اكتب اسم المستخدم أولاً'); return; }
   if (!text) { toast('⚠️ اكتب الرسالة أولاً'); return; }
   if (!fb || !currentUser) { toast('⚠️ سجّل دخولك بحساب المالك أولاً'); return; }
-  const usernameLower = usernameRaw.toLowerCase();
   const btn = document.getElementById('msg-personal-send-btn');
   if (btn) btn.disabled = true;
   note.textContent = '⏳ جارٍ الإرسال…';
   try {
-    let verified = true;
-    try {
-      const unameSnap = await ownerMsgTimeout(fb.getDoc(fb.doc(fb.db, 'usernames', usernameLower)), 2500);
-      if (!unameSnap.exists()) { note.textContent = '⚠️ ما فيه مستخدم بهذا الاسم'; return; }
-    } catch (e) { verified = false; }   // تعذّر التحقق (حصة/شبكة) — نكمل بالإرسال
+    const rec = await ownerMsgResolveRecipient(usernameRaw);
+    if (rec === null) { note.textContent = '⚠️ ما فيه مستخدم بهذا الاسم'; return; }
+    const key = rec ? rec.key : usernameRaw.toLowerCase();   // rec===undefined: تعذّر التحقق (حصة/شبكة) — نكمل بالإرسال
     const base = { text, position: ownerMsgPosition.personal, durationMode: ownerMsgDuration.personal, sentBy: (currentUser && currentUser.email) || null };
-    const jobs = [];
-    if (fb.rtdb) jobs.push(ownerMsgTimeout(fb.rtdbSet(fb.rtdbRef(fb.rtdb, 'ownerMessages/personal/' + ownerMsgKey(usernameLower)), Object.assign({ sentAt: fb.rtdbServerTimestamp() }, base)), MSG_WRITE_TIMEOUT_MS));
-    jobs.push(ownerMsgTimeout(fb.setDoc(fb.doc(fb.db, 'personalMessages', usernameLower), Object.assign({ sentAt: fb.serverTimestamp() }, base)), MSG_WRITE_TIMEOUT_MS));
-    try { await Promise.any(jobs); } catch (agg) {
-      const err = agg && agg.errors ? agg.errors[0] : agg;
+    try { await ownerMsgDeliver(key, base); } catch (err) {
       note.textContent = '⚠️ تعذّر الإرسال: ' + ((err && err.message) || err);
       toast('⚠️ تعذّر الإرسال: ' + ((err && err.message) || err));
       return;
     }
     document.getElementById('msg-personal-text').value = '';
-    note.textContent = verified ? '' : 'ℹ️ أُرسلت الرسالة لكن لم أستطع التحقق من وجود المستخدم';
-    toast('✅ تم إرسال الرسالة إلى ' + usernameRaw);
+    note.textContent = rec ? '' : 'ℹ️ أُرسلت الرسالة لكن لم أستطع التحقق من وجود المستخدم';
+    toast('✅ تم إرسال الرسالة إلى ' + (rec && rec.username || usernameRaw));
   } catch (err) {
     note.textContent = '⚠️ تعذّر الإرسال: ' + err.message;
     toast('⚠️ تعذّر الإرسال: ' + err.message);
   } finally {
     if (btn) btn.disabled = false;
   }
+}
+
+// ---- رسالة لستريمر يبث الآن: نكتب يوزر البث (تيك توك/كيك…) ونبحث عن ستريمر مربوط بثّه فعلاً بالموقع
+// (حضور RTDB fsMirror/activeStreamers + Firestore activeStreamers) ثم نوصل الرسالة لحسابه بالموقع.
+function ownerLiveStreamerNorm(v) { return String(v || '').trim().replace(/^@/, '').toLowerCase(); }
+async function ownerLiveStreamersList() {
+  const out = [];
+  const add = (x) => { if (x && x.username) out.push({ handle: String(x.username).replace(/^@/, ''), uid: x.uid || null, platform: x.platform || null, game: x.gameName || null }); };
+  (typeof ownerStreamersRtRaw !== 'undefined' ? ownerStreamersRtRaw : []).forEach(add);
+  (typeof ownerStreamersFsRaw !== 'undefined' ? ownerStreamersFsRaw : []).forEach(add);
+  if (!out.length) {   // اللوحة لم تُقلع بعد: قراءة مباشرة
+    try { if (fb.rtdb && fb.rtdbGet) { const sn = await ownerMsgTimeout(fb.rtdbGet(fb.rtdbRef(fb.rtdb, 'fsMirror/activeStreamers')), 4000); if (sn.exists()) { const v = sn.val() || {}; Object.keys(v).forEach(k => add(v[k])); } } } catch (e) {}
+    try { const sn = await ownerMsgTimeout(fb.getDocs(fb.collection(fb.db, 'activeStreamers')), 4000); sn.forEach(d => add(d.data())); } catch (e) {}
+  }
+  const seen = new Set(); return out.filter(x => { const k = x.uid || x.handle.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function ownerLiveStreamerHandles() { try { return (typeof ownerStreamersRtRaw !== 'undefined' ? ownerStreamersRtRaw : []).concat(typeof ownerStreamersFsRaw !== 'undefined' ? ownerStreamersFsRaw : []).map(x => x && x.username && String(x.username).replace(/^@/, '')).filter(Boolean); } catch (e) { return []; } }
+async function ownerSendStreamerMessage() {
+  const handleRaw = document.getElementById('msg-personal-username').value.trim().replace(/^@/, '');
+  const text = document.getElementById('msg-personal-text').value.trim();
+  const note = document.getElementById('msg-personal-note');
+  if (!handleRaw) { toast('⚠️ اكتب يوزر الستريمر أولاً'); return; }
+  if (!text) { toast('⚠️ اكتب الرسالة أولاً'); return; }
+  if (!fb || !currentUser) { toast('⚠️ سجّل دخولك بحساب المالك أولاً'); return; }
+  const btn = document.getElementById('msg-personal-send-btn');
+  if (btn) btn.disabled = true;
+  note.textContent = '⏳ أبحث عن بث مربوط بهذا اليوزر…';
+  try {
+    const list = await ownerLiveStreamersList(); const want = ownerLiveStreamerNorm(handleRaw);
+    const live = list.find(x => ownerLiveStreamerNorm(x.handle) === want);
+    if (!live) { note.textContent = '⚠️ ما لقيت ستريمر يبث الآن ومربوط بالموقع بهذا اليوزر'; toast('⚠️ ما فيه بث مربوط بهذا اليوزر الآن'); return; }
+    // حساب الستريمر بالموقع: من uid الحضور، وإلا من اليوزر نفسه
+    let siteUser = null;
+    if (live.uid) { try { const sn = await ownerMsgTimeout(fb.getDoc(fb.doc(fb.db, 'users', live.uid)), 4000); if (sn.exists()) siteUser = sn.data(); } catch (e) {} }
+    if (!siteUser && live.uid) { try { const c = (typeof ownerUsersCache !== 'undefined' && ownerUsersCache) || []; siteUser = c.find(u => u && (u._uid === live.uid || u.uid === live.uid)) || null; } catch (e) {} }
+    let key = siteUser && (siteUser.usernameLower || (siteUser.username && String(siteUser.username).toLowerCase()));
+    if (!key) { const rec = await ownerMsgResolveRecipient(handleRaw); if (rec) key = rec.key; }
+    if (!key) { note.textContent = '⚠️ البث موجود لكن تعذّر تحديد حساب الستريمر بالموقع'; toast('⚠️ تعذّر تحديد حساب الستريمر'); return; }
+    const base = { text, position: ownerMsgPosition.personal, durationMode: ownerMsgDuration.personal, sentBy: (currentUser && currentUser.email) || null, viaLiveStreamer: live.handle };
+    try { await ownerMsgDeliver(key, base); } catch (err) { note.textContent = '⚠️ تعذّر الإرسال: ' + ((err && err.message) || err); toast('⚠️ تعذّر الإرسال'); return; }
+    document.getElementById('msg-personal-text').value = '';
+    note.textContent = '';
+    toast('✅ وصلت الرسالة للستريمر ' + live.handle + (live.game ? ' (يلعب ' + live.game + ')' : ''));
+  } catch (err) {
+    note.textContent = '⚠️ تعذّر الإرسال: ' + err.message; toast('⚠️ تعذّر الإرسال: ' + err.message);
+  } finally { if (btn) btn.disabled = false; }
 }
 
 async function ownerSendBroadcastMessage() {

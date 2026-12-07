@@ -108,3 +108,64 @@ test('حروف برسائل منفصلة: د أو و لحالها تنحذف ف�
   assert.equal(await bannedWords.handleMessage(m(w.member, 'هلا فيكم')), false);
   assert.equal(await bannedWords.handleMessage(m(w.admin, 'ا')), false);
 });
+
+test('«ددو» + طرق كتابة أوسع (حروف متباعدة، w/ۆ، تكرار) تنحذف، وكلمات عادية لا', () => {
+  for (const t of ['ددو', 'يا ددو هلا', 'دددوووو', 'د د و', 'د دو', 'dwdw', 'دۆدۆ', 'دوذو', 'D.D.O', 'dd0', 'dod0']) assert.equal(bannedWords.hasBannedWord(t), true, t);
+  for (const t of ['دو', 'دول', 'مدود', 'ودود', 'دودة', 'ممدود', 'هلا']) assert.equal(bannedWords.hasBannedWord(t), false, t);
+});
+
+test('رسائل قصيرة موزّعة (د ← د ← و) و(دو ← دو) تنحذف كلها', async () => {
+  const w = world();
+  const m = (text) => makeUserMessage(w.channel, w.member, text);
+  assert.equal(await bannedWords.handleMessage(m('د')), true);
+  assert.equal(await bannedWords.handleMessage(m('د')), true);
+  assert.equal(await bannedWords.handleMessage(m('و')), true);
+  const before = w.del();
+  assert.equal(await bannedWords.handleMessage(m('دا')), false);
+  assert.equal(await bannedWords.handleMessage(m('دو')), true, 'دا + دو = دادو');
+  assert.equal(w.del() - before, 2);
+});
+
+test('كاشف Gemini: دفعة وحدة لكل الرسائل، يحذف المخالفة فقط، كاش، وتوقف عند فشل الحصة', async () => {
+  process.env.BANNED_AI_CHECK = 'on';
+  process.env.BANNED_AI_WINDOW_MS = '600000';
+  bannedWords._internal.resetAi();
+  const w = world();
+  const sent = [];
+  let reply = '{"delete":[2]}';
+  gemini.setGenerator(async ({ contents }) => { sent.push(JSON.stringify(contents)); if (reply === 'ERR') throw Object.assign(new Error('429 quota'), { status: 429 }); return reply; });
+  const m = (text) => makeUserMessage(w.channel, w.member, text);
+  try {
+    const a = m('هلا والله فيكم');
+    const b = m('وش رايكم بـ توتو يا شباب');
+    const c = m('عادي جدا');
+    for (const x of [a, b, c]) assert.equal(await bannedWords.handleMessage(x), false);
+    assert.equal(bannedWords._internal.aiQueue.length, 3);
+    const removed = await bannedWords._internal.flushAi();
+    assert.equal(sent.length, 1, 'طلب واحد للدفعة كلها');
+    assert.equal(removed, 1);
+    assert.equal(w.del(), 1);
+    assert.match(sent[0], /توتو/);
+    // نفس النص مرة ثانية ← كاش (بدون طلب)، والمخالف يتحذف مباشرة
+    assert.equal(await bannedWords.handleMessage(m('وش رايكم بـ توتو يا شباب')), false);
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(sent.length, 1);
+    assert.equal(w.del(), 2);
+    // رسائل بلا حروف ما تنفحص
+    await bannedWords.handleMessage(m('😂😂'));
+    await bannedWords.handleMessage(m('https://example.com'));
+    assert.equal(bannedWords._internal.aiQueue.length, 0);
+    // فشل الحصة ← إيقاف الفحص الذكي مؤقتاً (بدون حذف أي شي)
+    reply = 'ERR';
+    await bannedWords.handleMessage(m('رسالة جديدة كلياً هنا'));
+    assert.equal(await bannedWords._internal.flushAi(), 0);
+    assert.ok(bannedWords._internal.getPausedUntil() > Date.now());
+    await bannedWords.handleMessage(m('رسالة أخرى مختلفة'));
+    assert.equal(bannedWords._internal.aiQueue.length, 0, 'موقوف ما نجمع');
+  } finally {
+    gemini.setGenerator(null);
+    delete process.env.BANNED_AI_CHECK;
+    delete process.env.BANNED_AI_WINDOW_MS;
+    bannedWords._internal.resetAi();
+  }
+});
