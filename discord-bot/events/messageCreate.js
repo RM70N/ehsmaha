@@ -20,6 +20,7 @@ const aiAssistant = require('../services/aiAssistant');
 const aiStyle = require('../services/aiStyle');
 const discordRelay = require('../services/discordRelay');
 const ownerAI = require('../services/ownerAI');
+const bannedWords = require('../services/bannedWords');
 const logger = require('../utils/logger');
 
 let started = false;
@@ -39,6 +40,9 @@ module.exports = {
     } catch (err) {
       logger.warn('ربط ديسكورد: تعذّر تمرير رسالة', { channelId: message.channelId, error: err });
     }
+
+    // كلمات ممنوعة (مثل "دودو"): تنحذف الرسالة فوراً من أي شخص ولا يكمل أي معالج بعدها
+    if (await bannedWords.handleMessage(message)) return;
 
     // تحكم المالك باللغة الطبيعية (services/ownerAI): منشن مباشر للبوت من حساب المالك فقط ← خطة
     // وتنفيذ فعلي. أي رسالة غير ذلك ترجع false فوراً ويكمل المسار المعتاد بدون أي تغيير.
