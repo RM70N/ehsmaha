@@ -108,3 +108,20 @@ test('حروف برسائل منفصلة: د أو و لحالها تنحذف ف�
   assert.equal(await bannedWords.handleMessage(m(w.member, 'هلا فيكم')), false);
   assert.equal(await bannedWords.handleMessage(m(w.admin, 'ا')), false);
 });
+
+test('«ددو» + طرق كتابة أوسع (حروف متباعدة، w/ۆ، تكرار) تنحذف، وكلمات عادية لا', () => {
+  for (const t of ['ددو', 'يا ددو هلا', 'دددوووو', 'د د و', 'د دو', 'dwdw', 'دۆدۆ', 'دوذو', 'D.D.O', 'dd0', 'dod0']) assert.equal(bannedWords.hasBannedWord(t), true, t);
+  for (const t of ['دو', 'دول', 'مدود', 'ودود', 'دودة', 'ممدود', 'هلا']) assert.equal(bannedWords.hasBannedWord(t), false, t);
+});
+
+test('رسائل قصيرة موزّعة (د ← د ← و) و(دو ← دو) تنحذف كلها', async () => {
+  const w = world();
+  const m = (text) => makeUserMessage(w.channel, w.member, text);
+  assert.equal(await bannedWords.handleMessage(m('د')), true);
+  assert.equal(await bannedWords.handleMessage(m('د')), true);
+  assert.equal(await bannedWords.handleMessage(m('و')), true);
+  const before = w.del();
+  assert.equal(await bannedWords.handleMessage(m('دا')), false);
+  assert.equal(await bannedWords.handleMessage(m('دو')), true, 'دا + دو = دادو');
+  assert.equal(w.del() - before, 2);
+});

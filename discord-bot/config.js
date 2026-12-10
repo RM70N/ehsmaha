@@ -230,6 +230,8 @@ function buildConfig() {
     ticketCloseMode,
     ticketArchiveCategoryName: (process.env.TICKET_ARCHIVE_CATEGORY_NAME || 'تكتات مغلقة').trim(),
     ticketCategoryId: (process.env.TICKET_CATEGORY_ID || '').trim() || null,
+    // رتب الدعم الثابتة (تشوف كل التكتات وترد فيها) — تنضاف لرتب /اعداد_رتب_الدعم. الافتراضي: رتبة الدعم الرسمية
+    supportRoleIds: Object.freeze((process.env.SUPPORT_ROLE_IDS ? readList('SUPPORT_ROLE_IDS') : ['1552257188213563442']).filter(isSnowflake)),
     // رتب التحذير الثلاث (بالترتيب) — تنشأ تلقائياً لو ناقصة
     // معرّفات رتب الإنذار الثلاث (اختياري — لو فاضي نبحث بالاسم: «انذار اول/ثاني/ثالث»)
     warningRoleIds: Object.freeze(readList('WARNING_ROLE_IDS').filter(isSnowflake).slice(0, 3)),
