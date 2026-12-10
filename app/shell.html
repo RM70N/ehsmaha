@@ -27973,6 +27973,8 @@ function scoreBodyApplyInitialState() { /* اللوح المصغّر انحذف 
 function lbSyncMergeBtn() {
   const mb = document.getElementById('lb-merge-btn');
   if (mb) mb.style.display = isOwnerAccount() ? '' : 'none'; // زر دمج الفوزات: للمالك فقط
+  const db2 = document.getElementById('lb-dedupe-btn');
+  if (db2) db2.style.display = isOwnerAccount() ? '' : 'none';
 }
 
 function leaderboardOpen() {
@@ -28069,6 +28071,73 @@ function lbMergeOpen() {
     ov.remove();
   };
   setTimeout(() => { try { $('lb-merge-old').focus(); } catch (e) {} }, 50);
+}
+
+// ==================== دمج المكرر (للمالك فقط) ====================
+// داخل كل ستريمر: السجلات التي تخص لاعباً واحداً (نفس sid، أو نفس اليوزر بعد حذف البادئة tiktok: و@ والحروف الكبيرة)
+// تُدمج بسجل واحد: تُجمع الفوزات وفوزات كل لعبة، وتبقى السجلات القديمة صفراً ومعلَّمة mergedInto (لا حذف) — نفس آلية «دمج فوزات».
+// أمان: معاينة بالأرقام أولاً، نسخة احتياطية JSON تُنزَّل قبل التطبيق، وبعد التطبيق يُتحقَّق أن مجموع الفوزات لم يتغيّر حرفاً.
+function lbDedupePlan(db) {
+  db = db || scoreLoad();
+  const norm = (k) => lbNormHandle(k);
+  const plans = [];
+  Object.keys(db).forEach(streamer => {
+    const bucket = db[streamer] || {};
+    const keys = Object.keys(bucket).filter(k => bucket[k] && typeof bucket[k] === 'object' && !bucket[k].mergedInto);
+    const parent = {}; const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+    const add = (x) => { if (!(x in parent)) parent[x] = x; return x; };
+    const union = (a, b) => { const ra = find(add(a)), rb = find(add(b)); if (ra !== rb) parent[ra] = rb; };
+    keys.forEach(k => { add('k:' + k); union('k:' + k, 'h:' + norm(k)); if (bucket[k].sid) union('k:' + k, 's:' + bucket[k].sid); });
+    const groups = {};
+    keys.forEach(k => { const r = find('k:' + k); (groups[r] = groups[r] || []).push(k); });
+    Object.values(groups).forEach(ks => {
+      if (ks.length < 2) return;
+      // الهدف: السجل الأكثر فوزات (ويفضَّل ما فيه sid)، وإن تساووا فالأقصر مفتاحاً (بلا بادئة)
+      const target = ks.slice().sort((a, b) => ((bucket[b].wins || 0) - (bucket[a].wins || 0)) || ((!!bucket[b].sid) - (!!bucket[a].sid)) || (a.length - b.length))[0];
+      plans.push({ streamer, target, others: ks.filter(k => k !== target) });
+    });
+  });
+  return plans;
+}
+function lbDedupeTotal(db) { let t = 0; Object.values(db).forEach(b => Object.values(b || {}).forEach(e => { if (e && typeof e === 'object' && !e.mergedInto) t += Number(e.wins) || 0; })); return t; }
+function lbDedupeApply() {
+  const db = scoreLoad(); const before = lbDedupeTotal(db); const plans = lbDedupePlan(db);
+  if (!plans.length) return { ok: true, groups: 0, merged: 0, before, after: before };
+  const now = Date.now();
+  plans.forEach(({ streamer, target, others }) => {
+    const bucket = db[streamer]; const t = bucket[target]; t.games = Object.assign({}, t.games || {});
+    others.forEach(k => {
+      const e = bucket[k];
+      t.wins = (Number(t.wins) || 0) + (Number(e.wins) || 0);
+      Object.entries(e.games || {}).forEach(([g, c]) => { t.games[g] = (t.games[g] || 0) + (c || 0); });
+      if (!t.sid && e.sid) t.sid = e.sid;
+      bucket[k] = { nickname: e.nickname || k, wins: 0, games: {}, mergedInto: target, ownerEditAt: now };
+    });
+    t.ownerEditAt = now;
+  });
+  const after = lbDedupeTotal(db);
+  if (after !== before) return { ok: false, msg: 'فشل التحقق: مجموع الفوزات تغيّر (' + before + ' ← ' + after + ') — لم يُحفظ شيء', before, after };
+  scoreSave(db);
+  renderScorePanel(scoreFilterStreamer);
+  return { ok: true, groups: plans.length, merged: plans.reduce((s, p) => s + p.others.length, 0), before, after };
+}
+function lbDedupeBackup() {
+  try {
+    const blob = new Blob([JSON.stringify(scoreLoad())], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'leaderboards-backup-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); return true;
+  } catch (e) { return false; }
+}
+function lbDedupeOpen() {
+  if (!isOwnerAccount()) { toast('⚠️ هذا الزر للمالك فقط'); return; }
+  const plans = lbDedupePlan(); const total = lbDedupeTotal(scoreLoad());
+  if (!plans.length) { toast('✅ لا توجد سجلات مكررة داخل الستريمرز — مجموع الفوزات ' + total); return; }
+  const extra = plans.reduce((s, p) => s + p.others.length, 0);
+  if (!confirm('سيُدمج ' + plans.length + ' لاعب مكرر (' + extra + ' سجل زائد) داخل ' + new Set(plans.map(p => p.streamer)).size + ' ستريمر.\nمجموع الفوزات الحالي ' + total + ' ولن يتغيّر.\nستُنزَّل نسخة احتياطية أولاً. متابعة؟')) return;
+  if (!lbDedupeBackup()) { toast('⚠️ تعذّر تنزيل النسخة الاحتياطية — أُلغي الدمج'); return; }
+  const r = lbDedupeApply();
+  if (!r.ok) { toast('⚠️ ' + r.msg); return; }
+  toast('✅ دُمج ' + r.groups + ' لاعب مكرر. مجموع الفوزات قبل/بعد: ' + r.before + ' / ' + r.after);
 }
 
 function leaderboardBack() {

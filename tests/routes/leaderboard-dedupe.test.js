@@ -27,5 +27,23 @@ const DB = {
   check('القراءة فقط: لا تغيير بالتخزين ولا كتابة', out.unchanged && out.writes === 0, out);
   const page = await p.evaluate(() => { show('leaderboard'); const names = [...document.querySelectorAll('#lb-podium .lb-pod-name, #lb-list .lb-row-name')].map((e) => e.textContent); return { names, dup: names.length - new Set(names).size }; });
   check('صفحة لوحة الفائزين نفسها بلا أسماء مكررة', page.dup === 0 && page.names.length >= 4, page);
+  // دمج المكرر داخل الستريمر (فعلياً بالتخزين): مجموع الفوزات ثابت، لا سجل مكرر، الترتيب لا يتغيّر، وإعادة التشغيل لا تغيّر شيئاً
+  const DB2 = { s1: { 'tiktok:ali_x': { nickname: 'Ali', wins: 10, games: { a: 10 } }, 'ali_x': { nickname: 'ali', wins: 5, games: { a: 2, b: 3 } }, '@ALI_X': { nickname: 'Ali', sid: 'tiktok#9', wins: 1, games: {} }, 'zed': { nickname: 'Zed', wins: 7 } }, s2: { 'tiktok:ali_x': { nickname: 'Ali', wins: 4 } } };
+  const q = await E.newPage(b, ROOT, PORT, { user: false }); await q.addInitScript((db) => { localStorage.setItem('streamer_games_scores', JSON.stringify(db)); }, DB2);
+  await q.goto('http://localhost:' + PORT + '/', { waitUntil: 'domcontentloaded' }); await sleep(3000);
+  const dd = await q.evaluate(() => {
+    const rankBefore = JSON.stringify(scoreBuildRanking(null).map(([k, v]) => [v.nickname, v.wins]));
+    const plan = lbDedupePlan(); const r = lbDedupeApply(); const db = scoreLoad();
+    const rankAfter = JSON.stringify(scoreBuildRanking(null).map(([k, v]) => [v.nickname, v.wins]));
+    const live = Object.entries(db.s1).filter(([k, e]) => !e.mergedInto); const again = lbDedupePlan(db).length;
+    const stale = { s1: { 'tiktok:ali_x': { nickname: 'Ali', wins: 10, games: { a: 10 } }, 'ali_x': { nickname: 'ali', wins: 5 }, '@ALI_X': { nickname: 'Ali', sid: 'tiktok#9', wins: 1 }, zed: { nickname: 'Zed', wins: 7 } } };
+    const mm = scoreMergeBoards(db, stale); return { plan: plan.length, r, rankBefore, rankAfter, liveKeys: live.map(([k]) => k), liveWins: live.map(([, e]) => e.wins), again, totalAfterStaleSync: lbDedupeTotal(mm), mergedGames: db.s1[live.find(([k]) => /ali/i.test(k))[0]].games };
+  });
+  check('الخطة: لاعب Ali المكرر 3 سجلات داخل s1 (مجموعة واحدة) ولا شيء في s2', dd.plan === 1 && dd.r.groups === 1 && dd.r.merged === 2, dd);
+  check('مجموع الفوزات قبل = بعد (27)', dd.r.before === 27 && dd.r.after === 27, dd.r);
+  check('الترتيب المعروض لا يتغيّر بعد الدمج الفعلي', dd.rankBefore === dd.rankAfter, dd);
+  check('بقي سجل حيّ واحد لـ Ali بـ 16 فوزة وألعابه مجموعة', dd.liveKeys.filter((k) => /ali/i.test(k)).length === 1 && dd.liveWins.includes(16) && dd.mergedGames.a === 12 && dd.mergedGames.b === 3, dd);
+  check('إعادة التشغيل (idempotent): لا مجموعات جديدة', dd.again === 0, dd);
+  check('مزامنة نسخة قديمة من جهاز آخر لا تُرجع المكرر ولا تضاعف الفوزات', dd.totalAfterStaleSync === 27, dd);
   await b.close(); srv.close(); const ok = results.filter(Boolean).length; console.log('\n' + ok + '/' + results.length + ' passed'); process.exit(ok === results.length ? 0 : 1);
 })().catch((e) => { console.log('FATAL', e.stack || e.message); process.exit(2); });
