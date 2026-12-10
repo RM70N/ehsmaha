@@ -29619,19 +29619,20 @@ function recordWin(user, gameName, count) {
 // ستريمر وبدونه (سجل قديم باليوزر) عند ستريمر آخر — فتتكرر الأسماء وتنقص الفوزات المعروضة (مثلاً 700 تُعرض 500 + 200).
 // الحل: نربط كل السجلات التي تخص نفس الشخص (نفس sid، أو نفس اليوزر مطبَّعاً، أو سجل يحمل sid ويوزراً معاً) ونجمعها،
 // ثم نجمع الأسماء المعروضة المتطابقة (LB_MERGE_SAME_NICKNAME) حتى لا يظهر الاسم مرتين بالصفحة.
-const LB_MERGE_SAME_NICKNAME = true;
-function lbNickKey(n) {
-  try { return String(n || '').normalize('NFKC').replace(/[‎‏‪-‮⁦-⁩️ـً-ٰٟ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
-  catch (e) { return String(n || '').trim().toLowerCase(); }
-}
 function scoreBuildRanking(filterStreamer) {
+  const LB_MERGE_SAME_NICKNAME = true;   // دمج الأسماء المعروضة المتطابقة (تعطيله يرجع الفصل بالاسم)
+  const nickKey = (n) => {
+    try { return String(n || '').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufe0f\u0640\u064b-\u065f\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+    catch (e) { return String(n || '').trim().toLowerCase(); }
+  };
+  const normHandle = (v) => String(v || '').trim().replace(/^@/, '').replace(/^(tiktok|twitch|kick|youtube):/i, '').toLowerCase();
   const db = scoreLoad();
   const buckets = filterStreamer ? [db[filterStreamer] || {}] : Object.values(db);
   const items = [];
   buckets.forEach(bucket => {
     Object.entries(bucket || {}).forEach(([key, v]) => {
       if (!v || typeof v !== 'object' || v.mergedInto) return; // سجل قديم مدموج
-      items.push({ h: lbNormHandle(key), sid: v.sid || '', nick: v.nickname || '', wins: Number(v.wins) || 0 });
+      items.push({ key: key, h: normHandle(key), sid: v.sid || '', nick: v.nickname || '', wins: Number(v.wins) || 0 });
     });
   });
   // union-find على الأشخاص
@@ -29641,7 +29642,7 @@ function scoreBuildRanking(filterStreamer) {
   const union = (a, b) => { const ra = find(add(a)), rb = find(add(b)); if (ra !== rb) parent.set(ra, rb); };
   items.forEach(it => {
     const hk = it.h ? 'h:' + it.h : '', sk = it.sid ? 's:' + it.sid : '';
-    it.node = hk || sk || ('n:' + lbNickKey(it.nick));
+    it.node = hk || sk || ('n:' + nickKey(it.nick));
     add(it.node);
     if (hk && sk) union(hk, sk);
   });
@@ -29650,18 +29651,18 @@ function scoreBuildRanking(filterStreamer) {
     groups = new Map();
     items.forEach(it => {
       const r = find(it.node);
-      let g = groups.get(r); if (!g) { g = { nickname: it.nick, wins: 0, top: -1 }; groups.set(r, g); }
+      let g = groups.get(r); if (!g) { g = { nickname: it.nick, wins: 0, top: -1, key: it.key }; groups.set(r, g); }
       g.wins += it.wins;
-      if (it.nick && (it.wins > g.top || !g.nickname)) { g.nickname = it.nick; g.top = it.wins; }
+      if (it.wins > g.top || (!g.nickname && it.nick)) { if (it.nick) g.nickname = it.nick; g.key = it.key; g.top = it.wins; }
     });
   };
   collect();
   if (LB_MERGE_SAME_NICKNAME) {
     const byNick = new Map();
-    groups.forEach((g, r) => { const nk = lbNickKey(g.nickname); if (!nk) return; if (byNick.has(nk)) union(r, byNick.get(nk)); else byNick.set(nk, r); });
+    groups.forEach((g, r) => { const nk = nickKey(g.nickname); if (!nk) return; if (byNick.has(nk)) union(r, byNick.get(nk)); else byNick.set(nk, r); });
     collect();
   }
-  return Array.from(groups.entries()).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0));
+  return Array.from(groups.values()).map(g => [g.key, g]).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0));
 }
 
 const LB_MEDALS = ['🥇', '🥈', '🥉'];
