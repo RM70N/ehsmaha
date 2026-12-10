@@ -29614,30 +29614,54 @@ function recordWin(user, gameName, count) {
 // يبني ترتيب الفائزين من نفس مصدر البيانات القديم بالضبط (scoreLoad() اللي
 // يقرأ الكاش المحلي المتزامن حياً مع مجموعة leaderboards بفايرستور) — ما
 // تغيّر أي شيء بالبيانات، الواجهة فقط انتقلت من اللوح المصغّر لصفحة مستقلة.
+// قراءة فقط: لا يكتب شيئاً ولا يغيّر أي سجل، فلا يمكن أن تنقص فوزة بسببه.
+// بعد نظام «المعرّف الثابت» صار الترتيب يجمع بـ (sid || اليوزر)، فالشخص الواحد ينقسم إلى صفّين إذا ظهر بمعرّف ثابت عند
+// ستريمر وبدونه (سجل قديم باليوزر) عند ستريمر آخر — فتتكرر الأسماء وتنقص الفوزات المعروضة (مثلاً 700 تُعرض 500 + 200).
+// الحل: نربط كل السجلات التي تخص نفس الشخص (نفس sid، أو نفس اليوزر مطبَّعاً، أو سجل يحمل sid ويوزراً معاً) ونجمعها،
+// ثم نجمع الأسماء المعروضة المتطابقة (LB_MERGE_SAME_NICKNAME) حتى لا يظهر الاسم مرتين بالصفحة.
+const LB_MERGE_SAME_NICKNAME = true;
+function lbNickKey(n) {
+  try { return String(n || '').normalize('NFKC').replace(/[‎‏‪-‮⁦-⁩️ـً-ٰٟ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  catch (e) { return String(n || '').trim().toLowerCase(); }
+}
 function scoreBuildRanking(filterStreamer) {
   const db = scoreLoad();
-  const combined = {}; // uid -> { nickname, wins }
-  if (filterStreamer) {
-    const bucket = db[filterStreamer] || {};
-    Object.entries(bucket).forEach(([uid, v]) => {
-      if (v && v.mergedInto) return; // سجل قديم مدموج
-      const k = v.sid || uid; // نفس المعرّف الثابت = نفس الشخص حتى لو تغيّر اسم حسابه
-      if (!combined[k]) combined[k] = { nickname: v.nickname, wins: 0 };
-      combined[k].wins += (v.wins || 0);
-      combined[k].nickname = v.nickname || combined[k].nickname;
+  const buckets = filterStreamer ? [db[filterStreamer] || {}] : Object.values(db);
+  const items = [];
+  buckets.forEach(bucket => {
+    Object.entries(bucket || {}).forEach(([key, v]) => {
+      if (!v || typeof v !== 'object' || v.mergedInto) return; // سجل قديم مدموج
+      items.push({ h: lbNormHandle(key), sid: v.sid || '', nick: v.nickname || '', wins: Number(v.wins) || 0 });
     });
-  } else {
-    Object.values(db).forEach(bucket => {
-      Object.entries(bucket).forEach(([uid, v]) => {
-        if (v && v.mergedInto) return; // سجل قديم مدموج
-        const k = v.sid || uid;
-        if (!combined[k]) combined[k] = { nickname: v.nickname, wins: 0 };
-        combined[k].wins += (v.wins || 0);
-        combined[k].nickname = v.nickname || combined[k].nickname;
-      });
+  });
+  // union-find على الأشخاص
+  const parent = new Map();
+  const find = (x) => { let r = x; while (parent.get(r) !== r) r = parent.get(r); while (parent.get(x) !== r) { const n = parent.get(x); parent.set(x, r); x = n; } return r; };
+  const add = (x) => { if (!parent.has(x)) parent.set(x, x); return x; };
+  const union = (a, b) => { const ra = find(add(a)), rb = find(add(b)); if (ra !== rb) parent.set(ra, rb); };
+  items.forEach(it => {
+    const hk = it.h ? 'h:' + it.h : '', sk = it.sid ? 's:' + it.sid : '';
+    it.node = hk || sk || ('n:' + lbNickKey(it.nick));
+    add(it.node);
+    if (hk && sk) union(hk, sk);
+  });
+  let groups = new Map(); // جذر → { nickname, wins, top }
+  const collect = () => {
+    groups = new Map();
+    items.forEach(it => {
+      const r = find(it.node);
+      let g = groups.get(r); if (!g) { g = { nickname: it.nick, wins: 0, top: -1 }; groups.set(r, g); }
+      g.wins += it.wins;
+      if (it.nick && (it.wins > g.top || !g.nickname)) { g.nickname = it.nick; g.top = it.wins; }
     });
+  };
+  collect();
+  if (LB_MERGE_SAME_NICKNAME) {
+    const byNick = new Map();
+    groups.forEach((g, r) => { const nk = lbNickKey(g.nickname); if (!nk) return; if (byNick.has(nk)) union(r, byNick.get(nk)); else byNick.set(nk, r); });
+    collect();
   }
-  return Object.entries(combined).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0));
+  return Array.from(groups.entries()).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0));
 }
 
 const LB_MEDALS = ['🥇', '🥈', '🥉'];
