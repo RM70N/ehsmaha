@@ -192,6 +192,8 @@ function buildConfig() {
     adminIds: Object.freeze(adminIds),
     ownerDiscordId,
     // رومات السوالف العامة: المساعد يسولف ويمون بسرعة (بدون منشن) ويوجّه أصحاب المشاكل لروم الدعم
+    // روم(ات) السوالف اللي البوت فيها يتصرف "كإنسان" (بدون ما يعرّف نفسه ببوت/ذكاء اصطناعي من عنده) — HUMAN_CHAT_CHANNEL_IDS
+    humanChatChannelIds: Object.freeze((readList('HUMAN_CHAT_CHANNEL_IDS').length ? readList('HUMAN_CHAT_CHANNEL_IDS') : ['1552252006368944188']).filter(isSnowflake)),
     aiChatChannelIds: Object.freeze((readList('AI_CHAT_CHANNEL_IDS').length ? readList('AI_CHAT_CHANNEL_IDS') : ['1552252006368944188']).filter(isSnowflake)),
     // سجل الرسائل المحذوفة: تقرير بالخاص (المالك + أي معرّفات إضافية بـDELETE_LOG_USER_IDS). MESSAGE_DELETE_LOG=off للإيقاف
     deleteLogEnabled: !/^(false|0|no|off)$/i.test(String(process.env.MESSAGE_DELETE_LOG || 'on').trim()),
