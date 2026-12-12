@@ -32,8 +32,8 @@ async function newPage(browser, root, port, opts = {}) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/i.test(m.text())) page._console.push(m.text().slice(0, 200)); });
   page.on('requestfailed', (r) => { if (!/localhost/.test(r.url())) page._blocked.push(r.method() + ' ' + r.url().slice(0, 120)); });
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  fs.writeFileSync(path.join(__dirname, '.idx-tmp.html'), html);
-  await installFakeFirebase(page, path.join(__dirname, '.idx-tmp.html'));
+  fs.writeFileSync(path.join(__dirname, '.idx-tmp-' + process.pid + '.html'), html);
+  await installFakeFirebase(page, path.join(__dirname, '.idx-tmp-' + process.pid + '.html'));
   await ctx.addInitScript((o) => {
     window.__fakeLog = []; window.__wsAttempts = [];
     window.__fakeDb = Object.assign({}, o.db || {});

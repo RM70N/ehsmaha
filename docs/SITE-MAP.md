@@ -7,9 +7,9 @@
 | # | الاسم | المفتاح | الرابط الجديد | روابط قديمة | ملف المدخل | الماركب | المنطق | الستايل | اعتمادات |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | بروفايل اللاعب | `profile` | `/profile` | — | `profile/index.html` | `profile/profile.html` | `profile/profile.js` | `profile/profile.css` | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 2 | لوحة الفائزين | `leaderboard` | `/leaderboard` | — | `leaderboard/index.html` | `leaderboard/leaderboard.html` | داخل `app/shell.html` سطور 11399–30818 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 3 | المستوى | `levels` | `/levels` | — | `levels/index.html` | `levels/levels.html` | داخل `app/shell.html` سطور 11399–30818 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 4 | الإطارات | `frames` | `/frames` | — | `frames/index.html` | `frames/frames.html` | داخل `app/shell.html` سطور 11399–30818 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 2 | لوحة الفائزين | `leaderboard` | `/leaderboard` | — | `leaderboard/index.html` | `leaderboard/leaderboard.html` | داخل `app/shell.html` سطور 11411–30926 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 3 | المستوى | `levels` | `/levels` | — | `levels/index.html` | `levels/levels.html` | داخل `app/shell.html` سطور 11411–30926 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 4 | الإطارات | `frames` | `/frames` | — | `frames/index.html` | `frames/frames.html` | داخل `app/shell.html` سطور 11411–30926 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 5 | الأسئلة الشائعة | `faq` | `/faq` | — | `faq/index.html` | `faq/faq.html` | دالة `show('faq')` من النواة (لا منطق خاص) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 6 | ألعاب فردية | `solo-home` | `/solo` | — | `solo/index.html` | `solo/solo.html` | دالة `show('solo-home')` من النواة (لا منطق خاص) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 7 | ألعاب الجماعة | `party-home` | `/party` | — | `party/index.html` | `party/party.html` | دالة `show('party-home')` من النواة (لا منطق خاص) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
@@ -18,9 +18,9 @@
 | 10 | وردل | `wordle` | `/wordle` | — | `wordle/index.html` | `wordle/wordle.html` | دالة `show('wordle-mode-select')` من النواة (لا منطق خاص) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 11 | جسر المصير | `bridge` | `/destiny-bridge` | — | `destiny-bridge/index.html` | `destiny-bridge/destiny-bridge.html` | دالة `show('bridge-setup')` من النواة (لا منطق خاص) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 12 | الدول | `cw` | `/country` | `/games/harb-al-duwal` | `country/index.html` | `country/country.html` | `country/country.js` | `country/country.css` | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 13 | اوجد الكلمة | `main` | `/find-word` | — | `find-word/index.html` | `find-word/find-word.html` | داخل `app/shell.html` سطور 11399–30818 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 14 | خمّن الموضوع | `guessword` | `/guess-topic` | — | `guess-topic/index.html` | `guess-topic/guess-topic.html` | داخل `app/shell.html` سطور 11399–30818 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 15 | المدفع البشري | `cannon` | `/cannon` | — | `cannon/index.html` | `cannon/cannon.html` | داخل `app/shell.html` ~سطر 57280 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 13 | اوجد الكلمة | `main` | `/find-word` | — | `find-word/index.html` | `find-word/find-word.html` | داخل `app/shell.html` سطور 11411–30926 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 14 | خمّن الموضوع | `guessword` | `/guess-topic` | — | `guess-topic/index.html` | `guess-topic/guess-topic.html` | داخل `app/shell.html` سطور 11411–30926 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 15 | المدفع البشري | `cannon` | `/cannon` | — | `cannon/index.html` | `cannon/cannon.html` | داخل `app/shell.html` ~سطر 57397 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 16 | سباق الشات | `cr` | `/chat-race` | — | `chat-race/index.html` | `chat-race/chat-race.html` | `chat-race/chat-race.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 17 | التصويت بالإقصاء | `ev` | `/elimination-vote` | — | `elimination-vote/index.html` | `elimination-vote/elimination-vote.html` | `elimination-vote/elimination-vote.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 18 | القناص | `sniper` | `/sniper` | — | `sniper/index.html` | `sniper/sniper.html` | `sniper/sniper.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
@@ -53,23 +53,24 @@
 | 45 | الميزان | `almeezan` | `/scales` | — | `scales/index.html` | `scales/scales.html` | ملف مستقل مرتبط (انظر الاعتمادات) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 46 | وش تغيّر؟ | `wesh` | `/whats-changed` | — | `whats-changed/index.html` | `whats-changed/whats-changed.html` | ملف مستقل مرتبط (انظر الاعتمادات) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 47 | حلّها قبلي | `hq` | `/solve-before-me` | — | `solve-before-me/index.html` | `solve-before-me/solve-before-me.html` | ملف مستقل مرتبط (انظر الاعتمادات) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 48 | لا تطيّحه | `latatayeh` | `/dont-topple` | — | `dont-topple/index.html` | `dont-topple/dont-topple.html` | داخل `app/shell.html` ~سطر 54697 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 49 | حرف النجاة | `harfnajat` | `/letter-survival` | — | `letter-survival/index.html` | `letter-survival/letter-survival.html` | داخل `app/shell.html` ~سطر 54852 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 48 | لا تطيّحه | `latatayeh` | `/dont-topple` | — | `dont-topple/index.html` | `dont-topple/dont-topple.html` | داخل `app/shell.html` ~سطر 54814 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 49 | حرف النجاة | `harfnajat` | `/letter-survival` | — | `letter-survival/index.html` | `letter-survival/letter-survival.html` | داخل `app/shell.html` ~سطر 54969 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 50 | رحلة الفضاء | `spaceodyssey` | `/space-odyssey` | — | `space-odyssey/index.html` | `space-odyssey/space-odyssey.html` | ملف مستقل مرتبط (انظر الاعتمادات) | `space-odyssey/space-odyssey.css` | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 51 | ركز باللون | `colorrush` | `/color-rush` | — | `color-rush/index.html` | `color-rush/color-rush.html` | داخل `app/shell.html` ~سطر 55030 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 52 | انصب علي | `callcenter` | `/callcenter` | — | `callcenter/index.html` | `callcenter/callcenter.html` | داخل `app/shell.html` ~سطر 61728 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 53 | لا تسمع كلامي | `dontlisten` | `/dont-listen` | — | `dont-listen/index.html` | `dont-listen/dont-listen.html` | داخل `app/shell.html` ~سطر 61887 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 51 | ركز باللون | `colorrush` | `/color-rush` | — | `color-rush/index.html` | `color-rush/color-rush.html` | داخل `app/shell.html` ~سطر 55147 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 52 | انصب علي | `callcenter` | `/callcenter` | — | `callcenter/index.html` | `callcenter/callcenter.html` | داخل `app/shell.html` ~سطر 61850 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 53 | لا تسمع كلامي | `dontlisten` | `/dont-listen` | — | `dont-listen/index.html` | `dont-listen/dont-listen.html` | داخل `app/shell.html` ~سطر 62009 | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 54 | تحدي الحرف الواحد | `oneletter` | `/one-letter` | — | `one-letter/index.html` | `one-letter/one-letter.html` | `one-letter/one-letter.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 55 | توقع الدولة | `guesscountry` | `/guess-country` | — | `guess-country/index.html` | `guess-country/guess-country.html` | `guess-country/guess-country.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 56 | لعبة التوقيت (فردي) | `timersolo` | `/solo-timer` | — | `solo-timer/index.html` | `solo-timer/solo-timer.html` | `solo-timer/solo-timer.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 57 | حفظ الأزرار | `memorybuttons` | `/memory-buttons` | — | `memory-buttons/index.html` | `memory-buttons/memory-buttons.html` | `memory-buttons/memory-buttons.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
-| 58 | خمّن الموضوع (فردي) | `gwsolo` | `/solo-guess-topic` | — | `solo-guess-topic/index.html` | `solo-guess-topic/solo-guess-topic.html` | داخل `app/shell.html` سطور 11399–30818 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 58 | خمّن الموضوع (فردي) | `gwsolo` | `/solo-guess-topic` | — | `solo-guess-topic/index.html` | `solo-guess-topic/solo-guess-topic.html` | داخل `app/shell.html` سطور 11411–30926 (كتلة مشتركة) | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 59 | اعثر على الكورة (فردي) | `findballsolo` | `/solo-findball` | — | `solo-findball/index.html` | `solo-findball/solo-findball.html` | `solo-findball/solo-findball.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 60 | وصف الشخصية | `describechar` | `/describe-character` | — | `describe-character/index.html` | `describe-character/describe-character.html` | `describe-character/describe-character.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 61 | الدول (جماعي) | `countrywarparty` | `/country-party` | — | `country-party/index.html` | `country-party/country-party.html` | `country-party/country-party.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 62 | أسرع جواب | `fastans` | `/fast-answer` | — | `fast-answer/index.html` | `fast-answer/fast-answer.html` | `fast-answer/fast-answer.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 63 | خمن الرسمة (جماعي) | `pdraw` | `/party-draw` | — | `party-draw/index.html` | `party-draw/party-draw.html` | `party-draw/party-draw.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
 | 64 | توب 10 (جماعي) | `ptop10` | `/party-top10` | — | `party-top10/index.html` | `party-top10/party-top10.html` | `party-top10/party-top10.js` | داخل الهيكل | النواة المشتركة (show/auth/ترحيل الأحداث) |
+| 65 | خمن الدولة | `flagguess` | `/flag-guess` | — | `flag-guess/index.html` | `flag-guess/flag-guess.html` | `flag-guess/flag-guess.js` | `flag-guess/flag-guess.css` | النواة المشتركة (show/auth/ترحيل الأحداث) |
 
 ## صفحات خارجية مستقلة أصلاً (لم تُغيَّر)
 

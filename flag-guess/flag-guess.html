@@ -1,0 +1,110 @@
+<div id="pg-setup-flagguess" class="page">
+  <div class="setup-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="setup-title">🏳️ إعداد خمن الدولة</div>
+    <div class="setup-sub">يظهر علم، وأول لاعب منضم يكتب اسم الدولة في الشات يأخذ الراوند — 5 راوندات والتعادل يحسمه الأسرع في مجموع زمن إجاباته!</div>
+
+    <div class="field">
+      <label>كلمة مفتاحية للانضمام</label>
+      <input type="text" id="fg-kw" placeholder="مثال: علم" maxlength="20" autocomplete="off" />
+      <div class="field-hint">المتابعون يكتبونها في شات البث للدخول</div>
+    </div>
+
+    <div class="field">
+      <label>مدة الراوند بالثواني</label>
+      <input type="number" id="fg-dur" min="10" max="90" step="5" value="20" inputmode="numeric" />
+      <div class="field-hint">من 10 إلى 90 ثانية — عدد الراوندات ثابت (5)</div>
+    </div>
+
+    <button class="btn-primary" id="btn-fg-launch" onclick="launchFlagGuess()">🚀 افتح غرفة الانتظار</button>
+    <div class="status-msg" id="fg-status" role="alert"></div>
+  </div>
+</div>
+
+<!-- ====== FLAG GUESS — شاشة الانتظار + الراوند + النهاية ====== -->
+<div id="pg-flagguess" class="page" data-view="lobby">
+  <img class="rf-badge rf-badge-logo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ehsmaha.com" aria-hidden="true">
+  <img class="rf-badge rf-badge-tiktok" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="@ehsmaha7" aria-hidden="true">
+  <div class="fg-layout">
+    <div class="panel fg-center">
+      <div class="top-bar">
+        <div class="room-info">
+          <div class="dot connecting" id="fg-dot"></div>
+          <div class="room-username" id="fg-live-user">@username</div>
+        </div>
+      </div>
+
+      <div class="game-title-header">
+        <div class="gth-icon">🏳️</div>
+        <div class="gth-name">خمن الدولة</div>
+        <div class="gth-desc">يظهر علم — أول لاعب منضم يكتب اسم الدولة في الشات يأخذ الراوند. 5 راوندات، والتعادل يحسمه الأسرع.</div>
+      </div>
+
+      <div class="status-strip waiting" id="fg-status-strip">⏳ في انتظار المشاركين — اكتب الكلمة المفتاحية في الشات</div>
+
+      <button class="game-special-btn" type="button" disabled>الكلمة المفتاحية: <b id="fg-kw-show">—</b> 🔑</button>
+
+      <div class="participants-overlay" id="fg-participants-box">
+        <div class="participants-overlay-header">
+          <div class="participants-big-count" id="fg-p-count">0</div>
+          <div class="participants-label">مشارك دخل خمن الدولة</div>
+        </div>
+        <div class="participants-usernames" id="fg-p-usernames">
+          <span class="p-empty-placeholder" style="font-size:12px;color:var(--muted)">في انتظار المشاركين...</span>
+        </div>
+      </div>
+
+      <!-- الراوند الجاري (المسرح) -->
+      <div class="fg-round" id="fg-round" style="display:none">
+        <div class="fg-stagebox" id="fg-stage">
+          <div class="fg-head">
+            <span class="fg-num" id="fg-num">الراوند 1 / 5</span>
+            <h2>خمن اسم الدولة</h2>
+          </div>
+          <div class="fg-pause" id="fg-pause" role="status" hidden>انقطع اتصال البث، المؤقت متوقف</div>
+          <div class="fg-flagarea">
+            <div class="fg-frame" id="fg-frame">
+              <img id="fg-flag" alt="علم الدولة المطلوب تخمينها">
+            </div>
+          </div>
+          <div class="fg-result" aria-live="assertive">
+            <div class="fg-ask" id="fg-ask">اكتب اسم الدولة في الشات</div>
+            <div class="fg-answer" id="fg-answer" hidden>
+              <div class="fg-verdict" id="fg-verdict"></div>
+              <div class="fg-country" id="fg-country"></div>
+              <div class="fg-winner" id="fg-winner"></div>
+            </div>
+          </div>
+          <div class="fg-timer" id="fg-timer"><b id="fg-secs">20</b><div class="fg-track"><i id="fg-fill"></i></div></div>
+          <ol class="fg-steps" id="fg-steps" aria-label="تقدم الراوندات"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li></ol>
+        </div>
+        <aside class="fg-board">
+          <h3>ترتيب اللاعبين</h3>
+          <ol id="fg-rank"></ol>
+        </aside>
+      </div>
+
+      <!-- النهاية -->
+      <div class="fg-final" id="fg-final" style="display:none">
+        <div class="fg-countdown" id="fg-countdown" aria-hidden="true"></div>
+        <div class="fg-finalbody">
+          <h2 id="fg-ftitle">حسمها!</h2>
+          <div class="fg-champ" id="fg-champ"></div>
+          <ol class="fg-podium" id="fg-podium"></ol>
+          <ol class="fg-history" id="fg-history" aria-label="نتائج الراوندات"></ol>
+          <div class="fg-actions">
+            <button type="button" class="fg-btn" onclick="fgAgain()">قيم جديد</button>
+            <button type="button" class="fg-btn fg-btn-line" onclick="goHome()">الرئيسية</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-bottom-row">
+        <button class="btn-start-round" id="fg-btn-round" onclick="fgStartMatch()" disabled>▶ ابدأ اللعبة</button>
+        <button class="btn-home" onclick="goHome()">🏠 رئيسية</button>
+        <button class="btn-reset" onclick="fgResetClick()">🔄 ريست</button>
+        <button class="btn-kick" onclick="fgKickClick()">🚫 اطرد لاعب</button>
+      </div>
+    </div>
+  </div>
+</div>

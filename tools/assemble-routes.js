@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const dest = process.argv[2];
 if (!dest) { console.error('الاستخدام: node tools/assemble-routes.js <dest>'); process.exit(2); }
+const { ROUTES } = require(path.join(ROOT, 'shared', 'routes.js'));
 const dirs = cp.execFileSync('node', [path.join(__dirname, 'build-routes.js'), '--list'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 let n = 0;
 for (const d of dirs) {
@@ -14,4 +15,10 @@ for (const d of dirs) {
   fs.mkdirSync(path.join(dest, d), { recursive: true });
   fs.copyFileSync(from, path.join(dest, d, 'index.html')); n++;
 }
+// ملفات إضافية لمسارات تحتاجها وقت التشغيل (مثل بيانات الأعلام)
+ROUTES.forEach((r) => (r.assets || []).forEach((a) => {
+  const d = r.path.replace(/^\//, ''), from = path.join(ROOT, d, a);
+  if (!fs.existsSync(from)) { console.error('ملف مسار مفقود:', d + '/' + a); process.exit(1); }
+  fs.copyFileSync(from, path.join(dest, d, a));
+}));
 console.log('نُسخ ' + n + ' مدخل مسار إلى ' + dest);

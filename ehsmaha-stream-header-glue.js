@@ -14,7 +14,7 @@
 
   /* ألعاب الستريمر (39): page id بدون البادئة pg- */
   var GAMES = ('cannon cr ev dash guessword sniper battery roulette timer bomb lastletter whoami reverseword priceguess ' +
-    'crownsteal letterscramble countrywar box chairs findball wordrace draw tug rlgl maze tt10 glz volcanic-lands hz ig ' +
+    'crownsteal letterscramble countrywar box chairs findball flagguess wordrace draw tug rlgl maze tt10 glz volcanic-lands hz ig ' +
     'roulette3d xo ek almeezan wesh hq latatayeh harfnajat spaceodyssey').split(' ');
 
   /* ألعاب iframe: الزر الرئيسي = زر «خروج» في شريط الاستضافة */
@@ -24,7 +24,7 @@
   /* ألعاب فيها نظام «لاعب متأخر» (زر #lj-btn يُنشأ داخل صفحتها من lateJoin) */
   var LATE = {};
   ['cannon', 'cr', 'ev', 'dash', 'guessword', 'sniper', 'battery', 'roulette', 'timer', 'lastletter', 'whoami', 'reverseword',
-    'priceguess', 'crownsteal', 'letterscramble', 'countrywar', 'box', 'chairs', 'wordrace', 'draw', 'rlgl', 'maze', 'tt10',
+    'priceguess', 'crownsteal', 'letterscramble', 'countrywar', 'box', 'chairs', 'flagguess', 'wordrace', 'draw', 'rlgl', 'maze', 'tt10',
     'glz', 'volcanic-lands', 'hz', 'ig', 'roulette3d'].forEach(function (k) { LATE[k] = 1; });
 
   var inst = {}; // id → { page, header, host, src:{} }
