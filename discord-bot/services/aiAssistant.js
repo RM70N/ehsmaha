@@ -933,7 +933,7 @@ async function handleGeneralChat(message, botUser) {
     const r = await generateGuarded({
       guildId: message.guild.id,
       persona: true,
-      systemInstruction: await systemPromptFor(message.guild.id, [aiPersona.block(), aiModes.CHAT, aiGender.promptLine(who, prof.gender, { justSet: !!declared, source: prof.source, nickname: prof.nickname }), `روم الدعم للإحالة (استخدمه فقط لو الشخص عنده مشكلة فعلية): ${supportChannelMention(message.guild)}`, promoteHint()].join('\n\n')),
+      systemInstruction: await systemPromptFor(message.guild.id, [aiPersona.block(), aiModes.CHAT, ...((cfg.humanChatChannelIds || []).includes(message.channel.id) ? [aiModes.HUMAN] : []), aiGender.promptLine(who, prof.gender, { justSet: !!declared, source: prof.source, nickname: prof.nickname }), `روم الدعم للإحالة (استخدمه فقط لو الشخص عنده مشكلة فعلية): ${supportChannelMention(message.guild)}`, promoteHint()].join('\n\n')),
       // سجل الكلام مع نفس الشخص بنفس الروم (عشان "طيب هات" تنربط بكلامه قبل) + سياق القناة
       messages: [...historyFor(chatKey), { role: 'user', text: withContext(`${hint}\n${text || IMAGE_MARK}`, who, ctx), images: loaded.length ? loaded : undefined }],
       maxOutputTokens: 260,
@@ -944,7 +944,11 @@ async function handleGeneralChat(message, botUser) {
       meta: { context: 'general_chat', guildId: message.guild.id, channelId: message.channel.id, userId: message.author.id, direct: true, images: loaded.length || undefined }
     });
     if (!r.ok) {
-      await message.reply({ content: await failureReply(message.guild.id, text, r.code), allowedMentions: { repliedUser: false } }).catch(() => null);
+      const humanRoom = (cfg.humanChatChannelIds || []).includes(message.channel.id);
+      const taught = humanRoom ? await aiMemory.closestAnswer(message.guild.id, text).catch(() => null) : null;
+      // بالروم "البشري": ما نرسل رسالة خطأ آلية ("حصل خلل مؤقت/فريق الدعم") — سكوت أحسن من رد يفضح الآلة
+      if (humanRoom && !taught) return true;
+      await message.reply({ content: taught || (await failureReply(message.guild.id, text, r.code)), allowedMentions: { repliedUser: false } }).catch(() => null);
       return true;
     }
     const { clean } = extractSuggestions(r.text);

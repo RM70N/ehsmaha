@@ -423,3 +423,11 @@ test('plan: النموذج المفضّل بمفتاح واحد بس، والب�
   const { PERSONA } = require('../config/aiPersona');
   assert.ok(/ممنوع تألف كلمات/.test(PERSONA) && /إملاء سليم/.test(PERSONA));
 });
+
+test('روم «الربع»: بلوك الإنسانية يمنع التلميح بالذكاء الاصطناعي بدون ما يكذب لو انسأل بجد، ومفعّل بالروم المحدد فقط', () => {
+  const { HUMAN } = require('../config/aiModes');
+  assert.match(HUMAN, /ممنوع تذكر أو تلمّح إنك بوت أو ذكاء اصطناعي/);
+  assert.match(HUMAN, /لا تنكر ولا تدّعي إنك بشر/);
+  const { loadConfig } = require('../config');
+  assert.deepEqual([...loadConfig().humanChatChannelIds], ['1552252006368944188']);
+});
