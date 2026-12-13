@@ -83,7 +83,8 @@ async function open(b, base, route) {
   }
   const fin = await pg.evaluate(() => ({ champ: !!document.querySelector('.mxs-champ'), top: document.querySelector('.mxs-champ h2').textContent, pods: document.querySelectorAll('.mxs-pod').length, st: EhsMixSession.state(), table: [...document.querySelectorAll('.mxs-champ .mxs-rank tbody tr')].map((r) => [r.children[1].textContent, r.children[6].textContent]) }));
   // نقاط متوقعة: u1: 100+75+0+100=275 ، u2: 75+100+0+50... (حسب جدول wins)
-  const expect = { u1: 100 + 75 + 0 + 100, u2: 75 + 100 + 0 + 50, u3: 50 + 0 + 100 + 0, u4: 0 + 50 + 75 + 75 };
+  const teamFlags = await pg.evaluate(() => EhsMix.today().games.map((g) => !!EhsMix.today().meta(g).team));
+  const expect = {}; wins.forEach((w, st) => w.forEach((i, rank) => { const id = 'u' + (i + 1); expect[id] = (expect[id] || 0) + (teamFlags[st] ? 100 : [100, 75, 50][rank]); }));
   const toNum = (s) => Number(String(s).replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632));
   const got = Object.fromEntries(Object.entries(fin.st.players).map(([k, v]) => [k, v.pts.reduce((a, c) => a + c, 0)]));
   check('التتويج: منصة وبطل ونتائج نهائية', fin.champ && fin.pods === 3, fin);
