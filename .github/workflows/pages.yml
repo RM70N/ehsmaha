@@ -66,6 +66,7 @@ on:
       - CNAME
       - '**/index.html'
       - flag-guess/**
+      - home/**
       - solo/**
       - party/**
       - party-plus/**
