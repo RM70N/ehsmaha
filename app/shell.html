@@ -647,6 +647,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/branding/apple-touch-icon-180.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/eh-fonts.css">
 <link rel="stylesheet" href="/dhmx-welcome/dhmx-welcome.css">
 <link rel="stylesheet" href="/subathon/subathon.css">
 <link rel="stylesheet" href="/owner-studio/legacy-skin.css">
@@ -820,7 +821,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 
 /* ===== HOME ===== */
-#pg-solo-home,#pg-party-home{
+#pg-party-home{
   align-items:stretch;justify-content:flex-start;padding:0 0 80px;
   background:radial-gradient(1100px 520px at 82% -8%, rgba(124,58,237,.34), transparent 62%),
              radial-gradient(760px 420px at 8% 4%, rgba(236,72,153,.14), transparent 60%),
@@ -880,7 +881,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .gcard-pin-btn.pinned{background:rgba(236,72,153,.16);border-color:var(--brand-pink);color:var(--brand-pink);}
 .gcard-pin-btn.pinned svg{fill:currentColor;}
 .gcard-tag{font-size:11px;font-weight:800;border-radius:var(--radius-pill);padding:4px 10px;}
-#pg-solo-home .games-grid,#pg-party-home .games-grid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;}
+#pg-party-home .games-grid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;}
 @media (max-width:480px){.home-wrap{padding:0 16px;}}
 
 /* ===== SECTION HERO (فردي/جمعات hub pages) ===== */
@@ -2180,6 +2181,7 @@ body{padding-top:64px;}
 @keyframes ccHostSpin{to{transform:rotate(360deg)}}
 
 {{@include profile/profile.css}}
+{{@include solo/solo.css}}
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -12586,6 +12588,7 @@ function soloRecordCompletion() {
 }
 
 {{@include profile/profile.js}}
+{{@include solo/solo.js}}
 
 // قائمة مختصرة بأشهر مزوّدي الإيميلات المؤقتة/الوهمية — حماية أولى بسيطة، مو
 // كاملة (سهل التحايل عليها بمزوّد جديد غير مدرج)، لكن توقف المزارع العادية

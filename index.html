@@ -818,6 +818,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/branding/apple-touch-icon-180.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/eh-fonts.css">
 <link rel="stylesheet" href="/dhmx-welcome/dhmx-welcome.css">
 <link rel="stylesheet" href="/subathon/subathon.css">
 <link rel="stylesheet" href="/owner-studio/legacy-skin.css">
@@ -991,7 +992,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 
 /* ===== HOME ===== */
-#pg-solo-home,#pg-party-home{
+#pg-party-home{
   align-items:stretch;justify-content:flex-start;padding:0 0 80px;
   background:radial-gradient(1100px 520px at 82% -8%, rgba(124,58,237,.34), transparent 62%),
              radial-gradient(760px 420px at 8% 4%, rgba(236,72,153,.14), transparent 60%),
@@ -1051,7 +1052,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .gcard-pin-btn.pinned{background:rgba(236,72,153,.16);border-color:var(--brand-pink);color:var(--brand-pink);}
 .gcard-pin-btn.pinned svg{fill:currentColor;}
 .gcard-tag{font-size:11px;font-weight:800;border-radius:var(--radius-pill);padding:4px 10px;}
-#pg-solo-home .games-grid,#pg-party-home .games-grid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;}
+#pg-party-home .games-grid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;}
 @media (max-width:480px){.home-wrap{padding:0 16px;}}
 
 /* ===== SECTION HERO (فردي/جمعات hub pages) ===== */
@@ -2549,6 +2550,270 @@ body.pf-lock{overflow:hidden}
 @media(max-width:380px){.pfx .act{padding:10px 12px}
 .pfx .profile-side-badge{font-size:12px;padding:3px 9px}}
 @media(prefers-reduced-motion:reduce){.pfx .pf-stage::after{display:none}}
+/* ===== EHSMAHA SOLO — كل القواعد محصورة داخل #pg-solo-home ===== */
+#pg-solo-home{--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.13);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9d8fc0;--ac:#7C3AED;--ac2:#A78BFF;--new:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);
+  --disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg);color:var(--tx);font-family:var(--body);line-height:1.6;direction:rtl;text-align:start;align-items:stretch;justify-content:flex-start;padding:0 0 calc(80px + env(safe-area-inset-bottom));overflow-x:clip}
+#pg-solo-home *,#pg-solo-home *::before,#pg-solo-home *::after{box-sizing:border-box}
+#pg-solo-home :where(h1,h2,h3,p){margin:0;padding:0}
+#pg-solo-home :where(h1,h2,h3){font-family:var(--disp);font-weight:800;line-height:1.35;color:var(--tx);letter-spacing:0;text-wrap:balance}
+#pg-solo-home :where(button,input){font:inherit;color:inherit}
+#pg-solo-home :where(button){cursor:pointer;background:none;border:0}
+#pg-solo-home [hidden]{display:none!important}
+#pg-solo-home :focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+#pg-solo-home .eh-solo-wrap{width:100%;max-width:1320px;margin-inline:auto;padding-inline:clamp(16px,3.2vw,40px)}
+#pg-solo-home .eh-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pg-solo-home .eh-ic.eh-fill{fill:currentColor}
+
+/* ===== الأزرار ===== */
+#pg-solo-home .eh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;font-weight:700;font-size:16px;white-space:nowrap;transition:background-color .18s,color .18s,border-color .18s,transform .18s var(--ease)}
+#pg-solo-home .eh-btn:active{transform:scale(.97)}
+#pg-solo-home .eh-btn-ac{background:var(--ac);color:#fff}
+#pg-solo-home .eh-btn-ac:hover{background:#6d28d9}
+#pg-solo-home .eh-btn-lt{background:var(--tx);color:#1b0b3a}
+#pg-solo-home .eh-btn-lt:hover{background:#fff}
+#pg-solo-home .eh-btn-gh{background:rgba(237,233,255,.07);border:1px solid var(--line)}
+#pg-solo-home .eh-btn-gh:hover{background:rgba(237,233,255,.15)}
+#pg-solo-home .eh-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== المشهد الافتتاحي ===== */
+#pg-solo-home .eh-solo-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(16px,3vw,48px);padding-block:20px 0}
+#pg-solo-home .eh-solo-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px;color:var(--mut);font-weight:700;transition:color .18s}
+#pg-solo-home .eh-solo-back:hover{color:var(--tx)}
+#pg-solo-home .eh-solo-copy h1{font-size:clamp(36px,5vw,54px);line-height:1.35}
+#pg-solo-home .eh-solo-copy h1 span{display:block;animation:ehMask .9s var(--ease) both}
+#pg-solo-home .eh-solo-lead{font-size:clamp(18px,1.9vw,23px);font-weight:700;color:var(--tx2);margin-top:8px}
+#pg-solo-home .eh-solo-sub{color:var(--mut);font-size:16px;margin-top:12px;max-width:44ch}
+#pg-solo-home .eh-solo-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+#pg-solo-home .eh-solo-copy>:not(h1){animation:ehRise .7s var(--ease) both}
+#pg-solo-home .eh-solo-copy>.eh-solo-lead{animation-delay:.18s}
+#pg-solo-home .eh-solo-copy>.eh-solo-sub{animation-delay:.26s}
+#pg-solo-home .eh-solo-copy>.eh-solo-cta{animation-delay:.34s}
+#pg-solo-home .eh-solo-stage{position:relative;aspect-ratio:1.36;direction:ltr;--px:0;--py:0}
+#pg-solo-home .eh-solo-stage>div{position:absolute;animation:ehGlide 1s var(--ease) both;animation-delay:var(--d);translate:calc(var(--px)*var(--z)*1px) calc(var(--py)*var(--z)*1px);transition:translate .5s var(--ease)}
+#pg-solo-home .eh-solo-stage img{display:block;width:100%;height:100%}
+
+/* ===== المشهد داخل الغلاف ===== */
+#pg-solo-home .eh-solo-art{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;background:var(--s2);container-type:inline-size;direction:ltr}
+#pg-solo-home .eh-scene{position:absolute;inset:0;transition:transform .7s var(--ease)}
+#pg-solo-home .eh-solo-live.live .eh-scene{transform:scale(1.045)}
+#pg-solo-home .eh-scene>img,#pg-solo-home .eh-scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pg-solo-home .eh-sp{position:absolute;overflow:hidden;transition:transform .5s var(--ease),opacity .35s}
+#pg-solo-home .eh-sp>img{display:block;width:calc(var(--f,1)*100%);height:100%;max-width:none}
+#pg-solo-home .eh-sp.off{opacity:0}
+#pg-solo-home .eh-fx{opacity:0;transition:opacity .3s}
+#pg-solo-home .live .eh-fx{opacity:1}
+
+/* انصب علي: الشاشة تضيء، موجات، حركة السماعة، إشعار */
+#pg-solo-home .live [data-art=callcenter] .s-lit{opacity:1}
+#pg-solo-home .live [data-art=callcenter] .s-headset{animation:ehHeadset 2.4s ease-in-out infinite;transform-origin:50% 90%}
+#pg-solo-home .live [data-art=callcenter] .eh-wave{animation:ehWave 1.3s ease-out infinite;animation-delay:var(--d)}
+#pg-solo-home .eh-wave{opacity:0;transform-box:view-box;transform-origin:var(--o)}
+#pg-solo-home .eh-note{position:absolute;left:4cqw;bottom:4cqw;display:flex;align-items:center;gap:1.6cqw;padding:2cqw 3cqw;border-radius:2.6cqw;background:var(--tx);color:#1b0b3a;font:700 3.6cqw/1.2 var(--body);direction:rtl;opacity:0;transform:translateY(3cqw);transition:opacity .3s .35s,transform .45s var(--ease) .35s}
+#pg-solo-home .eh-note i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--ok)}
+#pg-solo-home .live .eh-note{opacity:1;transform:none}
+
+/* لا تسمع كلامي: السهمان ينقلبان، الوقت ينقص، خيار يتميّز */
+#pg-solo-home .live [data-art=dontlisten] :is(.s-a1,.s-a2){animation:ehSwapA 2.6s var(--ease) infinite}
+#pg-solo-home .live [data-art=dontlisten] :is(.s-b1,.s-b2){animation:ehSwapB 2.6s var(--ease) infinite}
+#pg-solo-home .live [data-art=dontlisten] .s-bar{animation:ehTime 2.6s linear infinite;transform-origin:left}
+#pg-solo-home .live [data-art=dontlisten] .s-press{animation:ehPick 2.6s linear infinite}
+
+/* الحرف الواحد: المكعبات تنتقل للخانات وتظهر الصحّات بالتتابع */
+#pg-solo-home [data-art=oneletter] .eh-sp{transition:transform .65s var(--ease) var(--d,0s),opacity .3s var(--d,0s)}
+#pg-solo-home .live [data-art=oneletter] [class*=" s-c"]{transform:translate(var(--mx),var(--my))}
+#pg-solo-home .live [data-art=oneletter] [class*=" s-k"]{opacity:1}
+#pg-solo-home .live [data-art=oneletter] .s-lit{opacity:1}
+
+/* توقع الدولة: دوران الكرة، إضاءة مناطق، عملات، علامة استفهام */
+#pg-solo-home .live [data-art=guesscountry] .s-globe>img{animation:ehGlobe 1.8s ease-in-out infinite alternate}
+#pg-solo-home [data-art=guesscountry] .s-lit{transition:opacity .5s .9s}
+#pg-solo-home .live [data-art=guesscountry] .s-lit{opacity:1}
+#pg-solo-home .live [data-art=guesscountry] .s-globe>img{animation-iteration-count:1;animation-direction:normal;animation-fill-mode:forwards}
+#pg-solo-home .live [data-art=guesscountry] .s-card{animation:ehFlipOut .6s var(--ease) .5s both}
+#pg-solo-home .live [data-art=guesscountry] .s-q{animation:ehFlipIn .6s var(--ease) .5s both}
+#pg-solo-home .live [data-art=guesscountry] .s-c0{transform:translate(-2cqw,-3cqw)}
+#pg-solo-home .live [data-art=guesscountry] .s-c1{transform:translate(-1cqw,2cqw)}
+#pg-solo-home .live [data-art=guesscountry] .s-c2{transform:translate(-3cqw,1cqw)}
+
+/* التوقيت: الأرقام تتحرك، الحلقة تتقدم، المؤشر يتوقف، ومضة نجاح */
+#pg-solo-home .live [data-art=timersolo] .s-digits>img{animation:ehDigits 1.5s step-end forwards}
+#pg-solo-home [data-art=timersolo] .eh-prog{stroke-dasharray:100;stroke-dashoffset:100}
+#pg-solo-home .live [data-art=timersolo] .eh-prog{animation:ehProg 1.5s var(--ease) forwards}
+#pg-solo-home [data-art=timersolo] .eh-hand{transform-box:view-box;transform-origin:var(--o)}
+#pg-solo-home .live [data-art=timersolo] .eh-hand{animation:ehHand 1.5s var(--ease) forwards}
+#pg-solo-home .live [data-art=timersolo] .s-flash{animation:ehFlash .9s ease-out 1.45s both}
+#pg-solo-home .live [data-art=timersolo] .s-btn{animation:ehPress .4s ease 1.35s}
+
+/* حفظ الأزرار: تتابع الإضاءة، مسار، نجاح */
+#pg-solo-home [data-art=memorybuttons] .eh-sp{transition:opacity .3s}
+#pg-solo-home .live [data-art=memorybuttons] [class*=" s-l"]{animation:ehBlink 3.6s linear infinite both;animation-delay:var(--d)}
+#pg-solo-home [data-art=memorybuttons] .eh-path{stroke-dasharray:100;stroke-dashoffset:100}
+#pg-solo-home .live [data-art=memorybuttons] .eh-path{animation:ehPath 3.6s linear infinite}
+#pg-solo-home .live [data-art=memorybuttons] .s-ok{animation:ehOk 3.6s linear infinite}
+
+/* خمّن الموضوع: قلب بطاقة، حروف تنزل، تلميح يضيء */
+#pg-solo-home .live [data-art=gwsolo] .s-back{animation:ehFlipOut .7s var(--ease) both}
+#pg-solo-home .live [data-art=gwsolo] .s-front{animation:ehFlipIn .7s var(--ease) both}
+#pg-solo-home [data-art=gwsolo] .s-hint{transition:opacity .5s .5s}
+#pg-solo-home .live [data-art=gwsolo] .s-hint{opacity:1}
+#pg-solo-home [data-art=gwsolo] :is(.s-t1,.s-t2){transform:translateY(-9cqw)}
+#pg-solo-home .live [data-art=gwsolo] :is(.s-t1,.s-t2){opacity:1;transform:none;transition:opacity .25s var(--d),transform .5s var(--ease) var(--d)}
+#pg-solo-home .live [data-art=gwsolo] .s-side{transform:translate(2cqw,-1.5cqw)}
+
+/* اعثر على الكورة: الكأس الأوسط مرفوع ساكنًا، ثم ينزل وتتبدل الأكواب */
+#pg-solo-home [data-art=findballsolo] .s-u1{transform:translateY(-9cqw)}
+#pg-solo-home .live [data-art=findballsolo] .s-u1{animation:ehCup1 4.2s var(--ease) infinite}
+#pg-solo-home .live [data-art=findballsolo] .s-u0{animation:ehCup0 4.2s var(--ease) infinite}
+#pg-solo-home .live [data-art=findballsolo] .s-u2{animation:ehCup2 4.2s var(--ease) infinite}
+#pg-solo-home .live [data-art=findballsolo] .s-ball{animation:ehBall 4.2s var(--ease) infinite}
+
+/* ===== المختارة: تخطيط تحريري ===== */
+#pg-solo-home .eh-solo-featured{padding-top:clamp(40px,5vw,72px)}
+#pg-solo-home h2{font-size:clamp(24px,2.6vw,32px)}
+#pg-solo-home .eh-solo-featured h2{margin-bottom:20px}
+#pg-solo-home .eh-solo-feat-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+#pg-solo-home .eh-solo-feat{position:relative;display:block;width:100%;padding:0;border-radius:20px;overflow:hidden;text-align:start;border:1px solid var(--line);background:var(--s2);transition:border-color .25s,transform .18s var(--ease)}
+#pg-solo-home .eh-solo-feat:first-child{grid-row:span 2}
+#pg-solo-home .eh-solo-feat:hover{border-color:rgba(167,139,255,.55)}
+#pg-solo-home .eh-solo-feat:active{transform:scale(.99)}
+#pg-solo-home .eh-solo-feat .eh-solo-art{height:100%;aspect-ratio:auto;min-height:100%}
+#pg-solo-home .eh-solo-feat:first-child .eh-solo-art{aspect-ratio:16/10}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-art{aspect-ratio:16/10}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-scene{top:-6%;bottom:6%}
+#pg-solo-home .eh-solo-over{position:absolute;inset:auto 0 0;display:flex;align-items:end;justify-content:space-between;gap:16px;padding:56px 24px 20px;background:linear-gradient(to top,rgba(11,5,24,.96) 25%,rgba(11,5,24,.7) 55%,transparent)}
+#pg-solo-home .eh-solo-over strong{display:block;font:800 20px/1.4 var(--disp)}
+#pg-solo-home .eh-solo-over small{display:block;color:var(--tx2);font-size:14px;margin-top:2px}
+#pg-solo-home .eh-solo-feat:first-child .eh-solo-over{padding:80px 32px 28px}
+#pg-solo-home .eh-solo-feat:first-child strong{font-size:clamp(24px,2.8vw,34px)}
+#pg-solo-home .eh-solo-feat:first-child small{font-size:16px;max-width:52ch}
+#pg-solo-home .eh-solo-go{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;background:rgba(237,233,255,.12);border:1px solid var(--line);white-space:nowrap;transition:background-color .2s,color .2s}
+#pg-solo-home .eh-solo-feat:first-child .eh-solo-go,#pg-solo-home .eh-solo-feat:hover .eh-solo-go{background:var(--tx);color:#1b0b3a}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-over small{display:none}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-go{width:44px;padding:0;justify-content:center}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-go span{display:none}
+
+/* ===== المكتبة ===== */
+#pg-solo-home .eh-solo-gallery{padding-top:clamp(48px,6vw,88px);scroll-margin-top:80px}
+#pg-solo-home .eh-solo-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
+#pg-solo-home .eh-solo-head p{color:var(--mut);font-size:16px}
+#pg-solo-home .eh-solo-head .eh-solo-count{color:var(--tx2);font-size:14px;font-weight:700}
+#pg-solo-home .eh-solo-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
+#pg-solo-home .eh-solo-search{display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:320px;min-height:46px;padding:0 14px;margin:0;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--mut);transition:border-color .2s}
+#pg-solo-home .eh-solo-search:focus-within{border-color:var(--ac2)}
+#pg-solo-home .eh-solo-search input{flex:1;min-width:0;height:44px;margin:0;padding:0;background:none;border:0;outline:0;color:var(--tx);font-size:16px}
+#pg-solo-home .eh-solo-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+#pg-solo-home .eh-solo-filters button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--mut);font-weight:700;font-size:14px;transition:background-color .18s,color .18s,border-color .18s}
+#pg-solo-home .eh-solo-filters button:hover{color:var(--tx);background:var(--s2)}
+#pg-solo-home .eh-solo-filters button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+#pg-solo-home .eh-solo-reset{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;color:var(--tx2);font-weight:700;font-size:14px}
+
+#pg-solo-home .games-grid.eh-solo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px;width:100%;max-width:none;margin:0}
+#pg-solo-home .gcard.eh-solo-card{position:relative;display:flex;flex-direction:column;padding:0;margin:0;overflow:hidden;border-radius:16px;background:var(--s1);border:1px solid var(--line);box-shadow:none;cursor:pointer;text-align:start;transform:none;transition:border-color .25s,background-color .25s,transform .18s var(--ease),opacity .5s,translate .6s var(--ease)}
+#pg-solo-home .gcard.eh-solo-card::before{content:none}
+#pg-solo-home .gcard.eh-solo-card:hover,#pg-solo-home .gcard.eh-solo-card:focus-within{border-color:rgba(167,139,255,.55);background:var(--s2);box-shadow:none;transform:none}
+#pg-solo-home .gcard.eh-solo-card:active{transform:scale(.985)}
+#pg-solo-home .eh-solo-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
+#pg-solo-home .eh-solo-kind{color:var(--ac2);font-size:13px;font-weight:700}
+#pg-solo-home .gcard.eh-solo-card .gcard-name{font:800 19px/1.5 var(--disp);color:var(--tx);margin:2px 0 4px}
+#pg-solo-home .gcard.eh-solo-card .gcard-desc{color:var(--mut);font-size:14.5px;line-height:1.65;margin:0 0 14px}
+#pg-solo-home .eh-solo-play{margin-top:auto;width:100%;min-height:46px}
+#pg-solo-home .eh-solo-card:hover .eh-solo-play,#pg-solo-home .eh-solo-card:focus-within .eh-solo-play{background:var(--tx);border-color:var(--tx);color:#1b0b3a}
+
+/* الشارات: نفس .badge التي يكتبها النظام الحالي */
+#pg-solo-home .badge{position:absolute;top:12px;left:12px;right:auto;z-index:3;display:none;padding:3px 12px;margin:0;border-radius:8px;font:800 13px/1.7 var(--body);direction:rtl;pointer-events:none}
+#pg-solo-home .badge.new{display:block;background:var(--new);color:#2b1a00}
+#pg-solo-home .badge.update{display:block;background:var(--tx);color:#1b0b3a}
+#pg-solo-home .badge.soon{display:block;background:var(--s3);color:var(--tx2)}
+#pg-solo-home .badge.maintenance{display:flex;align-items:center;gap:6px;background:var(--bad);color:#2a0606;font-size:0}
+#pg-solo-home .badge.maintenance::after{content:'تحت الصيانة';font-size:13px}
+#pg-solo-home .badge.maintenance::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 6a4.500 4.500 0 0 0-5.700 5.700L3 17.500 6.500 21l5.800-5.800A4.500 4.500 0 0 0 18 9.500l-3 3-3.500-3.500Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 6a4.500 4.500 0 0 0-5.700 5.700L3 17.500 6.500 21l5.800-5.800A4.500 4.500 0 0 0 18 9.500l-3 3-3.500-3.500Z'/%3E%3C/svg%3E") center/contain no-repeat}
+#pg-solo-home .gcard.eh-solo-card.disabled{opacity:1;cursor:not-allowed}
+#pg-solo-home .gcard.disabled .eh-solo-art{filter:grayscale(.85) brightness(.45)}
+#pg-solo-home .gcard.disabled .eh-solo-play{opacity:.45;cursor:not-allowed;background:none;border-color:var(--line);color:var(--mut)}
+#pg-solo-home .gcard-pin-btn{position:absolute;top:10px;right:10px;left:auto;z-index:3;width:36px;height:36px;border-radius:10px;background:rgba(11,5,24,.7)}
+
+#pg-solo-home .eh-solo-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 16px;text-align:center;border:1px dashed var(--line);border-radius:20px}
+#pg-solo-home .eh-solo-empty svg{width:160px}
+#pg-solo-home .eh-solo-empty h3{font-size:20px}
+#pg-solo-home .eh-solo-empty p{color:var(--mut);margin-bottom:12px}
+
+/* ===== «اختر لي لعبة» ===== */
+#pg-solo-home .eh-solo-pick{position:fixed;inset:0;margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--s1);color:var(--tx)}
+#pg-solo-home .eh-solo-pick[open]{animation:ehRise .35s var(--ease)}
+#pg-solo-home .eh-solo-pick::backdrop{background:rgba(5,2,12,.8)}
+#pg-solo-home .eh-solo-close{position:absolute;top:10px;right:10px;z-index:4;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(11,5,24,.75)}
+#pg-solo-home .eh-solo-pick-body{padding:18px 24px 24px}
+#pg-solo-home .eh-solo-pick-body h3{font-size:24px}
+#pg-solo-home .eh-solo-pick-desc{color:var(--mut);margin-top:4px}
+#pg-solo-home .eh-solo-pick-body .eh-solo-cta{margin-top:18px}
+#pg-solo-home .eh-solo-pick-body .eh-btn{flex:1}
+#pg-solo-home .eh-solo-pick.rolling .eh-solo-pick-body .eh-solo-cta{visibility:hidden}
+
+/* ===== ظهور عند التمرير ===== */
+#pg-solo-home .eh-reveal{opacity:0;translate:0 24px;transition:opacity .6s var(--ease),translate .7s var(--ease),border-color .25s,transform .18s var(--ease)}
+#pg-solo-home .eh-reveal.in{opacity:1;translate:0}
+
+/* ===== المقاسات ===== */
+@media (max-width:1199px){
+  #pg-solo-home .games-grid.eh-solo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:899px){
+  #pg-solo-home .eh-solo-hero{grid-template-columns:minmax(0,1fr);text-align:center;padding-top:8px}
+  #pg-solo-home .eh-solo-stage{order:-1;width:100%;max-width:600px;margin:0 auto -8px}
+  #pg-solo-home .eh-solo-back{position:absolute;top:8px;z-index:2;inset-inline-start:16px}
+  #pg-solo-home .eh-solo-hero{position:relative;padding-top:36px}
+  #pg-solo-home .eh-solo-sub{margin-inline:auto}
+  #pg-solo-home .eh-solo-cta{justify-content:center}
+  #pg-solo-home .eh-solo-feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pg-solo-home .eh-solo-feat:first-child{grid-row:auto;grid-column:1/-1}
+}
+@media (max-width:640px){
+  #pg-solo-home .games-grid.eh-solo-grid{grid-template-columns:minmax(0,1fr)}
+  #pg-solo-home .eh-solo-hero .eh-btn{flex:1;padding:0 12px}
+  #pg-solo-home .eh-solo-search{max-width:none;flex-basis:100%}
+  #pg-solo-home .eh-solo-filters{margin-inline:-16px;padding-inline:16px;max-width:calc(100% + 32px)}
+  #pg-solo-home .eh-solo-feat-grid{grid-template-columns:minmax(0,1fr)}
+  #pg-solo-home .eh-solo-over,#pg-solo-home .eh-solo-feat:first-child .eh-solo-over{position:static;padding:14px 16px;background:var(--s1)}
+  #pg-solo-home .eh-solo-feat:not(:first-child) .eh-scene{top:0;bottom:0}
+  #pg-solo-home .eh-solo-feat:first-child strong{font-size:22px}
+  #pg-solo-home .eh-solo-feat:first-child small{display:none}
+  #pg-solo-home .eh-solo-feat .eh-solo-art{height:auto;min-height:0}
+  #pg-solo-home .eh-solo-go span{display:none}
+  #pg-solo-home .eh-solo-feat .eh-solo-go{width:44px;padding:0;justify-content:center}
+}
+@media (min-width:2400px){#pg-solo-home .eh-solo-wrap{zoom:1.4}}
+
+@keyframes ehMask{from{clip-path:inset(0 0 100% 0);transform:translateY(24px)}to{clip-path:inset(-20% 0 -20% 0);transform:none}}
+@keyframes ehRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes ehGlide{from{opacity:0;transform:translateY(36px) scale(.97)}}
+@keyframes ehHeadset{25%{transform:rotate(-3deg) translateY(-1%)}75%{transform:rotate(3deg)}}
+@keyframes ehWave{0%{opacity:0;transform:scale(.5)}30%{opacity:.9}100%{opacity:0;transform:scale(1.35)}}
+@keyframes ehSwapA{0%,40%{opacity:1;transform:scaleX(1)}49%{opacity:1;transform:scaleX(0)}50%,89%{opacity:0;transform:scaleX(0)}90%{opacity:1;transform:scaleX(0)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes ehSwapB{0%,49%{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(0)}58%,88%{opacity:1;transform:scaleX(1)}89%{opacity:1;transform:scaleX(0)}90%,100%{opacity:0;transform:scaleX(0)}}
+@keyframes ehTime{from{transform:scaleX(1.9)}to{transform:scaleX(.15)}}
+@keyframes ehPick{0%,62%,92%,100%{opacity:0}66%,88%{opacity:1}}
+@keyframes ehGlobe{from{transform:translateX(0);animation-timing-function:steps(1,end)}20%{transform:translateX(-16.6667%);animation-timing-function:steps(1,end)}40%{transform:translateX(-33.3333%);animation-timing-function:steps(1,end)}60%{transform:translateX(-50%);animation-timing-function:steps(1,end)}80%{transform:translateX(-66.6667%);animation-timing-function:steps(1,end)}to{transform:translateX(-83.3333%)}}
+@keyframes ehFlipOut{0%{opacity:1;transform:scaleX(1)}50%{opacity:1;transform:scaleX(0)}51%,100%{opacity:0;transform:scaleX(0)}}
+@keyframes ehFlipIn{0%,49%{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(0)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes ehDigits{0%{transform:translateX(0)}20%{transform:translateX(-20%)}45%{transform:translateX(-40%)}70%{transform:translateX(-60%)}95%,100%{transform:translateX(-80%)}}
+@keyframes ehProg{to{stroke-dashoffset:43.3}}
+@keyframes ehHand{from{transform:rotate(0)}to{transform:rotate(204deg)}}
+@keyframes ehFlash{30%{opacity:1}100%{opacity:.25}}
+@keyframes ehPress{50%{transform:translateY(8%)}}
+@keyframes ehBlink{0%{opacity:0}3%,12%{opacity:1}18%,100%{opacity:0}}
+@keyframes ehPath{0%{stroke-dashoffset:100}50%,86%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ehOk{0%,62%,86%,100%{opacity:0}68%,78%{opacity:1}}
+@keyframes ehCup1{0%{transform:translate(0,-9cqw)}10%{transform:translate(0,0)}26%{transform:translate(calc(var(--gap)*-1),0)}44%,56%{transform:translate(var(--gap),0)}64%,72%{transform:translate(var(--gap),-9cqw)}80%{transform:translate(var(--gap),0)}92%{transform:translate(0,0)}100%{transform:translate(0,-9cqw)}}
+@keyframes ehCup0{0%,10%{transform:translate(0,0)}18%{transform:translate(calc(var(--gap)*.5),2.5cqw)}26%,80%{transform:translate(var(--gap),0)}86%{transform:translate(calc(var(--gap)*.5),2.5cqw)}92%,100%{transform:translate(0,0)}}
+@keyframes ehCup2{0%,26%{transform:translate(0,0)}35%{transform:translate(calc(var(--gap)*-1),2.5cqw)}44%,80%{transform:translate(calc(var(--gap)*-2),0)}86%{transform:translate(calc(var(--gap)*-1),2.5cqw)}92%,100%{transform:translate(0,0)}}
+@keyframes ehBall{0%,10%{transform:translate(0,0)}26%{transform:translate(calc(var(--gap)*-1),0)}44%,80%{transform:translate(var(--gap),0)}92%,100%{transform:translate(0,0)}}
+
+@media (prefers-reduced-motion:reduce){
+  #pg-solo-home *,#pg-solo-home *::before,#pg-solo-home *::after{animation:none!important;transition:none!important}
+  #pg-solo-home .live .eh-scene{transform:none}
+}
+
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -11192,74 +11457,156 @@ syncCluster();
 
 <!-- ====== SOLO GAMES HOME ====== -->
 <div id="pg-solo-home" class="page">
-  <div class="home-wrap">
-    <div class="section-hero">
-      <button class="back-btn section-hero-back" onclick="show('home')">رجوع</button>
-      <div class="section-hero-icon" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
-      <div class="section-hero-title">ألعاب فردية</div>
-      <div class="section-hero-sub">لعبة واحدة، أنت والتحدي — اختر لعبتك وابدأ</div>
-    </div>
-    <div class="games-grid">
 
-    <div class="gcard" data-tag="callcenter" onclick="goCallCenter()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2.2 2A14.5 14.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/><path d="M15 4.5a5 5 0 0 1 4.5 4.5M15 8a2 2 0 0 1 1.5 1.5"/></svg></div>
-      <div class="gcard-name">انصب علي</div>
-      <div class="gcard-desc">ألعب موظف مركز اتصالات ثلاثي الأبعاد — متصلون أذكياء يردون عليك بحرية، وأنت تقنعهم وتجمع هدف اليوم من غير ما تنصب عليك المكالمة!</div>
+  <section class="eh-solo-hero eh-solo-wrap" aria-labelledby="eh-solo-title">
+    <div class="eh-solo-copy">
+      <button type="button" class="eh-solo-back" onclick="show('home')"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>رجوع</button>
+      <h1 id="eh-solo-title"><span>أنت والتحدي.</span></h1>
+      <p class="eh-solo-lead">اختبر تركيزك، تحدَّ سرعتك، واكتشف قدراتك.</p>
+      <p class="eh-solo-sub">مجموعة من الألعاب والتحديات الفردية، العبها في أي وقت وبدون الحاجة إلى بث مباشر.</p>
+      <div class="eh-solo-cta">
+        <button type="button" class="eh-btn eh-btn-ac" data-eh="explore">استكشف الألعاب<svg class="eh-ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <button type="button" class="eh-btn eh-btn-gh" data-eh="random"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.600 0 2.800-1 3.800-2.500M13.700 9.500C14.700 8 15.900 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>اختر لي لعبة</button>
+      </div>
     </div>
+    <div class="eh-solo-stage" aria-hidden="true"></div>
+  </section>
 
-    <div class="gcard" data-tag="dontlisten" onclick="goDontListen()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.6 16.4V7.8M5.2 10.2l2.4-2.4 2.4 2.4"/><path d="M16.4 7.6v8.6M14 13.8l2.4 2.4 2.4-2.4"/></svg></div>
-      <div class="gcard-name">لا تسمع كلامي</div>
-      <div class="gcard-desc">مو كل شيء تشوفه هو الصح! اختبر تركيزك وسرعة بديهتك، تجاهل المعلومات المضللة واتبع القانون الصحيح قبل انتهاء الوقت. ثق بالقانون، مو بعينك.</div>
-    </div>
+  <section class="eh-solo-featured eh-solo-wrap" aria-labelledby="eh-solo-feat-h">
+    <h2 id="eh-solo-feat-h">وش بتلعب اليوم؟</h2>
+    <div class="eh-solo-feat-grid"></div>
+  </section>
 
-    <div class="gcard" data-tag="oneletter" onclick="goSetupOneLetter()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4l6 16"/><path d="M6.5 14h7"/><path d="M19 16v4"/></svg></div>
-      <div class="gcard-name">تحدي الحرف الواحد</div>
-      <div class="gcard-desc">يعطيك النظام موضوعاً سهلاً — اكتب 5 أشياء مرتبطة فيه، والذكاء الاصطناعي يتحقق من كل إجابة !</div>
-    </div>
-
-    <div class="gcard" data-tag="guesscountry" onclick="goSetupGuessCountry()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="8" ry="3.5" fill="none"/><path d="M4 6.5v11c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-11"/><path d="M4 12c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5"/></svg></div>
-      <div class="gcard-name">توقع الدولة</div>
-      <div class="gcard-desc">يطلع لك اسم عملة، وعندك 30 ثانية و3 محاولات عشان تتوقع الدولة اللي تستخدمها!</div>
-    </div>
-
-    <div class="gcard" data-tag="timersolo" onclick="goSetupTimerSolo()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="none"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg></div>
-      <div class="gcard-name">لعبة التوقيت</div>
-      <div class="gcard-desc">النظام يختار وقتاً عشوائياً بين 0 و30 ثانية ويعرضه لك — اضغط ابدأ وحاول توقف بالضبط عند نفس الثانية عشان تفوز!</div>
-    </div>
-
-    <div class="gcard" data-tag="memorybuttons" onclick="goSetupMemoryButtons()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2" fill="none"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none"/><rect x="14" y="14" width="7" height="7" rx="2" fill="none"/></svg></div>
-      <div class="gcard-name">حفظ الأزرار</div>
-      <div class="gcard-desc">شبكة 9 أزرار تضيء بترتيب معيّن، وعليك تكرار نفس الترتيب — كل مستوى يضيف ومضة جديدة، وأي خطأ ينهي اللعبة!</div>
+  <section class="eh-solo-gallery eh-solo-wrap" aria-labelledby="eh-solo-lib-h">
+    <header class="eh-solo-head">
+      <div>
+        <h2 id="eh-solo-lib-h">مكتبة الألعاب الفردية</h2>
+        <p>اختر تحديك وابدأ اللعب مباشرة.</p>
+      </div>
+      <p class="eh-solo-count" role="status" aria-live="polite"></p>
+    </header>
+    <div class="eh-solo-toolbar">
+      <label class="eh-solo-search">
+        <svg class="eh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" placeholder="ابحث باسم اللعبة" aria-label="ابحث باسم اللعبة" autocomplete="off">
+      </label>
+      <div class="eh-solo-filters" role="group" aria-label="تصنيف الألعاب">
+        <button type="button" data-cat="all" aria-pressed="true">الكل</button>
+        <button type="button" data-cat="focus" aria-pressed="false">التركيز والسرعة</button>
+        <button type="button" data-cat="memory" aria-pressed="false">الذاكرة والملاحظة</button>
+        <button type="button" data-cat="guess" aria-pressed="false">التخمين والمعرفة</button>
+        <button type="button" data-cat="sim" aria-pressed="false">المحاكاة</button>
+      </div>
+      <button type="button" class="eh-solo-reset" data-eh="reset" hidden><svg class="eh-ic" viewBox="0 0 24 24"><path d="M4 4v6h6M5 15a8 8 0 1 0 1.500-8.500L4 10"/></svg>إعادة ضبط</button>
     </div>
 
-    <div class="gcard" data-tag="gwsolo" onclick="goSetupGwSolo()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
-      <div class="gcard-name">خمّن الموضوع</div>
-      <div class="gcard-desc">النظام يختار كلمة سرية من بنك جاهز — خمّنها بمساعدة التلميح قبل ما تخلص محاولاتك!</div>
+    <!-- سجل الألعاب الأساسي الوحيد: نفس data-tag و onclick و data-badge-slot في الموقع -->
+    <div class="games-grid eh-solo-grid">
+      <div class="gcard eh-solo-card" data-tag="callcenter" data-cat="sim" onclick="goCallCenter()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">محاكاة ثلاثية الأبعاد</p>
+          <div class="gcard-name">انصب علي</div>
+          <div class="gcard-desc">أنت موظف مركز اتصالات: أقنع المتصلين واجمع هدف اليوم من غير ما ينصبون عليك.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: انصب علي"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="dontlisten" data-cat="focus" onclick="goDontListen()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">تركيز وسرعة بديهة</p>
+          <div class="gcard-name">لا تسمع كلامي</div>
+          <div class="gcard-desc">مو كل شيء تشوفه صح. تجاهل المضلل واتبع القانون قبل ما ينتهي الوقت.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: لا تسمع كلامي"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="oneletter" data-cat="focus" onclick="goSetupOneLetter()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">كلمات وسرعة خاطر</p>
+          <div class="gcard-name">تحدي الحرف الواحد</div>
+          <div class="gcard-desc">يعطيك النظام موضوعًا سهلًا، اكتب ٥ أشياء مرتبطة فيه والذكاء الاصطناعي يتحقق منها.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: تحدي الحرف الواحد"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="guesscountry" data-cat="guess" onclick="goSetupGuessCountry()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">معرفة جغرافية</p>
+          <div class="gcard-name">توقع الدولة</div>
+          <div class="gcard-desc">يطلع لك اسم عملة، ومعك ٣٠ ثانية و٣ محاولات تتوقع فيها الدولة.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: توقع الدولة"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="timersolo" data-cat="focus" onclick="goSetupTimerSolo()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">دقة التوقيت</p>
+          <div class="gcard-name">لعبة التوقيت</div>
+          <div class="gcard-desc">وقت عشوائي بين ٠ و٣٠ ثانية، وقّف العداد عنده بالضبط.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: لعبة التوقيت"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="memorybuttons" data-cat="memory" onclick="goSetupMemoryButtons()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">ذاكرة بصرية</p>
+          <div class="gcard-name">حفظ الأزرار</div>
+          <div class="gcard-desc">٩ أزرار تضيء بترتيب معيّن، كرره كما هو. كل مستوى يزيد ومضة.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: حفظ الأزرار"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="gwsolo" data-cat="guess" onclick="goSetupGwSolo()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">تخمين بالتلميح</p>
+          <div class="gcard-name">خمّن الموضوع</div>
+          <div class="gcard-desc">كلمة سرية من بنك جاهز، خمّنها بمساعدة التلميح قبل ما تخلص محاولاتك.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: خمّن الموضوع"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="findballsolo" data-cat="memory" onclick="goSetupFindballSolo()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">قوة ملاحظة</p>
+          <div class="gcard-name">اعثر على الكورة</div>
+          <div class="gcard-desc">الكورة تحت واحد من ٣ أكواب تتبادل أماكنها. خمّن رقم الكوب.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: اعثر على الكورة"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
     </div>
 
-    <div class="gcard" data-tag="findballsolo" onclick="goSetupFindballSolo()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="none"/><path d="M16.5 16.5 21 21"/><path d="M8.5 11h5"/></svg></div>
-      <div class="gcard-name">اعثر على الكورة</div>
-      <div class="gcard-desc">الكورة تختبئ تحت أحد 3 أكواب ثم تتبادل الأماكن — خمّن رقم الكوب قبل ما ينتهي الوقت!</div>
+    <div class="eh-solo-empty" hidden>
+      <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M14 84 24 40q2-8 10-8h8q8 0 10 8l10 44ZM98 84l10-44q2-8 10-8h8q8 0 10 8l10 44Z" fill="#2a1c4c"/><path d="m56 74 10-44q2-8 10-8h8q8 0 10 8l10 44Z" fill="#43307a" transform="translate(0 -14)"/><circle cx="80" cy="80" r="0" fill="#FFC53D"/><ellipse cx="80" cy="85" rx="20" ry="3" fill="#000" opacity=".35"/></svg>
+      <h3>ما لقينا لعبة بهالبحث</h3>
+      <p>جرّب اسمًا ثانيًا أو غيّر التصنيف.</p>
+      <button type="button" class="eh-btn eh-btn-lt" data-eh="reset">عرض جميع الألعاب</button>
     </div>
+  </section>
 
+  <dialog class="eh-solo-pick" aria-labelledby="eh-solo-pick-name">
+    <button type="button" class="eh-solo-close" data-eh="close" aria-label="إغلاق"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="eh-solo-pick-art eh-solo-live"></div>
+    <div class="eh-solo-pick-body">
+      <p class="eh-solo-kind"></p>
+      <h3 id="eh-solo-pick-name" aria-live="polite"></h3>
+      <p class="eh-solo-pick-desc"></p>
+      <div class="eh-solo-cta">
+        <button type="button" class="eh-btn eh-btn-lt" data-eh="play"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        <button type="button" class="eh-btn eh-btn-gh" data-eh="random">اختر غيرها</button>
+      </div>
     </div>
-  </div>
+  </dialog>
 </div>
+
 
 <!-- ====== PARTY GAMES HOME ====== -->
 <div id="pg-party-home" class="page">
@@ -14340,6 +14687,192 @@ async function profileRenameUsername() {
     }
   }
 }
+/* EHSMAHA SOLO — واجهة القسم فقط. لا تشغّل أي لعبة بنفسها: كل تشغيل = ضغط الكرت الأصلي. */
+(function () {
+  'use strict';
+  /* الأغلفة (≈1MB) تُحمَّل كسولاً من /solo/solo-art.js عند أول دخول للقسم فقط، فلا تُضمَّن بـ index.html */
+  var page = document.getElementById('pg-solo-home');
+  if (!page) return;
+  var loading = false;
+  function boot() {
+    if (page.dataset.ehSolo || loading) return;
+    if (window.EH_SOLO_ART) { init(); return; }
+    loading = true;
+    var sc = document.createElement('script');
+    sc.src = '/solo/solo-art.js'; sc.async = true;
+    sc.onload = function () { loading = false; init(); };
+    sc.onerror = function () { loading = false; console.error('[solo] تعذّر تحميل /solo/solo-art.js'); };
+    document.head.appendChild(sc);
+  }
+  if (page.classList.contains('active')) boot();
+  new MutationObserver(function () { if (page.classList.contains('active')) boot(); }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  function init() {
+
+  const root = document.getElementById('pg-solo-home');
+  if (!root || root.dataset.ehSolo) return; // مرة واحدة مهما دخل المستخدم الصفحة وخرج
+  root.dataset.ehSolo = '1';
+  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+  const ART = window.EH_SOLO_ART;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const card = tag => $(`.gcard[data-tag="${tag}"]`);
+  const tags = $$('.gcard[data-tag]').map(c => c.dataset.tag);
+  const text = (tag, sel) => card(tag).querySelector(sel).textContent.trim();
+  const playIc = '<svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>';
+
+  /* ---------- الأغلفة ---------- */
+  function overlay(tag, a) {
+    const vb = '0 0 160 100', P = n => [a.pts[n][0] * 1.6, a.pts[n][1]];
+    if (tag === 'callcenter') {
+      const [x, y] = P('ear'), [sx, sy] = P('scr');
+      const arcs = [6, 10, 14].map((r, i) => `<path class="eh-wave" style="--d:${i * .22}s;--o:${x}px ${y}px" d="M${x + r * .8} ${y - r * .6}a${r} ${r} 0 0 1 0 ${r * 1.2}"/>`).join('');
+      return `<svg viewBox="${vb}" fill="none" stroke="#C4B0FF" stroke-width=".9" stroke-linecap="round">${arcs}</svg><span class="eh-note"><i></i>مكالمة واردة</span>`;
+    }
+    if (tag === 'timersolo') {
+      const [x, y] = P('c'), r = (P('r')[0] - x) * .76;
+      return `<svg class="eh-fx" viewBox="${vb}" fill="none" stroke-linecap="round"><circle class="eh-prog" cx="${x}" cy="${y}" r="${r}" pathLength="100" stroke="#FFC53D" stroke-width="1.6" transform="rotate(-90 ${x} ${y})"/><path class="eh-hand" style="--o:${x}px ${y}px" d="M${x} ${y - r * .72}V${y - r * 1.2}" stroke="#F87171" stroke-width="1.3"/></svg>`;
+    }
+    if (tag === 'memorybuttons') {
+      const d = [0, 1, 2, 3, 4].map(i => P('p' + i).join(' ')).join('L');
+      return `<svg class="eh-fx" viewBox="${vb}" fill="none" stroke="#EDE9FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path class="eh-path" pathLength="100" d="M${d}"/></svg>`;
+    }
+    return '';
+  }
+  function vars(tag, n, a) {
+    let s = '';
+    if (tag === 'oneletter') {
+      const to = { c0: 's4', c1: 's3', c4: 's2', c2: 's1', c3: 's0' }, seq = { s4: 0, s3: 1, s2: 2, s1: 3, s0: 4 };
+      if (to[n]) { const f = a.pts[n], t = a.pts[to[n]]; s = `--mx:${(t[0] - f[0]).toFixed(2)}cqw;--my:${((t[1] - f[1]) * .625).toFixed(2)}cqw;--d:${seq[to[n]] * .09}s`; }
+      if (n[0] === 'k') s = `--d:${.6 + (4 - +n[1]) * .16}s`;
+    }
+    if (tag === 'memorybuttons' && n[0] === 'l') s = `--d:${+n[1] * .36}s`;
+    if (tag === 'gwsolo' && (n === 't1' || n === 't2')) s = `--d:${n === 't1' ? .45 : .7}s`;
+    if (tag === 'findballsolo') s = `--gap:${(a.pts.u1[0] - a.pts.u0[0]).toFixed(2)}cqw`;
+    return s;
+  }
+  function cover(tag) {
+    const a = ART[tag];
+    const sp = a.sp.map(p => `<div class="eh-sp s-${p.n}${p.off ? ' off' : ''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;${p.f ? '--f:' + p.f + ';' : ''}${vars(tag, p.n, a)}"><img src="${p.src}" alt="" draggable="false" decoding="async"></div>`).join('');
+    return `<span class="eh-solo-art" data-art="${tag}" aria-hidden="true"><span class="eh-scene"><img src="${a.bg}" alt="" draggable="false" decoding="async">${sp}${overlay(tag, a)}</span></span>`;
+  }
+  $$('.gcard[data-tag]').forEach(c => { c.querySelector('[data-art]').outerHTML = cover(c.dataset.tag); c.classList.add('eh-solo-live'); });
+
+  /* ---------- مشهد الافتتاحية ---------- */
+  const depth = { stage: 0, arrows: 4, timer: 6, globe: 8, grid: 10, cubes: 12, cups: 16 };
+  const stage = $('.eh-solo-stage');
+  stage.innerHTML = ART.hero.sp.map((p, i) => `<div style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%;--d:${.1 + i * .09}s;--z:${depth[p.n] || 0}"><img src="${p.src}" alt="" draggable="false"></div>`).join('');
+  if (matchMedia('(hover:hover)').matches && !calm.matches) {
+    const hero = $('.eh-solo-hero');
+    hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); stage.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3)); stage.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
+    hero.addEventListener('pointerleave', () => { stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0); });
+  }
+
+  /* ---------- الحركة: على الكرت المؤشَّر فقط ---------- */
+  function wake(el) { if (!calm.matches) el.classList.add('live'); }
+  function rest(el) {
+    if (!el.classList.contains('live')) return;
+    // نثبّت الوضع الحالي ثم نتركه يرجع بنعومة بدل القفز
+    const parts = [...el.querySelectorAll('.eh-sp')];
+    const now = parts.map(p => { const s = getComputedStyle(p); return [s.transform, s.opacity]; });
+    el.classList.remove('live');
+    parts.forEach((p, i) => { p.style.transform = now[i][0] === 'none' ? '' : now[i][0]; p.style.opacity = now[i][1]; });
+    void el.offsetWidth;
+    parts.forEach(p => { p.style.transform = p.style.opacity = ''; });
+  }
+  const host = e => e.target.closest && e.target.closest('.eh-solo-card,.eh-solo-feat');
+  root.addEventListener('pointerover', e => { const h = host(e); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) wake(h); });
+  root.addEventListener('pointerout', e => { const h = host(e); if (h && e.pointerType === 'mouse' && !h.contains(e.relatedTarget)) rest(h); });
+  root.addEventListener('focusin', e => { const h = host(e); if (h && e.target.matches(':focus-visible')) wake(h); });
+  root.addEventListener('focusout', e => { const h = host(e); if (h && !h.contains(e.relatedTarget) && !h.matches(':hover')) rest(h); });
+
+  /* ---------- الشارات والمختارة ---------- */
+  const state = tag => { const b = card(tag).querySelector('[data-badge-slot]'); return ['new', 'update', 'maintenance', 'soon'].find(k => b.classList.contains(k)) || ''; };
+  const badge = tag => { const b = card(tag).querySelector('[data-badge-slot]'); return `<span class="${b.className}">${b.textContent}</span>`; };
+  let shown = '';
+  function featured() {
+    // الأساس: الثلاثة المقترحة؛ لعبة عليها «جديد/تحديث» تأخذ الخانة الثالثة، والمصانة تُستبدل
+    const base = ['callcenter', 'dontlisten', 'memorybuttons'];
+    const hot = tags.find(t => !base.includes(t) && ['new', 'update'].includes(state(t)));
+    const list = [...new Set([base[0], base[1], hot || base[2], base[2], ...tags])].filter(t => card(t) && state(t) !== 'maintenance' && state(t) !== 'soon').slice(0, 3);
+    const key = list.map(t => t + state(t)).join();
+    if (key === shown) return; shown = key;
+    $('.eh-solo-feat-grid').innerHTML = list.map(t => `<button type="button" class="eh-solo-feat eh-solo-live" data-play="${t}">${badge(t)}${cover(t)}<span class="eh-solo-over"><span><strong>${text(t, '.gcard-name')}</strong><small>${text(t, '.gcard-desc')}</small></span><span class="eh-solo-go">${playIc}<span>العب الآن</span></span></span></button>`).join('');
+  }
+  function syncBadges() {
+    $$('.gcard[data-tag]').forEach(c => { const off = c.classList.contains('disabled'); const b = c.querySelector('.eh-solo-play'); b.setAttribute('aria-disabled', off); });
+    featured();
+  }
+  featured();
+  new MutationObserver(syncBadges).observe($('.eh-solo-grid'), { subtree: true, attributes: true, attributeFilter: ['class'] , childList: false });
+
+  /* ---------- البحث والتصفية ---------- */
+  const norm = s => s.replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().toLowerCase();
+  const input = $('.eh-solo-search input');
+  let cat = 'all';
+  const count = n => n === 0 ? 'لا توجد ألعاب' : n === 1 ? 'لعبة واحدة' : n === 2 ? 'لعبتان' : n <= 10 ? `${n.toLocaleString('ar-EG')} ألعاب` : `${n.toLocaleString('ar-EG')} لعبة`;
+  function filter() {
+    const q = norm(input.value); let n = 0;
+    $$('.gcard[data-tag]').forEach(c => {
+      const ok = (cat === 'all' || c.dataset.cat === cat) && (!q || norm(c.querySelector('.gcard-name').textContent).includes(q));
+      c.hidden = !ok; if (ok) { n++; c.classList.add('in'); }
+    });
+    $('.eh-solo-count').textContent = count(n);
+    $('.eh-solo-empty').hidden = n > 0;
+    $('.eh-solo-reset').hidden = cat === 'all' && !q;
+    $$('[data-cat][aria-pressed]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
+  }
+  input.addEventListener('input', filter);
+  $('.eh-solo-filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.cat; filter(); } });
+  filter();
+
+  /* ---------- «اختر لي لعبة»: تعرض ولا تشغّل ---------- */
+  const dlg = $('.eh-solo-pick');
+  let chosen = '', timer = 0;
+  function show1(tag) {
+    $('.eh-solo-pick-art').innerHTML = badge(tag) + cover(tag);
+    $('#eh-solo-pick-name').textContent = text(tag, '.gcard-name');
+    $('.eh-solo-pick-desc').textContent = text(tag, '.gcard-desc');
+    $('.eh-solo-pick-body .eh-solo-kind').textContent = text(tag, '.eh-solo-kind');
+  }
+  function pick() {
+    const pool = tags.filter(t => !['maintenance', 'soon'].includes(state(t)) && t !== chosen);
+    if (!pool.length) return;
+    chosen = pool[Math.random() * pool.length | 0];
+    clearTimeout(timer);
+    const art = $('.eh-solo-pick-art'); art.classList.remove('live');
+    if (!dlg.open) dlg.showModal();
+    let left = calm.matches ? 0 : 7;
+    (function roll() {
+      dlg.classList.toggle('rolling', left > 0);
+      if (left-- > 0) { show1(pool[left % pool.length]); timer = setTimeout(roll, 70 + (7 - left) * 14); }
+      else { show1(chosen); timer = setTimeout(() => wake(art), 150); }
+    })();
+  }
+  dlg.addEventListener('close', () => { clearTimeout(timer); $('.eh-solo-pick-art').innerHTML = ''; });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  /* التشغيل دائمًا عبر الكرت الأصلي، فيبقى منع الصيانة والإحصائيات كما هي */
+  const launch = tag => card(tag).click();
+  root.addEventListener('click', e => {
+    const f = e.target.closest('[data-play]');
+    if (f) return launch(f.dataset.play);
+    const a = e.target.closest('[data-eh]');
+    if (!a) return;
+    const k = a.dataset.eh;
+    if (k === 'explore') $('.eh-solo-gallery').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+    else if (k === 'random') pick();
+    else if (k === 'reset') { cat = 'all'; input.value = ''; filter(); }
+    else if (k === 'close') dlg.close();
+    else if (k === 'play') { dlg.close(); launch(chosen); }
+  });
+
+  /* ---------- ظهور عند التمرير ---------- */
+  if ('IntersectionObserver' in window && !calm.matches) {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); setTimeout(() => x.target.classList.remove('eh-reveal', 'in'), 1100); } }), { rootMargin: '0px 0px -40px' });
+    $$('.eh-solo-featured h2,.eh-solo-feat-grid,.eh-solo-head,.gcard[data-tag]').forEach((el, i) => { el.classList.add('eh-reveal'); el.style.transitionDelay = el.matches('.gcard') ? (i % 4) * 60 + 'ms' : ''; io.observe(el); });
+  }
+  }
+})();
+
 
 // قائمة مختصرة بأشهر مزوّدي الإيميلات المؤقتة/الوهمية — حماية أولى بسيطة، مو
 // كاملة (سهل التحايل عليها بمزوّد جديد غير مدرج)، لكن توقف المزارع العادية
