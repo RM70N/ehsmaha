@@ -7,9 +7,10 @@ const ROOT = path.resolve(process.argv[2]), PORT = 8822;
 const results = []; const check = (n, ok, d) => { results.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (!ok && d !== undefined ? '  ' + JSON.stringify(d) : '')); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SKIP = /^(الصوت|صامت|ألعاب الجمعات|المؤثرات|الموسيقى|حركة)/;
-async function drive(p, maxSteps) {
+async function drive(p, maxSteps, deadline) {
   const seen = new Set(); let last = '';
   for (let i = 0; i < maxSteps; i++) {
+    if (deadline && Date.now() > deadline) break;
     const st = await p.evaluate((skip) => {
       const app = document.getElementById('app'); const re = new RegExp(skip);
       const vis = (e) => e.offsetParent !== null && !e.disabled;
@@ -36,7 +37,7 @@ async function drive(p, maxSteps) {
     }, SKIP.source);
     if (pickIdx < 0) { await p.clock.runFor(2000); continue; }
     await p.evaluate(([idx, skip]) => { const re = new RegExp(skip); const app = document.getElementById('app'); const btns = [...app.querySelectorAll('button,a.btn,[role=button]')].filter((e) => e.offsetParent !== null && !e.disabled && !re.test((e.innerText || '').trim())); btns[idx].click(); }, [pickIdx, SKIP.source]);
-    await p.clock.runFor(4000);
+    await p.clock.runFor(9000);
     last = st.text;
   }
   return { done: false, seen: [...seen], last };
@@ -53,7 +54,7 @@ async function drive(p, maxSteps) {
     // أصغر إعداد ممكن لتقصير اللعبة
     const pre = { 'objects-on-trial': ['1', '30 ث'], 'reverse-story': ['السريعة', '4', '35 ث', '1'], 'who-wrote-the-script': ['فيلم سريع', '30 ث'] }[slug];
     await p.evaluate((names) => { names.forEach((n) => { const b = [...document.querySelectorAll('#app button')].find((e) => e.innerText.trim() === n); if (b) b.click(); }); }, pre);
-    const r = await drive(p, 1800);
+    const t0 = Date.now(); const r = await drive(p, 700, t0 + 200000);
     check(slug + ': اللعبة تبلغ شاشة النهاية/الإعادة (شاشات مرّت: ' + r.seen.length + ')', r.done, { seen: r.seen.slice(-8), last: r.last && r.last.text && r.last.text.slice(0, 160) });
     check(slug + ': لا أخطاء JS/Console', errs.length === 0, errs.slice(0, 3));
     check(slug + ': لا طلبات خارجية', ext.length === 0, ext.slice(0, 3));
