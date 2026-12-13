@@ -65,6 +65,7 @@ on:
       - discord-logo.png
       - CNAME
       - '**/index.html'
+      - flag-guess/**
       - app/**
       - shared/**
       - tools/split.js
