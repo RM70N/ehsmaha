@@ -1,0 +1,49 @@
+<div id="pg-dailymix" class="page">
+  <div class="mxp" dir="rtl" lang="ar">
+    <header class="mxp-top">
+      <button type="button" class="mxp-back" onclick="goHome()">رجوع للمكتبة</button>
+      <span class="mxp-brand"><img src="/assets/branding/icon-96.png" alt="" width="34" height="34">احسمها</span>
+      <button type="button" class="mxp-skip" id="mx-replay" hidden>إعادة الافتتاحية</button>
+    </header>
+
+    <!-- البوابة الافتتاحية: تظهر مرة واحدة لكل يوم لكل جهاز، وقابلة للتخطي -->
+    <div class="mx-gate" id="mx-gate" hidden aria-hidden="true">
+      <svg class="mx-gate-lines" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M0 200 H1000" /><path d="M0 120 H1000" /><path d="M0 280 H1000" /></svg>
+      <div class="mx-gate-frames" id="mx-gate-frames"></div>
+      <div class="mx-gate-title"><img src="/assets/branding/icon-96.png" alt="" width="64" height="64"><h1>احسمها</h1><p>تشكيلة اليوم</p></div>
+      <button type="button" class="mx-gate-skip" id="mx-gate-skip">تخطّي</button>
+    </div>
+
+    <main class="mxp-main" id="mx-main">
+      <section class="mxp-hero" aria-labelledby="mx-h1">
+        <p class="mxp-kicker"><span id="mx-date">—</span></p>
+        <h1 id="mx-h1">أربع ألعاب. تجربة واحدة.</h1>
+        <p class="mxp-sub">تشكيلة جديدة كل يوم عند منتصف الليل بتوقيت السعودية. نقاطك تتجمّع عبر المراحل الأربع حتى يُتوَّج بطل احسمها.</p>
+      </section>
+
+      <ol class="mxp-track" id="mx-track" aria-label="مراحل تشكيلة اليوم"></ol>
+
+      <section class="mxp-start" aria-label="بدء التجربة">
+        <div class="mxp-conn" id="mx-conn"><i></i><span id="mx-conn-text">—</span></div>
+        <ul class="mxp-facts">
+          <li><b>٤</b><span>مراحل</span></li>
+          <li><b>٣+</b><span>مشاركين يُفضَّل (توصية)</span></li>
+          <li><b>٢٠–٣٥ د</b><span>مدة تقريبية</span></li>
+        </ul>
+        <button type="button" class="mxp-go" id="mx-go">ابدأ احسمها</button>
+        <p class="mxp-hint" id="mx-go-hint"></p>
+      </section>
+
+      <section class="mxp-info" aria-label="معلومات التوزيع">
+        <div><small>تشكيلة اليوم</small><b id="mx-i-date">—</b></div>
+        <div><small>ظهر في الدورة</small><b id="mx-i-used">—</b></div>
+        <div><small>متبقٍ في الدورة</small><b id="mx-i-left">—</b></div>
+        <div><small>التحديث القادم بعد</small><b id="mx-i-next" dir="ltr">—</b></div>
+        <p class="mxp-note" id="mx-i-note"></p>
+      </section>
+    </main>
+
+    <!-- الجلسة: شريط المراحل + شاشات الانتقال والنتائج والتتويج (تُبنى ديناميكياً) -->
+    <div class="mxs" id="mx-session" hidden></div>
+  </div>
+</div>

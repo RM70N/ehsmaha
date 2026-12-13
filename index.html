@@ -92,7 +92,8 @@
     Object.assign(G('flagguess', '/flag-guess', 'خمن الدولة', 'goSetupFlagGuess', 'setup-flagguess'), { assets: ['flags.json'] }),   // assets: ملفات تُنشر بجانب مدخل المسار (بيانات الأعلام)
     G('lastcard', '/last-card', 'البطاقة الأخيرة', 'goSetupLastCard', 'setup-lastcard'),
     G('spot', '/put-streamer-on-spot', 'ورّط الستريمر', 'goSetupSpot', 'setup-spot'),
-    G('notwin', '/no-twin-answers', 'إجابة بلا توأم', 'goSetupNoTwin', 'setup-notwin')
+    G('notwin', '/no-twin-answers', 'إجابة بلا توأم', 'goSetupNoTwin', 'setup-notwin'),
+    G('dailymix', '/daily-mix', 'احسمها', 'goDailyMix', 'dailymix')
   ];
   // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /lia/ /ops/ /subathon/ …
   var EXTERNAL = [
@@ -3407,6 +3408,33 @@ body.pf-lock{overflow:hidden}
 /* الصفحة الرئيسية الجديدة لها شريطها وقائمتها (زر القائمة يفتح درج الموقع الحقيقي): نخفي مجموعة الزر/الحساب العلوية للموقع هنا فقط حتى لا تتكرر */
 body.hlob-home #top-right-cluster{display:none!important}
 
+/* ===== كرت «احسمها»: أربعة عوالم ألعاب (الأغلفة الحقيقية لتشكيلة اليوم). الحركة عند التأشير/التركيز فقط ===== */
+#pg-home .eh .mx-cover{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,#2a1c4c,#0b0518 70%);isolation:isolate}
+#pg-home .eh .mx-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#pg-home .eh .mx-lines path{fill:none;stroke:#A78BFF;stroke-width:1.2;stroke-dasharray:4 6;opacity:.35;transition:opacity .45s var(--ease),stroke-dashoffset .6s linear}
+#pg-home .eh .mx-l{position:absolute;overflow:hidden;border-radius:10px;border:1px solid rgba(196,176,255,.35);box-shadow:0 10px 24px -10px #000;transition:transform .45s var(--ease),left .45s var(--ease),top .45s var(--ease),opacity .45s}
+#pg-home .eh .mx-l .mx-img{position:absolute;inset:0}
+#pg-home .eh .mx-l .mx-img>*{width:100%;height:100%;object-fit:cover;display:block}
+#pg-home .eh .mx-name{position:absolute;inset:auto 0 0;padding:14px 6px 4px;font:700 10px var(--body);text-align:center;color:#fff;background:linear-gradient(transparent,rgba(11,5,24,.85));opacity:.9;transition:opacity .3s}
+#pg-home .eh .mx-l{aspect-ratio:16/10;height:auto}
+#pg-home .eh .mx-l1{z-index:4;width:52%;left:24%;top:30%}
+#pg-home .eh .mx-l2{z-index:3;width:38%;left:58%;top:6%;opacity:.92}
+#pg-home .eh .mx-l3{z-index:2;width:38%;left:4%;top:6%;opacity:.92}
+#pg-home .eh .mx-l4{z-index:1;width:34%;left:60%;top:56%;opacity:.85}
+#pg-home .eh .mx-badge{position:absolute;z-index:6;top:8px;inset-inline-start:8px;padding:3px 9px;border-radius:999px;background:#FFC53D;color:#1b0b3a;font:800 10.5px var(--body)}
+#pg-home .eh .mx-logo{position:absolute;z-index:6;inset-inline-end:8px;bottom:8px;display:flex;align-items:center;gap:6px;color:#fff;font:800 14px var(--disp)}
+#pg-home .eh .mx-empty{display:grid;place-items:center;color:#fff;font:800 22px var(--disp)}
+@media (hover:hover){
+  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l1{transform:translate(0,-6%) scale(1.06)}
+  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l2{transform:translate(8%,-4%) rotate(5deg)}
+  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l3{transform:translate(-8%,-4%) rotate(-5deg)}
+  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l4{transform:translate(6%,12%) rotate(4deg)}
+  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-lines path{opacity:.85;stroke-dashoffset:-40}
+  #pg-home .eh .mx-name{opacity:.35}
+  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-name{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){#pg-home .eh .mx-l,#pg-home .eh .mx-lines path{transition:none}}
+
 
 /* ===== أساسيات مشتركة (داخل كلاسات eh-* فقط عند الدمج) ===== */
 :is(.eh-navigation,.eh-champions,.eh-cosmetic-gallery,.eh-progression,.eh-modal) *,:is(.eh-navigation,.eh-champions,.eh-cosmetic-gallery,.eh-progression,.eh-modal) *::before,:is(.eh-navigation,.eh-champions,.eh-cosmetic-gallery,.eh-progression,.eh-modal) *::after{box-sizing:border-box;margin:0;padding:0}
@@ -3878,6 +3906,134 @@ body.hlob-home #top-right-cluster{display:none!important}
 /* في صفحات الفائزين/الإطارات/المستوى يجلس زر القائمة في صف «رجوع» فلا يغطي العنوان */
 body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-cluster{top:14px}
 @media (max-width:480px){body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-cluster{top:12px}}
+
+/* صفحة احسمها اليومية — كل القواعد محصورة داخل #pg-dailymix */
+#pg-dailymix{--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.16);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9d8fc0;--ac:#7C3AED;--ac2:#A78BFF;--gold:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);--disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-family:var(--body);overflow-x:clip;align-items:stretch;padding:0}
+#pg-dailymix *,#pg-dailymix *::before,#pg-dailymix *::after{box-sizing:border-box}
+#pg-dailymix [hidden]{display:none!important}
+#pg-dailymix button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+#pg-dailymix :focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+#pg-dailymix .mxp{max-width:1200px;margin:0 auto;padding:0 clamp(16px,3.2vw,40px) 90px;width:100%}
+#pg-dailymix .mxp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+#pg-dailymix .mxp-back,#pg-dailymix .mxp-skip{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(237,233,255,.06);font-weight:700;font-size:14px}
+#pg-dailymix .mxp-brand{display:flex;align-items:center;gap:10px;font:800 20px var(--disp)}
+#pg-dailymix .mxp-hero{padding:24px 0 8px}
+#pg-dailymix .mxp-kicker{color:var(--gold);font-weight:800;font-size:14px}
+#pg-dailymix .mxp-hero h1{font:800 clamp(30px,5vw,56px)/1.25 var(--disp);margin-top:6px;text-wrap:balance}
+#pg-dailymix .mxp-sub{color:var(--mut);font-size:16px;max-width:60ch;margin-top:10px}
+/* المسار: أربع مراحل على خط متصل */
+#pg-dailymix .mxp-track{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:34px 0 26px;padding:0;position:relative}
+#pg-dailymix .mxp-track::before{content:'';position:absolute;inset-inline:8%;top:22px;height:3px;background:repeating-linear-gradient(90deg,var(--ac2) 0 10px,transparent 10px 18px);opacity:.45;border-radius:2px}
+#pg-dailymix .mxp-st{position:relative;display:flex;flex-direction:column;gap:10px;padding-top:0;min-width:0}
+#pg-dailymix .mxp-st .num{width:46px;height:46px;border-radius:14px;background:var(--s3);border:2px solid var(--ac2);display:grid;place-items:center;font:800 20px var(--disp);position:relative;z-index:1;margin-inline:auto}
+#pg-dailymix .mxp-st.done .num{background:var(--ok);border-color:var(--ok);color:#06231a}
+#pg-dailymix .mxp-st.now .num{background:var(--ac);border-color:#fff;box-shadow:0 0 0 6px rgba(124,58,237,.28)}
+#pg-dailymix .mxp-card{border-radius:18px;overflow:hidden;background:var(--s1);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .35s var(--ease),border-color .3s}
+#pg-dailymix .mxp-card:hover{transform:translateY(-4px);border-color:var(--ac2)}
+#pg-dailymix .mxp-cover{position:relative;aspect-ratio:16/10;background:var(--s2)}
+#pg-dailymix .mxp-cover>*{position:absolute;inset:0;width:100%;height:100%}
+#pg-dailymix .mxp-cover img,#pg-dailymix .mxp-cover svg{object-fit:cover;display:block}
+#pg-dailymix .mxp-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+#pg-dailymix .mxp-body h3{font:800 19px var(--disp)}
+#pg-dailymix .mxp-chip{align-self:flex-start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(167,139,255,.16);color:var(--tx2)}
+#pg-dailymix .mxp-how{color:var(--mut);font-size:13.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pg-dailymix .mxp-ready{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok)}
+#pg-dailymix .mxp-ready.off{color:var(--gold)}
+#pg-dailymix .mxp-ready i{width:8px;height:8px;border-radius:50%;background:currentColor}
+#pg-dailymix .mxp-more{align-self:flex-start;color:var(--tx2);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#pg-dailymix .mxp-start{display:grid;gap:14px;justify-items:start;padding:22px;border-radius:20px;background:linear-gradient(135deg,#1a1030,#120a24);border:1px solid var(--line)}
+#pg-dailymix .mxp-conn{display:flex;align-items:center;gap:8px;font-weight:700}
+#pg-dailymix .mxp-conn i{width:10px;height:10px;border-radius:50%;background:var(--bad)}
+#pg-dailymix .mxp-conn.on i{background:var(--ok)}
+#pg-dailymix .mxp-facts{display:flex;gap:26px;flex-wrap:wrap;list-style:none;padding:0}
+#pg-dailymix .mxp-facts li{display:grid}
+#pg-dailymix .mxp-facts b{font:800 24px var(--disp)}
+#pg-dailymix .mxp-facts span{color:var(--mut);font-size:13px}
+#pg-dailymix .mxp-go{min-height:54px;padding:0 34px;border-radius:14px;background:var(--ac);color:#fff;font:800 18px var(--disp);transition:background .2s,transform .15s}
+#pg-dailymix .mxp-go:hover{background:#6d28d9}#pg-dailymix .mxp-go:active{transform:scale(.97)}
+#pg-dailymix .mxp-hint{color:var(--mut);font-size:13.5px}
+#pg-dailymix .mxp-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+#pg-dailymix .mxp-info>div{padding:14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);display:grid;gap:2px}
+#pg-dailymix .mxp-info small{color:var(--mut);font-size:12.5px}#pg-dailymix .mxp-info b{font:800 20px var(--disp)}
+#pg-dailymix .mxp-note{grid-column:1/-1;color:var(--mut);font-size:13px}
+/* البوابة الافتتاحية */
+#pg-dailymix .mx-gate{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;overflow:hidden;animation:mxGateOut .6s var(--ease) 5.2s forwards}
+#pg-dailymix .mx-gate-lines{position:absolute;inset:0;width:100%;height:100%}
+#pg-dailymix .mx-gate-lines path{fill:none;stroke:var(--ac2);stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:1000;stroke-dashoffset:1000;animation:mxDraw 1.1s var(--ease) forwards}
+#pg-dailymix .mx-gate-lines path:nth-child(2){animation-delay:.15s}#pg-dailymix .mx-gate-lines path:nth-child(3){animation-delay:.3s}
+#pg-dailymix .mx-gate-frames{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);padding:0 16px;flex-wrap:wrap}
+#pg-dailymix .mx-gf{width:clamp(110px,18vw,210px);aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:2px solid var(--ac2);opacity:0;transform:translateY(30px) scale(.9);animation:mxFrame .6s var(--ease) forwards;position:relative;background:var(--s2)}
+#pg-dailymix .mx-gf>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pg-dailymix .mx-gate-title{position:relative;z-index:2;text-align:center;margin-top:min(40vh,260px);opacity:0;animation:mxRise .7s var(--ease) 2.6s forwards}
+#pg-dailymix .mx-gate-title h1{font:800 clamp(40px,8vw,84px) var(--disp)}
+#pg-dailymix .mx-gate-title p{color:var(--gold);font:800 clamp(18px,3vw,28px) var(--disp)}
+#pg-dailymix .mx-gate-skip{position:absolute;z-index:3;top:16px;inset-inline-start:16px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:rgba(237,233,255,.08);font-weight:700}
+@keyframes mxDraw{to{stroke-dashoffset:0}}@keyframes mxFrame{to{opacity:1;transform:none}}@keyframes mxRise{to{opacity:1}}@keyframes mxGateOut{to{opacity:0;visibility:hidden}}
+/* الجلسة */
+#pg-dailymix .mxs{position:fixed;inset:0;z-index:200;background:var(--bg);overflow:auto;padding:14px clamp(16px,3.2vw,40px) 40px}
+#pg-dailymix .mxs-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+#pg-dailymix .mxs-bar button{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(237,233,255,.07);font-weight:700;font-size:14px}
+#pg-dailymix .mxs-stages{display:flex;gap:6px;flex:1;min-width:220px}
+#pg-dailymix .mxs-stages i{flex:1;height:8px;border-radius:4px;background:var(--s3)}
+#pg-dailymix .mxs-stages i.done{background:var(--ok)}#pg-dailymix .mxs-stages i.now{background:var(--ac2)}
+#pg-dailymix .mxs-panel{max-width:900px;margin:0 auto;display:grid;gap:18px}
+#pg-dailymix .mxs-panel h2{font:800 clamp(24px,4vw,40px) var(--disp)}
+#pg-dailymix .mxs-rank{width:100%;border-collapse:collapse}
+#pg-dailymix .mxs-rank th,#pg-dailymix .mxs-rank td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line)}
+#pg-dailymix .mxs-rank th{color:var(--mut);font-size:13px}
+#pg-dailymix .mxs-rank tr{transition:transform .5s var(--ease)}
+#pg-dailymix .mxs-btns{display:flex;gap:10px;flex-wrap:wrap}
+#pg-dailymix .mxs-btns .primary{background:var(--ac);color:#fff;border-color:transparent}
+#pg-dailymix .mxs-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;min-height:260px}
+#pg-dailymix .mxs-pod{display:grid;gap:6px;justify-items:center;text-align:center}
+#pg-dailymix .mxs-pod .blk{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:center;font:800 34px var(--disp);background:var(--s3);border:1px solid var(--line)}
+#pg-dailymix .mxs-pod.p1 .blk{height:170px;background:linear-gradient(#FFC53D,#a8780a);color:#2b1a00}
+#pg-dailymix .mxs-pod.p2 .blk{height:120px;background:linear-gradient(#cdd5ea,#6f7894);color:#141a2b}
+#pg-dailymix .mxs-pod.p3 .blk{height:88px;background:linear-gradient(#dc9a66,#7a4a24);color:#2a1608}
+#pg-dailymix .mxs-av{width:60px;height:60px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font:800 24px var(--disp);overflow:hidden}
+#pg-dailymix .mxs-av img{width:100%;height:100%;object-fit:cover}
+@media (max-width:820px){
+  #pg-dailymix .mxp-track{grid-template-columns:1fr;gap:14px}
+  #pg-dailymix .mxp-track::before{inset-inline:auto;inset-inline-start:22px;top:20px;bottom:20px;width:3px;height:auto;background:repeating-linear-gradient(180deg,var(--ac2) 0 10px,transparent 10px 18px)}
+  #pg-dailymix .mxp-st{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:start}
+  #pg-dailymix .mxp-st .num{margin:0}
+  #pg-dailymix .mxp-info{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){#pg-dailymix .mx-gate{animation-duration:.01s;animation-delay:0s}#pg-dailymix .mx-gate *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* شاشات الجلسة */
+#pg-dailymix .mxs-cover{position:relative;aspect-ratio:16/8;max-height:300px;border-radius:18px;overflow:hidden;background:var(--s2);border:1px solid var(--line)}
+#pg-dailymix .mxs-cover>*:not(.mxs-fx){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pg-dailymix .mxs-cover svg,#pg-dailymix .mxs-cover img{width:100%;height:100%;object-fit:cover;display:block}
+#pg-dailymix .mxs-fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+#pg-dailymix .mxs-fx i{position:absolute;inset:0;background:var(--bg)}
+#pg-dailymix .mxs-intro.go .mxs-fx i{animation:mxRev .9s var(--ease) forwards}
+#pg-dailymix .mxs-intro.skip .mxs-fx i{animation:none;opacity:0}
+#pg-dailymix .mxs-fx i:nth-child(1){animation-delay:0s!important}#pg-dailymix .mxs-fx i:nth-child(2){animation-delay:.12s!important}#pg-dailymix .mxs-fx i:nth-child(3){animation-delay:.24s!important}#pg-dailymix .mxs-fx i:nth-child(4){animation-delay:.36s!important}
+/* أسلوب الكشف حسب نوع اللعبة */
+#pg-dailymix .t-layers .mxs-fx i{background:linear-gradient(135deg,var(--ac),var(--s3));transform-origin:right}
+#pg-dailymix .t-luck .mxs-fx i{background:#FFC53D;transform-origin:center;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+#pg-dailymix .t-guess .mxs-fx i{background:var(--s3);transform-origin:top}
+#pg-dailymix .t-cine .mxs-fx i:nth-child(odd){transform-origin:top}#pg-dailymix .t-cine .mxs-fx i:nth-child(even){transform-origin:bottom}
+#pg-dailymix .t-cine .mxs-fx i{background:#000}
+@keyframes mxRev{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#pg-dailymix .t-guess.go .mxs-fx i,#pg-dailymix .t-cine.go .mxs-fx i{animation-name:mxRevY}
+@keyframes mxRevY{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+#pg-dailymix .t-luck.go .mxs-fx i{animation-name:mxRevL}
+@keyframes mxRevL{from{transform:rotate(0) scale(1);opacity:1}to{transform:rotate(18deg) scale(.2);opacity:0}}
+#pg-dailymix .mxs-final{display:grid;gap:4px;padding:14px 16px;border-radius:14px;background:rgba(255,197,61,.12);border:1px solid var(--gold)}
+#pg-dailymix .mxs-final b{color:var(--gold);font:800 18px var(--disp)}
+#pg-dailymix .mxs-winner{display:flex;align-items:center;gap:14px}
+#pg-dailymix .mxs-wins{list-style:none;padding:0;display:grid;gap:6px}
+#pg-dailymix .mxs-rank .mv{color:var(--ok);font-weight:800;font-size:13px;white-space:nowrap}
+#pg-dailymix .mxs-panel h3{font:800 18px var(--disp);color:var(--tx2)}
+#pg-dailymix .mxs-rank{display:block;overflow-x:auto}
+@media (prefers-reduced-motion:reduce){#pg-dailymix .mxs-intro.go .mxs-fx i{animation:none;opacity:0}}
+/* شريط الجلسة فوق صفحات الألعاب */
+#mx-bar{position:fixed;z-index:99000;top:10px;inset-inline-start:50%;transform:translateX(50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 20px);padding:8px 12px;border-radius:14px;background:rgba(18,10,36,.94);border:1px solid rgba(167,139,255,.5);color:#EDE9FF;font:600 13.5px 'Tajawal',sans-serif;box-shadow:0 10px 30px -10px #000}
+#mx-bar b{font:800 15px 'Alexandria','Tajawal',sans-serif;color:#C4B0FF}
+#mx-bar em{font-style:normal;color:#34D399;font-weight:800}
+#mx-bar button{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(196,176,255,.3);background:rgba(237,233,255,.08);color:inherit;font:700 13px 'Tajawal',sans-serif;cursor:pointer}
+#mx-bar button.hl{background:#7C3AED;border-color:transparent;color:#fff}
 
 
 /* ===== OWNER PANEL ===== */
@@ -8828,6 +8984,56 @@ setTimeout(function () {
   </div>
 </div>
 
+<div id="pg-dailymix" class="page">
+  <div class="mxp" dir="rtl" lang="ar">
+    <header class="mxp-top">
+      <button type="button" class="mxp-back" onclick="goHome()">رجوع للمكتبة</button>
+      <span class="mxp-brand"><img src="/assets/branding/icon-96.png" alt="" width="34" height="34">احسمها</span>
+      <button type="button" class="mxp-skip" id="mx-replay" hidden>إعادة الافتتاحية</button>
+    </header>
+
+    <!-- البوابة الافتتاحية: تظهر مرة واحدة لكل يوم لكل جهاز، وقابلة للتخطي -->
+    <div class="mx-gate" id="mx-gate" hidden aria-hidden="true">
+      <svg class="mx-gate-lines" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M0 200 H1000" /><path d="M0 120 H1000" /><path d="M0 280 H1000" /></svg>
+      <div class="mx-gate-frames" id="mx-gate-frames"></div>
+      <div class="mx-gate-title"><img src="/assets/branding/icon-96.png" alt="" width="64" height="64"><h1>احسمها</h1><p>تشكيلة اليوم</p></div>
+      <button type="button" class="mx-gate-skip" id="mx-gate-skip">تخطّي</button>
+    </div>
+
+    <main class="mxp-main" id="mx-main">
+      <section class="mxp-hero" aria-labelledby="mx-h1">
+        <p class="mxp-kicker"><span id="mx-date">—</span></p>
+        <h1 id="mx-h1">أربع ألعاب. تجربة واحدة.</h1>
+        <p class="mxp-sub">تشكيلة جديدة كل يوم عند منتصف الليل بتوقيت السعودية. نقاطك تتجمّع عبر المراحل الأربع حتى يُتوَّج بطل احسمها.</p>
+      </section>
+
+      <ol class="mxp-track" id="mx-track" aria-label="مراحل تشكيلة اليوم"></ol>
+
+      <section class="mxp-start" aria-label="بدء التجربة">
+        <div class="mxp-conn" id="mx-conn"><i></i><span id="mx-conn-text">—</span></div>
+        <ul class="mxp-facts">
+          <li><b>٤</b><span>مراحل</span></li>
+          <li><b>٣+</b><span>مشاركين يُفضَّل (توصية)</span></li>
+          <li><b>٢٠–٣٥ د</b><span>مدة تقريبية</span></li>
+        </ul>
+        <button type="button" class="mxp-go" id="mx-go">ابدأ احسمها</button>
+        <p class="mxp-hint" id="mx-go-hint"></p>
+      </section>
+
+      <section class="mxp-info" aria-label="معلومات التوزيع">
+        <div><small>تشكيلة اليوم</small><b id="mx-i-date">—</b></div>
+        <div><small>ظهر في الدورة</small><b id="mx-i-used">—</b></div>
+        <div><small>متبقٍ في الدورة</small><b id="mx-i-left">—</b></div>
+        <div><small>التحديث القادم بعد</small><b id="mx-i-next" dir="ltr">—</b></div>
+        <p class="mxp-note" id="mx-i-note"></p>
+      </section>
+    </main>
+
+    <!-- الجلسة: شريط المراحل + شاشات الانتقال والنتائج والتتويج (تُبنى ديناميكياً) -->
+    <div class="mxs" id="mx-session" hidden></div>
+  </div>
+</div>
+
 
 <!-- ====== PROFILE PAGE (صفحة البروفايل — بطاقة رئيسية + شريط جانبي) ======
      كل زر هنا ينادي دالة موجودة أصلاً بالموقع (playerTiktokModalOpen،
@@ -11246,6 +11452,16 @@ function landingCtaClick(){
 <!-- سجل الألعاب الأصلي (مخفي): مصدر الحقيقة — لا تغيّر data-tag ولا onclick -->
   <div class="games-grid hlob-registry" aria-hidden="true" id="hlob-registry">
 
+<!-- BEGIN dailymix:card (احسمها — تجربة الأربع ألعاب اليومية؛ لا تدخل في محرك التوزيع) -->
+    <div class="gcard" data-tag="dailymix" data-category="mix" data-short="أربع ألعاب مختلفة كل يوم، ومنافسة واحدة تنتهي ببطل احسمها." onclick="goDailyMix()">
+      <span class="gcard-num">٠٠</span>
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="7" height="7" rx="1.600"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.600"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.600"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.600"/></svg></div>
+      <div class="gcard-name">احسمها</div>
+      <div class="gcard-desc">أربع ألعاب مختلفة كل يوم، ومنافسة واحدة تنتهي ببطل احسمها. التشكيلة تتجدد تلقائياً عند منتصف الليل بتوقيت السعودية.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(124,58,237,.18);color:#C4B0FF;">تجربة متعددة الألعاب</span></div>
+    </div>
+<!-- END dailymix:card -->
 <!-- BEGIN cannon:card (المدفع البشري — أول لعبة بالمكتبة) -->
     <div class="gcard" data-tag="cannon" data-category="3d" data-short="اكتب زاوية وقوة وانطلق من المدفع. الستريمر يرمي عوائق في السماء والهدايا تحميك. الأبعد يفوز." onclick="goSetupCannon()">
       <span class="badge new" data-badge-slot>جديد</span>
@@ -54613,10 +54829,13 @@ const CATS = [
   {id:'teams', name:'فرق', hue:'#EC4899', line:'الشات ينقسم ويتنافس'},
   {id:'luck', name:'حظ وإقصاء', hue:'#F59E0B', line:'خيار واحد ينجّيك'},
   {id:'guess', name:'تخمين', hue:'#A78BFF', line:'أسرع واحد يعرفها'},
-  {id:'3d', name:'ثلاثية الأبعاد', hue:'#FF5A1F', line:'ساحات وشخصيات مجسّمة'}];
+  {id:'3d', name:'ثلاثية الأبعاد', hue:'#FF5A1F', line:'ساحات وشخصيات مجسّمة'},
+  {id:'mix', name:'تجربة متعددة الألعاب', hue:'#7C3AED', line:'أربع ألعاب كل يوم'}];
 
 /* ألعاب الستريمر الجديدة: البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم */
 Object.assign(DETAILS, {
+  dailymix: {cmd: ['الشات يكتب', 'كلمة كل مرحلة'], idea: 'تجربة مسابقات من أربع مراحل، كل مرحلة لعبة ستريمر أصلية من مكتبة احسمها تتغير تلقائياً كل يوم. النقاط تتجمع عبر المراحل وتنتهي بتتويج بطل احسمها.',
+    how: ['تُحدَّد ألعاب اليوم الأربع تلقائياً بتوقيت الرياض ولا تتغير بتحديث الصفحة.', 'تبدأ كل مرحلة بلعبتها الأصلية وكلمة انضمامها.', 'يأخذ فائز كل مرحلة نقاط احسمها، والإقصاء من لعبة لا يمنع المشاركة في التي بعدها.', 'بعد المرحلة الرابعة يُتوَّج صاحب أعلى مجموع.']},
   lastcard: {cmd: ['الشات يكتب', 'رقم البطاقة'], idea: 'لكل متابع بطاقة واحدة تحمل صورته واسمه. تُخلط البطاقات، وصاحب الدور يكتب رقم بطاقة لتنكشف: من تنكشف بطاقته يخرج، وآخر بطاقة متبقية تفوز.',
     how: ['ينضم المتابعون بكلمة الدخول وتُصنع بطاقة واحدة لكل لاعب.', 'تُخلط البطاقات أمام الجميع.', 'يُختار صاحب الدور ويكتب رقم البطاقة التي يريدها.', 'تنكشف البطاقة ويخرج صاحبها.', 'تستمر الأدوار حتى تبقى بطاقة واحدة فتفوز.']},
   spot: {cmd: ['الشات يكتب', 'إجابتك على الموقف'], idea: 'يظهر موقف محرج، والمتابعون يكتبون ما سيقوله الستريمر أو يفعله. الستريمر يختار الإجابة الفائزة بنفسه، ثم يتمثل المشهد بشخصيات كرتونية متحركة.',
@@ -54637,6 +54856,8 @@ function toast(m) { const t = $('#eh-toast'); t.textContent = m; t.classList.add
 const PREVIEW = false;
 ['homeOpenQuickConnect','homeQuickReconnectClick','topnavGoSection','openJam3atna','openWindowsApp','openCodeRace','subathonOpen','show','sideDrawerOpen','sideDrawerGoProfile'].forEach(n => { if (typeof window[n] !== 'function') console.warn('[home] دالة الموقع غير موجودة:', n); });
 window.lobbyGoLibrary = () => go('eh-library'); // يستعملها topnavGoSection('streamer') وتدفق الربط
+window.EhsHomeArt = tag => { const g = byTag.get(tag); return g ? artInner(g) : ''; }; // لاستعمال صفحة احسمها (غلاف الألعاب الحقيقي)
+window.EhsHomeOpen = tag => { try { go('eh-library'); openPanel(tag); } catch (e) {} };
 window.homeApplyFilter = cat => setFilter({cat: cat || 'all'}); // اسم قديم باقٍ للتوافق مع أي استدعاء خارجي
 window.lobbyRender = () => sync();
 window.lobbyState = () => ({ q: st.q, cat: st.cat, shown: $$('#eh-wall > *').length, total: games.length, detail: panelTag });
@@ -54670,6 +54891,7 @@ const pin = tag => card(tag)?.querySelector('.gcard-pin-btn')?.click();
 
 /* ---------- قطع العرض ---------- */
 function artInner(g) {
+  if (g.tag === 'dailymix' && window.EhsMix) return window.EhsMix.coverHtml();
   if (IMG[g.tag]) return `<img src="${IMG[g.tag]}" alt="" loading="lazy" decoding="async">${OVER[g.tag] ? `<svg class="over" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OVER[g.tag]}</svg>` : ''}`;
   return COVERS[g.tag] || `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#2a1c4c"/><text x="160" y="105" text-anchor="middle" fill="#EDE9FF" font-size="24">${esc(g.name)}</text></svg>`;
 }
@@ -55460,6 +55682,504 @@ after('scodeClosePanel', () => trapOff(vaultEl()));
 /* نتيجة التحقق الحقيقية تحرّك الخزنة: ok = تنفتح، err = تهتز؛ الرسالة نفسها من نظام الأكواد الأصلي */
 new MutationObserver(() => { const s = $('scode-status'), v = vaultEl(); if (s.classList.contains('ok')) v.classList.add('open-vault'); else if (s.classList.contains('err')) { v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); } else if (s.classList.contains('load')) v.classList.add('busy'); if (!s.classList.contains('load')) v.classList.remove('busy'); }).observe($('scode-status'), { attributes: true, attributeFilter: ['class'] });
 
+})();
+
+</script>
+<script>
+/*
+ * محرك توزيع «احسمها» اليومي — Intelligent Daily Rotation Engine
+ * وحدة نقية بلا اعتماد على DOM أو الشبكة، تعمل في المتصفح وفي Node (للمحاكاة والاختبار).
+ *
+ * المبادئ:
+ *  1) السلسلة S = دورة0 ++ دورة1 ++ ... ؛ كل دورة ترتيبٌ كامل لكل الألعاب المؤهلة (كل لعبة مرة واحدة بالضبط).
+ *     تشكيلة اليوم d = S[4d .. 4d+3] ← لا تتكرر لعبة قبل اكتمال الدورة، ويُكمَّل اليوم الأخير بألعاب بداية الدورة التالية
+ *     (مثال 47 لعبة: 11 يوماً × 4 + يوم 12 = 3 متبقية + أول لعبة من الدورة الجديدة) بلا ضياع ولا تكرار داخل اليوم.
+ *  2) حتمي بالكامل: نفس المدخلات (يوم الرياض + قائمة الألعاب + الدورات المجمَّدة) = نفس التشكيلة لكل الأجهزة، بلا كتابة بقاعدة البيانات.
+ *  3) الدورة الجديدة تختلف عن السابقة: ترتيب مختلف، مجموعات رباعية مختلفة قدر الإمكان، ولا تبدأ بأواخر الدورة السابقة.
+ *  4) التنويع: داخل اليوم الواحد تُفضَّل أصناف مختلفة، ولا تُضحّي قاعدة التنويع أبداً بقاعدة عدم التكرار/الاكتمال.
+ *  5) الألعاب المعطّلة/تحت الصيانة تُؤجَّل (تُستبدل اليوم بأقرب لعبة صالحة وتبقى في مكانها بالدورة لتظهر لاحقاً).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.EhsMixEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var DAY_MS = 86400000, RIYADH_OFFSET_MS = 3 * 3600000, PER_DAY = 4;
+
+  /* اليوم بتوقيت الرياض (UTC+3 بلا توقيت صيفي): رقم صحيح يزيد عند 00:00 بتوقيت الرياض */
+  function riyadhDay(ms) { return Math.floor((ms + RIYADH_OFFSET_MS) / DAY_MS); }
+  function riyadhDateString(day) { return new Date(day * DAY_MS).toISOString().slice(0, 10); }
+  function nextChangeMs(ms) { return (riyadhDay(ms) + 1) * DAY_MS - RIYADH_OFFSET_MS; }
+
+  function hash32(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffled(arr, rand) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* يبني سلسلة الدورة: تجميع رباعي متنوّع الأصناف على ترتيب عشوائي مبذور */
+  function buildOrder(ids, cat, rand) {
+    var pool = shuffled(ids, rand), out = [];
+    while (pool.length) {
+      var group = [pool.shift()], seen = {};
+      seen[cat(group[0])] = 1;
+      while (group.length < PER_DAY && pool.length) {
+        var k = -1;
+        for (var i = 0; i < pool.length; i++) { if (!seen[cat(pool[i])]) { k = i; break; } }
+        if (k < 0) k = 0;                       // لا صنف جديد: نأخذ التالي (الاكتمال أهم من التنويع)
+        var g = pool.splice(k, 1)[0]; group.push(g); seen[cat(g)] = 1;
+      }
+      out = out.concat(group);
+    }
+    return out;
+  }
+
+
+  /* يبدّل لاعبي رأس الدورة المتعارضين (مع آخر 4 من الدورة السابقة أو مع يوم العبور) بألعاب من بقية الدورة */
+  function repairHead(cand, lastFour, tail, r) {
+    var a = cand.slice(), head = PER_DAY;
+    function bad(i, id) { return lastFour.indexOf(id) >= 0 || (i < r && tail.indexOf(id) >= 0); }
+    for (var i = 0; i < head; i++) {
+      if (!bad(i, a[i])) continue;
+      for (var j = a.length - 1; j >= head; j--) {
+        if (!bad(i, a[j])) { var t = a[i]; a[i] = a[j]; a[j] = t; break; }
+      }
+    }
+    return a;
+  }
+
+  function groupsSig(order) {
+    var s = {};
+    for (var i = 0; i + PER_DAY <= order.length; i += PER_DAY) s[order.slice(i, i + PER_DAY).slice().sort().join('|')] = 1;
+    return s;
+  }
+
+  /*
+   * مولّد الدورات: ctx = { games:[{id,cat}], frozen:[[ids...]...], disabled:{} }
+   * دورة k = المجمَّدة إن وُجدت (تُحفظ للمراجعة) وإلا الألعاب المؤهلة الحالية.
+   */
+  function Engine(ctx) {
+    ctx = ctx || {};
+    var self = this;
+    this.games = {}; (ctx.games || []).forEach(function (g) { self.games[g.id] = g; });
+    this.frozen = ctx.frozen || [];
+    this.epochDay = ctx.epochDay || 0;           // اليوم (بتوقيت الرياض) الذي تبدأ منه الدورة 0
+    this.disabled = ctx.disabled || {};
+    this._cycles = [];                           // [{ids, order, start}]
+    var cur = Object.keys(this.games).sort();
+    this.currentIds = cur;
+  }
+  Engine.prototype.cat = function (id) { var g = this.games[id]; return (g && g.cat) || '?'; };
+  Engine.prototype.idsForCycle = function (k) {
+    var f = this.frozen[k];
+    var base = f && f.length ? f.slice() : this.currentIds.slice();
+    var self = this;
+    // لعبة مجمَّدة لم تعد موجودة بالمكتبة تُحذف؛ ولا تُدرج ألعاب جديدة داخل دورة مجمَّدة (تدخل بالدورة التالية)
+    return base.filter(function (id) { return !!self.games[id]; }).sort();
+  };
+  Engine.prototype.cycle = function (k) {
+    while (this._cycles.length <= k) {
+      var i = this._cycles.length, ids = this.idsForCycle(i), prev = this._cycles[i - 1];
+      var order = null, best = null, bestScore = Infinity, self = this;
+      var tries = ids.length <= PER_DAY ? 1 : 40;
+      var rPrev = ids.length > PER_DAY && prev ? groupsSig(prev.order) : {};
+      var start = prev ? prev.start + prev.order.length : 0, m = start % PER_DAY, r = (PER_DAY - m) % PER_DAY; // r = كم لعبة من رأس هذه الدورة تُكمل يوم العبور
+      var tail = m && prev ? prev.order.slice(-m) : [];
+      for (var t = 0; t < tries; t++) {
+        var cand = buildOrder(ids, function (id) { return self.cat(id); }, rng(hash32('ehsmaha-daily-mix:' + i + ':' + t)));
+        if (prev && ids.length >= 2 * PER_DAY) cand = repairHead(cand, prev.order.slice(-PER_DAY), tail, r);
+        var score = 0;
+        if (prev && ids.length > PER_DAY) {
+          if (cand.join() === prev.order.join()) score += 1000;
+          // رأس الدورة لا يعيد أواخر الدورة السابقة (يوم العبور لا يحتوي لعبة مرتين)
+          var head = cand.slice(0, r);
+          head.forEach(function (id) { if (tail.indexOf(id) >= 0) score += 500; });
+          // لا تبدأ بأواخر الدورة السابقة (آخر 4)
+          var lastFour = prev.order.slice(-PER_DAY);
+          cand.slice(0, PER_DAY).forEach(function (id) { if (lastFour.indexOf(id) >= 0) score += 20; });
+          // تجنّب نفس المجموعات الرباعية
+          var sig = groupsSig(cand); Object.keys(sig).forEach(function (s) { if (rPrev[s]) score += 10; });
+        }
+        if (score < bestScore) { bestScore = score; best = cand; if (!score) break; }
+      }
+      order = best || [];
+      this._cycles.push({ index: i, ids: ids, order: order, score: bestScore, start: start });
+    }
+    return this._cycles[k];
+  };
+
+  /* موضع اليوم في السلسلة المتصلة: يعيد الدورة والإزاحة لكل خانة */
+  Engine.prototype.slot = function (pos) {
+    var k = 0, acc = 0;
+    for (;;) {
+      var c = this.cycle(k);
+      if (!c.order.length) throw new Error('لا توجد ألعاب مؤهلة');
+      if (pos < acc + c.order.length) return { cycle: k, offset: pos - acc, id: c.order[pos - acc] };
+      acc += c.order.length; k++;
+    }
+  };
+
+  /* ترتيب المراحل داخل اليوم: أصناف متجاورة مختلفة متى أمكن، وبترتيب يختلف من يوم لآخر */
+  Engine.prototype.stageOrder = function (ids, day) {
+    var self = this, rand = rng(hash32('stages:' + day)), best = ids.slice(), bestScore = Infinity;
+    for (var t = 0; t < 24; t++) {
+      var cand = shuffled(ids, rand), s = 0;
+      for (var i = 1; i < cand.length; i++) if (self.cat(cand[i]) === self.cat(cand[i - 1])) s++;
+      if (s < bestScore) { bestScore = s; best = cand; if (!s) break; }
+    }
+    return best;
+  };
+
+  /*
+   * تشكيلة يوم: day = رقم يوم الرياض.
+   * الألعاب المعطّلة اليوم تُستبدل بالتالية الصالحة (لا تتكرر داخل اليوم ولا تُحذف من الدورة).
+   */
+  Engine.prototype.lineup = function (day) {
+    var d = day - this.epochDay;
+    if (d < 0) throw new Error('يوم قبل بداية الدورة 0');
+    var base = d * PER_DAY, games = [], deferred = [], pos = base, guard = 0, ownCycle = this.slot(base).cycle;
+    while (games.length < PER_DAY && guard++ < 4000) {
+      var s = this.slot(pos++);
+      if (games.indexOf(s.id) >= 0) continue;                  // يمنع التكرار داخل اليوم عند العبور بين دورتين
+      if (this.disabled[s.id]) { if (deferred.indexOf(s.id) < 0) deferred.push(s.id); continue; }
+      games.push(s.id);
+    }
+    if (games.length < PER_DAY) throw new Error('عدد الألعاب الصالحة أقل من ' + PER_DAY);
+    return { day: day, date: riyadhDateString(day), cycle: ownCycle, games: this.stageOrder(games, day), deferred: deferred };
+  };
+
+  /* حالة الدورة الحالية لعرضها: كم ظهر وكم تبقّى */
+  Engine.prototype.cycleStatus = function (day) {
+    var d = day - this.epochDay, pos = d * PER_DAY, s = this.slot(pos), c = this.cycle(s.cycle);
+    var shownToday = s.offset + PER_DAY;           // مع تشكيلة اليوم
+    var used = Math.min(c.order.length, shownToday);
+    return { cycle: s.cycle, total: c.order.length, used: used, remaining: Math.max(0, c.order.length - used), usedIds: c.order.slice(0, used), remainingIds: c.order.slice(used), dayInCycle: Math.floor(s.offset / PER_DAY) + 1 };
+  };
+  Engine.prototype.preview = function (fromDay, n) { var out = []; for (var i = 0; i < n; i++) out.push(this.lineup(fromDay + i)); return out; };
+
+  return { Engine: Engine, riyadhDay: riyadhDay, riyadhDateString: riyadhDateString, nextChangeMs: nextChangeMs, hash32: hash32, rng: rng, PER_DAY: PER_DAY, DAY_MS: DAY_MS };
+});
+
+</script>
+<script>
+/* مولَّد بـtools/daily-mix-freeze.js — الدورة 0 مجمَّدة بألعاب السجل وقت الإطلاق، والدورات التالية تُشتق من السجل الحيّ */
+window.EHS_MIX_CONFIG = {"epochDay":20801,"frozen":[["almeezan","battery","bomb","box","cannon","chairs","colorrush","cr","cs","cw","draw","ek","ev","fg","findball","glz","guessword","harfnajat","hq","hz","ig","lastcard","latatayeh","ll","lsc","main","maze","notwin","pgs","rlgl","rou","roulette3d","rw","sniper","spaceodyssey","spot","tmr","tt10","tug","volcanic-lands","wai","wesh","wr","xo"]]};
+
+</script>
+<script>
+/*
+ * احسمها — تجربة الألعاب الأربع اليومية: ربط المحرك بالموقع.
+ *  - الوقت من ترويسة Date لخادم الاستضافة (لا ساعة الجهاز) ثم يوم الرياض.
+ *  - الألعاب المؤهلة تُكتشف من سجل مكتبة الستريمر الحقيقي (#pg-home .hlob-registry) لا من قائمة يدوية.
+ *  - تُستبعد «احسمها» نفسها، والألعاب غير القابلة للتشغيل أو المعطّلة تُؤجَّل.
+ */
+(function () {
+  'use strict';
+  var E = window.EhsMixEngine, CFG = window.EHS_MIX_CONFIG;
+  if (!E || !CFG) { console.warn('[mix] المحرك/الإعداد غير محمّلين'); return; }
+  var SELF = 'dailymix';
+  var offset = 0, synced = false, engine = null, sig = '';
+
+  function syncTime() {
+    var t0 = Date.now();
+    return fetch('/?_mixt=' + t0, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var d = r.headers.get('date'), t1 = Date.now();
+      if (d && isFinite(Date.parse(d))) { offset = Date.parse(d) - (t0 + t1) / 2; synced = true; }
+    }).catch(function () { /* بلا شبكة: نبقى على ساعة الجهاز ونعلن ذلك في الواجهة */ });
+  }
+  function now() { return Date.now() + offset; }
+
+  function registry() {
+    return [].slice.call(document.querySelectorAll('#pg-home .hlob-registry .gcard[data-tag]')).filter(function (c) { return c.dataset.tag !== SELF; }).map(function (c) {
+      var fn = (c.getAttribute('onclick') || '').split('(')[0].trim(), slot = c.querySelector('[data-badge-slot]');
+      var badge = slot ? ['maintenance', 'new', 'update'].filter(function (b) { return slot.classList.contains(b); })[0] || '' : '';
+      var txt = function (s) { var e = c.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+      return { id: c.dataset.tag, cat: c.dataset.category || '?', fn: fn, runnable: !!fn && typeof window[fn] === 'function', off: c.classList.contains('disabled') || badge === 'maintenance', badge: badge, name: txt('.gcard-name'), desc: txt('.gcard-desc') };
+    });
+  }
+
+  function build() {
+    var reg = registry(), s = reg.map(function (g) { return g.id + (g.off ? '!' : '') + (g.runnable ? '' : '?'); }).join();
+    if (engine && s === sig) return engine;
+    sig = s;
+    var eligible = reg.filter(function (g) { return g.runnable; }), disabled = {};
+    eligible.forEach(function (g) { if (g.off) disabled[g.id] = true; });
+    engine = new E.Engine({ games: eligible.map(function (g) { return { id: g.id, cat: g.cat }; }), frozen: CFG.frozen, epochDay: CFG.epochDay, disabled: disabled });
+    engine._reg = {}; reg.forEach(function (g) { engine._reg[g.id] = g; });
+    return engine;
+  }
+
+  function today() {
+    var eng = build(), day = Math.max(E.riyadhDay(now()), CFG.epochDay), l = eng.lineup(day);
+    return {
+      day: day, date: l.date, games: l.games, deferred: l.deferred, status: eng.cycleStatus(day), nextChange: E.nextChangeMs(now()),
+      synced: synced, meta: function (id) { return eng._reg[id] || { id: id, name: id, desc: '', cat: '?' }; }, preview: function (n) { return eng.preview(day + 1, n); },
+      engine: eng, registry: Object.keys(eng._reg).map(function (k) { return eng._reg[k]; })
+    };
+  }
+
+  /* غلاف الكرت: الألعاب الأربع الفعلية لليوم (لا غلاف ثابت) */
+  function coverHtml() {
+    var t; try { t = today(); } catch (e) { return '<div class="mx-cover mx-empty"><b>احسمها</b></div>'; }
+    var art = function (id) { return window.EhsHomeArt ? window.EhsHomeArt(id) : ''; };
+    var order = ['mx-l1', 'mx-l2', 'mx-l3', 'mx-l4'];
+    var layers = t.games.map(function (id, i) { var m = t.meta(id); return '<div class="mx-l ' + order[i] + '" data-id="' + id + '"><div class="mx-img">' + art(id) + '</div><span class="mx-name">' + m.name + '</span></div>'; }).join('');
+    return '<div class="mx-cover" aria-hidden="true"><svg class="mx-lines" viewBox="0 0 320 200" preserveAspectRatio="none"><path d="M70 150 L160 100 L250 60 M70 60 L160 100 L250 150" /></svg>' + layers + '<div class="mx-badge">تشكيلة اليوم</div><div class="mx-logo"><img src="/assets/branding/icon-96.png" alt="" width="34" height="34"><b>احسمها</b></div></div>';
+  }
+  function refreshCards() { [].forEach.call(document.querySelectorAll('#pg-home [data-tag="' + SELF + '"] .art'), function (el) { el.innerHTML = coverHtml(); }); }
+
+  window.EhsMix = { today: today, coverHtml: coverHtml, refreshCards: refreshCards, syncTime: syncTime, now: now, SELF: SELF, isSynced: function () { return synced; } };
+  syncTime().then(function () { refreshCards(); document.dispatchEvent(new CustomEvent('ehs-mix-ready')); });
+  window.addEventListener('load', function () { setTimeout(refreshCards, 1500); });
+  function watchRegistry() { var r = document.querySelector('#pg-home .hlob-registry'); if (!r) return; new MutationObserver(function () { clearTimeout(window.__mixRT); window.__mixRT = setTimeout(refreshCards, 500); }).observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); }
+  watchRegistry();
+})();
+
+</script>
+<script>
+/* صفحة احسمها اليومية: المسار والبوابة ومعلومات التوزيع الحقيقية (من EhsMix) */
+(function () {
+  'use strict';
+  var page = document.getElementById('pg-dailymix');
+  if (!page) return;
+  var $ = function (id) { return document.getElementById(id); }, T = null, countdown = null;
+  var CAT = { chat: 'شات جماعي', teams: 'فرق', luck: 'حظ وإقصاء', guess: 'تخمين', '3d': 'ثلاثية الأبعاد', mix: 'تجربة متعددة الألعاب' };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var AR = function (n) { return Number(n).toLocaleString('ar-EG'); };
+  var gateKey = function (d) { return 'ehsMixGate:' + d; };
+
+  function connState() {
+    var on = false, label = 'البث غير مربوط — سيُطلب الربط عند البدء';
+    try {
+      on = typeof window.homeHasActiveConnection === 'function' && window.homeHasActiveConnection();
+      if (on) label = 'البث مربوط' + (window.scoreCurrentStreamer ? ' — @' + window.scoreCurrentStreamer : '');
+    } catch (e) {}
+    return { on: on, label: label };
+  }
+
+  function render() {
+    var t; try { t = window.EhsMix.today(); } catch (e) { $('mx-main').insertAdjacentHTML('afterbegin', '<p class="mxp-note">تعذّر تجهيز تشكيلة اليوم: ' + esc(e.message) + '</p>'); return; }
+    T = t; var st = t.status;
+    $('mx-date').textContent = 'تشكيلة يوم ' + t.date;
+    $('mx-i-date').textContent = t.date;
+    $('mx-i-used').textContent = AR(st.used) + ' من ' + AR(st.total);
+    $('mx-i-left').textContent = AR(st.remaining) + ' لعبة';
+    $('mx-i-note').textContent = (t.synced ? '' : 'تعذّر قراءة وقت الخادم الآن؛ يُستعمل وقت الجهاز مؤقتاً وقد يختلف عن توقيت الرياض. ') + (t.deferred.length ? 'مؤجَّلة لصيانتها اليوم: ' + t.deferred.map(function (id) { return t.meta(id).name; }).join('، ') + '.' : '');
+    var sess = window.EhsMixSession && window.EhsMixSession.state && window.EhsMixSession.state();
+    $('mx-track').innerHTML = t.games.map(function (id, i) {
+      var m = t.meta(id), cls = sess ? (i < sess.stage ? ' done' : i === sess.stage ? ' now' : '') : '';
+      var cover = window.EhsHomeArt ? window.EhsHomeArt(id) : '';
+      return '<li class="mxp-st' + cls + '"><span class="num">' + AR(i + 1) + '</span><article class="mxp-card"><div class="mxp-cover">' + cover + '</div><div class="mxp-body"><span class="mxp-chip">' + esc(CAT[m.cat] || m.cat) + '</span><h3>' + esc(m.name) + '</h3><p class="mxp-how">' + esc(m.desc) + '</p><span class="mxp-ready' + (m.off ? ' off' : '') + '"><i></i>' + (m.off ? 'تحت الصيانة' : 'جاهزة') + '</span><button type="button" class="mxp-more" data-more="' + esc(id) + '">التفاصيل</button></div></article></li>';
+    }).join('');
+    var c = connState(); $('mx-conn').classList.toggle('on', c.on); $('mx-conn-text').textContent = c.label;
+    $('mx-go-hint').textContent = c.on ? 'ستبدأ المرحلة الأولى بلعبتها الأصلية على نفس اتصال البث.' : 'سيُفتح الربط السريع ثم تبدأ التجربة مباشرة.';
+    tick();
+  }
+  function fmt(ms) { ms = Math.max(0, ms); var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = function (n) { return String(n).padStart(2, '0'); }; return p(h) + ':' + p(m) + ':' + p(x); }
+  function tick() { if (!T) return; $('mx-i-next').textContent = fmt(T.nextChange - window.EhsMix.now()); if (T.nextChange - window.EhsMix.now() <= 0) render(); }
+  function startTimers() { stopTimers(); countdown = setInterval(tick, 1000); }
+  function stopTimers() { if (countdown) clearInterval(countdown); countdown = null; }
+
+  /* البوابة */
+  function gate(force) {
+    var g = $('mx-gate'); if (!g || !T) return;
+    var key = gateKey(T.date), seen = false; try { seen = !!localStorage.getItem(key); } catch (e) {}
+    if (seen && !force) { $('mx-replay').hidden = false; return; }
+    $('mx-gate-frames').innerHTML = T.games.map(function (id, i) { return '<div class="mx-gf" style="animation-delay:' + (0.5 + i * 0.35) + 's">' + (window.EhsHomeArt ? window.EhsHomeArt(id) : '') + '</div>'; }).join('');
+    g.hidden = false; g.setAttribute('aria-hidden', 'false');
+    var close = function () { g.hidden = true; g.setAttribute('aria-hidden', 'true'); $('mx-replay').hidden = false; try { localStorage.setItem(key, '1'); } catch (e) {} clearTimeout(gt); };
+    var gt = setTimeout(close, 6000);
+    $('mx-gate-skip').onclick = close;
+    g.style.animation = 'none'; void g.offsetWidth; g.style.animation = '';
+  }
+  $('mx-replay').onclick = function () { gate(true); };
+
+  page.addEventListener('click', function (e) { var m = e.target.closest('[data-more]'); if (m && window.EhsHomeOpen) { window.show('home'); setTimeout(function () { window.EhsHomeOpen(m.dataset.more); }, 150); } });
+  $('mx-go').onclick = function () {
+    var S = window.EhsMixSession; if (!S) return;
+    if (typeof window.homeHasActiveConnection === 'function' && !window.homeHasActiveConnection()) {
+      try { window.homeSetQuickConnectResume(function () { S.start(T); }); window.homeOpenQuickConnect(); } catch (e) { console.warn('[mix] ربط البث', e); }
+      return;
+    }
+    S.start(T);
+  };
+
+  window.goDailyMix = function () { window.show('dailymix'); };
+  window.mixPageRender = render;
+  new MutationObserver(function () {
+    if (page.classList.contains('active')) { render(); gate(false); startTimers(); } else stopTimers();
+  }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('ehs-mix-ready', function () { if (page.classList.contains('active')) render(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopTimers(); else if (page.classList.contains('active')) startTimers(); });
+})();
+
+</script>
+<script>
+/*
+ * جلسة احسمها: تشغّل ألعاب اليوم الأربع الأصلية بالتتابع وتجمع نقاط التشكيلة.
+ *  - لا تعدّل أي لعبة: التشغيل عبر دالة الإعداد الأصلية لكل لعبة (goSetupXxx).
+ *  - الفوز يُلتقط من recordWin الأصلية (نغلّفها ولا نستبدلها)، ولا نضيف أي فوز دائم إضافي.
+ *  - نقاط احسمها منفصلة تماماً عن نقاط الحساب: 1→100، 2→75، 3→50 حسب ترتيب الفائزين الذين تُبلّغ عنهم اللعبة نفسها.
+ *  - الإقصاء من لعبة لا يُقصي من التجربة: كل مرحلة تبدأ بقائمة انضمام جديدة والنقاط تتراكم بمعرّف اللاعب.
+ */
+(function () {
+  'use strict';
+  var page = document.getElementById('pg-dailymix');
+  if (!page) return;
+  var POINTS = [100, 75, 50], KEY = 'ehsMixSession';
+  var S = null;                                   // الحالة
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var AR = function (n) { return Number(n).toLocaleString('ar-EG'); };
+  var reduced = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var TRANS = { luck: 'luck', guess: 'guess', '3d': 'cine', chat: 'layers', teams: 'layers' };
+
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() { try { var v = JSON.parse(sessionStorage.getItem(KEY) || 'null'); return v && v.active ? v : null; } catch (e) { return null; } }
+  function T() { return window.EhsMix.today(); }
+  function meta(id) { try { return T().meta(id); } catch (e) { return { id: id, name: id, desc: '', cat: '?' }; } }
+
+  /* ---------- النقاط ---------- */
+  function player(u) {
+    var id = u.uniqueId || u.id || '?';
+    var p = S.players[id] || (S.players[id] = { id: id, name: u.nickname || id, avatar: u.avatar || '', pts: [0, 0, 0, 0] });
+    if (u.nickname) p.name = u.nickname; if (u.avatar) p.avatar = u.avatar;
+    return p;
+  }
+  var total = function (p) { return p.pts.reduce(function (a, b) { return a + b; }, 0); };
+  function ranking() { return Object.keys(S.players).map(function (k) { return S.players[k]; }).sort(function (a, b) { return total(b) - total(a) || a.name.localeCompare(b.name, 'ar'); }); }
+
+  function onWin(user, gameName) {
+    if (!S || !S.active || S.phase !== 'play' || !user) return;
+    var p = player(user), win = S.stageWins[S.stage] = S.stageWins[S.stage] || [];
+    if (win.indexOf(p.id) >= 0) return;               // لا نقاط مضاعفة لنفس اللاعب في نفس المرحلة
+    if (win.length >= POINTS.length) return;          // الحد الأقصى للمرحلة: 100+75+50 (موحّد لكل المراحل)
+    p.pts[S.stage] = POINTS[win.length]; win.push(p.id); save(); bar();
+  }
+  /* نغلّف recordWin الأصلية: تعمل كما هي ثم تبلّغنا */
+  function hook() {
+    if (window.__mixHooked || typeof window.recordWin !== 'function') return;
+    var orig = window.recordWin; window.__mixHooked = true;
+    window.recordWin = function (user, gameName, count) { var r = orig.apply(this, arguments); try { onWin(user, gameName); } catch (e) { console.error('[mix]', e); } return r; };
+  }
+
+  /* ---------- شريط الجلسة (يظهر فوق صفحات الألعاب) ---------- */
+  function bar() {
+    var b = $('mx-bar');
+    if (!S || !S.active || S.phase !== 'play') { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'mx-bar'; b.setAttribute('dir', 'rtl'); document.body.appendChild(b); b.addEventListener('click', onBar); }
+    var m = meta(S.games[S.stage]), w = (S.stageWins[S.stage] || []).length;
+    b.innerHTML = '<b>احسمها</b><span>المرحلة ' + AR(S.stage + 1) + ' من ٤ — ' + esc(m.name) + '</span>' + (w ? '<em>سُجّل فائز</em>' : '') +
+      '<button type="button" data-a="next" class="' + (w ? 'hl' : '') + '">' + (S.stage === 3 ? 'إنهاء واحتساب النتيجة' : 'إنهاء المرحلة والانتقال') + '</button><button type="button" data-a="end">إنهاء احسمها</button>';
+  }
+  function onBar(e) { var a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'next') endStage(); else if (a.dataset.a === 'end') { if (confirm('إنهاء جلسة احسمها؟ ستُفقد نقاط التشكيلة الحالية.')) stop(); } }
+
+  /* ---------- الشاشات ---------- */
+  var root = function () { var r = $('mx-session'); r.hidden = false; return r; };
+  function head() {
+    var dots = [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < S.stage || (S.phase === 'final') ? 'done' : (i === S.stage ? 'now' : '')) + '"></i>'; }).join('');
+    return '<div class="mxs-bar"><div class="mxs-stages" aria-label="تقدّم المراحل">' + dots + '</div><button type="button" data-a="skipfx">تخطّي الانتقال</button><button type="button" data-a="end">إنهاء احسمها</button></div>';
+  }
+  function rankTable(prev) {
+    var rows = ranking(), pi = {}; if (prev) prev.forEach(function (id, i) { pi[id] = i; });
+    if (!rows.length) return '<p class="mxp-note">لا توجد نتائج مسجّلة بعد: تُحتسب النقاط لفائزي المراحل كما تُبلّغ بها الألعاب.</p>';
+    return '<table class="mxs-rank"><thead><tr><th>#</th><th>اللاعب</th><th>م١</th><th>م٢</th><th>م٣</th><th>م٤</th><th>المجموع</th><th></th></tr></thead><tbody>' + rows.map(function (p, i) {
+      var mv = pi[p.id] == null ? '' : (pi[p.id] > i ? '▲ ' + (pi[p.id] - i) : pi[p.id] < i ? '▼ ' + (i - pi[p.id]) : '');
+      return '<tr data-id="' + esc(p.id) + '"><td>' + AR(i + 1) + '</td><td>' + esc(p.name) + '</td>' + p.pts.map(function (x, k) { return '<td>' + (k < S.stage + (S.phase === 'play' ? 0 : 1) || x ? AR(x) : '·') + '</td>'; }).join('') + '<td><b>' + AR(total(p)) + '</b></td><td class="mv">' + mv + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+  function intro() {                                   // كشف المرحلة (انتقال حسب نوع اللعبة)
+    S.phase = 'intro'; save(); bar();
+    var id = S.games[S.stage], m = meta(id), fin = S.stage === 3, r = root(), lead = ranking()[0];
+    var cover = window.EhsHomeArt ? window.EhsHomeArt(id) : '';
+    r.innerHTML = head() + '<div class="mxs-panel mxs-intro t-' + (TRANS[m.cat] || 'layers') + '">' +
+      (fin ? '<div class="mxs-final"><b>المرحلة النهائية</b><span>' + (lead ? 'المتصدّر الآن: ' + esc(lead.name) + ' — ' + AR(total(lead)) + ' نقطة. أقصى ما تمنحه المرحلة ١٠٠ نقطة، والقواعد كما هي بلا مضاعفات.' : 'لا متصدّر بعد: المرحلة الأخيرة تحسم الترتيب بنفس القواعد.') + '</span></div>' : '') +
+      '<p class="mxp-kicker">المرحلة ' + AR(S.stage + 1) + ' من ٤</p><div class="mxs-cover">' + cover + '<div class="mxs-fx" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div><h2>' + esc(m.name) + '</h2><p class="mxp-how">' + esc(m.desc) + '</p>' +
+      (S.stage ? '<h3>الترتيب الحالي</h3>' + rankTable() : '') + '<div class="mxs-btns"><button type="button" class="primary" data-a="play">ابدأ المرحلة</button></div></div>';
+    r.querySelector('.mxs-intro').classList.add('go');
+  }
+  function play() {
+    var id = S.games[S.stage], m = meta(id);
+    if (m.off || !m.runnable && typeof window[m.fn] !== 'function') { toast('هذه اللعبة غير متاحة الآن'); return; }
+    S.phase = 'play'; save(); $('mx-session').hidden = true; bar();
+    var fn = m.fn || ''; if (typeof window[fn] === 'function') window[fn](); else console.warn('[mix] دالة التشغيل غير موجودة:', fn);
+  }
+  function toast(msg) { try { window.toast(msg); } catch (e) {} }
+  function endStage() {
+    if (!S || S.phase !== 'play') return;
+    var prev = ranking().map(function (p) { return p.id; });
+    S.phase = 'results'; S.prevOrder = prev; S.stageDone = S.stage; save(); bar();
+    window.show('dailymix'); results();
+  }
+  function results() {
+    var r = root(), w = S.stageWins[S.stage] || [], win = w[0] && S.players[w[0]], last = S.stage === 3;
+    r.innerHTML = head() + '<div class="mxs-panel mxs-results">' + '<p class="mxp-kicker">نتيجة المرحلة ' + AR(S.stage + 1) + ' — ' + esc(meta(S.games[S.stage]).name) + '</p>' +
+      (win ? '<div class="mxs-winner"><span class="mxs-av">' + (win.avatar ? '<img src="' + esc(win.avatar) + '" alt="" referrerpolicy="no-referrer">' : esc(String(win.name).charAt(0))) + '</span><div><small>فائز المرحلة</small><h2>' + esc(win.name) + '</h2></div></div>' : '<h2>لا فائز مسجّل في هذه المرحلة</h2><p class="mxp-note">لم تُبلّغ اللعبة عن فائز، فلا نقاط لهذه المرحلة.</p>') +
+      '<h3>الترتيب</h3>' + rankTable(S.prevOrder) +
+      '<div class="mxs-btns"><button type="button" class="primary" data-a="advance">' + (last ? 'إعلان بطل احسمها' : 'المرحلة التالية') + '</button></div></div>';
+  }
+  function advance() { if (S.stage >= 3) return final(); S.stage++; S.phase = 'intro'; intro(); }
+  function final() {
+    S.phase = 'final'; save(); bar();
+    var rk = ranking(), p = [rk[0], rk[1], rk[2]], r = root();
+    var pod = function (pl, n) { return pl ? '<div class="mxs-pod p' + n + '"><span class="mxs-av">' + (pl.avatar ? '<img src="' + esc(pl.avatar) + '" alt="" referrerpolicy="no-referrer">' : esc(String(pl.name).charAt(0))) + '</span><b>' + esc(pl.name) + '</b><small>' + AR(total(pl)) + ' نقطة</small><div class="blk">' + n + '</div></div>' : '<div class="mxs-pod p' + n + '"><div class="blk">—</div></div>'; };
+    r.innerHTML = head() + '<div class="mxs-panel mxs-champ"><p class="mxp-kicker">بطل احسمها</p><h2>' + (rk[0] ? esc(rk[0].name) : 'لا بطل: لم تُسجَّل نتائج') + '</h2><div class="mxs-podium">' + pod(p[1], 2) + pod(p[0], 1) + pod(p[2], 3) + '</div>' +
+      '<h3>النتائج النهائية</h3>' + rankTable() + '<p class="mxp-note">المشاركون المسجّلون بالنقاط: ' + AR(rk.length) + ' — المراحل المكتملة: ٤ من ٤</p>' +
+      '<h3>فائز كل لعبة</h3><ul class="mxs-wins">' + S.games.map(function (g, i) { var w = S.stageWins[i] && S.players[S.stageWins[i][0]]; return '<li><b>' + esc(meta(g).name) + '</b> — ' + (w ? esc(w.name) : 'بلا فائز مسجّل') + '</li>'; }).join('') + '</ul>' +
+      '<div class="mxs-btns"><button type="button" class="primary" data-a="again">أعد لعب التشكيلة</button><button type="button" data-a="lib">العودة إلى مكتبة الألعاب</button></div></div>';
+  }
+
+  r_actions();
+  function r_actions() {
+    $('mx-session').addEventListener('click', function (e) {
+      var a = e.target.closest('[data-a]'); if (!a || !S) return;
+      var k = a.dataset.a;
+      if (k === 'play') play(); else if (k === 'advance') advance(); else if (k === 'end') { if (confirm('إنهاء جلسة احسمها؟')) stop(); }
+      else if (k === 'again') { var t = S.games.slice(); stop(true); start({ games: t, date: S.date, day: S.day }); }
+      else if (k === 'lib') { stop(); window.show('home'); }
+      else if (k === 'skipfx') { var el = $('mx-session').querySelector('.mxs-intro'); if (el) el.classList.add('skip'); }
+    });
+  }
+
+  function start(t) {
+    hook();
+    var games = t.games.slice();
+    S = { active: true, v: 1, day: t.day, date: t.date, games: games, stage: 0, phase: 'intro', players: {}, stageWins: [[], [], [], []], startedAt: Date.now() };
+    save(); intro(); try { window.show('dailymix'); } catch (e) {}
+  }
+  function stop(keepNav) {
+    S = null; try { sessionStorage.removeItem(KEY); } catch (e) {} bar(); var r = $('mx-session'); r.hidden = true; r.innerHTML = '';
+    if (!keepNav) { try { if (window.mixPageRender) window.mixPageRender(); } catch (e) {} }
+  }
+  /* استعادة الجلسة بعد تحديث الصفحة: النقاط والمرحلة تُستعاد، وقائمة انضمام المرحلة الجارية تبدأ من جديد */
+  function restore() {
+    var v = load(); if (!v) return; S = v; hook();
+    if (S.phase === 'play') { S.phase = 'intro'; save(); }
+  }
+  window.addEventListener('beforeunload', function () { if (S && S.active) save(); });
+  /* عند دخول صفحة احسمها أثناء جلسة: نعرض شاشة المرحلة الحالية (مثلاً بعد الرجوع من لعبة) */
+  new MutationObserver(function () {
+    if (!S || !S.active) return;
+    if (page.classList.contains('active')) { if (S.phase === 'intro') intro(); else if (S.phase === 'results') results(); else if (S.phase === 'final') final(); else if (S.phase === 'play') { /* رجوع أثناء اللعب: نبقى على الشريط */ } }
+    else if (S.phase !== 'play') { /* غادر الصفحة وهي بين مرحلتين */ }
+  }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('load', function () { setTimeout(restore, 800); });
+
+  window.EhsMixSession = { start: start, stop: stop, state: function () { return S && { active: S.active, stage: S.stage, phase: S.phase, players: S.players, stageWins: S.stageWins, games: S.games }; }, _onWin: onWin, _endStage: endStage, POINTS: POINTS };
 })();
 
 </script>

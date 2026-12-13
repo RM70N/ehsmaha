@@ -209,10 +209,13 @@ const CATS = [
   {id:'teams', name:'فرق', hue:'#EC4899', line:'الشات ينقسم ويتنافس'},
   {id:'luck', name:'حظ وإقصاء', hue:'#F59E0B', line:'خيار واحد ينجّيك'},
   {id:'guess', name:'تخمين', hue:'#A78BFF', line:'أسرع واحد يعرفها'},
-  {id:'3d', name:'ثلاثية الأبعاد', hue:'#FF5A1F', line:'ساحات وشخصيات مجسّمة'}];
+  {id:'3d', name:'ثلاثية الأبعاد', hue:'#FF5A1F', line:'ساحات وشخصيات مجسّمة'},
+  {id:'mix', name:'تجربة متعددة الألعاب', hue:'#7C3AED', line:'أربع ألعاب كل يوم'}];
 
 /* ألعاب الستريمر الجديدة: البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم */
 Object.assign(DETAILS, {
+  dailymix: {cmd: ['الشات يكتب', 'كلمة كل مرحلة'], idea: 'تجربة مسابقات من أربع مراحل، كل مرحلة لعبة ستريمر أصلية من مكتبة احسمها تتغير تلقائياً كل يوم. النقاط تتجمع عبر المراحل وتنتهي بتتويج بطل احسمها.',
+    how: ['تُحدَّد ألعاب اليوم الأربع تلقائياً بتوقيت الرياض ولا تتغير بتحديث الصفحة.', 'تبدأ كل مرحلة بلعبتها الأصلية وكلمة انضمامها.', 'يأخذ فائز كل مرحلة نقاط احسمها، والإقصاء من لعبة لا يمنع المشاركة في التي بعدها.', 'بعد المرحلة الرابعة يُتوَّج صاحب أعلى مجموع.']},
   lastcard: {cmd: ['الشات يكتب', 'رقم البطاقة'], idea: 'لكل متابع بطاقة واحدة تحمل صورته واسمه. تُخلط البطاقات، وصاحب الدور يكتب رقم بطاقة لتنكشف: من تنكشف بطاقته يخرج، وآخر بطاقة متبقية تفوز.',
     how: ['ينضم المتابعون بكلمة الدخول وتُصنع بطاقة واحدة لكل لاعب.', 'تُخلط البطاقات أمام الجميع.', 'يُختار صاحب الدور ويكتب رقم البطاقة التي يريدها.', 'تنكشف البطاقة ويخرج صاحبها.', 'تستمر الأدوار حتى تبقى بطاقة واحدة فتفوز.']},
   spot: {cmd: ['الشات يكتب', 'إجابتك على الموقف'], idea: 'يظهر موقف محرج، والمتابعون يكتبون ما سيقوله الستريمر أو يفعله. الستريمر يختار الإجابة الفائزة بنفسه، ثم يتمثل المشهد بشخصيات كرتونية متحركة.',
@@ -233,6 +236,8 @@ function toast(m) { const t = $('#eh-toast'); t.textContent = m; t.classList.add
 const PREVIEW = false;
 ['homeOpenQuickConnect','homeQuickReconnectClick','topnavGoSection','openJam3atna','openWindowsApp','openCodeRace','subathonOpen','show','sideDrawerOpen','sideDrawerGoProfile'].forEach(n => { if (typeof window[n] !== 'function') console.warn('[home] دالة الموقع غير موجودة:', n); });
 window.lobbyGoLibrary = () => go('eh-library'); // يستعملها topnavGoSection('streamer') وتدفق الربط
+window.EhsHomeArt = tag => { const g = byTag.get(tag); return g ? artInner(g) : ''; }; // لاستعمال صفحة احسمها (غلاف الألعاب الحقيقي)
+window.EhsHomeOpen = tag => { try { go('eh-library'); openPanel(tag); } catch (e) {} };
 window.homeApplyFilter = cat => setFilter({cat: cat || 'all'}); // اسم قديم باقٍ للتوافق مع أي استدعاء خارجي
 window.lobbyRender = () => sync();
 window.lobbyState = () => ({ q: st.q, cat: st.cat, shown: $$('#eh-wall > *').length, total: games.length, detail: panelTag });
@@ -266,6 +271,7 @@ const pin = tag => card(tag)?.querySelector('.gcard-pin-btn')?.click();
 
 /* ---------- قطع العرض ---------- */
 function artInner(g) {
+  if (g.tag === 'dailymix' && window.EhsMix) return window.EhsMix.coverHtml();
   if (IMG[g.tag]) return `<img src="${IMG[g.tag]}" alt="" loading="lazy" decoding="async">${OVER[g.tag] ? `<svg class="over" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OVER[g.tag]}</svg>` : ''}`;
   return COVERS[g.tag] || `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#2a1c4c"/><text x="160" y="105" text-anchor="middle" fill="#EDE9FF" font-size="24">${esc(g.name)}</text></svg>`;
 }

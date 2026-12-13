@@ -2043,6 +2043,7 @@ body{padding-top:64px;}
 {{@include party/party.css}}
 {{@include home/home.css}}
 {{@include nav/nav.css}}
+{{@include daily-mix/mix-page.css}}
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -6867,6 +6868,7 @@ setTimeout(function () {
 
 <!-- ====== HELP MODAL (كيف تلعب) ====== -->
 {{@include nav/modals.html}}
+{{@include daily-mix/mix-page.html}}
 
 <!-- ====== PROFILE PAGE (صفحة البروفايل — بطاقة رئيسية + شريط جانبي) ======
      كل زر هنا ينادي دالة موجودة أصلاً بالموقع (playerTiktokModalOpen،
@@ -33622,6 +33624,21 @@ function winScreenOnShow(page) {
 </script>
 <script>
 {{@include nav/nav.js}}
+</script>
+<script>
+{{@include daily-mix/engine.js}}
+</script>
+<script>
+{{@include daily-mix/config.js}}
+</script>
+<script>
+{{@include daily-mix/mix.js}}
+</script>
+<script>
+{{@include daily-mix/mix-page.js}}
+</script>
+<script>
+{{@include daily-mix/mix-session.js}}
 </script>
 
 <!-- ==================== CROWN STEAL GAME ==================== -->
