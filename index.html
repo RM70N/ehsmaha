@@ -27,8 +27,8 @@
     P('levels', '/levels', 'المستوى', 'levelsOpen', 'levels'),
     P('frames', '/frames', 'الإطارات', 'framesOpen', 'frames'),
     P('faq', '/faq', 'الأسئلة الشائعة', null, 'faq'),
-    P('solo-home', '/solo', 'ألعاب فردية', null, 'solo-home'),
-    P('party-home', '/party', 'ألعاب الجماعة', null, 'party-home'),
+    Object.assign(P('solo-home', '/solo', 'ألعاب فردية', null, 'solo-home'), { assets: ['solo-art.js'] }),
+    Object.assign(P('party-home', '/party', 'ألعاب الجماعة', null, 'party-home'), { assets: ['party-art.js'] }),
     P('ahsemha-home', '/ahsemha', 'أحسمها (الأسئلة)', null, 'ahsemha-home'),
     P('contest-top20', '/top20', 'مسابقة التوب 20', null, 'contest-top20'),
     P('wordle', '/wordle', 'وردل', null, 'wordle-mode-select'),
@@ -89,7 +89,10 @@
     G('fastans', '/fast-answer', 'أسرع جواب', 'goSetupFastAns', 'setup-fastans', 'party'),
     G('pdraw', '/party-draw', 'خمن الرسمة (جماعي)', 'goSetupPDraw', 'setup-pdraw', 'party'),
     G('ptop10', '/party-top10', 'توب 10 (جماعي)', 'goSetupPTop10', 'setup-ptop10', 'party'),
-    Object.assign(G('flagguess', '/flag-guess', 'خمن الدولة', 'goSetupFlagGuess', 'setup-flagguess'), { assets: ['flags.json'] })   // assets: ملفات تُنشر بجانب مدخل المسار (بيانات الأعلام)
+    Object.assign(G('flagguess', '/flag-guess', 'خمن الدولة', 'goSetupFlagGuess', 'setup-flagguess'), { assets: ['flags.json'] }),   // assets: ملفات تُنشر بجانب مدخل المسار (بيانات الأعلام)
+    G('lastcard', '/last-card', 'البطاقة الأخيرة', 'goSetupLastCard', 'setup-lastcard'),
+    G('spot', '/put-streamer-on-spot', 'ورّط الستريمر', 'goSetupSpot', 'setup-spot'),
+    G('notwin', '/no-twin-answers', 'إجابة بلا توأم', 'goSetupNoTwin', 'setup-notwin')
   ];
   // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /lia/ /ops/ /subathon/ …
   var EXTERNAL = [
@@ -27307,6 +27310,7 @@ function show(page) {
   if (typeof cannonOnShow === 'function') cannonOnShow(page); // المدفع البشري: إنهاء الجولة عند مغادرة صفحتها
   if (typeof ccHostOnShow === 'function') ccHostOnShow(page); // انصب علي: إيقاف الإطار (صوت/WebGL) عند مغادرة صفحته
   if (typeof dlmHostOnShow === 'function') dlmHostOnShow(page); // لا تسمع كلامي: تفريغ الإطار وحفظ التقدم عند مغادرة صفحته
+  if (window.S3) window.S3.onShow(page); // ألعاب الستريمر الجديدة: مغادرة صفحاتها تنهي اللعبة وتنظّف المؤقتات والمستمع
   if (typeof flagGuessOnShow === 'function') flagGuessOnShow(page); // خمن الدولة: إنهاء القيم وتنظيف المؤقتات/المستمع عند مغادرة صفحاتها
   if (typeof lateJoinOnShow === 'function') lateJoinOnShow(page); // «لاعب متأخر»: زر اللعبة النشطة وتصفير الجولة عند المغادرة
   if (page === 'home' && typeof homeClearGameListeners === 'function') { homeClearGameListeners(null); if (typeof homeConnPillRender === 'function') homeConnPillRender(); }
@@ -51739,6 +51743,2073 @@ window.FlagGuess = {
   bank: function () { return BANK; },
   state: function () { return { phase: phase, round: round, rounds: rounds, current: current, players: players, used: used, standings: standings(), duration: duration }; }
 };
+})();
+
+</script>
+
+<!-- ==================== ألعاب الستريمر الجديدة: البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم ==================== -->
+<style>
+.s3-av{width:40px;height:40px;flex:none;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;background:#3b2870;color:#fff;font:900 18px Cairo,sans-serif}
+.s3-av img{width:100%;height:100%;object-fit:cover}
+.s3-btn{min-height:48px;padding:0 24px;border:0;border-radius:10px;cursor:pointer;font:800 16px Cairo,Tajawal,sans-serif;background:var(--ac,#7c3aed);color:var(--on,#fff)}
+.s3-btn:disabled{opacity:.4;cursor:default}
+.s3-btn.line{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.s3-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.s3-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.s3-field{display:flex;flex-direction:column;gap:6px;text-align:start;font-weight:700}
+.s3-field input,.s3-field select,.s3-field textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--tx);font:700 16px Tajawal,sans-serif;width:100%;box-sizing:border-box}
+.s3-check{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}
+.s3-check input{width:20px;height:20px;accent-color:var(--ac)}
+.s3-title{font:900 clamp(30px,6vw,56px)/1.35 Cairo,sans-serif;margin:0}
+
+
+.lc{--ac:#d9b45a;--on:#1a1204;--tx:#f3efe4;--line:rgba(217,180,90,.35);color:var(--tx);font-family:Tajawal,Cairo,sans-serif;background:#0b0712}
+#pg-setup-lastcard.active,#pg-lastcard.active{display:flex;flex-direction:column;align-items:center;min-height:100vh;width:100%;box-sizing:border-box;position:relative;overflow-x:hidden}
+#pg-setup-lastcard{padding:24px 16px 60px}
+.lc-back{align-self:flex-start}
+.lc-table{display:grid;grid-template-columns:1.2fr minmax(260px,360px);gap:40px;width:min(980px,100%);margin:auto;align-items:center}
+.lc-hero{text-align:center}
+.lc-fan{position:relative;height:210px}
+.lc-fan i{position:absolute;left:calc(50% - 55px);bottom:0;width:110px;height:160px;border-radius:10px;border:2px solid var(--ac);background:repeating-linear-gradient(45deg,#1c1130 0 9px,#231640 9px 10px);box-shadow:inset 0 0 0 6px #140c24,inset 0 0 0 7px var(--line),0 12px 24px #0008;transform-origin:50% 130%;animation:lc-fan 5s ease-in-out infinite}
+.lc-fan i:nth-child(1){--r:-24deg}.lc-fan i:nth-child(2){--r:-12deg}.lc-fan i:nth-child(3){--r:0deg}.lc-fan i:nth-child(4){--r:12deg}.lc-fan i:nth-child(5){--r:24deg}
+@keyframes lc-fan{0%,15%{transform:rotate(0)}40%,75%{transform:rotate(var(--r))}100%{transform:rotate(0)}}
+.lc-controls{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:4px;padding:20px;background:#120b20;outline:1px solid var(--line);outline-offset:6px}
+.lc-note{margin:0;font-size:13px;opacity:.7}
+#pg-lastcard{padding:8px 12px 90px}
+.lc-lines{position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-conic-gradient(from 0deg at 50% 42%,transparent 0 14deg,rgba(217,180,90,.07) 14deg 14.3deg);animation:lc-breathe 9s ease-in-out infinite alternate}
+@keyframes lc-breathe{from{opacity:.25}to{opacity:.6}}
+#pg-lastcard>*:not(.lc-lines):not(.lc-stage){position:relative}
+.lc-head{display:flex;justify-content:space-between;align-items:center;width:min(1100px,100%);gap:12px;flex-wrap:wrap}
+.lc-join{font-size:clamp(18px,3vw,30px);font-weight:800}
+.lc-join b{display:inline-block;font:900 clamp(34px,7vw,72px)/1.4 Cairo,sans-serif;color:var(--ac);padding:0 14px;border-block:2px solid var(--line)}
+#pg-lastcard:not([data-view=lobby]) .lc-join{visibility:hidden}
+.lc-count{display:flex;align-items:baseline;gap:8px;border:1px solid var(--line);padding:4px 18px;border-radius:4px}
+.lc-count b{font:900 40px/1.4 Cairo,sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.lc-turn{min-height:92px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+.lc-turn .s3-av{width:72px;height:72px;font-size:30px;border:3px solid var(--ac)}
+.lc-turn strong{display:block;font:900 clamp(22px,3.5vw,34px)/1.4 Cairo,sans-serif}
+.lc-turn .lc-clock{font:900 44px Cairo,sans-serif;color:var(--ac);min-width:2ch;font-variant-numeric:tabular-nums}
+.lc-board{--w:104px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(1200px,100%);perspective:900px}
+.lc-card{width:var(--w);aspect-ratio:5/7;position:relative;transform-style:preserve-3d;transition:opacity .4s,filter .4s;animation:lc-in .5s cubic-bezier(.2,.8,.2,1.2)}
+@keyframes lc-in{from{opacity:0;transform:translateY(40px) rotate(-8deg) scale(.7)}}
+.lc-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+.lc-card.down .lc-inner{transform:rotateY(180deg)}
+.lc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:9px;border:2px solid var(--ac);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;background:#1a102c}
+.lc-front::before{content:"";position:absolute;inset:4px;border:1px solid var(--line);border-radius:5px}
+.lc-front .s3-av{width:62%;height:auto;aspect-ratio:1;border:2px solid var(--ac);animation:none}
+.lc-front b{max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 13px/1.6 Cairo,sans-serif;animation:lc-type .6s steps(10)}
+@keyframes lc-type{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+.lc-front small{position:absolute;top:6px;inset-inline-start:9px;color:var(--ac);font-weight:900}
+.lc-back-face{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#1c1130 0 9px,#241743 9px 10px),#1c1130}
+.lc-back-face::before{content:"";position:absolute;width:64%;aspect-ratio:1;transform:rotate(45deg);border:1px solid var(--ac);background:#140c24;box-shadow:0 0 0 5px #1c1130,0 0 0 6px var(--line)}
+.lc-back-face b{position:relative;font:900 calc(var(--w)*.34)/1 Cairo,sans-serif;color:var(--ac)}
+.lc-back-face span{position:absolute;bottom:5px;font:800 11px Cairo,sans-serif;opacity:.75}
+.lc-card.gone{visibility:hidden}
+.lc-board.picking .lc-card:not(.gone){filter:drop-shadow(0 0 7px rgba(217,180,90,.55))}
+.lc-board.dim .lc-card{opacity:.18}
+#pg-lastcard.finals{background:radial-gradient(circle at 50% 45%,#2a1d0e,#0b0712 70%)}
+#pg-lastcard.finals .lc-board{--w:clamp(110px,24vw,190px);gap:28px;margin-block:20px}
+.lc-finalists{list-style:none;margin:12px 0 0;padding:0;display:none;gap:18px;justify-content:center;flex-wrap:wrap}
+#pg-lastcard.finals .lc-finalists{display:flex}
+.lc-finalists li{display:flex;gap:8px;align-items:center;font-weight:800;border-bottom:2px solid var(--line);padding:4px 8px}
+.lc-stage{position:fixed;inset:0;z-index:50;display:none;place-items:center;align-content:center;gap:16px;background:radial-gradient(ellipse 45% 70% at 50% 40%,#2b1f10ee,#07040cf5 75%);text-align:center;perspective:1200px;padding:16px}
+.lc-stage.on{display:grid}
+.lc-stage .lc-card{--w:min(260px,58vw);animation:lc-rise calc(.6s*var(--sp,1)) cubic-bezier(.2,.8,.2,1)}
+@keyframes lc-rise{from{transform:translateY(50vh) scale(.3) rotateZ(14deg)}}
+.lc-stage .lc-card.spin{animation:lc-spin calc(1.4s*var(--sp,1)) ease-in-out}
+@keyframes lc-spin{0%{transform:rotateY(0)}50%{transform:rotateY(-35deg) scale(1.05)}80%{transform:rotateY(25deg) scale(1.08)}100%{transform:rotateY(0)}}
+.lc-stage .lc-front b{font-size:24px}
+.lc-stage h2{font:900 clamp(30px,6vw,60px)/1.4 Cairo,sans-serif;margin:0;color:var(--ac);animation:lc-in .4s}
+.lc-stage .lc-card.shred{animation:lc-shred .8s forwards}
+@keyframes lc-shred{to{opacity:0;transform:scaleX(1.5) scaleY(.02)}}
+.lc-bit{position:fixed;left:50%;top:40%;width:3px;height:22px;background:var(--ac);animation:lc-bit 1.1s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes lc-bit{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scaleY(.2);opacity:0}}
+.lc-actions{position:fixed!important;bottom:14px;left:0;right:0;z-index:55}
+#pg-lastcard[data-view=lobby] #lc-skip{display:none}
+#pg-lastcard:not([data-view=lobby]):not([data-view=win]) #lc-start{display:none}
+#pg-lastcard[data-view=win] .lc-actions{display:none}
+@media (max-width:760px){.lc-table{grid-template-columns:1fr;gap:24px}.lc-board{--w:74px;gap:7px}.lc-front b{font-size:10px}.lc-back-face span{display:none}}
+@media (prefers-reduced-motion:reduce){.lc *{animation:none!important;transition:none!important}}
+
+
+.ps{--ac:#ffb02e;--on:#2a0f4a;--tx:#fff;--line:rgba(255,176,46,.45);--pu:#2a0f4a;color:#fff;font-family:Tajawal,Cairo,sans-serif;background:radial-gradient(ellipse at 50% -10%,#6b2fb3,#2a0f4a 55%,#14071f)}
+#pg-setup-spot.active,#pg-spot.active{display:flex;flex-direction:column;align-items:center;gap:16px;min-height:100vh;width:100%;box-sizing:border-box;padding:16px 12px 90px}
+.ps-back{align-self:flex-start}
+.ps-marquee{border:8px dotted var(--ac);border-radius:18px;padding:6px 32px;text-align:center;background:#14071f;animation:ps-bulb 1.2s steps(2) 3}
+.ps-marquee h1{margin:0;font:900 clamp(32px,7vw,68px)/1.5 Cairo,sans-serif;color:var(--ac);text-shadow:4px 4px 0 #7b2fd0}
+.ps-marquee p{margin:0 0 6px}
+@keyframes ps-bulb{50%{border-color:#fff}}
+.ps-chips{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px}
+.ps-chips legend{font-weight:900;margin:0 auto 6px}
+.ps-chips label{cursor:pointer;background:#fff;color:var(--pu);border-radius:6px;padding:4px 14px;font-weight:800;transform:rotate(-1.5deg);display:flex;gap:6px;align-items:center}
+.ps-chips label:nth-child(even){transform:rotate(1.5deg)}
+.ps-chips label:not(:has(input:checked)){opacity:.4}
+.ps-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;width:min(760px,100%);align-items:end}
+.ps-head{display:flex;justify-content:space-between;width:min(960px,100%);font-weight:800;font-size:18px}
+.ps-meter b,#ps-clock{font:900 30px Cairo,sans-serif;color:var(--ac)}.ps-meter i{font-style:normal}
+.ps-card{width:min(760px,100%);box-sizing:border-box;background:#fffaf0;color:var(--pu);padding:10px 22px;text-align:center;border-radius:6px;transform:rotate(-.8deg);box-shadow:8px 8px 0 #ff8a00;animation:ps-drop .5s cubic-bezier(.2,.9,.3,1.4)}
+.ps-card h2{margin:0;font:900 clamp(20px,3.8vw,36px)/1.7 Cairo,sans-serif}
+.ps-card small{font-weight:900;color:#c25e00}
+@keyframes ps-drop{from{transform:translateY(-80px) rotate(8deg);opacity:0}}
+.ps-stage{position:relative;flex:none;width:min(960px,100%,max(320px,calc((100vh - 340px)*1.6)));aspect-ratio:16/10;border:10px solid var(--ac);border-bottom-width:22px;border-radius:200px 200px 14px 14px/70px 70px 14px 14px;overflow:hidden;background:#14071f}
+.ps-view,.ps-view svg{position:absolute;inset:0;width:100%;height:100%}
+.ps-curtain{position:absolute;top:0;bottom:0;width:51%;z-index:4;background:repeating-linear-gradient(90deg,#9b1c31 0 22px,#c22a45 22px 34px,#7a1426 34px 46px);transition:transform .9s cubic-bezier(.7,0,.3,1)}
+.ps-curtain.r{right:0}.ps-curtain.l{left:0}
+.ps-stage.open .ps-curtain.r{transform:translateX(88%)}.ps-stage.open .ps-curtain.l{transform:translateX(-88%)}
+.ps-seats{position:absolute;bottom:-14px;left:0;right:0;height:34px;z-index:5;background:radial-gradient(circle at 50% 100%,#0b0312 0 22px,transparent 23px) 0 0/52px 34px}
+.ps-bubble{position:absolute;z-index:6;top:5%;max-width:62%;background:#fff;color:var(--pu);border:4px solid var(--pu);border-radius:26px;padding:8px 18px;font:900 clamp(15px,2.8vw,28px)/1.7 Cairo,sans-serif;text-align:center;animation:ps-pop .35s cubic-bezier(.2,.9,.3,1.6);overflow-wrap:anywhere}
+.ps-bubble:after{content:'';position:absolute;bottom:-18px;left:50%;border:9px solid transparent;border-top-color:var(--pu)}
+.ps-bubble[data-at=hero]{right:6%}.ps-bubble[data-at=other]{left:6%}
+.ps-bubble[data-at=top]{left:50%;transform:translateX(-50%);max-width:86%;animation:none;border-radius:8px;background:#14071f;color:#fff;border-color:var(--ac)}
+.ps-bubble[data-at=top]:after{display:none}
+.ps-bubble[hidden],.ps-credit[hidden]{display:none}
+.ps-credit{position:absolute;z-index:6;bottom:10%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--ac);color:var(--pu);border-radius:999px;padding:6px 8px 6px 20px;font-weight:900;white-space:nowrap}
+@keyframes ps-pop{from{scale:.2;opacity:0}}
+.ch{transition:transform 1s cubic-bezier(.4,0,.3,1)}
+.ch .body,.ch .leg,.ch .arm,.ch .head{transform-box:fill-box}
+.ch .leg{transform-origin:50% 0}
+.ch.walk .leg{animation:ps-leg .45s ease-in-out infinite alternate}.ch.walk .leg+.leg{animation-direction:alternate-reverse}
+@keyframes ps-leg{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+.ch .arm{transform-origin:50% 8%;transition:transform .25s}
+.ch.talk .arm.a{animation:ps-arm .5s ease-in-out infinite alternate}
+@keyframes ps-arm{to{transform:rotate(-45deg)}}
+.ch.talk .mouth-open{animation:ps-mouth .22s steps(2) infinite}
+@keyframes ps-mouth{50%{opacity:0}}
+.ch.shock .arm{transform:rotate(-140deg)}.ch.shock .arm.b{transform:rotate(140deg)}
+.ch.shock .up,.ch.laugh .up{animation:ps-jump .4s ease-out 2 alternate}
+@keyframes ps-jump{to{transform:translateY(-24px)}}
+.ch.laugh .up{animation:ps-jump .18s ease-in-out 8 alternate}
+.ch.sit .leg{transform:rotate(68deg)}.ch.sit .leg+.leg{transform:rotate(80deg)}.ch.sit .up{transform:translateY(26px)}
+.ps-cam{transform-origin:0 0;transition:transform .9s cubic-bezier(.5,0,.2,1)}
+.ps-room{width:min(960px,100%);display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ps-join{width:100%;text-align:center;font-weight:800;font-size:20px}.ps-join b{display:block;font:900 clamp(38px,9vw,88px)/1.5 Cairo,sans-serif;color:var(--ac)}
+.ps-ticket{display:flex;align-items:center;gap:8px;background:#fffaf0;color:var(--pu);border-radius:8px;padding:6px 14px;font-weight:800;border-inline-start:3px dashed #c25e00;animation:ps-drop .45s cubic-bezier(.2,.9,.3,1.4)}
+.ps-ticket.done{background:var(--ac)}
+.ps-script{width:min(440px,100%);background:#fffaf0;color:var(--pu);border-radius:4px;padding:12px;box-shadow:5px 5px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px;text-align:start}
+.ps-script.star{box-shadow:0 0 0 4px var(--ac)}
+.ps-script p{margin:0;cursor:pointer;font:800 18px/1.8 Cairo,sans-serif;overflow-wrap:anywhere}
+.ps-script.big{width:100%}.ps-script.big p{font-size:clamp(26px,5vw,44px);text-align:center}
+.ps-script.blur p{filter:blur(7px);user-select:none}
+.ps-script .s3-row{justify-content:flex-start;gap:6px}
+.ps-mini{cursor:pointer;border:2px solid var(--pu);background:transparent;color:var(--pu);border-radius:999px;padding:4px 12px;font:800 13px Tajawal,sans-serif}
+.ps-mini.on{background:var(--pu);color:#fff}
+.ps-actions{position:fixed;bottom:12px;left:0;right:0;z-index:40;padding:0 8px}
+.ps-champ{width:100%;text-align:center;animation:ps-drop .6s}.ps-champ .s3-av{width:120px;height:120px;font-size:50px;border:6px solid var(--ac)}
+.ps-champ h2{font:900 clamp(26px,6vw,52px)/1.5 Cairo,sans-serif;color:var(--ac);margin:8px 0}
+#pg-spot[data-view=lobby] .ps-card,#pg-spot[data-view=lobby] #ps-round,#pg-spot[data-view=review] .ps-stage,#pg-spot[data-view=collect] .ps-stage,#pg-spot[data-view=final] .ps-stage,#pg-spot[data-view=final] .ps-card{display:none}
+#pg-spot[data-view=lobby] .ps-stage{max-width:520px}
+@media (max-width:600px){.ps-stage{aspect-ratio:4/3}}
+@media (prefers-reduced-motion:reduce){.ps *{animation:none!important;transition:none!important}}
+
+
+.nt{--ac:#22d3c5;--on:#04201e;--ink:#10202b;--tx:#eafcf9;--line:rgba(34,211,197,.35);--bad:#ff6b57;--gold:#ffd166;color:var(--tx);font-family:Tajawal,Cairo,sans-serif;background:#0a1620}
+#pg-setup-notwin.active,#pg-notwin.active{display:flex;flex-direction:column;align-items:center;gap:18px;min-height:100vh;width:100%;box-sizing:border-box;padding:16px 14px 90px}
+#pg-setup-notwin.active{background:linear-gradient(transparent 31px,rgba(34,211,197,.09) 32px) 0 0/100% 32px,#0a1620}
+.nt-back{align-self:flex-start}
+.nt-word{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0;font:900 clamp(34px,8vw,84px)/1.3 Cairo,sans-serif}
+.nt-word span{padding:0 20px;border-radius:999px;background:var(--tx);color:var(--ink);transform:rotate(-2deg)}
+.nt-word span:nth-child(2){background:var(--ac);transform:rotate(3deg)}
+.nt-sub{margin:0;font-size:18px;text-align:center}
+.nt-modes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px}
+.nt-modes button{cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--tx);border-radius:999px;padding:8px 22px;font:800 17px Cairo,sans-serif}
+.nt-modes small{display:block;font:500 12px Tajawal,sans-serif;opacity:.75}
+.nt-modes button[aria-checked=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.nt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:min(760px,100%);align-items:end}
+.nt-custom{display:none;grid-column:1/-1}
+.nt[data-mode=custom] .nt-custom{display:flex}
+.nt-head{display:flex;justify-content:space-between;width:min(1100px,100%);font-weight:800;font-size:18px}
+.nt-meter b{font:900 28px Cairo,sans-serif;color:var(--ac)}.nt-meter i{font-style:normal}
+.nt-clock{font:900 36px Cairo,sans-serif;color:var(--gold);min-width:2ch;font-variant-numeric:tabular-nums}
+.nt-q{width:min(860px,100%);background:var(--tx);color:var(--ink);border-radius:28px 28px 28px 4px;padding:14px 24px;text-align:center;animation:nt-q .55s cubic-bezier(.2,.9,.3,1.3);box-sizing:border-box}
+.nt-q h2{margin:0;font:900 clamp(24px,4.6vw,46px)/1.6 Cairo,sans-serif}
+.nt-q small{font-weight:800;color:#0b7f75}
+.nt-icon svg{width:52px;height:52px;fill:none;stroke:#0b7f75;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes nt-q{from{opacity:0;transform:translateX(60%) rotate(5deg)}}
+.nt-arena{position:relative;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-content:flex-start;width:min(1100px,100%);min-height:120px}
+.nt-join{width:100%;text-align:center;font-size:22px;font-weight:800}
+.nt-join b{display:block;font:900 clamp(40px,9vw,96px)/1.5 Cairo,sans-serif;color:var(--ac)}
+.nt-p{display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;animation:nt-pop .4s cubic-bezier(.2,.9,.3,1.5)}
+.nt-p .s3-av{width:52px;height:52px;border:3px solid transparent;transition:border-color .2s}
+.nt-p span:last-child{max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:700}
+.nt-p.done .s3-av{border-color:var(--ac)}
+.nt-p.done .s3-av{animation:nt-ring .7s}
+@keyframes nt-ring{0%{box-shadow:0 0 0 0 var(--ac)}100%{box-shadow:0 0 0 22px transparent}}
+@keyframes nt-pop{from{opacity:0;transform:scale(.3)}}
+.nt-cap{display:flex;align-items:center;gap:8px;background:#163242;border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font:800 18px Cairo,sans-serif;animation:nt-pop .4s;position:relative;transition:opacity .3s}
+.nt-cap .s3-av{width:32px;height:32px;font-size:14px}
+.nt-group{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px;border-radius:24px;border:2px solid var(--line);background:#102433;max-width:320px}
+.nt-group .s3-row{gap:6px}
+.nt-group>b{font:900 22px/1.6 Cairo,sans-serif}
+.nt-group.dup{border-color:var(--bad);animation:nt-shake .4s}
+.nt-group.dup em{color:var(--bad);font-style:normal;font-weight:900}
+.nt-group.uni{background:var(--tx);color:var(--ink);border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,209,102,.35)}
+.nt-group.uni em{color:#0b7f75;font-style:normal;font-weight:900}
+.nt-group.no{opacity:.45}
+.nt-group.pend{border-style:dashed;border-color:var(--gold)}
+.nt-group.sel{outline:3px solid var(--gold)}
+.nt-mini{cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:800 13px Tajawal,sans-serif}
+.nt-mini.on{background:var(--ac);color:var(--on)}
+@keyframes nt-shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.nt-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.nt-links path{fill:none;stroke:var(--bad);stroke-width:3;stroke-dasharray:8 6;animation:nt-dash .8s linear 3}
+@keyframes nt-dash{to{stroke-dashoffset:-28}}
+.nt-spark{position:fixed;width:8px;height:8px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:70}
+.nt-rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:min(520px,100%)}
+.nt-rank li{display:flex;align-items:center;gap:10px;background:#102433;border-radius:999px;padding:4px 16px 4px 6px;font-weight:800}
+.nt-rank li span:nth-child(3){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-rank li b{font:900 22px Cairo,sans-serif;color:var(--gold)}
+.nt-rank li:first-child{outline:2px solid var(--gold)}
+#pg-notwin[data-view=lobby] .nt-q,#pg-notwin[data-view=lobby] #nt-round,#pg-notwin[data-view=lobby] .nt-rank,#pg-notwin[data-view=collect] .nt-rank,#pg-notwin[data-view=review] .nt-rank,#pg-notwin[data-view=final] .nt-q{display:none}
+.nt-actions{position:fixed;bottom:14px;left:0;right:0;z-index:40;padding:0 8px}
+.nt-champ{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;animation:nt-pop .6s}
+.nt-champ .s3-av{width:130px;height:130px;font-size:54px;border:6px solid var(--gold)}
+.nt-champ h2{margin:0;font:900 clamp(28px,6vw,56px)/1.5 Cairo,sans-serif;color:var(--gold);text-align:center}
+@media (max-width:600px){.nt-group{max-width:100%}.nt-cap{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.nt *{animation:none!important;transition:none!important}}
+
+</style>
+<div id="pg-setup-lastcard" class="page lc">
+  <button class="s3-btn line lc-back" onclick="S3.home()">رجوع</button>
+  <div class="lc-table">
+    <div class="lc-hero">
+      <div class="lc-fan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h1 class="s3-title">البطاقة الأخيرة</h1>
+      <p>لكل لاعب بطاقة واحدة. من تنكشف بطاقته يطلع، وآخر بطاقة تفوز.</p>
+    </div>
+    <div class="lc-controls">
+      <label class="s3-field">كلمة الانضمام<input id="lc-kw" maxlength="20" placeholder="مثال: بطاقة" autocomplete="off"></label>
+      <label class="s3-field">أقصى عدد للمشاركين<input id="lc-max" type="number" min="2" max="200" value="60" inputmode="numeric"></label>
+      <label class="s3-field">مدة اختيار البطاقة (ثانية)<input id="lc-dur" type="number" min="8" max="60" value="20" inputmode="numeric"></label>
+      <label class="s3-field">سرعة المؤثرات<select id="lc-speed"><option value="1">عادية</option><option value="0.6">سريعة</option><option value="1.4">سينمائية</option></select></label>
+      <label class="s3-check"><input type="checkbox" id="lc-sound" checked>المؤثرات الصوتية</label>
+      <label class="s3-check"><input type="checkbox" id="lc-late">السماح باللاعبين المتأخرين</label>
+      <button class="s3-btn" onclick="LastCard.launch()">جهّز الساحة</button>
+      <button class="s3-btn line" onclick="LastCard.quick()">بداية سريعة</button>
+      <div class="status-msg" id="lastcard-status" role="alert"></div>
+    </div>
+  </div>
+</div>
+<div id="pg-lastcard" class="page lc" data-view="lobby">
+  <div class="s3-bar">
+  <button class="btn-home s3-btn line" onclick="LastCard.home()">الرئيسية</button>
+  <button class="btn-kick s3-btn line" onclick="LastCard.G.askKick()">طرد</button>
+  <button class="btn-reset s3-btn line" onclick="LastCard.G.askReset()">ريست</button>
+  </div>
+  <div class="lc-lines" aria-hidden="true"></div>
+  <header class="lc-head">
+    <div class="lc-join">اكتب في الشات <b id="lc-kw-show"></b> للانضمام</div>
+    <div class="lc-count"><b id="lc-count">0</b><span id="lc-count-label">مشارك</span></div>
+  </header>
+  <div class="lc-turn" id="lc-turn" aria-live="polite"></div>
+  <div class="lc-board" id="lc-board"></div>
+  <ul class="lc-finalists" id="lc-finalists"></ul>
+  <div class="lc-stage" id="lc-stage" aria-live="assertive"></div>
+  <footer class="s3-row lc-actions">
+    <button class="s3-btn" id="lc-start" onclick="LastCard.start()" disabled>اخلط البطاقات</button>
+    <button class="s3-btn line" id="lc-skip" onclick="LastCard.skip()">تخطَّ</button>
+  </footer>
+</div>
+<div id="pg-setup-spot" class="page ps">
+  <button class="s3-btn line ps-back" onclick="S3.home()">رجوع</button>
+  <div class="ps-marquee"><h1>ورّط الستريمر</h1><p>الشات يكتب، أنت تختار، والمشهد يتمثل قدامكم</p></div>
+  <fieldset class="ps-chips" id="ps-cats"><legend>أنواع المواقف</legend></fieldset>
+  <fieldset class="ps-chips" id="ps-types"><legend>أنواع الجولات</legend></fieldset>
+  <div class="ps-form">
+    <label class="s3-field">كلمة الانضمام<input id="ps-kw" maxlength="20" placeholder="مثال: مسرح" autocomplete="off"></label>
+    <label class="s3-field">عدد الجولات<input id="ps-rounds" type="number" min="1" max="20" value="5" inputmode="numeric"></label>
+    <label class="s3-field">مدة الإجابة (ثانية)<input id="ps-dur" type="number" min="15" max="180" value="60" inputmode="numeric"></label>
+    <label class="s3-field">مدة المشهد<select id="ps-scene"><option value="0.7">قصير</option><option value="1" selected>متوسط</option><option value="1.4">طويل</option></select></label>
+    <label class="s3-check"><input type="checkbox" id="ps-sound" checked>المؤثرات الصوتية</label>
+    <label class="s3-check"><input type="checkbox" id="ps-blur" checked>غبّش الإجابات لين أضغط عليها</label>
+  </div>
+  <button class="s3-btn" onclick="Spot.launch()">افتح الستارة</button>
+  <div class="status-msg" id="spot-status" role="alert"></div>
+</div>
+<div id="pg-spot" class="page ps" data-view="lobby">
+  <div class="s3-bar">
+  <button class="btn-home s3-btn line" onclick="Spot.home()">الرئيسية</button>
+  <button class="btn-kick s3-btn line" onclick="Spot.G.askKick()">طرد</button>
+  <button class="btn-reset s3-btn line" onclick="Spot.G.askReset()">ريست</button>
+  </div>
+  <header class="ps-head"><span id="ps-round"></span><span class="ps-meter"><b id="ps-count">0</b> <i id="ps-count-label">مشارك</i></span><b id="ps-clock"></b></header>
+  <div class="ps-card" id="ps-card"><small id="ps-type"></small><h2 id="ps-text"></h2></div>
+  <div class="ps-stage" id="ps-stage">
+    <div class="ps-curtain r"></div><div class="ps-curtain l"></div>
+    <div class="ps-view" id="ps-view"></div>
+    <div class="ps-bubble" id="ps-bubble" aria-live="polite" hidden></div>
+    <div class="ps-credit" id="ps-credit" hidden></div>
+    <div class="ps-seats" aria-hidden="true"></div>
+  </div>
+  <div class="ps-room" id="ps-room"></div>
+  <footer class="s3-row ps-actions" id="ps-actions"></footer>
+</div>
+<div id="pg-setup-notwin" class="page nt">
+  <button class="s3-btn line nt-back" onclick="S3.home()">رجوع</button>
+  <h1 class="nt-word"><span>إجابة</span><span>بلا</span><span>توأم</span></h1>
+  <p class="nt-sub">إجابة صحيحة ما كتبها غيرك = نقطة. إذا تكررت، ولا واحد ياخذ شي.</p>
+  <div class="nt-modes" id="nt-modes" role="radiogroup" aria-label="وضع اللعب">
+    <button role="radio" data-m="classic" aria-checked="true">كلاسيكي<small>أسئلة متنوعة</small></button>
+    <button role="radio" data-m="letters" aria-checked="false">الحروف<small>إجابة تبدأ بحرف</small></button>
+    <button role="radio" data-m="cats" aria-checked="false">الفئات<small>تصنيف كل جولة</small></button>
+    <button role="radio" data-m="fast" aria-checked="false">السريع<small>أسئلة سهلة ووقت أقل</small></button>
+    <button role="radio" data-m="teams" aria-checked="false">الفرق<small>فريقين</small></button>
+    <button role="radio" data-m="custom" aria-checked="false">المخصص<small>أسئلتك أنت</small></button>
+  </div>
+  <div class="nt-form">
+    <label class="s3-field">كلمة الانضمام<input id="nt-kw" maxlength="20" placeholder="مثال: فكر" autocomplete="off"></label>
+    <label class="s3-field">عدد الجولات<input id="nt-rounds" type="number" min="1" max="30" value="7" inputmode="numeric"></label>
+    <label class="s3-field">مدة الإجابة (ثانية)<input id="nt-dur" type="number" min="10" max="90" value="30" inputmode="numeric"></label>
+    <label class="s3-check"><input type="checkbox" id="nt-sound" checked>المؤثرات الصوتية</label>
+    <label class="s3-field nt-custom">أسئلتك، كل سؤال بسطر<textarea id="nt-own" rows="4"></textarea></label>
+  </div>
+  <button class="s3-btn" onclick="NoTwin.launch()">ادخل ساحة الكلمات</button>
+  <div class="status-msg" id="notwin-status" role="alert"></div>
+</div>
+<div id="pg-notwin" class="page nt" data-view="lobby">
+  <div class="s3-bar">
+  <button class="btn-home s3-btn line" onclick="NoTwin.home()">الرئيسية</button>
+  <button class="btn-kick s3-btn line" onclick="NoTwin.G.askKick()">طرد</button>
+  <button class="btn-reset s3-btn line" onclick="NoTwin.G.askReset()">ريست</button>
+  </div>
+  <header class="nt-head"><span id="nt-round"></span><span class="nt-meter"><b id="nt-done">0</b> / <b id="nt-total">0</b> <i id="nt-done-label">مشارك</i></span><b class="nt-clock" id="nt-clock"></b></header>
+  <div class="nt-q" id="nt-q"><div class="nt-icon" id="nt-icon" aria-hidden="true"></div><small id="nt-cat"></small><h2 id="nt-qtext"></h2></div>
+  <div class="nt-arena" id="nt-arena"></div>
+  <ol class="nt-rank" id="nt-rank"></ol>
+  <footer class="s3-row nt-actions" id="nt-actions"></footer>
+</div>
+<script type="text/plain" id="ps-bank">
+# type|text  (الأقسام #work… ، الأنواع: excuse reply fix next title dub one explain)
+#work
+excuse|وصلت الدوام راكب جمل، والمدير واقف عند الباب
+excuse|تأخرت ثلاث ساعات ودخلت وبيدك كيس فطور للكل ما عدا المدير
+excuse|المدير مسكك نايم تحت المكتب ومعك مخدة من البيت
+excuse|لبست بيجامتك في اجتماع مهم وشغلت الكاميرا
+reply|المدير يقول: من اليوم الدوام يوم الجمعة بعد. وش ردك؟
+reply|زميلك يقول: أكلت غداك بس كان طعمه ممتاز. وش تقول؟
+reply|المدير يسأل: ليش كرسيي في مكتبك؟
+reply|الموارد البشرية ترسل لك: نبغاك بخصوص قطتك اللي في المكتب
+fix|الطابعة طبعت خمسمية ورقة فيها صورتك وأنت صغير، والمدير جاي
+fix|أرسلت للمدير رسالة كنت تقصد ترسلها لأمك
+fix|المصعد وقف وأنت مع المدير العام وما عندكم موضوع
+fix|القهوة انكبت على العقد قبل التوقيع بدقيقة
+next|ضغطت زر الإنذار تحسبه زر القهوة
+next|دخلت الاجتماع الغلط وسلموك العرض تقدمه
+next|المدير فتح درجك ولقى فيه أرنب
+next|كتبت استقالتك تمزح وانرسلت للشركة كلها
+title|موظف يختبئ في الحمام كل ما سمع كلمة تقرير
+title|اجتماع ثلاث ساعات عشان يحددون موعد الاجتماع الجاي
+title|زميل يسخن سمك في الميكروويف كل يوم
+dub|المدير ينظر لك بصمت وهو ماسك فاتورة القهوة. دبلج كلامه
+dub|زميلك يهمس للطابعة وكأنها إنسان. وش يقول لها؟
+one|اوصف أول يوم دوام بجملة وحدة
+one|قل جملة تخلي المدير يعطيك إجازة فوراً
+explain|كل الموظفين جو اليوم لابسين أحمر إلا المدير مختفي. فسرها
+explain|مكتبك صار فيه نخلة من أمس. كيف صار كذا؟
+explain|الساعة في المكتب تمشي للخلف كل خميس. ليش؟
+#food
+excuse|طلبت عشرين برجر وقلت للمطعم إنك لحالك
+excuse|دخلت المطعم ومعك قدرك من البيت
+excuse|انمسكت تذوق من صحن الطاولة اللي جنبك
+reply|المطعم يقول: خلص كل شي إلا الموية. وش ترد؟
+reply|النادل يسألك: تبي حسابك ولا حساب الطاولة كلها؟
+reply|الشيف طلع من المطبخ يسأل: مين اللي طلب كاتشب على الكبسة؟
+reply|المطعم اتصل: المندوب أكل طلبك ويبغى يعتذر
+fix|صبيت الشطة كلها على أكل ضيفك
+fix|طاحت منك الفاتورة ولقيت محفظتك في البيت
+fix|طلبت باللغة اللي ما تعرفها ووصلك أخطبوط كامل
+fix|الكيكة طاحت من يدك قبل الحفلة بلحظة
+next|فتحت علبة البيتزا ولقيت رسالة من الشيف
+next|صقعت الملعقة بالكاس وكل المطعم وقف يصفق
+next|قلت للنادل على ذوقك، فجاب لك درس طبخ
+next|الدجاجة المشوية على صحنك رمشت
+title|رجل يطلب دايت كولا مع ثلاث وجبات عملاقة
+title|مطعم ما يقدم الأكل إلا إذا حزرت لغز
+title|صديقك اللي يقول مو جوعان ويخلص بطاطسك
+dub|الشيف يشوفك تحط ملح قبل ما تذوق. دبلج ردة فعله
+dub|سندويشة الشاورما تكلمك قبل أول لقمة. وش تقول؟
+one|جملة وحدة تقنع فيها المطعم يعطيك وجبة ببلاش
+one|اوصف أقوى جوع مر عليك بجملة
+explain|كل طلبات المطعم اليوم تطلع جريش مهما طلبت. ليش؟
+explain|صحنك كل ما خلصته رجع امتلى. فسر الموضوع
+explain|المطعم مليان بس ما أحد يأكل، الكل يطالع السقف
+#travel
+excuse|وقفوك بالمطار ومعك خروف في الشنطة
+excuse|فاتتك الرحلة وأنت جالس عند البوابة من خمس ساعات
+excuse|وصلت المطار بالروب وشبشب الحمام
+excuse|شنطتك وزنها ستين كيلو وكلها تمر
+reply|الموظف يقول: رحلتك تأجلت لين السنة الجاية
+reply|المضيف يسألك: تقدر تسوق الطيارة شوي؟
+reply|صاحب الفندق يقول: غرفتك فيها ساكن من ١٠ سنين
+reply|الجوازات يقول: صورتك في الجواز أحلى منك، مين أنت؟
+fix|صحيت في القطار ونزلت في دولة ثانية
+fix|شنطتك طلعت على السير مفتوحة وكل أغراضك تلف
+fix|حجزت الفندق لكنه طلع خيمة على جبل
+fix|نسيت أخوك الصغير في السوق الحرة
+next|سحبت شنطة تشبه شنطتك وفتحتها بالبيت
+next|الطيار أعلن: نحتاج واحد فاهم في الخرايط
+next|جلست بالدرجة الأولى بالغلط وجابوا لك العشاء
+next|الجمل السياحي قرر يرجعك الرياض مشي
+title|سائح يصور نفسه مع كل عمود في المدينة
+title|رحلة عائلية بالسيارة فيها سبع أطفال وحفاظة وحدة
+title|مسافر يودع أهله ويرجع بعد ساعة لأنه نسي الشاحن
+dub|سير العفش يعتذر لك لأنه ضيع شنطتك. دبلج كلامه
+dub|موظف المطار يشوف طابور ألف شخص قبل نهاية دوامه. وش يقول؟
+one|جملة وحدة تقولها لما يرفضون شنطتك
+one|اوصف سفرة خربت من أول دقيقة
+explain|كل ركاب الطيارة لابسين نظارات سباحة. ليش؟
+explain|وصلت فندقك ولقيت صورتك معلقة في الاستقبال
+#school
+excuse|نسيت الواجب وتقول إن الصقر أخذه
+excuse|دخلت الحصة من الشباك
+excuse|المعلم لقى في دفترك وصفة مندي بدل المسائل
+excuse|جيت المدرسة يوم الجمعة وسجلت حضور
+reply|المعلم يقول: الاختبار الآن والمادة كل شي درستوه بحياتكم
+reply|المدير يسألك بالإذاعة: ليش الفصل كله يقلد صوتي؟
+reply|زميلك يقول: ذاكرت؟ وأنت توك تعرف إن فيه مادة
+reply|المعلم يسأل: وش عاصمة اللي ما ذاكر؟
+fix|كتبت في ورقة الاختبار رسالة حب للمقصف
+fix|نمت بالحصة وصحيت والفصل فاضي والأبواب مقفلة
+fix|ناديت المعلم يمه قدام الفصل كله
+fix|مشروع العلوم حقك انفجر صابون
+next|رفعت يدك تحك راسك والمعلم اختارك تشرح الدرس
+next|السبورة الذكية فتحت سجل بحثك
+next|طلعت الأول على المدرسة بالغلط
+next|قلم المعلم طلع يتكلم ويعطي الإجابات
+title|طالب يستأذن للحمام عشر مرات في حصة وحدة
+title|فصل كامل يتظاهر إنه مريض يوم الاختبار
+title|معلم يشرح لنفسه والكل نايم
+dub|المعلم يصحح ورقتك ووجهه يتغير. دبلج أفكاره
+dub|الكتاب يشتكي لأنك ما فتحته من أول الترم. وش يقول؟
+one|جملة وحدة تأجل فيها الاختبار
+one|اوصف صوت المنبه يوم الأحد
+explain|جرس الفسحة يدق كل ما المعلم قال طيب
+explain|كل الطلاب جابوا نفس الغلط بالحرف. فسرها كأنك بريء
+explain|المقصف صار يبيع خرفان
+#shopping
+excuse|طلعت من المحل لابس علامة السعر وثلاث قمصان
+excuse|رحت تشتري خبز ورجعت بكنبة
+excuse|لقوك نايم على سرير العرض في محل المفارش
+excuse|شريت خمسين مقلاة لأن عليها خصم
+reply|البائع يقول: المقاس هذا ما يجي لأحد، هو للزينة
+reply|الكاشير يسأل: تبي كيس بمية ريال؟
+reply|أمك تقول: عندنا مثله بالبيت، وأنت متأكد ما عندكم
+reply|البائع يقول: الخصم خلص قبل ما توصلني بثانية
+fix|بطاقتك انرفضت ووراك طابور الحي كله
+fix|كسرت فازة سعرها أغلى من سيارتك
+fix|دخلت غرفة القياس وما قدرت تفصخ الثوب الضيق
+fix|عربيتك انطلقت لحالها في المول
+next|كلمت المانيكان تسأله عن السعر ورد عليك
+next|فزت بجائزة الزبون رقم مليون وطلعت دجاجة
+next|قلت للبائع بس أتفرج ولحقك للبيت
+next|فتحت طلبك من النت ولقيت داخله طلب جارك وصورته
+title|رجل يحاسب على الحلاوة وينسى عياله
+title|أم تفاصل على سعر كيس العلك
+title|متجر كل شي فيه بريال إلا المدخل
+dub|المرآة في المحل تعطي رأيها بلبسك. وش تقول؟
+dub|محفظتك تصيح وأنت داخل السوق. دبلج كلامها
+one|جملة وحدة تبرر فيها شراء شي ما تحتاجه
+one|اوصف وجهك لما تشوف الفاتورة
+explain|كل المحلات في المول تبيع شماغ أخضر بس
+explain|المصعد ما يوصلك إلا لمحل العطور مهما ضغطت
+explain|الكاشير يعطيك الباقي تمر
+#tech
+excuse|جوالك رن بصوت ديك في صلاة الجنازة حق الاجتماع
+excuse|أرسلت صورتك الصباحية لقروب العائلة
+excuse|النت فصل وأنت تقول للمدير إنك أرسلت الملف
+excuse|نسيت المايك مفتوح وأنت تغني
+reply|المساعد الصوتي يقول: ما راح أنفذ لين تقول لو سمحت
+reply|الروبوت يسألك: أنت بشر؟ أثبت
+reply|جدتك تسأل: ليش الواي فاي ما يوصل للمزرعة؟
+reply|الدعم الفني يقول: جربت تطلب من الجهاز بأدب؟
+fix|حذفت صور العرس كلها قبل ما ينسخونها
+fix|لايف البث اشتغل وأنت بفنيلة النوم
+fix|كلمة السر نسيتها والسؤال السري: وش تحس الآن
+fix|المكنسة الذكية سحبت شماغك ومشت
+next|ضغطت موافق على الشروط بدون ما تقرأها
+next|الذكاء الاصطناعي طلب منك إجازة
+next|شحنت الجوال وصار ١٠٠٠ بالمية
+next|الثلاجة الذكية أرسلت لأمك قائمة أكلك الليلي
+title|رجل يعطس والمساعد الصوتي يطلب له إسعاف
+title|عائلة تتهاوش على شاحن واحد
+title|لابتوب يقرر يحدث وقت العرض بالضبط
+dub|جوالك يشوف نسبة البطارية ١ بالمية. دبلج صرخته
+dub|الراوتر يتكلم بعد ما طفيته وشغلته للمرة العاشرة
+one|جملة وحدة تعتذر فيها لشاحنك
+one|اوصف لحظة طيحة الجوال على وجهك
+explain|كل الأجهزة بالبيت صارت تتكلم فصحى
+explain|صورتك في الكاميرا تسبقك بثانية. ليش؟
+explain|التطبيق يطلب منك تصور نخلة عشان تدخل
+#gathering
+excuse|دخلت العزيمة بعد ما خلص العشاء وتقول توي جاي من العصر
+excuse|نمت في المجلس وصحيت في بيت ناس ما تعرفهم
+excuse|سلمت على نفس الشخص ثلاث مرات
+excuse|خلصت صحن الحلا قبل ما يجون الضيوف
+reply|خالك يقول: متى نفرح فيك؟ وأنت معرس
+reply|صاحب العزيمة يقول: الذبيحة هربت
+reply|واحد ما تعرفه يقول: أكيد تذكرني، صح؟
+reply|جدتك تقول: ضعفت مرة، وأنت زايد عشرين كيلو
+fix|عطست والقهوة طارت على بشت كبير المجلس
+fix|طفيت مبخرة العود بموية الشرب
+fix|قلت اسم المعرس غلط في التهنئة
+fix|جلست على كيكة الحفلة
+next|قلت ما يحتاج تقلطون، فصدقوك
+next|المبخرة دخنت والإطفاء وصل
+next|طلع المعزوم الوحيد أنت
+next|لعبتوا بلوت والخاسر يغسل صحون الحي
+title|مجلس كامل ساكت كلهم على الجوالات
+title|عزيمة صغيرة صارت ثلاث مية شخص
+title|عم يحكي نفس السالفة للمرة المية
+dub|دلة القهوة تعبت من الصب. دبلج شكواها
+dub|صاحب البيت يشوف الضيوف يطلبون عشا ثاني. وش يقول بقلبه؟
+one|جملة وحدة تطلع فيها من العزيمة بأدب
+one|اوصف أبو السوالف اللي ما يسكت
+explain|كل ضيوف المجلس جابوا نفس الهدية: بطيخة
+explain|القهوة كل ما شربت منها زادت
+explain|المجلس صار يتحرك شبر كل ساعة
+#fantasy
+excuse|التنين حقك أحرق شماغ الجار|street
+excuse|وصلت البيت على بساط طاير وصدمت الدش|street
+excuse|استدعوك لأنك أوقفت الزمن وقت الدوام|office
+excuse|مارد المصباح يشتكي إنك تطلب منه شاي بس|majlis
+reply|المارد يقول: باقي لك أمنية وحدة وأنا مستعجل|majlis
+reply|الكائن الفضائي يسألك: وين ألذ كبسة؟|city
+reply|الديناصور يطرق بابك ويبغى شاحن|street
+reply|قطك تكلم أخيراً وقال: لازم نتفاهم|majlis
+fix|صرت صغير بحجم ملعقة وأمك تغسل الصحون|food
+fix|تبادلت الأجسام مع مديرك قبل الاجتماع|office
+fix|ظلك زعل منك ومشى|street
+fix|كل شي تلمسه يصير جبن|food
+next|فتحت باب الثلاجة وطلعت في القطب|food
+next|غيمة صغيرة صارت تلحقك وتمطر عليك بس|city
+next|لقيت ريموت يقدم الحياة ويرجعها|majlis
+next|الجمل طلع يعرف يسوق|street
+title|فارس يبحث عن موقف لحصانه في المول|shop
+title|ساحر ما يعرف إلا يطلع مناديل|city
+title|بطل خارق قوته إنه يلقى الريموت|majlis
+dub|التنين يطلب قهوة بدون ما يحرق المحل. وش يقول؟|food
+dub|رائد فضاء يلقى بقالة على القمر. دبلج صدمته|shop
+one|جملة وحدة تقنع فيها الفضائيين يرجعون|city
+explain|الشمس طلعت مربعة اليوم|city
+explain|كل الناس صاروا يمشون للخلف|street
+explain|المطر ينزل لبن|street
+explain|النخلة تعطي شاورما|street
+#excuses
+excuse|وعدتهم تجي خمس دقايق وصار لهم من أمس|majlis
+excuse|ما رديت على عشرين مكالمة وأنت متصل تلعب|phone
+excuse|أكلت آخر قطعة في الثلاجة وعليها اسم أخوك|food
+excuse|رجعت سيارة صاحبك لونها غير|street
+excuse|الجار مسكك تسقي زرعه في الساعة ثلاث الفجر|street
+excuse|طلعت من النادي بعد دقيقتين ومعك شاورما|city
+excuse|فوّت عيد ميلاد صاحبك ثلاث سنين ورا بعض|majlis
+excuse|لقوك تكلم المكيف وتشكي له|majlis
+excuse|قلت مريض ولقوك في أول صف بالمباراة|city
+excuse|خروف العيد طلع ينام في غرفتك|majlis
+excuse|استلفت ١٠ ريال من سنتين وللحين تقول بكرة|phone
+excuse|صورتك طلعت نايم في حفل تكريمك|office
+reply|صاحبك يقول: قريت رسالتي وما رديت|phone
+reply|أبوك يسأل: الساعة كم رجعت البارح؟|majlis
+reply|المرور يقول: تعرف كم سرعتك؟ وأنت واقف|street
+reply|الجار يقول: ديكك يأذن الساعة وحدة|street
+fix|وعدت ثلاث أشخاص بنفس الموعد|phone
+fix|نسيت عذرك الأول وسألوك عنه|office
+next|استخدمت عذر الكفر بنشر وصاحبك ميكانيكي|street
+next|قلت أنا بالطريق وسمعوا صوت المخدة|phone
+title|رجل عنده عذر لكل شي حتى للأعذار|majlis
+dub|المنبه يسمع عذرك إنك ما سمعته. وش يرد؟|majlis
+one|العذر اللي ما يصدقه أحد وينفع كل مرة|office
+explain|ساعتك أنت بس متأخرة عن العالم|street
+explain|جواربك كل غسلة يختفي واحد ويطلع عند الجيران|street
+explain|كل ما قلت بذاكر انطفت الكهرباء|school
+#mixup
+excuse|حضرت ملكة ناس ما تعرفهم وجلست جنب المعرس|majlis
+excuse|ركبت سيارة غلط وقلت للسواق حرك|street
+reply|واحد يحسبك مشهور ويبغى توقيعك على خروف|city
+reply|أمك تقول جب لنا ربطة، وجبت ربطة عنق|shop
+reply|السباك يحسبك الدكتور ويشكي لك ركبته|majlis
+reply|المندوب يقول: أنا تحت، وأنت في مدينة ثانية|phone
+reply|واحد يلوح لك ورديت وطلع يقصد اللي وراك. وش تقول؟|street
+fix|أرسلت قلب لمديرك بدل ملف|phone
+fix|رحبت بشخص بحضن حار وطلع مو صاحبك|city
+fix|اتصلت تطلب بيتزا على رقم عمك|phone
+fix|باركت لواحد وهو جاي يعزي|majlis
+next|قلت للحلاق خفيف وفهم خفيف على الصفر|shop
+next|طلبت موية بدون ثلج ووصلك ثلج بدون موية|food
+next|كتبت للجروب: مين يبي، ونسيت تكمل|phone
+next|سجلوك بالنادي الرياضي على إنك المدرب|city
+title|رجل يرد السلام على الصراف الآلي|city
+title|عائلة تحتفل بنجاح ولدهم اللي رسب|majlis
+title|موظف يطرد المدير لأنه ما عرفه|office
+dub|الحلاق يدرك إنه حلق للزبون الغلط. دبلج صمته|shop
+dub|مندوب يسلم طلب فيل بدل ديك. وش يقول؟|street
+one|جملة تقولها لما تناديك وحدة وحدة وهي تكلم بالسماعة|city
+one|اوصف أقوى سوء فهم بجملة|majlis
+explain|كل الناس اليوم ينادونك يا دكتور|city
+explain|وصلك صندوق فيه مفتاح وورقة تقول شكراً على الإبل|street
+explain|الجيران يصفقون لك كل ما طلعت الزبالة|street
+explain|صورتك على علب اللبن|shop
+</script>
+<script type="text/plain" id="nt-bank">
+# تصنيف|صعوبة|سؤال|إجابات مقبولة (= للمرادفات)
+#daily
+1|اذكر شيئاً تستخدمه كل صباح|فرشة أسنان=فرشاة أسنان=الفرشة,معجون,صابون,مشط,منشفة=فوطة,جوال=هاتف=تلفون,عطر,كوب,نظارة,مغسلة,شامبو,ساعة,حذاء=جزمة,مفتاح,ملعقة
+1|اذكر شيئاً تجده في غرفة النوم|سرير,مخدة=وسادة,لحاف=بطانية,دولاب=خزانة,مراية=مرآة,مكيف,لمبة=مصباح=أباجورة,ستارة,كومدينة,منبه,شاحن,سجادة,تسريحة
+1|اذكر شيئاً تجده في الحمام|صابون,شامبو,منشفة=فوطة,مغسلة,دش=شطاف,مراية=مرآة,فرشة أسنان,معجون,مناديل,سخان,بانيو,ليفة
+1|اذكر شيئاً تفعله قبل النوم|أتوضأ=الوضوء,أذكار=قراءة الأذكار,أفرش أسناني,أشحن الجوال,أطفي النور,أضبط المنبه,أشرب ماء,أصلي الوتر=وتر,أتصفح الجوال,أقرأ
+1|اذكر شيئاً تفقده في البيت كثيراً|ريموت=الريموت,مفتاح=مفاتيح,جوال,شاحن,نظارة,قلم,شراب=جوارب,محفظة,ساعة,سماعة,مقص
+2|اذكر سبباً يخليك تتأخر|زحمة=الزحمة,نوم=راحت علي نومة,بنزين,مطر,سيارة خربانة=عطل,مفتاح ضايع,اتصال,المنبه,إشارة,موقف=مواقف
+1|اذكر شيئاً تأخذه معك لما تطلع|جوال,مفتاح,محفظة,نظارة,ساعة,عطر,بطاقة=هوية,فلوس,سماعة,شاحن,شنطة,قلم
+1|اذكر جهازاً منزلياً|ثلاجة,غسالة,مكيف,تلفزيون,فرن,مكواة,مكنسة,خلاط,ميكرويف,سخان,مروحة,دفاية,غلاية,نشافة,فريزر
+1|اذكر شيئاً تجده في الصالة|كنب=كنبة,تلفزيون,طاولة,سجادة=فرشة,ريموت,ستارة,لمبة,تحفة,لوحة,مكيف,مخدة,ساعة
+2|اذكر شيئاً ينكسر بسهولة|زجاج=قزاز,كوب,بيضة=بيض,صحن,مراية,نظارة,شاشة,لمبة,فخار,قلم رصاص,بسكوت
+2|اذكر شيئاً ما تقدر تستغني عنه|جوال,ماء,نت=إنترنت,قهوة,نوم,أكل,أهل,سيارة,مكيف,فلوس,شاحن
+1|اذكر شيئاً يتقفل بمفتاح|باب,سيارة,درج,دولاب,صندوق,قفل,خزنة,شنطة,مكتب,بوابة
+2|اذكر شيئاً له صوت مزعج|منبه,مكنسة,خلاط,دريل=دريلة,بوري=هرن,بكاء طفل,شخير,باب,ديك,بعوضة=ناموسة,إزعاج الجيران
+1|اذكر شيئاً ترميه في الزبالة|كيس,علبة,مناديل,قشر=قشور,ورق,قارورة,كرتون,أكل بايت,بطارية
+2|اذكر شيئاً يشتريه الناس قبل العيد|ثوب,ملابس,حلا=حلويات,عطر,بخور,شماغ,حذاء,فستان,ألعاب,عيدية
+1|اذكر شيئاً تجده في السيارة|مقود=دركسون=طارة,كرسي,مسجل=راديو,مكيف,مراية,دواسة,شاحن,مناديل,طفاية,استبنة=كفر احتياطي,حزام,قير
+2|اذكر شيئاً يحتاج تنظيف كل يوم|صحون=مواعين,أسنان,أرضية,مطبخ,حمام,ملابس,يدين,وجه,طاولة
+1|اذكر شيئاً تلبسه في رجلك|حذاء=جزمة,شبشب=نعال=زنوبة,شراب=جورب,صندل,بوت,كعب
+1|اذكر شيئاً تلبسه على رأسك|شماغ,غترة,طاقية,قبعة=كاب,خوذة,طرحة=حجاب,عقال,تاج,سماعة
+2|اذكر شيئاً يذكرك بالطفولة|كرتون=أفلام كرتون,حلاوة,دراجة=سيكل,مدرسة,ألعاب,العيد,بلايستيشن,جدتي,دفتر تلوين,بالون
+2|اذكر شيئاً تسويه في الويكند|نوم,طلعة,سفر,لعب,فلم=أفلام,كشتة=بر,مطعم,تسوق,زيارة الأهل,رياضة
+1|اذكر شيئاً تجده في المكتب|كمبيوتر=حاسب,كرسي,مكتب=طاولة,قلم,ورق,طابعة,دباسة,ملف,تلفون,خرامة,سبورة
+2|اذكر شيئاً يخلص بسرعة|فلوس=راتب,بنزين,شحن=بطارية,مناديل,شامبو,قهوة,خبز,ماء,إجازة=العطلة,باقة النت
+2|اذكر شيئاً تعطيه هدية|عطر,ساعة,ورد,شوكولاتة,جوال,كتاب,بخور,محفظة,قلم,خاتم,لعبة
+3|اذكر عادة سيئة منتشرة|سهر=السهر,تدخين,تأخير,كذب,إسراف,غيبة,استخدام الجوال وأنت تسوق,أكل الوجبات السريعة,قضم الأظافر,رمي الزبالة
+2|اذكر شيئاً يشتغل بالكهرباء وما هو جهاز شاشة|ثلاجة,غسالة,مكيف,مكواة,لمبة,مروحة,خلاط,غلاية,سخان,مكنسة
+1|اذكر شيئاً ناعماً|قطن,حرير,مخدة,قطة,ريش,منشفة,بطانية,دبدوب,إسفنج,كريم
+1|اذكر شيئاً حاداً|سكين,مقص,إبرة,موس,مسمار,شوكة,زجاج,منشار,دبوس,سيف
+2|اذكر شيئاً يطير في الجو غير الطائر|طيارة=طائرة,بالون,طيارة ورق=طائرة ورقية,درون,هليكوبتر,صاروخ,ورق,غبار,ذباب,منطاد
+1|اذكر شيئاً بارداً|ثلج,آيس كريم=بوظة,ماء بارد,ثلاجة,عصير,مكيف,شتاء,قطب,لبن
+1|اذكر شيئاً حاراً|شاي,قهوة,نار,شمس,فرن,شطة=فلفل حار,شوربة=مرق,مكواة,صيف,جمر
+2|اذكر شيئاً ثقيلاً|فيل,حديد,صخرة=حجر,ثلاجة,سيارة,كنب,غسالة,جبل,شاحنة,أثقال
+2|اذكر شيئاً خفيفاً جداً|ريشة,ورقة,قطن,شعرة,بالون,غبار,فلين,إسفنج,مناديل
+2|اذكر شيئاً له عجلات|سيارة,دراجة=سيكل,دباب=دراجة نارية,شاحنة,قطار,طيارة,عربية,كرسي متحرك,سكوتر,شنطة سفر
+2|اذكر شيئاً له أزرار|ريموت,كيبورد=لوحة مفاتيح,ثوب,قميص,مصعد=أصنصير,آلة حاسبة,غسالة,ميكرويف,يد تحكم,جوال
+2|اذكر شيئاً له شاشة|جوال,تلفزيون,كمبيوتر,آيباد=تابلت,ساعة ذكية,صراف,لابتوب,سيارة,طابعة
+3|اذكر شيئاً تكرهه أول ما تصحى|منبه,الدوام,المدرسة,إزعاج,شمس,حر,برد,زحمة,رسايل
+2|اذكر شيئاً يحتاج صبر|صيد,طبخ,انتظار,تربية,دراسة,زحمة,زراعة,رسم,تطريز,بازل
+3|اذكر شيئاً يشترى مرة بالعمر|بيت,ذهب,غرفة نوم,أرض,سيارة,بشت,ثلاجة
+2|اذكر شيئاً تعلقه على الجدار|ساعة,لوحة,مراية,تلفزيون,صورة,تقويم,مكيف,رف,علاقة,شهادة
+#food
+1|اذكر أكلة تحتوي على الأرز|كبسة,مندي,برياني,مظبي,مقلوبة,بخاري,سليق,مجبوس,ورق عنب,محشي,سوشي,رز بحليب=أرز بالحليب,مضغوط
+1|اذكر شيئاً تجده في المطبخ|ملعقة=ملاعق,شوكة,سكين,قدر=طنجرة=حلة,صحن=طبق,ثلاجة,فرن,خلاط,مقلاة=طاوة,كوب,مصفاة,لوح تقطيع,ملح,غلاية,ميكرويف,دلة,إبريق,مغرفة
+1|اذكر فاكهة|تفاح,موز,برتقال,عنب,مانجو,فراولة,بطيخ=حبحب,شمام,كيوي,أناناس,رمان,تين,خوخ,مشمش,كرز,تمر,جوافة,ليمون,كمثرى
+1|اذكر خضاراً|طماطم=طماط,خيار,بصل,بطاطس,جزر,كوسة,باذنجان,فلفل,خس,ملفوف,بامية,سبانخ,بروكلي,قرنبيط=زهرة,ثوم,جرجير
+1|اذكر مشروباً ساخناً|قهوة,شاي,حليب,سحلب,كرك,نعناع,زنجبيل,كاكاو=هوت شوكلت,يانسون,كابتشينو,لاتيه
+1|اذكر مشروباً بارداً|عصير,ماء,لبن,بيبسي,كولا,موهيتو,آيس كوفي,آيس تي,ليموناضة,حليب بارد,سموذي,فيمتو
+1|اذكر نوع حلا|كنافة,بسبوسة,لقيمات=عوامة,كيك,تشيز كيك,معمول,بقلاوة,أم علي,كريم كراميل,دونات,شوكولاتة,قطايف,كليجا
+1|اذكر أكلة رمضانية|سمبوسة=سمبوسك,شوربة,تمر,لقيمات,قطايف,فيمتو,جريش,هريس,ثريد,مكرونة,فول
+1|اذكر أكلة سعودية شعبية|كبسة,جريش,قرصان,مرقوق,مطازيز,سليق,عريكة,معصوب,مندي,حنيني,مفطح,كليجا,مقشوش
+1|اذكر وجبة سريعة|برجر,بيتزا,شاورما,بروستد,بطاطس,هوت دوج,ساندويتش,ناجتس,تاكو,فلافل
+2|اذكر شيئاً تضعه داخل الساندويتش|جبن,بيض,خس,طماطم,مخلل,دجاج,لحم,مايونيز,كاتشب,نوتيلا,مربى,لبنة,تونة
+1|اذكر نوع بهار أو توابل|ملح,فلفل,كمون,كركم,قرفة,هيل,زعفران,قرنفل=مسمار,كزبرة,زنجبيل,بابريكا,لومي=ليمون أسود
+2|اذكر شيئاً يؤكل مع القهوة|تمر,معمول,كليجا,كيك,شوكولاتة,بسكوت,حلا,فطاير,كرواسون
+1|اذكر شيئاً من منتجات الحليب|جبن,لبن,زبادي=روب,قشطة,زبدة,لبنة,آيس كريم,سمن,كريمة,أقط=إقط
+2|اذكر أكلة تؤكل باليد|كبسة,برجر,شاورما,بيتزا,ساندويتش,فطيرة,تمر,سمبوسة,مندي,ذرة
+2|اذكر مأكولاً بحرياً|سمك=سمكة,روبيان=جمبري,كابوريا=قبقب,حبار=سبيط,استاكوزا,محار,تونة,سلمون,هامور
+1|اذكر شيئاً تضيفه على الشاي|سكر,نعناع,حليب,ليمون,عسل,هيل,زنجبيل,حبق,ورد
+2|اذكر شيئاً يؤكل نيئاً|خيار,طماطم,خس,تمر,تفاح,موز,جزر,سوشي,جرجير,مكسرات
+1|اذكر نوع مكسرات|فستق,لوز,كاجو,فول سوداني,جوز=عين الجمل,بندق,صنوبر,بيكان
+2|اذكر أكلة تبدأ صباحك|بيض,فول,تميس=خبز تميس,شكشوكة,فلافل,كبدة,عسل,جبن,حمص,فطير,كورن فليكس,مطبق
+2|اذكر مطبخاً عالمياً مشهوراً|إيطالي,صيني,هندي,تركي,ياباني,مكسيكي,لبناني,فرنسي,كوري,أمريكي,يمني,سوري,مصري
+1|اذكر شيئاً حلو الطعم|سكر,عسل,شوكولاتة,تمر,كيك,حلاوة,عنب,مانجو,آيس كريم,مربى
+1|اذكر شيئاً حامضاً|ليمون,خل,مخلل,تمر هندي,لبن,رمان,برتقال,توت
+2|اذكر شيئاً مراً|قهوة,جرجير,دواء,قشر البرتقال,شوكولاتة داكنة,حنظل,مر
+2|اذكر شيئاً يقلى بالزيت|بطاطس,سمبوسة,دجاج,بيض,فلافل,باذنجان,سمك,لقيمات,كبة,ناجتس
+2|اذكر شيئاً يطبخ في الفرن|كيك,بيتزا,خبز,دجاج,لحم,معجنات=فطاير,بسكوت,معكرونة بالبشاميل,سمك
+2|اذكر شيئاً تقدمه للضيف|قهوة,تمر,شاي,عصير,حلا,فواكه,عشا=عشاء,ماء,بخور,مكسرات
+1|اذكر نوع خبز|صامولي,تميس,مفرود,توست,برّ=خبز بر,لبناني,تنور,رقاق,صاج,فرنسي=باغيت
+3|اذكر أكلة اسمها كلمتين|ورق عنب,أم علي,كريم كراميل,تشيز كيك,هوت دوج,رز بحليب,بطاطس مقلية,كبة لبنية,ملوخية بالدجاج
+2|اذكر شيئاً يذوب|ثلج,آيس كريم,شوكولاتة,زبدة,سكر,ملح,شمع,جبن
+#travel
+1|اذكر شيئاً تضعه في حقيبة السفر|ملابس,شاحن,جواز,فرشة أسنان,عطر,حذاء,دواء,نظارة,منشفة,سماعة,بيجامة,كاميرا,محول
+1|اذكر وسيلة مواصلات|سيارة,طيارة,قطار,باص=حافلة,سفينة,دباب,دراجة,مترو,تاكسي,قارب,جمل,حصان,تلفريك
+1|اذكر شيئاً تجده في المطار|طيارة,جوازات,بوابة,سير العفش=سير,عربية,شاشة الرحلات,تفتيش,كاونتر,مقهى,سوق حرة,مسافرين,أمن
+2|اذكر دولة سياحية|تركيا,الإمارات,مصر,فرنسا,إيطاليا,ماليزيا,تايلاند,اليابان,إسبانيا,سويسرا,المالديف,إندونيسيا,البوسنة,جورجيا,أذربيجان,بريطانيا
+1|اذكر شيئاً تسويه في الطيارة|نوم,فلم,أكل,قراءة,تصوير,لعب,دعاء,أسمع,أطالع من الشباك
+2|اذكر شيئاً تنساه وأنت مسافر|شاحن,جواز,فرشة أسنان,محول,نظارة,دواء,عطر,سماعة,ملابس داخلية,تذكرة
+1|اذكر شيئاً تجده في الفندق|سرير,استقبال=ريسبشن,مفتاح=كرت الغرفة,مسبح,مصعد,منشفة,ميني بار,خزنة,بوفيه,تلفزيون
+2|اذكر مكاناً تزوره في السفر|متحف,حديقة,سوق,مول,شاطئ=بحر,برج,جبل,ملاهي,مطعم,قلعة,شلال,حديقة الحيوان
+2|اذكر عاصمة عربية|الرياض,القاهرة,دمشق,بغداد,عمان,بيروت,الكويت,الدوحة,المنامة,مسقط,أبوظبي,صنعاء,الخرطوم,طرابلس,تونس,الجزائر,الرباط,القدس,نواكشوط,مقديشو,جيبوتي,موروني
+2|اذكر عاصمة أجنبية|لندن,باريس,روما,مدريد,برلين,موسكو,طوكيو,بكين,واشنطن,أنقرة,سيول,نيودلهي,أوتاوا,لشبونة,أثينا,فيينا,كوالالمبور,بانكوك,جاكرتا
+1|اذكر دولة آسيوية|السعودية,الصين,اليابان,الهند,كوريا,ماليزيا,إندونيسيا,تايلاند,باكستان,تركيا,إيران,العراق,الأردن,عمان,اليمن,الكويت,قطر,البحرين,الإمارات,الفلبين,فيتنام
+1|اذكر دولة أوروبية|فرنسا,ألمانيا,إيطاليا,إسبانيا,بريطانيا,البرتغال,هولندا,بلجيكا,سويسرا,النمسا,اليونان,السويد,النرويج,الدنمارك,بولندا,البوسنة,روسيا
+2|اذكر دولة أفريقية|مصر,المغرب,الجزائر,تونس,ليبيا,السودان,كينيا,نيجيريا,إثيوبيا,الصومال,جنوب أفريقيا,غانا,السنغال,تنزانيا,الكاميرون,موريتانيا,تشاد,مالي
+2|اذكر دولة في أمريكا الشمالية أو الجنوبية|أمريكا=الولايات المتحدة,كندا,المكسيك,البرازيل,الأرجنتين,تشيلي,كولومبيا,بيرو,كوبا,فنزويلا,أوروغواي,الإكوادور,جامايكا,بنما
+3|اذكر دولة علمها فيه لون أخضر|السعودية,البرازيل,المكسيك,إيطاليا,الجزائر,باكستان,نيجيريا,الكويت,الإمارات,الأردن,فلسطين,العراق,السودان,إيران,الهند,البرتغال
+2|اذكر دولة تبدأ بحرف الميم|مصر,المغرب,ماليزيا,المكسيك,مالطا,موريتانيا,مالي,ميانمار,مدغشقر,المالديف,مقدونيا,منغوليا,موزمبيق
+3|اذكر دولة محاطة بالبحر من كل جهة|اليابان,البحرين,أستراليا,المالديف,قبرص,مالطا,سريلانكا,مدغشقر,كوبا,أيسلندا,إندونيسيا,الفلبين,نيوزيلندا,بريطانيا,سنغافورة,جامايكا
+1|اذكر شيئاً تشتريه تذكاراً|مغناطيس=مغناطيس ثلاجة,ميدالية,تيشيرت,شوكولاتة,مجسم,كوب,عطر,قبعة,بطاقة بريدية
+2|اذكر شيئاً تأخذه للكشتة|حطب,دلة=قهوة,شاي,فرشة,خيمة,فحم,لحم,ماء,كشاف,ولاعة,كرسي,سجادة,ثلاجة
+2|اذكر شيئاً تراه في الطريق السريع|شاحنة,محطة بنزين,لوحة,جمل,ساهر,دورية,استراحة,جبل,رمل,مسجد,سيارة
+#school
+1|اذكر شيئاً تجده داخل الفصل|سبورة,طاولة,كرسي,معلم=مدرس=أستاذ,طلاب,قلم,كتاب,مكيف,بروجكتر,مساحة,شباك,لوحة
+1|اذكر شيئاً في شنطة المدرسة|قلم,دفتر,كتاب,مسطرة,ممحاة=مساحة=استيكة,مبراة=براية,مقلمة,ألوان,آلة حاسبة,فسحة,مطارة=قارورة
+1|اذكر مادة دراسية|رياضيات,علوم,عربي=لغة عربية,إنجليزي,اجتماعيات,حاسب,فقه,توحيد,حديث,تفسير,فيزياء,كيمياء,أحياء,تاريخ,جغرافيا,فنية,رياضة
+2|اذكر عذراً يقوله الطالب|نسيت الواجب,كنت مريض=مريض,الدفتر في البيت,النت فصل,ما فهمت,نمت,أخوي قطع الدفتر,راحت علي نومة
+1|اذكر أداة هندسية|مسطرة,فرجار,منقلة,مثلث,متر
+2|اذكر شيئاً يخاف منه الطلاب|اختبار=امتحان,المدير,الرسوب,الواجب,التسميع,السؤال المفاجئ,استدعاء ولي الأمر,الرياضيات
+2|اذكر شيئاً يفرح الطلاب|إجازة=عطلة,فسحة,غياب المعلم,انصراف,رحلة,درجة كاملة=الدرجة الكاملة,حصة رياضة,تعليق الدراسة
+1|اذكر مكاناً في المدرسة|فصل,مقصف,ملعب,مكتبة,مختبر=معمل,إدارة,مصلى,ساحة=فناء,غرفة المعلمين,دورة المياه,معمل الحاسب
+2|اذكر تخصصاً جامعياً|طب,هندسة,حاسب=علوم حاسب,قانون,إدارة,محاسبة,صيدلة,تمريض,إعلام,تسويق,أدب,شريعة,أسنان,تصميم
+2|اذكر شيئاً تسويه في الفسحة|أكل,لعب,سوالف,كورة,مراجعة,صلاة,أشرب
+2|اذكر كلمة يقولها المعلم كثيراً|اسكت=سكوت,انتبهوا=انتباه,واجب,افتحوا الكتاب,فهمتوا,اطلع برا,يا شباب,اختبار
+1|اذكر شيئاً تكتب عليه|ورقة,سبورة,دفتر,كتاب,جدار,يد,لوح,جوال,كرتون,طاولة
+1|اذكر شيئاً تكتب به|قلم,قلم رصاص=مرسم,طباشير,ألوان,كيبورد,ماركر=فلوماستر,ريشة,إصبع
+3|اذكر علماً من العلوم|فيزياء,كيمياء,أحياء,فلك,جيولوجيا,رياضيات,طب,نفس=علم النفس,اجتماع,اقتصاد,منطق,فلسفة
+2|اذكر شيئاً يحتاجه المذاكر|هدوء,قهوة,قلم,كتاب,تركيز,ملخص,نور,وقت,دفتر
+1|اذكر شيئاً يُقص بالمقص|ورق,شعر,قماش,أظافر,شريط,خيط,كرتون
+3|اذكر شيئاً في المختبر|مجهر=ميكروسكوب,أنبوب اختبار,محلول,قفازات,نظارة,ميزان,كأس,لهب,معطف
+2|اذكر شكلاً هندسياً|مربع,مثلث,دائرة,مستطيل,معين,مكعب,كرة,أسطوانة,مخروط,خماسي,سداسي,هرم,شبه منحرف,متوازي أضلاع,بيضاوي
+1|اذكر يوماً أو وقتاً تحبه في الدراسة|الخميس,الأربعاء,آخر حصة,الانصراف,الفسحة,أول يوم إجازة
+2|اذكر لغة يتعلمها الناس|عربي,إنجليزي,فرنسي,إسباني,ألماني,صيني,ياباني,كوري,تركي,إيطالي,روسي,إشارة
+#tech
+1|اذكر شيئاً يحتاج إلى شحن|جوال,لابتوب,سماعة,ساعة ذكية,آيباد=تابلت,باور بنك,سيارة كهربائية,يد تحكم,سكوتر,كاميرا,فيب,ماوس,درون
+1|اذكر تطبيقاً في جوالك|واتساب,سناب=سناب شات,تيك توك,انستقرام=انستا,يوتيوب,تويتر=إكس,تلقرام,قوقل ماب=خرائط,أبشر,توكلنا,سبوتيفاي
+1|اذكر ماركة جوالات|آيفون=أبل,سامسونج,هواوي,شاومي,أوبو,نوكيا,قوقل=بكسل,ون بلس,هونر,سوني
+1|اذكر جزءاً من الكمبيوتر|شاشة,كيبورد,ماوس=فأرة,معالج,رام,هارد,كرت الشاشة,مزود الطاقة,لوحة أم,مروحة,سماعة,كاميرا
+2|اذكر شيئاً يخرب في الجوال|شاشة,بطارية,شاحن,مدخل الشحن,كاميرا,سماعة,مايك,أزرار,شبكة
+2|اذكر شيئاً تسويه بالنت|ألعب,أدرس,أشتري,أشاهد,أتواصل,أبث,أبحث,أحول فلوس,أحجز,أشتغل
+1|اذكر لعبة إلكترونية مشهورة|فورتنايت,ببجي,ماينكرافت,فيفا=إف سي,قراند=جي تي أي,روبلوكس,كود=كول أوف ديوتي,أوفرواتش,فالورانت,ليج=ليج أوف ليجندز,روكيت ليق,زيلدا,ماريو
+1|اذكر منصة بث أو مشاهدة|يوتيوب,تويتش,كيك,تيك توك,نتفلكس,شاهد,ديزني بلس,برايم,ستارز بلاي,أبل تي في
+2|اذكر شركة تقنية|أبل,قوقل,مايكروسوفت,سامسونج,أمازون,ميتا,سوني,إنتل,إنفيديا,تسلا,هواوي,آي بي إم,ديل
+2|اذكر سبباً يخلي النت يعلق|زحمة,ضعف الشبكة=الشبكة,الراوتر,الباقة خلصت,المكان,تحميل,أجهزة كثيرة,مطر,السيرفر
+1|اذكر شيئاً في غرفة الستريمر|مايك,كاميرا,كمبيوتر,شاشة,سماعة,إضاءة=لمبة,كرسي قيمنق=كرسي,كيبورد,ماوس,خلفية,قرين سكرين
+2|اذكر شيئاً يقوله الستريمر في البث|حياكم,كبس=كبسوا,تابعوني,شكراً على الدعم,يا شباب,لا تنسون اللايك,نعيدها,والله
+2|اذكر اختصاراً أو كلمة سر ضعيفة|123456,اسمي,تاريخ الميلاد,0000,password,رقم الجوال,111111
+3|اذكر اختراعاً غيّر العالم|كهرباء,إنترنت,جوال,سيارة,طيارة,طباعة,عجلة,كمبيوتر,لقاح,تلفزيون,هاتف,مصباح,ثلاجة
+2|اذكر شيئاً يتصل بالبلوتوث|سماعة,ساعة,سيارة,يد تحكم,كيبورد,ماوس,سبيكر=مكبر صوت,طابعة,ميزان
+1|اذكر نوع ملف أو محتوى ترسله|صورة,فيديو,صوتية=مقطع صوتي,ملف,رابط,موقع,ستيكر=ملصق,جهة اتصال
+2|اذكر شيئاً كان قديماً وحل محله الجوال|كاميرا,منبه,آلة حاسبة,خريطة,راديو,مسجل,كشاف,تقويم,دفتر أرقام,ساعة,بيجر
+2|اذكر شيئاً يشتغل بالبطارية|ريموت,ساعة,كشاف,لعبة,جوال,سيارة,ميزان,آلة حاسبة,سماعة
+3|اذكر شيئاً فيه حساس|باب أوتوماتيك,جوال,سيارة,صنبور=حنفية,إنارة,مكيف,كاميرا,إنذار,ساعة
+2|اذكر خاصية في الكاميرا|زوم,فلاش,فلتر,بورتريه,تايمر,سيلفي,تصوير ليلي,تصوير بطيء=سلو موشن,تثبيت
+#animals
+1|اذكر حيواناً يعيش في الصحراء|جمل=ناقة,ضب,عقرب,أفعى=ثعبان=حية,ثعلب=فنك,ذئب,يربوع=جربوع,غزال,مها,نسر,ورل,قنفذ,أرنب
+1|اذكر حيواناً أليفاً|قط=قطة=بس,كلب,أرنب,عصفور,ببغاء,سمكة,سلحفاة,هامستر,حمام
+1|اذكر حيواناً مفترساً|أسد,نمر,فهد,ذئب,دب,تمساح,قرش,ضبع,ثعلب,أفعى,نسر
+1|اذكر حيواناً يعيش في البحر|سمكة,قرش,حوت,دلفين,أخطبوط,قنديل,سرطان,روبيان,سلحفاة,فقمة,حبار,نجم البحر
+1|اذكر طائراً|صقر,نسر,حمامة,عصفور,ببغاء,بومة,غراب,نعامة,بطريق,طاووس,دجاجة,بطة,هدهد,بلبل,فلامنجو
+1|اذكر حيواناً في المزرعة|بقرة,خروف,ماعز=تيس=عنز,دجاجة,ديك,حصان,حمار,بطة,أرنب,إوز,جمل
+1|اذكر حشرة|نملة=نمل,ذبابة=ذباب,بعوضة=ناموسة,صرصور,نحلة,فراشة,خنفساء,جرادة,دبور,صراصير الليل
+2|اذكر حيواناً سريعاً|فهد,غزال,حصان,صقر,أسد,أرنب,نعامة,كلب,دلفين
+2|اذكر حيواناً بطيئاً|سلحفاة,حلزون,كسلان,دودة,كوالا,فيل
+1|اذكر حيواناً ضخماً|فيل,حوت,زرافة,وحيد القرن,فرس النهر,دب,جمل,غوريلا,تمساح
+2|اذكر حيواناً يبيض|دجاجة,سلحفاة,تمساح,ثعبان,سمكة,نعامة,بطريق,ضفدع,عصفور,ضب,حمامة
+2|اذكر حيواناً له قرون|خروف,تيس=ماعز,بقرة,ثور,غزال,وعل,وحيد القرن,زرافة,مها,أيل
+2|اذكر حيواناً له ذيل طويل|قرد,قط,فأر,حصان,تمساح,كنغر,طاووس,ليمور,ضب
+2|اذكر حيواناً ينام كثيراً أو يعرف بالنوم|دب,قط,كوالا,كسلان,أسد,خفاش,بانده
+3|اذكر حيواناً مذكوراً في القرآن|نملة,نحلة,هدهد,فيل,بقرة,ناقة,حوت,ذئب,كلب,حمار,عنكبوت,غراب,ضفدع,ثعبان
+2|اذكر حيواناً لونه أبيض غالباً|دب قطبي,أرنب,خروف,بجعة,حمامة,ثعلب قطبي,قط
+2|اذكر حيواناً مخططاً أو منقطاً|حمار وحشي,نمر,فهد,زرافة,نحلة,دلميشن,ضبع
+3|اذكر حيواناً يخرج في الليل|خفاش,بومة,قنفذ,ذئب,ثعلب,يربوع,عقرب,ضبع
+1|اذكر حيواناً تراه في حديقة الحيوان|أسد,فيل,زرافة,قرد,نمر,دب,حمار وحشي,تمساح,طاووس,كنغر,بطريق,غوريلا
+2|اذكر صوتاً لحيوان|مواء,نباح,زئير,صهيل,نهيق,ثغاء,خوار,فحيح,نعيق,زقزقة,صياح,عواء,رغاء,هديل
+#colors
+1|اذكر شيئاً لونه أصفر بطبيعته|موز,ليمون,شمس,ذرة,مانجو,أناناس,كتكوت=صوص,عسل,صفار البيض,رمل,دوار الشمس,ذهب
+1|اذكر شيئاً لونه أحمر|طماطم,فراولة,دم,تفاح,فلفل,كرز,رمان,ورد,إشارة,مطافي,شماغ
+1|اذكر شيئاً لونه أخضر|شجر,عشب,خيار,خس,نعناع,ضفدع,ليمون,كيوي,تمساح,إشارة,أفوكادو
+1|اذكر شيئاً لونه أبيض|ثلج,حليب,رز,ملح,ثوب,قطن,سحاب=غيم,أسنان,لبن,ورق,طباشير
+1|اذكر شيئاً لونه أسود|فحم,ليل,شعر,قهوة,عباية,كفر,غراب,حبة البركة,الكعبة
+1|اذكر شيئاً لونه أزرق|سماء,بحر,جينز,حوت,توت أزرق,قلم,تويتر
+2|اذكر شيئاً لونه بني|قهوة,شوكولاتة,خشب,تمر,تراب,جمل,دب,قرفة,خبز
+2|اذكر شيئاً لونه برتقالي|برتقال,جزر,يوسفي,قرع,غروب,نمر,برتقالي المرور,مانجو,مشمش
+2|اذكر شيئاً لونه ذهبي أو فضي|ذهب,فضة,خاتم,كأس,ميدالية,شمس,قمر,دلة,ساعة,ملعقة
+2|اذكر شيئاً يتغير لونه|حرباء,سماء,إشارة,ورق الشجر,موز,شعر,بحر,جلد,حديد
+3|اذكر شيئاً أبيض وأسود|حمار وحشي,بانده,بطريق,كورة,بيانو,شطرنج,دلميشن,صحيفة=جريدة
+2|اذكر شيئاً شفافاً|زجاج,ماء,هواء,نايلون,ثلج,عدسة,ألماس
+2|اذكر لوناً غير الأساسية|وردي=زهري,بنفسجي,برتقالي,بني,رمادي,تركواز,بيج,كحلي,عنابي,ذهبي,فضي,سماوي,زيتي
+2|اذكر شيئاً وردي اللون|فلامنجو,ورد,علكة=لبان,غزل البنات,خنزير,آيس كريم,خدود
+1|اذكر شيئاً يلمع|ذهب,ألماس,نجوم,مراية,قمر,شمس,زجاج,فضة,حذاء,سيارة
+2|اذكر شيئاً رمادي اللون|فيل,رماد,غيم,إسمنت,حديد,فأر,ذئب,دولفين,أسفلت
+3|اذكر شيئاً له أكثر من لون|قوس قزح,ببغاء,فراشة,علم,إشارة,طاووس,سجادة,لوحة
+2|اذكر شيئاً أحمر من داخله أخضر من برا|حبحب=بطيخ,فلفل,تين شوكي,جوافة
+#saudi
+1|اذكر مدينة سعودية|الرياض,جدة,مكة,المدينة=المدينة المنورة,الدمام,الخبر,الطائف,تبوك,أبها,بريدة,حائل,جازان=جيزان,نجران,ينبع,الأحساء=الهفوف,الجبيل,عنيزة,سكاكا,عرعر,الباحة,خميس مشيط,القطيف,الظهران,الخرج
+2|اذكر منطقة من مناطق المملكة|الرياض,مكة,المدينة,القصيم,الشرقية,عسير,تبوك,حائل,الحدود الشمالية,جازان,نجران,الباحة,الجوف
+2|اذكر معلماً سياحياً في السعودية|العلا,برج المملكة,الفيصلية,الدرعية,البلد=جدة التاريخية,الحرم,جبل القارة,السودة,حافة العالم,نافورة جدة,بوليفارد,قصر المصمك=المصمك,مدائن صالح=الحجر
+1|اذكر شيئاً من التراث السعودي|دلة,بشت,شماغ,عقال,سيف,خيمة,سدو,العرضة,مهباش,مبخرة,خنجر=جنبية,محماس
+2|اذكر حياً من أحياء الرياض|العليا,الملز,النسيم,الياسمين,النرجس,الملقا,حطين,السويدي,الشفا,العزيزية,الروضة,قرطبة,الورود,السليمانية,البطحاء,ظهرة لبن=لبن,العارض
+2|اذكر شيئاً يقدم في العزيمة السعودية|مفطح,كبسة,تمر,قهوة,بخور,عود,لبن,حلا,شاي,فواكه
+2|اذكر نوع تمر|سكري,خلاص,عجوة,صقعي,برحي,مجدول=مجهول,صفاوي,رشودي,شيشي,مبروم,عنبرة,خضري
+1|اذكر مناسبة يحتفل بها السعوديون|اليوم الوطني,يوم التأسيس,عيد الفطر,عيد الأضحى,زواج,يوم العلم,تخرج,عقيقة
+2|اذكر نادياً سعودياً|الهلال,النصر,الاتحاد,الأهلي,الشباب,الاتفاق,التعاون,الفتح,الرائد,الفيحاء,ضمك,القادسية,الوحدة,الخليج,نيوم
+2|اذكر مشروعاً سعودياً كبيراً|نيوم,القدية,البحر الأحمر,الدرعية,ذا لاين,المربع الجديد,أمالا,حديقة الملك سلمان,مترو الرياض,روشن,تروجينا
+2|اذكر شيئاً تشتهر به الطائف أو أبها|ورد,رمان,عنب,ضباب,مطر,جبال,برد,تلفريك,قرود,عسل
+2|اذكر كلمة شعبية للترحيب|هلا,حياك,مرحبا,أرحبوا,يا هلا,تفضل,حي الله,نورت,مسهلاً
+2|اذكر شيئاً تشتهر به القصيم أو الأحساء|تمر,كليجا,نخل,رز حساوي=أرز حساوي,عيون الماء,مهرجان التمور,قهوة,جبل القارة
+3|اذكر جبلاً في السعودية|أحد,طويق,السودة,اللوز,أجا,سلمى,النور,ثور,عرفات,الهدا,شدا
+2|اذكر شيئاً من لبس الرجل السعودي|ثوب,شماغ,غترة,عقال,طاقية,بشت,نعال,سبحة,فروة,سديري
+2|اذكر شيئاً من لبس المرأة أو زينتها التراثية|عباية,جلابية,برقع,حناء,ذهب,طرحة,ثوب نشل,كحل,بخنق
+#jobs
+1|اذكر مهنة تحتاج إلى أدوات خاصة|طبيب=دكتور,نجار,حداد,سباك,كهربائي,حلاق,طباخ=شيف,ميكانيكي,خياط,رسام,مصور,دهان,بناء,طبيب أسنان
+1|اذكر مهنة يلبس صاحبها زياً خاصاً|طبيب,ممرض,شرطي=عسكري,طيار,طباخ,إطفائي,مضيف,قاضي,رائد فضاء,حارس,لاعب
+1|اذكر مهنة تنقذ الأرواح|طبيب,ممرض,إطفائي,مسعف,شرطي,دفاع مدني,منقذ سباحة,صيدلي,جندي
+2|اذكر مهنة يشتغل صاحبها بالليل|حارس=حارس أمن,طبيب,ممرض,خباز,شرطي,طيار,سائق,إطفائي,ستريمر
+2|اذكر مهنة تحتاج صوتاً جميلاً|مؤذن,قارئ,منشد,مذيع,معلق,مغني,خطيب,ممثل صوتي=مدبلج
+2|اذكر مهنة قديمة قلت أو اختفت|سقا,مسحراتي,حداد,خراز,غواص اللؤلؤ=غواص,جمال,كاتب رسائل,ندافة=منجد,صفار
+1|اذكر مهنة في المطعم|طباخ=شيف,نادل=ويتر,كاشير,مدير,عامل نظافة,محاسب,سائق توصيل,معلم شاورما,باريستا
+2|اذكر مهنة في المستشفى|طبيب,ممرض,صيدلي,استقبال,مسعف,جراح,أخصائي أشعة,مختبر,حارس
+2|اذكر مهنة تحتاج قوة بدنية|حمال,بناء,حداد,إطفائي,رياضي,مزارع,جندي,نجار
+2|اذكر مهنة إبداعية|مصمم,رسام,كاتب,مخرج,مصور,ممثل,مهندس ديكور,ملحن,خطاط,صانع محتوى=يوتيوبر
+3|اذكر مهنة يتعامل صاحبها مع الحيوانات|بيطري,راعي,مدرب,صقار,مزارع,حارس حديقة,صياد,جزار,فارس
+2|اذكر مهنة يتعامل صاحبها مع الأرقام|محاسب,مهندس,مصرفي,كاشير,محلل,إحصائي,معلم رياضيات,مبرمج,اقتصادي
+1|اذكر شيئاً يستخدمه النجار|منشار,مطرقة=شاكوش,مسمار,غراء,متر,خشب,صنفرة,دريل,مفك
+1|اذكر شيئاً يستخدمه الطبيب|سماعة,إبرة,ميزان حرارة,قفازات,كمامة,مشرط,جهاز ضغط,وصفة,معطف
+2|اذكر شيئاً يستخدمه الحلاق|مقص,موس,مكينة,مشط,مراية,كرسي,فوطة,كريم,سشوار
+2|اذكر شيئاً يستخدمه المزارع|فاس,محراث,مجرفة,بذور,سماد,ماء,منجل,حراثة=تراكتور,خرطوم
+3|اذكر مهنة أولها ميم|معلم,مهندس,محامي,محاسب,مصور,ممرض,ميكانيكي,مزارع,مذيع,مصمم,مبرمج,مخرج,ممثل,مترجم
+2|اذكر وظيفة حلم عند الأطفال|طيار,طبيب,شرطي,لاعب,رائد فضاء,معلم,مهندس,إطفائي,ضابط,يوتيوبر
+2|اذكر مهنة تعمل من البيت|مبرمج,مصمم,كاتب,مترجم,ستريمر,صانع محتوى,مسوق,خياط,طباخ,معلم أونلاين
+2|اذكر مهنة في الطائرة أو المطار|طيار,مضيف,موظف جوازات,مفتش,مهندس طيران,برج المراقبة=مراقب جوي,عامل شحن
+#places
+1|اذكر شيئاً تجده في المستشفى|طبيب,ممرض,سرير,إبرة,سماعة,صيدلية,إسعاف,كرسي متحرك,دواء,مغذي,أشعة,انتظار
+1|اذكر شيئاً تجده في المسجد|مصحف,سجاد,منبر,محراب,مكيف,مكبر صوت,مئذنة,رف,ثلاجة ماء,إمام,مسواك
+1|اذكر شيئاً تجده في السوبرماركت|عربية,كاشير,خبز,حليب,رز,فواكه,ثلاجة,كيس,رفوف,صابون,حلويات
+1|اذكر شيئاً تجده في الحديقة|شجر,عشب,ورد,كرسي,ألعاب,مرجيحة=أرجوحة,نافورة,أطفال,طيور,زحليقة
+1|اذكر شيئاً تجده على البحر|رمل,موج,صدف,قارب,سمك,شمسية,كورة,شمس,صخر,سرطان
+1|اذكر شيئاً تجده في المطعم|طاولة,كرسي,منيو=قائمة,نادل,ملعقة,صحن,مناديل,كاشير,طباخ,ملح
+2|اذكر شيئاً تجده في المقهى|قهوة,كوب,مكينة قهوة,كيك,كرسي,واي فاي,باريستا,شاحن,موسيقى
+2|اذكر شيئاً تجده في محطة البنزين|بنزين,مضخة,بقالة,مغسلة سيارات,مسجد,عامل,هواء الكفرات,زيت,صراف
+1|اذكر مكاناً يكون زحمة|مطار,سوق,مول,حرم,شارع,دوام,مستشفى,ملعب,مطعم,بنك
+1|اذكر مكاناً يجب أن تسكت فيه|مكتبة,مسجد,مستشفى,اختبار,سينما,محكمة,اجتماع,متحف
+2|اذكر مكاناً تنتظر فيه|مستشفى,مطار,بنك,حلاق,إشارة,دائرة حكومية,مطعم,محطة
+2|اذكر شيئاً تجده في المزرعة|نخل,بقرة,بئر,تراكتور,دجاج,خضار,خزان,بيت شعر,ماء
+2|اذكر شيئاً تجده في المول|محلات,مصعد,سلم كهربائي,مطاعم,سينما,ألعاب,صراف,مواقف,نافورة
+2|اذكر شيئاً تجده في النادي الرياضي|أثقال=حديد,سير المشي,دمبل,مراية,مدرب,بار,حبل,خزانة,ماء
+1|اذكر شيئاً تجده في الملعب|كورة,مرمى,جمهور,حكم,لاعبين,عشب,مدرج,شاشة,كشافات
+2|اذكر شيئاً تجده في البر|رمل,خيمة,حطب,ضب,جمل,شجر,نار,نجوم,صخر,عشب
+2|اذكر شيئاً تجده في المكتبة|كتاب,رف,طاولة,قلم,هدوء,أمين المكتبة,كرسي,قصة,مجلة
+2|اذكر شيئاً تجده في البنك|صراف,فلوس,موظف,رقم انتظار,خزنة,حارس,كاونتر,بطاقة
+3|اذكر شيئاً تجده في الفضاء|نجوم,قمر,شمس,كواكب,نيازك,مجرة,قمر صناعي,رائد فضاء,ثقب أسود,محطة فضاء
+3|اذكر شيئاً تجده تحت الأرض|ماء,نفط=بترول,ذهب,جذور,نمل,مترو,أنابيب,كنز,دود,صخور
+#sport
+1|اذكر رياضة تستخدم فيها كرة|كرة قدم,كرة سلة=سلة,طائرة,يد,تنس,تنس طاولة=بينج بونج,قولف,بولينج,بيسبول,بلياردو,رقبي,ماء
+1|اذكر رياضة بدون كرة|سباحة,جري,كاراتيه,تايكوندو,ملاكمة,رماية,فروسية,دراجات,مصارعة,جمباز,تزلج,رفع أثقال,شطرنج,جودو
+1|اذكر شيئاً في مباراة كرة القدم|كورة,حكم,صافرة,مرمى,شبكة,بطاقة,جمهور,تسلل,ركنية,بلنتي=ركلة جزاء,مدرب
+2|اذكر لاعب كرة عالمي مشهور|ميسي,رونالدو=كريستيانو,نيمار,مبابي,هالاند,بنزيما,صلاح,مودريتش,رونالدينيو,بيليه,مارادونا,زيدان,يامال
+2|اذكر منتخباً فاز بكأس العالم|البرازيل,ألمانيا,إيطاليا,الأرجنتين,فرنسا,أوروغواي,إنجلترا,إسبانيا
+2|اذكر نادياً أوروبياً|ريال مدريد=الريال,برشلونة,مانشستر يونايتد,مانشستر سيتي=السيتي,ليفربول,أرسنال,تشيلسي,بايرن,يوفنتوس,ميلان,إنتر,باريس
+2|اذكر رياضة مائية|سباحة,غوص,تجديف,ركوب الأمواج,كرة ماء,جت سكي,تزلج على الماء,إبحار
+2|اذكر شيئاً يلبسه الرياضي|فنيلة=تيشيرت,شورت,حذاء,شراب,قفازات,خوذة,نظارة,واقي,ساعة
+2|اذكر تمريناً رياضياً|ضغط,بطن,سكوات,جري,عقلة,قفز,بلانك,مشي,رفع أثقال,إطالة
+3|اذكر رياضة أولمبية فردية|جري,سباحة,ملاكمة,رماية,جمباز,رفع أثقال,جودو,تنس,فروسية,مبارزة,قوس وسهم
+1|اذكر لعبة شعبية|غميضة=غماية,طش وركض,الكيرم,بلوت,ضومنة,أم تسع,عظيم ساري,طاق طاقية,نط الحبل,تيلة
+1|اذكر لعبة ورق أو طاولة|بلوت,أونو,شطرنج,كيرم,ضومنة=دومينو,مونوبولي,طاولة,سكرابل,جنقا,لودو
+2|اذكر شيئاً يصير في المباراة ويزعل الجمهور|هدف ملغي,طرد,إصابة,خسارة,بلنتي ضايع,الحكم,الفار,تعادل
+2|اذكر مركزاً في كرة القدم|حارس,مدافع,ظهير,وسط,جناح,مهاجم,محور,ليبرو,صانع ألعاب
+2|اذكر رياضة خطرة|تسلق,قفز مظلي,ملاكمة,سباق سيارات,غوص,تزلج,مصارعة,ركوب الأمواج
+2|اذكر شيئاً يقوله المعلق|هدف=قول,يا سلام,الله,فرصة,تسلل,يا ساتر,ولا أروع,مستحيل
+3|اذكر رياضة يستخدم فيها مضرب|تنس,تنس طاولة,ريشة طائرة=بادمنتون,بيسبول,كريكيت,بادل,سكواش,قولف,هوكي
+2|اذكر شيئاً يحمله المشجع|علم,وشاح=شال,طبل,لافتة,قبعة,بوق,تذكرة
+2|اذكر سباقاً مشهوراً|سباق الهجن,سباق الخيل,فورمولا=فورمولا 1,رالي داكار=رالي,ماراثون,سباق الدراجات,سباق القوارب
+#words
+1|اذكر شيئاً يبدأ بحرف الباء|باب,بيت,برتقال,بحر,بطة,بصل,بقرة,برج,بالون,بطانية,بنزين
+1|اذكر شيئاً يبدأ بحرف التاء|تفاح,تمر,تلفزيون,تاج,تمساح,توت,تراب,تنورة,تذكرة
+1|اذكر شيئاً يبدأ بحرف الجيم|جمل,جبل,جوال,جزر,جدار,جبن,جريدة,جاكيت
+1|اذكر شيئاً يبدأ بحرف الحاء|حصان,حليب,حذاء,حديد,حمامة,حوت,حقيبة,حبل
+1|اذكر شيئاً يبدأ بحرف الخاء|خبز,خيار,خروف,خيمة,خاتم,خشب,خزانة,خلاط
+1|اذكر شيئاً يبدأ بحرف الدال|دب,ديك,دولاب,دراجة,دجاجة,دلة,دفتر,دواء
+1|اذكر شيئاً يبدأ بحرف الراء|رمان,رمل,ريشة,ريموت,رز,رف,راديو,رعد
+1|اذكر شيئاً يبدأ بحرف السين|سيارة,سكين,سمك,ساعة,سرير,سلم,سحاب,سجادة
+1|اذكر شيئاً يبدأ بحرف الشين|شمس,شجرة,شباك,شنطة,شاي,شمعة,شاحن,شوكة
+1|اذكر شيئاً يبدأ بحرف الصاد|صحن,صابون,صاروخ,صقر,صندوق,صخرة,صورة,صنبور
+2|اذكر شيئاً يبدأ بحرف الطاء|طاولة,طيارة,طماطم,طبل,طائر,طاقية,طين,طوب
+1|اذكر شيئاً يبدأ بحرف العين|عنب,عسل,عصير,عصفور,علم,عطر,عقال,عود
+1|اذكر شيئاً يبدأ بحرف الفاء|فيل,فراولة,فرن,فانوس,فنجان,فراشة,فلفل,فحم
+1|اذكر شيئاً يبدأ بحرف القاف|قلم,قمر,قطة,قدر,قفل,قارب,قهوة,قميص
+1|اذكر شيئاً يبدأ بحرف الكاف|كتاب,كرسي,كوب,كلب,كيك,كاميرا,كورة,كبريت
+1|اذكر شيئاً يبدأ بحرف الميم|مفتاح,مكيف,موز,مسمار,مقص,مطر,مخدة,مسطرة
+1|اذكر شيئاً يبدأ بحرف النون|نخلة,نمر,نجمة,نظارة,نعناع,نار,نافذة,نحلة
+2|اذكر شيئاً يبدأ بحرف الهاء|هاتف,هلال,هدية,هدهد,هيل,هرم,هواء
+2|اذكر شيئاً يبدأ بحرف الواو|وردة,ورقة,وسادة,وعل,وشاح,وقود
+2|اذكر اسم ولد يبدأ بحرف العين|عبدالله,عمر,علي,عثمان,عادل,عامر,عمار,عبدالرحمن,عبدالعزيز,عصام,عزام,عبدالمجيد
+2|اذكر اسم بنت يبدأ بحرف الراء|ريم,رنا,رهف,رغد,ريما,راما,روان,رزان,رشا,ربى,ريناد,رحاب
+2|اذكر اسم ولد من ثلاثة حروف|علي,عمر,سعد,فهد,حمد,نور,بدر,تيم,ريان,زيد,حسن,أنس
+3|اذكر كلمة آخرها تاء مربوطة وهي شيء تلمسه|طاولة,ساعة,ملعقة,شنطة,سيارة,مخدة,ورقة,لمبة,سجادة,مسطرة,ثلاجة,غسالة
+3|اذكر كلمة من حرفين|يد,فم,دم,أب,أخ,ظل,قط,بط,سم,حب,دب
+#creative
+2|اذكر شيئاً دائرياً ليس كرة|صحن,ساعة,عجلة=كفر,خاتم,قمر,شمس,بيتزا,عملة=ريال,دونات,زر,غطا=غطاء,طارة,نظارة,كيك,برتقالة
+2|اذكر شيئاً له أسنان وما يعض|مشط,منشار,سحاب=سوستة,شوكة,ترس,مفتاح,مفرمة
+2|اذكر شيئاً له رقبة وما هو حي|قارورة=زجاجة,قميص,قيتار=جيتار,عود,مزهرية
+2|اذكر شيئاً له أرجل وما يمشي|طاولة,كرسي,سرير,كنب,دولاب,سلم,حامل
+2|اذكر شيئاً له عين وما يشوف|إبرة,عين الماء,إعصار,كاميرا,باب=العين السحرية,بطاطس
+2|اذكر شيئاً يزيد كل ما أخذت منه|حفرة,علم,خبرة,صور
+2|اذكر شيئاً يمكن طيه|ورقة,ملابس,كرسي,خيمة,سجادة,جوال,شمسية,كرتون,سلم,بطانية
+3|اذكر شيئاً يصغر كل ما استخدمته|صابونة=صابون,شمعة,قلم رصاص,ممحاة,طباشير,معجون,كفر,فحم
+2|اذكر شيئاً ينفخ|بالون,كورة,كفر,عوامة,فقاعة,ناي,صافرة,علكة
+2|اذكر شيئاً يفتح ويغلق|باب,شباك,كتاب,علبة,ثلاجة,عين,فم,شمسية,درج,محل
+3|اذكر شيئاً تسمعه ولا تراه|صوت,هواء=ريح,رعد,أذان,صدى,موسيقى,راديو,همس
+3|اذكر شيئاً تحس به ولا تراه|هواء,حرارة,برد,حب,ألم,جوع,عطش,خوف,كهرباء
+2|اذكر شيئاً يبلل|مطر,ماء,بحر,منشفة,دموع,عرق,ندى,دش
+2|اذكر شيئاً يطفو على الماء|قارب,خشب,فلين,زيت,بطة,عوامة,ثلج,كورة
+2|اذكر شيئاً يغرق في الماء|حجر,حديد,مسمار,مفتاح,جوال,عملة,ذهب,رمل
+3|اذكر شيئاً يشتغل أكثر في الصيف|مكيف,مروحة,ثلاجة,مسبح,بائع آيس كريم,نظارة شمسية
+2|اذكر شيئاً تستخدمه وقت انقطاع الكهرباء|كشاف,شمعة,جوال,باور بنك,ولاعة,مروحة يدوية,مولد
+2|اذكر شيئاً تسويه وأنت طفشان|جوال,نوم,أكل,أطلع,ألعب,أتمشى,أشاهد,أرتب,أتصل
+3|اذكر استخداماً غير معتاد للشماغ|منشفة,كمامة,حبل,كيس,فرشة,مظلة,مروحة,ستارة,مصفاة
+3|اذكر استخداماً غير معتاد للملعقة|مفك,مراية,فتاحة,مجرفة,آلة موسيقية,مقياس,محراث
+2|اذكر شيئاً يقال إنه يجيب الحظ أو يتفاءل به الناس|المطر,الرقم 7,رؤية الهلال,الحمام,كلمة طيبة
+2|اذكر شيئاً ما ينفع تعطيه أحد|فرشة أسنان,سر,ملابس داخلية,وقت,صحة,جواز,رقم سري
+3|اذكر شيئاً كل ما زاد نقص|عمر,حفرة,وقت,صبر
+2|اذكر شيئاً يركبه الإنسان وما فيه محرك|حصان,جمل,دراجة,حمار,قارب تجديف,سكيت,مرجيحة,زلاجة
+2|اذكر شيئاً يخوف الأطفال|ظلام,إبرة,كلب,عنكبوت,رعد,دكتور,وحش,صرصور,مهرج
+2|اذكر شيئاً يضحك|نكتة,دغدغة,مقلب,كوميديا,طفل,قرد,طيحة,ميمز
+3|اذكر شيئاً يلف أو يدور|مروحة,كفر,الأرض,غسالة,خلاط,عقرب الساعة,دوامة,نحلة,طارة
+2|اذكر شيئاً ينبت له شعر أو ريش|إنسان,قط,دجاجة,أسد,خروف,طاووس,ذرة
+2|اذكر شيئاً تعده بالأرقام كل يوم|فلوس,خطوات,دقايق,رسايل,متابعين,سعرات,أيام
+3|اذكر شيئاً يوصل رسالة بدون كلام|إشارة,وردة,نظرة,ابتسامة,إيموجي,علم,صافرة,دخان,حمام زاجل
+#daily
+1|اذكر شيئاً تسويه أول ما ترجع البيت|أبدل ملابسي,أنام,آكل,أصلي,أسلم,أشرب ماء,أتروش,أشحن الجوال
+1|اذكر شيئاً تغسله|يدين,وجه,ملابس,صحون,سيارة,شعر,أسنان,سجاد,أرضية,فواكه
+2|اذكر شيئاً تأجله دائماً|مذاكرة,رياضة,تنظيف,دوام,اتصال,دايت,موعد الأسنان,ترتيب الغرفة,غسيل
+1|اذكر شيئاً تحطه في جيبك|جوال,محفظة,مفتاح,فلوس,قلم,مناديل,سماعة,علك,سبحة
+2|اذكر شيئاً يقطع عليك النوم|منبه,جوال,عطش,حمام,بعوضة,حر,إزعاج,كابوس,اتصال,برد
+2|اذكر شيئاً يعدل المزاج|قهوة,نوم,أكل,حلا,سفر,فلوس,قرآن,مطر,أصدقاء,رياضة
+2|اذكر شيئاً يعكر المزاج|زحمة,حر,جوع,دوام,خصم,مشاكل,قلة النوم,انقطاع النت
+1|اذكر يوماً من أيام الأسبوع تحبه|الأحد,الاثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت
+1|اذكر شيئاً تسويه في رمضان|صيام,تراويح,قرآن,فطور,سحور,صدقة,زيارة,نوم,مسلسلات
+1|اذكر شيئاً تسويه يوم العيد|صلاة العيد,زيارة,عيدية,لبس جديد,فطور العيد,تصوير,نوم,تهنئة
+2|اذكر شيئاً يحتفظ به الناس سنين|صور,ألعاب,رسائل,ملابس,ذهب,شهادات,فلوس قديمة,هدية
+2|اذكر سبباً يخليك تقوم من سريرك فوراً|حريق,صوت أمي=أمي,تأخرت,دوام,صرصور,جوع,حمام,الباب
+1|اذكر شيئاً فيه ماء|خزان,كوب,بحر,قارورة,مسبح,ثلاجة,غيم,بطيخ,برادة
+2|اذكر شيئاً يتعبك ترتيبه|غرفة,دولاب,ملابس,أوراق,شنطة,مطبخ,ملفات الجهاز
+2|اذكر شيئاً تسأل عنه أمك كل يوم|الأكل=الغدا,شاحن,شراب,ملابسي,مفتاح,الريموت,فلوس
+2|اذكر جملة تقولها الأم دائماً|قم,كلمت أبوك,رتب غرفتك,سيب الجوال,تعال كل,البس زين,لا تتأخر,اسأل أبوك
+2|اذكر جملة يقولها الأب دائماً|طف النور,طف المكيف,وين رايح,اسأل أمك,بعدين,ما فيه فلوس,قوم صل
+1|اذكر شيئاً تطفيه قبل ما تطلع|نور=اللمبات,مكيف,تلفزيون,غاز,مكواة,سخان,كمبيوتر
+1|اذكر شيئاً يستخدمه كبار السن|عصا=عكاز,نظارة,سبحة,كرسي,دواء,سماعة أذن,راديو
+1|اذكر شيئاً يحبه الأطفال|حلاوة,ألعاب,آيباد,آيس كريم,بالون,كرتون,ملاهي,شوكولاتة
+2|اذكر شيئاً في شنطة المرأة|روج,مراية,جوال,محفظة,عطر,مناديل,مفتاح,كريم,علك
+#food
+2|اذكر شيئاً داخل الكبسة|رز,دجاج,لحم,بصل,طماطم,هيل,لومي,زبيب,لوز,جزر
+1|اذكر نكهة آيس كريم|فانيلا,شوكولاتة,فراولة,مانجو,فستق,لوتس,قهوة,توت,كراميل,ليمون
+1|اذكر إضافة على البيتزا|جبن,زيتون,فلفل,فطر=مشروم,ببروني,دجاج,ذرة,بصل,طماطم
+2|اذكر شيئاً داخل السلطة|خس,خيار,طماطم,جزر,ليمون,زيت زيتون,جرجير,ذرة,رمان,فيتا
+1|اذكر نوع شوربة|عدس,دجاج,خضار,شوفان,كوارع,فطر,طماطم,حب,لسان العصفور
+2|اذكر صوصاً أو غموساً|كاتشب,مايونيز,ثوم,شطة,طحينة,باربكيو,رانش,حمص,دقوس,خردل
+2|اذكر أكلة فيها بيض|شكشوكة,أومليت,كيك,بيض مسلوق,برجر,معصوب,كريب,مايونيز,فرنش توست
+2|اذكر أكلة فيها دجاج|كبسة,بروستد,شاورما,ناجتس,مندي,شيش طاووق,مشوي,برجر,زنجر
+2|اذكر أكلة تحتاج لحماً|كباب,مندي,برجر,مفطح,كبة,مقلقل,ستيك,سمبوسة,كفتة,حنيذ
+1|اذكر شيئاً يُشرب بالشفاط|عصير,كولا,ميلك شيك,آيس كوفي,موهيتو,حليب,ماء
+2|اذكر شيئاً في وجبة الأطفال|ناجتس,بطاطس,لعبة,عصير,برجر صغير,تفاح
+2|اذكر طريقة طبخ|قلي,سلق,شوي,تبخير,خبز بالفرن,قلاية هوائية,تحمير,ضغط,مدفون
+2|اذكر شيئاً يُحفظ في الفريزر|لحم,دجاج,آيس كريم,ثلج,سمبوسة,خضار,سمك,خبز
+2|اذكر شيئاً ما يحتاج ثلاجة|ملح,سكر,رز,مكرونة,عسل,تمر,قهوة,شاي,معلبات,زيت
+3|اذكر أكلة اسمها من بلد أو مدينة|بخاري,شاورما تركي,فرنش فرايز,برياني,أمريكانو,حلاوة طحينية,بيتزا إيطالية
+2|اذكر شيئاً يُعصر|برتقال,ليمون,رمان,مانجو,زيتون,جزر,تفاح,قصب
+1|اذكر فاكهة فيها بذرة كبيرة|مانجو,خوخ,أفوكادو,تمر,مشمش,كرز,برقوق
+1|اذكر فاكهة تقشرها قبل الأكل|موز,برتقال,يوسفي,مانجو,بطيخ,أناناس,كيوي,رمان,ليتشي
+2|اذكر خضاراً تحت الأرض|بطاطس,جزر,بصل,ثوم,فجل,شمندر,زنجبيل,لفت,بطاطا حلوة
+3|اذكر شيئاً يأكله النباتي|خضار,فواكه,رز,عدس,حمص,فول,خبز,مكسرات,توفو
+2|اذكر أكلة حارة مشهورة|شطة,كاري,رامن,أجنحة حارة,شاورما حارة,بلدي,كيمتشي
+2|اذكر شيئاً يقرمش|شيبس,خيار,فشار,بسكوت,جزر,كورن فليكس,بروستد,مكسرات
+2|اذكر وجبة تطلبها من تطبيق التوصيل|برجر,بيتزا,شاورما,سوشي,كبسة,بروستد,حلا,قهوة,مشاوي
+#travel
+1|اذكر شيئاً تراه من شباك الطيارة|غيم,بحر,جبال,بيوت,أنوار,جناح الطيارة,صحراء,شمس,نهر
+2|اذكر مشكلة تصير للمسافر|تأخير الرحلة,ضياع العفش,نسيان الجواز,زحمة,مرض,فلوس خلصت,إلغاء الحجز
+1|اذكر شيئاً يُمنع في الطائرة|سكين,مقص,ولاعة,سوائل,سلاح,ألعاب نارية,بنزين,تدخين
+2|اذكر دولة مشهورة بأكلها|إيطاليا,تركيا,الهند,اليابان,الصين,المكسيك,لبنان,فرنسا,مصر,تايلاند,السعودية
+2|اذكر دولة باردة|روسيا,كندا,النرويج,السويد,أيسلندا,فنلندا,سويسرا,ألاسكا
+2|اذكر معلماً عالمياً مشهوراً|برج إيفل,الأهرامات,برج خليفة,تمثال الحرية,الكولوسيوم,سور الصين,تاج محل,بيغ بن,برج بيزا,الكعبة
+2|اذكر شيئاً يصوره السياح|بحر,برج,أكل,غروب,جبال,متحف,شلال,شوارع,سيلفي
+2|اذكر نوع إقامة في السفر|فندق,شقة,منتجع,استراحة,مخيم,كوخ,شاليه,نزل
+2|اذكر عملة دولة|ريال,دولار,يورو,دينار,درهم,جنيه,ليرة,ين,يوان,روبية,فرنك,وون
+3|اذكر دولة اسمها يبدأ بألف|الإمارات,أمريكا,أستراليا,ألمانيا,إسبانيا,إيطاليا,الأردن,أذربيجان,إندونيسيا,الأرجنتين,إثيوبيا,أوكرانيا,أيسلندا,أوغندا
+3|اذكر دولة تطل على البحر الأحمر|السعودية,مصر,السودان,اليمن,الأردن,إريتريا,جيبوتي
+2|اذكر دولة خليجية أو مجاورة للمملكة|الإمارات,الكويت,قطر,البحرين,عمان,اليمن,الأردن,العراق
+2|اذكر شيئاً تشتريه من المطار|عطر,شوكولاتة,قهوة,سماعة,هدية,ماء,ساندويتش,كتاب
+3|اذكر مدينة عالمية مشهورة ليست عاصمة|نيويورك,دبي,اسطنبول,برشلونة,ميلانو,ميونخ,شنغهاي,لوس أنجلوس,مانشستر,جنيف,الإسكندرية
+#school
+2|اذكر شيئاً تعلمته في الابتدائي|القراءة,الكتابة,جدول الضرب,الحروف,الأرقام,سورة,الوضوء,الرسم
+1|اذكر شيئاً يلون|ألوان خشبية,فلوماستر,شمع,دهان,ألوان مائية,حبر,تظليل
+2|اذكر شيئاً ينرسم في حصة الفنية|بيت,شجرة,شمس,علم,سيارة,بحر,وردة,قطة,جبل
+2|اذكر شيئاً في حفل التخرج|بشت,شهادة,ورد,تصوير,قبعة التخرج,أهل,مسيرة,هدية
+3|اذكر كاتباً أو شاعراً عربياً|المتنبي,أحمد شوقي,نزار قباني,امرؤ القيس,عنترة,غازي القصيبي,طه حسين,نجيب محفوظ,الجاحظ,بدر بن عبدالمحسن,خالد الفيصل
+3|اذكر عالماً مشهوراً|أينشتاين,نيوتن,ابن سينا,الخوارزمي,ابن الهيثم,جابر بن حيان,ماري كوري,إديسون,تسلا,داروين,غاليليو
+2|اذكر كوكباً|عطارد,الزهرة,الأرض,المريخ,المشتري,زحل,أورانوس,نبتون,بلوتو
+2|اذكر عضواً في جسم الإنسان|قلب,مخ,رئة,كبد,معدة,كلية,عين,أذن,أنف,لسان,أمعاء,طحال
+1|اذكر حاسة من الحواس أو شيئاً تحس به|سمع,بصر,شم,تذوق,لمس
+1|اذكر شهراً هجرياً|محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة
+1|اذكر نبياً من الأنبياء|آدم,نوح,إبراهيم,موسى,عيسى,محمد,يوسف,يونس,أيوب,داود,سليمان,إسماعيل,إسحاق,يعقوب,هود,صالح,شعيب,لوط,زكريا,يحيى
+1|اذكر سورة من القرآن تبدأ بها صلاتك أو تحفظها|الفاتحة,الإخلاص,الفلق,الناس,الكوثر,العصر,البقرة,الكهف,يس,الملك
+3|اذكر وحدة قياس|متر,كيلو,لتر,جرام,ثانية,ساعة,درجة,بوصة,قدم,ميل,طن,فولت,واط
+2|اذكر شيئاً يقاس بالمتر|طول,قماش,أرض,مسافة,غرفة,حبل,ارتفاع
+#tech
+1|اذكر شيئاً تسويه بالجوال|اتصال,تصوير,ألعب,أراسل,أشاهد,أتصفح,أدفع,خرائط,منبه
+2|اذكر إعداداً تغيره في الجوال|سطوع=الإضاءة,صوت,خلفية,لغة,نغمة,الوضع الليلي,واي فاي,خصوصية
+2|اذكر رسالة خطأ أو تنبيه مزعج|البطارية ضعيفة,لا يوجد اتصال,الذاكرة ممتلئة,تحديث,إعلان,كلمة المرور خاطئة
+1|اذكر شيئاً يتوصل بالكهرباء بسلك|شاحن,تلفزيون,ثلاجة,غسالة,كمبيوتر,مكواة,خلاط,سخان
+2|اذكر ماركة سيارات|تويوتا,لكزس,هيونداي,كيا,فورد,شفروليه,نيسان,هوندا,مرسيدس,بي إم دبليو,مازدا,جيب,تسلا,بورش
+2|اذكر ماركة أجهزة منزلية|سامسونج,إل جي,باناسونيك,توشيبا,هاير,بوش,فيليبس,سوني,شارب
+2|اذكر شيئاً في السيارة يخرب|كفر,بطارية,مكيف,فرامل,ماكينة,قير,رديتر,لمبة
+3|اذكر لغة برمجة|بايثون,جافاسكربت,جافا,سي,سي بلس,سويفت,كوتلن,PHP,روبي,رست,قو
+2|اذكر صانع محتوى أو عمل مرتبط بالبث|ستريمر,مونتير,مصمم,مود=مشرف,داعم,متابع,معلق
+1|اذكر شيئاً يرسله المتابع في البث|هدية,وردة,لايك,تعليق,قلب,إيموجي,متابعة,مشاركة
+2|اذكر شيئاً يشتغل بالصوت|مساعد صوتي,سيري,أليكسا,مايك,سماعة,راديو,لعبة
+3|اذكر شيئاً فيه عدسة|كاميرا,نظارة,مجهر,تلسكوب,جوال,عين,بروجكتر,منظار
+#animals
+2|اذكر حيواناً يتسلق|قرد,قط,دب,سنجاب,وزغ,كسلان,كوالا,وعل,فهد
+2|اذكر حيواناً يقفز|كنغر,أرنب,ضفدع,قرد,جندب,برغوث,يربوع,دلفين
+2|اذكر حيواناً يعيش في الماء والبر|ضفدع,تمساح,سلحفاة,بطريق,فقمة,بطة,سرطان,فرس النهر
+2|اذكر حيواناً له شوك أو درع|قنفذ,نيص,سلحفاة,تمساح,ضب,عقرب,أرماديلو
+3|اذكر حيواناً يعيش في المناطق الباردة|دب قطبي,بطريق,فقمة,ذئب,ثعلب قطبي,حوت,أيل,فظ
+2|اذكر حيواناً يلدغ أو يلسع|نحلة,دبور,عقرب,ثعبان,بعوضة,قنديل,عنكبوت,نملة
+1|اذكر حيواناً يركبه الإنسان|حصان,جمل,حمار,فيل,بغل,نعامة,ثور
+2|اذكر شيئاً نأخذه من الحيوانات|حليب,لحم,بيض,صوف,جلد,عسل,ريش,حرير,لؤلؤ
+3|اذكر أنثى أو صغير حيوان باسمه|لبؤة,ناقة,حوار,شبل,جرو,مهر,حمل,كتكوت=صوص,عجل,فصيل
+2|اذكر حيواناً يخاف منه الناس|أسد,ثعبان,عقرب,عنكبوت,فأر,صرصور,كلب,قرش,وزغ
+#places
+1|اذكر شيئاً تجده في الشارع|سيارة,إشارة,رصيف,عمود نور,لوحة,مطب,شجر,حفرة,محلات
+1|اذكر شيئاً تجده في السطح|خزان,دش=صحن القنوات,مكيف,غسيل,حمام,غبار,كرسي
+1|اذكر شيئاً تجده في الحوش|سيارة,شجر,مجلس,ألعاب,خزان,قط,دراجة,زرع
+2|اذكر شيئاً تجده في المجلس|مركى=مركى,دلة,مبخرة,كنب,سجاد,تلفزيون,تمر,فناجيل,مكيف
+2|اذكر شيئاً تجده في المخزن|كرتون,أغراض قديمة,غبار,أدوات,شنط,فأر,سلم,مكنسة
+2|اذكر شيئاً تجده في المصنع|آلات,عمال,خوذة,صناديق,رافعة,سير,دخان,مخزن
+2|اذكر شيئاً تجده في الملاهي|مراجيح,قطار الموت,تذاكر,أطفال,زحمة,غزل البنات,بيت الرعب,عجلة دوارة
+2|اذكر شيئاً تجده في صالون الحلاقة|مقص,مراية,كرسي,مجلة,شعر,مكينة,كريم,انتظار
+2|اذكر شيئاً تجده في مغسلة السيارات|ماء,رغوة,صابون,مكنسة,فوطة,خرطوم,عامل,ملمع
+2|اذكر شيئاً تجده في الصيدلية|دواء,فيتامين,كريم,صيدلي,لصقة,ميزان,كمامة,معقم,حفايظ
+2|اذكر مكاناً يروح له الناس بالإجازة|بحر,استراحة,البر,مول,سفر,شاليه,بيت الجد,منتزه,كافيه
+3|اذكر مكاناً لا تحب أن تنقفل فيه|مصعد,حمام,قبو,مقبرة,دولاب,مدرسة,سيارة,ثلاجة
+2|اذكر شيئاً في المصعد|أزرار,مراية,إضاءة,كاميرا,باب,جرس,لوحة,ناس
+#sport
+2|اذكر شيئاً يحتاجه لاعب القيمز|يد تحكم,سماعة,شاشة,كرسي,نت,جهاز,ماوس,كيبورد,مشروب
+2|اذكر سبباً لخسارة المباراة|الحكم,إصابة,المدرب,الدفاع,الحارس,تعب,غرور,حظ
+2|اذكر لعبة في الملاهي المائية|زحليقة,مسبح الأمواج,النهر الكسول,قمع,نافورة
+3|اذكر مدرب كرة قدم|غوارديولا,أنشيلوتي,مورينيو,كلوب,زيدان,رينارد,سيميوني,فيرجسون,أرتيتا,خيسوس
+2|اذكر لاعباً سعودياً|سالم الدوسري,سامي الجابر,ماجد عبدالله,ياسر القحطاني,العويس,سعود عبدالحميد,البريكان,الشهراني,العابد,محيسن الجمعان
+2|اذكر شيئاً يصير بعد تسجيل الهدف|احتفال,سجود,صراخ,تشجيع,عناق,إعادة اللقطة,الفار
+2|اذكر هواية هادئة|قراءة,رسم,صيد,تطريز,زراعة,شطرنج,تصوير,كتابة,بازل
+2|اذكر هواية تحتاج معدات غالية|تصوير,غوص,تطعيس,فروسية,قولف,صيد بالصقور,قيمنق,سباق سيارات
+#creative
+2|اذكر شيئاً يرن|جوال,منبه,جرس,تلفون,خلخال,ميكرويف,فلوس معدنية
+2|اذكر شيئاً يُنفخ فيه فيطلع صوت|صافرة,ناي,بوق,مزمار,بالون,قارورة,هرمونيكا
+2|اذكر شيئاً يطوى ويفتح ويحميك من المطر أو الشمس|شمسية,مظلة,خيمة,قبعة
+3|اذكر شيئاً له لسان وما يتكلم|حذاء,جرس,حزام,قفل
+3|اذكر شيئاً له وجه وما هو إنسان|ساعة,عملة,قمر,دمية=عروسة,ورقة,قطة,إيموجي
+2|اذكر شيئاً يذهب ولا يرجع|وقت,عمر,كلمة,فرصة,دخان
+2|اذكر شيئاً يكبر مع الأيام|طفل,شجرة,خبرة,دين,شعر,أظافر,مشكلة
+3|اذكر شيئاً إذا انكسر ما يتصلح|بيضة,ثقة,زجاج,قلب,خاطر,لمبة
+2|اذكر شيئاً شكله مربع|شباك,طاولة,شاشة,صندوق,بلاطة,كتاب,خبز توست,الكعبة
+2|اذكر شيئاً شكله مثلث|قطعة بيتزا,هرم,لوحة مرورية,سمبوسة,جبل,مسطرة,خيمة,علاقة
+2|اذكر شيئاً طويلاً ورفيعاً|خيط,قلم,مسطرة,عصا,إبرة,مكرونة,حبل,سلك,زرافة
+2|اذكر شيئاً أصغر من إصبعك|زر,نملة,خرزة,حبة رز,مسمار,خاتم,شريحة,عملة,بذرة
+2|اذكر شيئاً أكبر من البيت|جبل,عمارة,طيارة,سفينة,برج,بحر,ملعب,حوت
+3|اذكر شيئاً يمشي بدون رجلين|سيارة,ثعبان,وقت,غيم,ساعة,قطار,ماء,حلزون
+3|اذكر شيئاً يشترى ليُرمى|كيس زبالة,مناديل,أكواب ورق,حفايظ,ألعاب نارية,بالون
+3|اذكر شيئاً تلبسه مرة واحدة بالعمر|بشت التخرج,فستان الزفاف,الكفن,حفاظة,إسوارة المستشفى
+2|اذكر شيئاً تشاركه مع غيرك|أكل,شاحن,صور,سيارة,نت,أسرار,مكيف,ريموت
+2|اذكر شيئاً ما تشاركه أبداً|فرشة أسنان,جوال,رقم سري,ملابس,أكلي,شاحني
+3|اذكر شيئاً يختفي إذا نطقت اسمه|الصمت=السكوت=الهدوء,السر
+3|لو صرت غير مرئي، اذكر أول شيء تسويه|أسمع كلام الناس,أسافر,أخوف,أنام,آكل ببلاش,أدخل الملعب,أسوي مقالب
+3|لو عندك مليون ريال، اذكر أول شيء تشتريه|بيت,سيارة,أرض,سفر,ذهب,جوال,صدقة,مشروع
+3|اذكر شيئاً تأخذه لجزيرة مهجورة|سكين,ماء,ولاعة,قارب,أكل,حبل,خيمة,جوال,مصحف,صنارة
+3|اذكر قوة خارقة تتمنى تملكها|طيران,اختفاء,قراءة الأفكار,إيقاف الزمن,القوة,السرعة,الانتقال,الشفاء
+#animals
+3|اذكر حيواناً تبدأ تسميته بحرف الحاء|حوت,حبار,حصان,حمار,حمار وحشي,حمامة,حمام
+3|اذكر حيواناً تبدأ تسميته بحرف الألف|أخطبوط,أرنب,إوز,أسد,أفعى,أفعى=ثعبان=حية
+3|اذكر حيواناً تبدأ تسميته بحرف الباء|بقرة,بطة,بطريق,ببغاء,بومة,بلبل
+3|اذكر حيواناً تبدأ تسميته بحرف القاف|قرش,قنديل,قرد,قط=قطة=بس,قنفذ
+3|اذكر حيواناً تبدأ تسميته بحرف الدال|دلفين,دجاجة,ديك,دب
+3|اذكر حيواناً تبدأ تسميته بحرف الفاء|فقمة,فهد,فيل,فلامنجو
+3|اذكر حيواناً تبدأ تسميته بحرف النون|نجم البحر,نمر,نسر,نعامة
+3|اذكر حيواناً تبدأ تسميته بحرف السين|سمكة,سرطان,سلحفاة
+#food
+3|اذكر أكلة أو شراباً يبدأ بحرف الميم|موز,مانجو,مشمش,ملفوف,معمول,ماء,موهيتو,مرقوق,مطازيز,معصوب,مندي,مفطح,مقشوش,مظبي,مقلوبة,مجبوس,محشي,مضغوط
+3|اذكر أكلة أو شراباً يبدأ بحرف الكاف|كيوي,كرز,كمثرى,كوسة,كنافة,كيك,كريم كراميل,كليجا,كولا,كبسة,كرك,كاكاو=هوت شوكلت,كابتشينو
+3|اذكر أكلة أو شراباً يبدأ بحرف الباء|برتقال,بطيخ=حبحب,بصل,بطاطس,باذنجان,بامية,بروكلي,بسبوسة,بقلاوة,بيبسي,برياني,بخاري
+3|اذكر أكلة أو شراباً يبدأ بحرف السين|سبانخ,سموذي,سليق,سوشي,سحلب
+3|اذكر أكلة أو شراباً يبدأ بحرف التاء|تفاح,تين,تمر,تشيز كيك
+3|اذكر أكلة أو شراباً يبدأ بحرف الألف|أناناس,أم علي,آيس كوفي,آيس تي
+3|اذكر أكلة أو شراباً يبدأ بحرف الجيم|جوافة,جزر,جرجير,جريش
+3|اذكر أكلة أو شراباً يبدأ بحرف القاف|قرنبيط=زهرة,قطايف,قرصان,قهوة
+3|اذكر أكلة أو شراباً يبدأ بحرف العين|عنب,عصير,عريكة
+3|اذكر أكلة أو شراباً يبدأ بحرف الفاء|فراولة,فلفل,فيمتو
+3|اذكر أكلة أو شراباً يبدأ بحرف الشين|شمام,شوكولاتة,شاي
+3|اذكر أكلة أو شراباً يبدأ بحرف الخاء|خوخ,خيار,خس
+3|اذكر أكلة أو شراباً يبدأ بحرف الحاء|حليب بارد,حنيني,حليب
+#travel
+3|اذكر دولة أو مدينة تبدأ بحرف الميم|ماليزيا,مصر,المغرب,موريتانيا,مالي,مكة,المدينة=المدينة المنورة,المنامة,مسقط,مقديشو,موروني
+3|اذكر دولة أو مدينة تبدأ بحرف الألف|إندونيسيا,إيران,الأردن,الإمارات,ألمانيا,إيطاليا,إسبانيا,إثيوبيا,أبها,الأحساء=الهفوف,أبوظبي
+3|اذكر دولة أو مدينة تبدأ بحرف الباء|باكستان,البحرين,بريطانيا,البرتغال,بلجيكا,بولندا,البوسنة,بريدة,الباحة,بغداد,بيروت
+3|اذكر دولة أو مدينة تبدأ بحرف السين|السعودية,سويسرا,السويد,السودان,السنغال,سكاكا
+3|اذكر دولة أو مدينة تبدأ بحرف التاء|تايلاند,تركيا,تونس,تنزانيا,تشاد,تبوك
+3|اذكر دولة أو مدينة تبدأ بحرف الجيم|الجزائر,جنوب أفريقيا,جدة,جازان=جيزان,الجبيل,جيبوتي
+3|اذكر دولة أو مدينة تبدأ بحرف النون|النمسا,النرويج,نيجيريا,نجران,نواكشوط
+3|اذكر دولة أو مدينة تبدأ بحرف الياء|اليابان,اليمن,اليونان,ينبع
+3|اذكر دولة أو مدينة تبدأ بحرف الكاف|كوريا,الكويت,كينيا,الكاميرون
+3|اذكر دولة أو مدينة تبدأ بحرف العين|العراق,عمان,عنيزة,عرعر
+3|اذكر دولة أو مدينة تبدأ بحرف القاف|قطر,القطيف,القاهرة,القدس
+3|اذكر دولة أو مدينة تبدأ بحرف الدال|الدنمارك,الدمام,دمشق,الدوحة
+3|اذكر دولة أو مدينة تبدأ بحرف الخاء|الخبر,خميس مشيط,الخرج,الخرطوم
+3|اذكر دولة أو مدينة تبدأ بحرف الصاد|الصين,الصومال,صنعاء
+3|اذكر دولة أو مدينة تبدأ بحرف الفاء|الفلبين,فيتنام,فرنسا
+3|اذكر دولة أو مدينة تبدأ بحرف الراء|روسيا,الرياض,الرباط
+#jobs
+3|اذكر مهنة تبدأ بحرف الميم|ميكانيكي,مصور,ممرض,مضيف,مصمم,مخرج,ممثل,مهندس ديكور,ملحن,معلم,مهندس,محامي,محاسب,مزارع,مذيع,مبرمج,مترجم,مدير,معلم شاورما,مسعف,مختبر,منقذ سباحة,مسوق,معلم أونلاين
+3|اذكر مهنة تبدأ بحرف الطاء|طبيب=دكتور,طباخ=شيف,طبيب أسنان,طبيب,طيار,طباخ
+3|اذكر مهنة تبدأ بحرف الحاء|حداد,حلاق,حارس
+3|اذكر مهنة تبدأ بحرف السين|سباك,سائق توصيل,ستريمر
+3|اذكر مهنة تبدأ بحرف الكاف|كهربائي,كاتب,كاشير
+3|اذكر مهنة تبدأ بحرف الألف|إطفائي,استقبال,أخصائي أشعة
+3|اذكر مهنة تبدأ بحرف الصاد|صانع محتوى=يوتيوبر,صيدلي,صانع محتوى
+#daily
+1|اذكر شيئاً تسويه وأنت تنتظر|أتصفح الجوال,ألعب,أقرأ,أسولف,أسبح,أشرب قهوة,أتمشى,أنام
+2|اذكر شيئاً يختلف بين الصيف والشتاء|ملابس,مكيف,مشروبات,النوم,الدوام,الأكل,المطر,الليل
+2|اذكر سبباً يخلي الجوال يطيح من يدك|النوم,صدمة,زحمة,رسالة مفاجئة,يدي فيها زيت,خوف,تصوير
+1|اذكر شيئاً تلبسه في الشتاء|فروة,جاكيت,بلوفر,شراب,قفازات,طاقية,وشاح,بشت,هودي
+2|اذكر شيئاً تسويه في المطر|دعاء,تصوير,طلعة,قهوة,مشي,أقعد بالبيت,تطعيس,ألعب
+#places
+2|اذكر شيئاً تجده في الاستراحة|مسبح,شواية,تلفزيون,جلسة,ملعب,دلة,ألعاب,ثلاجة,فرشة
+2|اذكر شيئاً تجده في المقبرة أو تذكرك به|دعاء,قبر,تراب,سور,الهدوء,الآخرة
+2|اذكر شيئاً تجده في الدائرة الحكومية|موظف,رقم انتظار,ختم,ملف,كاونتر,طابور,ورق,كرسي
+1|اذكر شيئاً تجده في غرفة الأطفال|ألعاب,سرير,دبدوب,ألوان,مكعبات,كتب,حفايظ,سيكل
+2|اذكر شيئاً تجده في ورشة السيارات|عدة,رافعة,كفرات,زيت,ميكانيكي,بطارية,مفتاح,شحم
+#food
+1|اذكر شيئاً تأكله في السينما|فشار,ناتشوز,بيبسي,شوكولاتة,آيس كريم,ماء,حلاوة,هوت دوج
+2|اذكر أكلة تأخذ وقتاً طويلاً في الطبخ|مندي,جريش,ورق عنب,هريس,كوارع,حنيذ,محشي,مفطح
+2|اذكر أكلة تسويها بخمس دقائق|بيض,إندومي,ساندويتش,كورن فليكس,تونة,توست,شاي
+2|اذكر شيئاً يخرب إذا ترك برا الثلاجة|حليب,لحم,دجاج,لبن,آيس كريم,سمك,زبدة,كيك
+#tech
+2|اذكر شيئاً يخليك تقفل حساباً أو تحظر شخصاً|إزعاج,سب,إعلانات,احتيال,تكرار الرسائل,قلة أدب
+2|اذكر شيئاً تسويه إذا علق الجهاز|أعيد التشغيل,أنتظر,أطقه,أقفل البرنامج,أشحنه,أصيح,أوديه المحل
+2|اذكر كلمة إنجليزية يقولها اللاعبون|GG,لاق,نوب,برو,ريسبون,AFK,رش,لوت,كلتش
+#colors
+2|اذكر شيئاً له لون مختلف عن اسمه|الصندوق الأسود,البحر الأحمر,البحر الأسود,الشاي الأخضر,الدب القطبي,الذهب الأبيض
+2|اذكر شيئاً يغير لونه إذا طبخ|لحم,روبيان,بيض,دجاج,بصل,خبز,باذنجان
+#sport
+2|اذكر شيئاً تسويه عشان تخسس وزنك|رياضة,مشي,دايت,سباحة,ماء,نوم بدري,أترك السكر
+2|اذكر شيئاً يقال في المدرج|يا حكم,هدف,العب,بدلوه,يا ساتر,عالمي,يلا
+</script>
+
+<script>
+/* نواة ألعاب (البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم): كل الربط بأنظمة احسمها في مكان واحد.
+   لا اتصال ولا حسابات ولا نقاط خاصة: homeRegisterGameListener / extractUser / followGateAllows / recordWin. */
+(function () {
+'use strict';
+var games = {};
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function rnd(n) { var a = new Uint32Array(1), lim = 4294967296 - 4294967296 % n; do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function reduced() { return matchMedia('(prefers-reduced-motion:reduce)').matches; }
+function toast(m) { try { window.toast(m); } catch (e) {} }
+
+/* ---------- تطبيع العربية ---------- */
+function norm(s) {
+  var t = String(s || '').normalize('NFKC')
+    .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, '').trim();
+  // «ال» التعريف تُشال بألف وصل فقط (أل/إل جزء من الكلمة: ألوان، ألماس)
+  t = t.split(/\s+/).map(function (w) { return /^(وال|ال)/.test(w) && w.replace(/^و?ال/, '').length >= 2 ? w.replace(/^(و)?ال/, '$1') : w; }).join(' ');
+  return t.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; })
+    .toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+/* ---------- تصفية ما يظهر على الشاشة ---------- */
+var BAD = ['كسمك','كس امك','قحبه','شرموط','منيوك','زبي','طيز','عرص','ديوث','لوطي','ابن الكلب','ابن القحبه','انيك','ينيك','متناك','fuck','shit','bitch','dick','pussy','nigg'].map(norm);
+function unsafe(text) {
+  var s = String(text || '');
+  if (/(https?:|www\.|\.com\b|@[\w.]{3,}|[\w.]+@[\w.]+)/i.test(s)) return 'رابط أو حساب';
+  if (/[\d٠-٩]([\s\-]?[\d٠-٩]){6,}/.test(s)) return 'رقم شخصي';
+  var n = norm(s);
+  return BAD.some(function (b) { return n.indexOf(b) >= 0; }) ? 'كلام مسيء' : '';
+}
+
+/* ---------- صوت مُولّد (بلا ملفات) ---------- */
+var AC = null;
+function tone(f, d, o) {
+  o = o || {};
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var t = AC.currentTime + (o.at || 0), osc = AC.createOscillator(), g = AC.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.12, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); g.connect(AC.destination); osc.start(t); osc.stop(t + d + 0.03);
+  } catch (e) {}
+}
+
+function avatar(u, cls) {
+  var a = el('span', 's3-av ' + (cls || '')), first = Array.from((u && u.nickname) || '؟')[0];
+  if (u && u.avatar) {
+    var i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer';
+    i.onerror = function () { a.textContent = first; };
+    i.src = u.avatar; a.appendChild(i);
+  } else a.textContent = first;
+  return a;
+}
+
+function linked() { try { return homeHasActiveConnection(); } catch (e) { return false; } }
+function connected() { return Object.keys(homeConnections).some(function (p) { var s = homeConnState[p]; return !!(homeConnections[p] && s && s.state === 'connected'); }); }
+function streamerName() { var p = Object.keys(homeConnections)[0]; return (p && homeConnections[p] && homeConnections[p].username) || localStorage.getItem(STREAMER_USER_STORAGE_KEY) || ''; }
+
+/* cfg: {tag, name, onOpen(), onMessage(player,text), onJoin(u), onLeave(uid), onReset(), onConn(bool)} */
+function create(cfg) {
+  var G = { tag: cfg.tag, name: cfg.name, players: new Map(), kicked: new Set(), phase: 'idle', sound: true, keyword: '' };
+  var pending = new Map(), seen = new Set(), timers = new Set(), gen = 0, connTimer = null, recorded = -1;
+
+  G.later = function (fn, ms) { var g = gen, t = setTimeout(function () { timers.delete(t); if (g === gen) fn(); }, ms); timers.add(t); return t; };
+  G.clear = function () { gen++; timers.forEach(clearTimeout); timers.clear(); };
+  G.sfx = function (name) {
+    if (!G.sound) return;
+    if (name === 'join') { tone(520, .09); tone(780, .12, { at: .07 }); }
+    else if (name === 'tick') tone(900, .05, { type: 'square', vol: .04 });
+    else if (name === 'flip') tone(320, .16, { type: 'triangle', to: 120 });
+    else if (name === 'deal') tone(220 + rnd(120), .06, { type: 'triangle', vol: .07 });
+    else if (name === 'suspense') for (var i = 0; i < 6; i++) tone(110 + i * 12, .14, { at: i * .17, type: 'sawtooth', vol: .05 });
+    else if (name === 'out') tone(300, .5, { to: 70, type: 'triangle' });
+    else if (name === 'win') [523, 659, 784, 1047].forEach(function (f, i) { tone(f, .35, { at: i * .12, type: 'triangle' }); });
+    else if (name === 'pop') tone(640, .08, { to: 900 });
+    else if (name === 'boing') tone(180, .3, { to: 520, type: 'triangle' });
+    else if (name === 'clash') { tone(150, .25, { type: 'square', vol: .06 }); tone(158, .25, { type: 'square', vol: .06 }); }
+    else if (name === 'talk') for (var k = 0; k < 7; k++) tone(240 + rnd(180), .06, { at: k * .09, type: 'square', vol: .035 });
+  };
+  G.tone = function (f, d, o) { if (G.sound) tone(f, d, o); };
+
+  G.join = function (u) {
+    if (!u || !u.uniqueId || G.players.has(u.uniqueId) || G.kicked.has(u.uniqueId)) return false;
+    if (!followGateAllows(G.tag, u)) { pending.set(u.uniqueId, u); toast('⚠️ ' + (u.nickname || u.uniqueId) + ' لازم يتابع عشان ينضم'); return false; }
+    G.players.set(u.uniqueId, u);
+    try { announceDeveloperJoinIfApplicable(u); } catch (e) {}
+    cfg.onJoin(u); G.mirror();
+    return true;
+  };
+  G.remove = function (uid) { if (!G.players.delete(uid)) return; cfg.onLeave(uid); G.mirror(); };
+  G.kick = function (uid) {
+    var u = G.players.get(uid);
+    if (!u || checkAndConsumeImmunity(u.uniqueId, u.nickname)) return;
+    G.kicked.add(uid); G.remove(uid); toast('🚫 تم طرد ' + u.nickname);
+  };
+  G.mirror = function () { try { liveRoundsMirror(G.tag, G.players); } catch (e) {} };
+
+  /* فوز واحد لكل مباراة: matchId يمنع التكرار */
+  G.matchId = 0;
+  G.win = function (users) {
+    if (recorded === G.matchId) return; recorded = G.matchId;
+    users.forEach(function (u) { if (!/^sim_/.test(u.uniqueId)) { try { recordWin(u, G.name, 1); } catch (e) { console.warn('[' + G.tag + '] recordWin', e); } } });
+  };
+
+  G.event = function (data) {
+    var list = data.messages || (data.type ? [data] : []);
+    list.forEach(function (msg) {
+      var type = msg.type || msg.event;
+      if (type === 'WebcastChatMessage' || type === 'chat' || type === 'comment') {
+        var text = String(msg.comment || msg.content || (msg.data && msg.data.comment) || '').trim();
+        if (!text) return;
+        var id = msg.msgId || msg.eventId || (msg.data && msg.data.msgId);
+        if (id) { if (seen.has(id)) return; seen.add(id); if (seen.size > 4000) seen.delete(seen.values().next().value); }
+        var u = extractUser(msg);
+        if (handleAdminChatCommand(G.tag, text, u, { participantsMap: G.players, joinFn: G.join })) return;
+        if (G.phase === 'idle' || G.kicked.has(u.uniqueId)) return;
+        if (!G.players.has(u.uniqueId)) {
+          var hit = false; try { hit = joinTextMatches(text, G.keyword, G.tag, u); } catch (e) {}
+          if ((G.phase === 'lobby' || (G.canLate && G.canLate())) && (hit || norm(text) === norm(G.keyword))) G.join(u);
+          return;
+        }
+        cfg.onMessage(G.players.get(u.uniqueId), text);
+      } else if (type === 'WebcastSocialMessage' || type === 'follow' || type === 'social') {
+        var f = extractUser(msg);
+        if (pending.has(f.uniqueId)) { pending.delete(f.uniqueId); f.isFollower = true; G.join(f); }
+      }
+    });
+  };
+
+  var live = {
+    join: function (p) { G.join(liveCommandBuildSyntheticUser(p)); },
+    leave: function (p) { G.remove(p.uniqueId); }
+  };
+
+  G.goSetup = function () { show('setup-' + G.tag); cfg.onSetup(); };
+  G.setupError = function (m) { var e = $(G.tag + '-status'); if (e) { e.className = 'status-msg' + (m ? ' err' : ''); e.textContent = m || ''; } };
+  /* يتحقق من الربط والكلمة ثم يفتح غرفة الانتظار */
+  G.open = function (kw) {
+    if (!linked()) {
+      G.setupError('⚠️ اربط بثك أولاً (زر «ربط البث»)');
+      try { homeSetQuickConnectResume(G.goSetup); homeOpenQuickConnect(); } catch (e) {}
+      return false;
+    }
+    if (!norm(kw)) { G.setupError('⚠️ أدخل الكلمة المفتاحية'); return false; }
+    G.setupError('');
+    G.keyword = kw.trim();
+    var s = streamerName();
+    try { scoreCurrentStreamer = s; } catch (e) {}
+    try { ownerRegisterActiveStreamer(G.tag, s, localStorage.getItem(HOME_CONNECTED_PLATFORM_KEY), G.name); } catch (e) {}
+    try { contestNoteActivity(); liveCommandsBoot(G.tag, live); } catch (e) {}
+    G.clear(); G.players.clear(); G.kicked.clear(); pending.clear(); seen.clear(); G.mirror();
+    G.phase = 'lobby'; G.matchId++;
+    show(G.tag);
+    homeRegisterGameListener(G.tag, G.event);
+    if (!connTimer) connTimer = setInterval(function () { var p = $('pg-' + G.tag); if (p) p.dataset.conn = connected() ? 'on' : 'off'; }, 1000);
+    cfg.onOpen();
+    return true;
+  };
+  G.end = function () {
+    G.clear(); G.phase = 'idle'; G.players.clear(); G.kicked.clear(); pending.clear(); seen.clear(); G.mirror();
+    try { homeUnregisterGameListener(G.tag); } catch (e) {}
+    clearInterval(connTimer); connTimer = null;
+    cfg.onReset();
+  };
+  G.askReset = function () {
+    if (!confirm('إعادة ضبط اللعبة ومسح اللاعبين؟')) return;
+    var kw = G.keyword; G.end(); G.open(kw);
+  };
+  G.askKick = function () { kickModalOpen(G.tag, G.players, G.kick); };
+  games[cfg.tag] = G;
+  return G;
+}
+
+/* مغادرة صفحتي اللعبة تنهيها */
+function onShow(page) {
+  Object.keys(games).forEach(function (t) { if (page !== t && page !== 'setup-' + t && games[t].phase !== 'idle') games[t].end(); });
+}
+
+window.S3 = { home: function () { show($("pg-s3hub") ? "s3hub" : "home"); }, create: create, games: games, onShow: onShow, norm: norm, unsafe: unsafe, rnd: rnd, shuffle: shuffle, el: el, $: $, avatar: avatar, reduced: reduced };
+})();
+
+</script>
+<script>
+/* البطاقة الأخيرة — بطاقة واحدة لكل لاعب. ترتيب deck هو نتيجة الخلط الحقيقية، والحركة (FLIP) تعكسه. */
+(function () {
+'use strict';
+var S = window.S3, $ = S.$, el = S.el;
+var cfg = { max: 60, dur: 20, speed: 1 };
+var deck = [];               // [{u, gone, node}] — الموضع = رقم البطاقة - 1
+var picks = new Map(), picker = null, last = null, clock = null, left = 0, stepSkip = null, finals = false, music = null;
+
+var G = S.create({
+  tag: 'lastcard', name: 'البطاقة الأخيرة',
+  onSetup: function () {
+    try { var v = JSON.parse(localStorage.getItem('lc_cfg') || '{}'); ['kw', 'max', 'dur', 'speed'].forEach(function (k) { if (v[k]) $('lc-' + k).value = v[k]; }); if (v.sound === false) $('lc-sound').checked = false; } catch (e) {}
+    G.setupError('');
+  },
+  onOpen: function () { $('lc-kw-show').textContent = G.keyword; toLobby(); },
+  onJoin: function (u) {
+    if (G.players.size > cfg.max) { G.players.delete(u.uniqueId); return; }
+    var c = { u: u, gone: false };
+    c.node = card(c);
+    if (G.phase === 'lobby') { deck.push(c); $('lc-board').appendChild(c.node); }
+    else {                                      // متأخر أثناء الجولة: بطاقة مقلوبة برقم جديد في الآخر
+      c.node.classList.add('down'); deck.push(c); number(c, deck.length); $('lc-board').appendChild(c.node);
+    }
+    G.sfx('join'); count();
+  },
+  onLeave: function (uid) {
+    var i = deck.findIndex(function (c) { return c.u.uniqueId === uid; });
+    if (i < 0) return;
+    if (G.phase === 'lobby') { deck[i].node.remove(); deck.splice(i, 1); }
+    else { deck[i].gone = true; deck[i].node.classList.add('gone'); }
+    count();
+    if (G.phase === 'turn') { if (alive().length < 2) finish(); else if (picker && picker.uniqueId === uid) nextTurn(); }
+  },
+  onMessage: function (p, text) {
+    if (G.phase !== 'turn' || !picker || p.uniqueId !== picker.uniqueId) return;
+    var n = S.norm(text).match(/^\d{1,3}$/);
+    if (!n) return;
+    var c = deck[+n[0] - 1];
+    if (c && !c.gone) reveal(c);
+  },
+  onReset: function () { stopClock(); stopMusic(); deck = []; picks.clear(); picker = last = null; var b = $('lc-board'); if (b) b.textContent = ''; }
+});
+
+function card(c) {
+  var n = el('div', 'lc-card'), inner = el('div', 'lc-inner');
+  var f = el('div', 'lc-face lc-front'), b = el('div', 'lc-face lc-back-face');
+  f.append(el('small'), S.avatar(c.u), el('b', null, c.u.nickname));
+  b.append(el('b'), el('span', null, 'احسمها'));
+  inner.append(f, b); n.appendChild(inner);
+  return n;
+}
+function number(c, n) { c.node.querySelector('.lc-front small').textContent = n; c.node.querySelector('.lc-back-face b').textContent = n; }
+function alive() { return deck.filter(function (c) { return !c.gone; }); }
+function count() {
+  var n = alive().length;
+  $('lc-count').textContent = n;
+  $('lc-count-label').textContent = G.phase === 'lobby' ? 'مشارك' : 'بطاقة باقية';
+  $('lc-start').disabled = G.phase === 'lobby' && n < 2;
+}
+function view(v) { $('pg-lastcard').dataset.view = v; }
+function stage(on) { var s = $('lc-stage'); s.textContent = ''; s.classList.toggle('on', !!on); return s; }
+function ms(x) { return S.reduced() ? Math.min(x, 500) : x * cfg.speed; }
+/* خطوة قابلة للتخطي */
+function step(ms_, fn) { var done = false; stepSkip = function () { if (done) return; done = true; stepSkip = null; fn(); }; G.later(function () { if (stepSkip) stepSkip(); }, ms_); }
+function stopClock() { clearInterval(clock); clock = null; }
+function stopMusic() { clearInterval(music); music = null; finals = false; var p = $('pg-lastcard'); if (p) p.classList.remove('finals'); }
+
+function toLobby() {
+  G.clear(); stopClock(); stopMusic(); G.phase = 'lobby'; picks.clear(); picker = last = null; stepSkip = null;
+  deck = [...G.players.values()].map(function (u) { var c = { u: u, gone: false }; c.node = card(c); return c; });
+  var b = $('lc-board'); b.textContent = ''; b.className = 'lc-board'; deck.forEach(function (c) { b.appendChild(c.node); });
+  $('lc-turn').textContent = ''; $('lc-finalists').textContent = ''; stage(false); view('lobby'); count();
+}
+
+function start() {
+  if (G.phase === 'win') { G.matchId++; return toLobby(); }
+  if (G.phase !== 'lobby' || deck.length < 2) return;
+  G.phase = 'shuffle'; view('play'); count();
+  var b = $('lc-board'), r = b.getBoundingClientRect();
+  deck.forEach(function (c) { c.node.classList.add('down'); });
+  G.sfx('flip');
+  var center = function (c, i) {
+    var x = c.node.getBoundingClientRect();
+    return 'translate(' + (r.left + r.width / 2 - x.left - x.width / 2) + 'px,' + (Math.min(r.height / 2, innerHeight / 3) - (x.top - r.top) - x.height / 2) + 'px) rotate(' + ((i % 7) - 3) * 3 + 'deg)';
+  };
+  var to = deck.map(center);
+  var T = ms(700);
+  deck.forEach(function (c, i) { c.node.animate([{ transform: 'none' }, { transform: to[i] }], { duration: T, delay: ms(300), fill: 'forwards', easing: 'ease-in-out' }); });
+  G.later(function () {
+    // ثلاث طبقات تتبادل أماكنها فوق الكومة
+    deck.forEach(function (c, i) {
+      var dx = (i % 3 - 1) * 110;
+      c.node.animate([{ transform: to[i] }, { transform: to[i] + ' translateX(' + dx + 'px)' }, { transform: to[i] + ' translateX(' + -dx + 'px)' }, { transform: to[i] }], { duration: ms(900), fill: 'forwards' });
+    });
+    for (var k = 0; k < 10; k++) G.later(function () { G.sfx('deal'); }, ms(90) * k);
+  }, ms(1050));
+  G.later(function () {
+    S.shuffle(deck);                               // الخلط الحقيقي
+    deck.forEach(function (c, i) { c.node.getAnimations().forEach(function (a) { a.cancel(); }); number(c, i + 1); b.appendChild(c.node); });
+    deck.forEach(function (c, i) {
+      var from = center(c, i);
+      c.node.animate([{ transform: from }, { transform: 'none' }], { duration: ms(600), delay: Math.min(i * ms(30), ms(900)), fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+    G.later(nextTurn, ms(1600));
+  }, ms(2050));
+}
+
+/* عدالة: الأقل اختياراً أولاً، ولا يتكرر نفس اللاعب إذا فيه غيره */
+function choosePicker() {
+  var pool = alive().map(function (c) { return c.u; });
+  if (pool.length > 1 && last) pool = pool.filter(function (u) { return u.uniqueId !== last; });
+  var min = Math.min.apply(null, pool.map(function (u) { return picks.get(u.uniqueId) || 0; }));
+  pool = pool.filter(function (u) { return (picks.get(u.uniqueId) || 0) === min; });
+  return pool[S.rnd(pool.length)];
+}
+function nextTurn() {
+  stopClock(); stepSkip = null; stage(false);
+  if (alive().length < 2) return finish();
+  G.phase = 'turn'; picker = choosePicker(); last = picker.uniqueId; picks.set(last, (picks.get(last) || 0) + 1);
+  if (alive().length <= 3) enterFinals();
+  var b = $('lc-board'); b.classList.remove('dim'); b.classList.add('picking');
+  var t = $('lc-turn'), box = el('div'), num = el('span', 'lc-clock');
+  box.append(el('strong', null, picker.nickname), el('span', null, 'اكتب رقم البطاقة التي تريد اختيارها'));
+  t.textContent = ''; t.append(S.avatar(picker), box, num);
+  left = cfg.dur; num.textContent = left; count();
+  clock = setInterval(function () {
+    num.textContent = --left;
+    if (left <= 5 && left > 0) G.sfx('tick');
+    if (left <= 0) { stopClock(); box.lastChild.textContent = 'انتهى الوقت، ينتقل الدور بدون إقصاء'; G.phase = 'wait'; G.later(nextTurn, 1400); }
+  }, 1000);
+}
+function enterFinals() {
+  var ul = $('lc-finalists'); ul.textContent = '';
+  alive().forEach(function (c) { var li = el('li'); li.append(S.avatar(c.u), el('span', null, c.u.nickname)); ul.appendChild(li); });
+  if (finals) return;
+  finals = true; $('pg-lastcard').classList.add('finals');
+  var i = 0, notes = [110, 110, 131, 147];
+  music = setInterval(function () { G.tone(notes[i % 4] * (i % 8 > 3 ? 1.5 : 1), .22, { type: 'sawtooth', vol: .035 }); i++; }, 330);
+}
+
+function reveal(c) {
+  stopClock(); G.phase = 'reveal'; c.gone = true;
+  var board = $('lc-board'); board.classList.remove('picking'); board.classList.add('dim');
+  var s = stage(true), big = card(c);
+  number(c, deck.indexOf(c) + 1); big = c.node.cloneNode(true); big.classList.add('down'); big.classList.remove('gone');
+  big.querySelectorAll('img').forEach(function (i) { i.referrerPolicy = 'no-referrer'; });
+  s.style.setProperty('--sp', cfg.speed);
+  s.appendChild(big); c.node.classList.add('gone'); count();
+  step(ms(650), function () {
+    big.classList.add('spin'); G.sfx('suspense');
+    step(ms(1350), function () {
+      big.classList.remove('down', 'spin'); G.sfx('flip');
+      step(ms(800), function () {
+        s.appendChild(el('h2', null, c.u.nickname + ' خرج من الجولة'));
+        step(ms(1500), function () {
+          big.classList.add('shred'); G.sfx('out'); burst(s);
+          step(ms(900), nextTurn);
+        });
+      });
+    });
+  });
+}
+function burst(s) {
+  if (S.reduced()) return;
+  for (var i = 0; i < 26; i++) {
+    var p = el('i', 'lc-bit'), a = i / 26 * 6.283, d = 120 + S.rnd(200);
+    p.style.setProperty('--x', Math.cos(a) * d + 'px'); p.style.setProperty('--y', Math.sin(a) * d + 'px'); p.style.setProperty('--r', S.rnd(360) + 'deg');
+    s.appendChild(p);
+  }
+}
+function finish() {
+  stopClock(); stopMusic(); stepSkip = null;
+  var w = alive()[0];
+  if (!w) return toLobby();
+  G.phase = 'win'; view('win'); $('lc-turn').textContent = ''; $('lc-finalists').textContent = '';
+  var s = stage(true), big = w.node.cloneNode(true);
+  w.node.classList.add('gone'); big.classList.add('down'); s.appendChild(big);
+  G.later(function () {
+    big.classList.remove('down'); G.sfx('win');
+    s.appendChild(el('h2', null, 'الفائز: ' + w.u.nickname));
+    var again = el('button', 's3-btn', 'جولة جديدة'); again.onclick = start; s.appendChild(again);
+    burst(s); G.later(function () { burst(s); }, 700);
+    G.win([w.u]);
+  }, ms(900));
+}
+
+function launch() {
+  cfg.max = Math.min(200, Math.max(2, parseInt($('lc-max').value, 10) || 60));
+  cfg.dur = Math.min(60, Math.max(8, parseInt($('lc-dur').value, 10) || 20));
+  cfg.speed = parseFloat($('lc-speed').value) || 1;
+  G.sound = $('lc-sound').checked;
+  try { localStorage.setItem('lc_cfg', JSON.stringify({ kw: $('lc-kw').value, max: cfg.max, dur: cfg.dur, speed: $('lc-speed').value, sound: G.sound })); } catch (e) {}
+  return G.open($('lc-kw').value);
+}
+G.canLate = function () { return $('lc-late').checked && (G.phase === 'turn' || G.phase === 'wait' || G.phase === 'reveal'); };
+window.LastCard = {
+  G: G, launch: launch, start: start,
+  quick: function () { if (!$('lc-kw').value.trim()) $('lc-kw').value = 'انضم'; launch(); },
+  skip: function () { if (stepSkip) stepSkip(); else if (G.phase === 'turn') nextTurn(); },
+  home: function () { G.end(); S.home(); },
+  state: function () { return { phase: G.phase, deck: deck, alive: alive().length, picker: picker }; }
+};
+window.goSetupLastCard = G.goSetup;
+})();
+
+</script>
+<script>
+/* محرك المشاهد الكرتونية 2D (SVG): شخصيات أصلية، تعابير، أماكن، أدوات، وكاميرا. */
+window.SpotScene = (function () {
+'use strict';
+var INK = '#2a0f4a';
+function r(x, y, w, h, f, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + f + '"/>'; }
+function c(x, y, rad, f) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rad + '" fill="' + f + '"/>'; }
+function p(d, f, s, w) { return '<path d="' + d + '" fill="' + (f || 'none') + '"' + (s ? ' stroke="' + s + '" stroke-width="' + (w || 4) + '" stroke-linecap="round" stroke-linejoin="round"' : '') + '/>'; }
+function many(n, fn) { var s = ''; for (var i = 0; i < n; i++) s += fn(i); return s; }
+function room(wall, floor) { return r(0, 0, 800, 360, wall) + r(0, 360, 800, 140, floor) + r(0, 356, 800, 8, 'rgba(0,0,0,.18)'); }
+function win(x, y, sky) { return r(x, y, 130, 120, '#fff', 8) + r(x + 8, y + 8, 114, 104, sky) + r(x + 62, y + 8, 6, 104, '#fff') + c(x + 100, y + 34, 14, '#ffd166'); }
+var ENV = {
+  office: function () { return room('#cfe3f5', '#8d7a68') + win(60, 60, '#8ecae6') + r(330, 90, 150, 90, '#fff', 6) + p('M345 160 L375 130 L405 145 L465 105', null, '#e76f51', 6) + r(620, 200, 90, 160, '#b08968') + r(630, 215, 70, 40, '#ddb892') + r(630, 265, 70, 40, '#ddb892') + c(560, 320, 30, '#52b788') + r(545, 335, 30, 28, '#9c6644'); },
+  food: function () { return room('#ffe8cc', '#a44a3f') + many(10, function (i) { return p('M' + i * 80 + ' 0 h80 v50 a40 30 0 0 1 -80 0z', i % 2 ? '#e63946' : '#fff'); }) + r(270, 110, 260, 90, '#3a2a20', 10) + many(3, function (i) { return r(295, 128 + i * 24, 140, 8, '#fff8e7', 4) + r(470, 128 + i * 24, 40, 8, '#ffb02e', 4); }) + r(580, 270, 160, 14, '#6f4e37', 6) + r(652, 284, 16, 76, '#6f4e37') + c(660, 255, 18, '#f4a261'); },
+  airport: function () { return room('#dff1ff', '#9aa5b1') + r(40, 60, 420, 200, '#8ecae6', 12) + p('M110 180 h190 l50-60 h25 l-20 60 h40 q35 5 0 28 h-285 z', '#fff', INK, 3) + many(4, function (i) { return r(40 + i * 140, 60, 6, 200, '#fff'); }) + r(520, 80, 230, 110, '#14213d', 8) + many(4, function (i) { return r(535, 95 + i * 22, 120, 9, '#ffd166') + r(680, 95 + i * 22, 50, 9, i === 2 ? '#e63946' : '#52b788'); }); },
+  school: function () { return room('#f6ecd2', '#c19a6b') + r(180, 60, 440, 190, '#8b5e34', 8) + r(195, 75, 410, 160, '#2d6a4f') + p('M230 120 h120 M230 155 h200 M230 190 h90', null, '#fff', 5) + p('M470 110 l60 90 h-110 z', null, '#fff', 4) + c(700, 100, 32, '#fff') + p('M700 100 v-20 M700 100 h14', null, INK, 4) + r(40, 300, 120, 14, '#8b5e34') + r(60, 314, 10, 60, '#6b4423') + r(130, 314, 10, 60, '#6b4423'); },
+  shop: function () { return room('#fde2e4', '#b5838d') + many(3, function (i) { return r(40, 80 + i * 80, 300, 10, '#6d6875') + many(6, function (j) { return r(55 + j * 46, 40 + i * 80 + (j % 2) * 10, 34, 40 - (j % 2) * 10, ['#ffb703', '#219ebc', '#8ac926', '#ff006e'][(i + j) % 4], 5); }); }) + r(520, 90, 220, 60, '#fff', 30) + p('M550 120 h40 M610 105 v30 M645 120 h60', null, '#e63946', 8) + r(580, 280, 170, 80, '#6d6875', 8); },
+  tech: function () { return room('#1b1f3b', '#3d405b') + r(230, 60, 340, 200, '#0b0e1f', 14) + r(245, 75, 310, 170, '#4361ee') + many(6, function (i) { return r(265, 95 + i * 24, 80 + (i * 67) % 180, 9, i % 2 ? '#4cc9f0' : '#f72585', 4); }) + r(370, 260, 60, 40, '#0b0e1f') + r(330, 300, 140, 10, '#0b0e1f') + c(80, 90, 24, '#f72585') + c(720, 130, 36, '#4cc9f0'); },
+  majlis: function () { return room('#e9d8c4', '#7f1d1d') + many(8, function (i) { return p('M' + (40 + i * 100) + ' 40 l24 30 l-24 30 l-24 -30 z', '#a47148'); }) + r(30, 270, 740, 90, '#9b2226', 22) + many(7, function (i) { return r(55 + i * 105, 245, 70, 55, '#bb3e03', 14); }) + many(12, function (i) { return p('M' + i * 70 + ' 420 l35 24 l35 -24', null, '#f4a261', 5); }) + p('M360 450 q0 -60 30 -60 q30 0 30 40 l26 -30 l-8 40 q0 22 -48 10 z', '#d4a017', INK, 3); },
+  city: function () { return r(0, 0, 800, 360, '#8ecae6') + many(8, function (i) { var h = 100 + (i * 83) % 170; return r(i * 100 + 5, 360 - h, 88, h, ['#457b9d', '#6d597a', '#b56576', '#355070'][i % 4]) + many(3, function (j) { return r(i * 100 + 18 + j * 24, 375 - h, 12, 18, '#ffe8a3'); }); }) + r(0, 360, 800, 140, '#6c757d') + many(6, function (i) { return r(i * 150 + 20, 450, 70, 10, '#fff'); }); },
+  street: function () { return r(0, 0, 800, 360, '#ffd6a5') + c(690, 80, 45, '#fff3b0') + r(60, 140, 230, 220, '#e5c29f') + r(140, 260, 70, 100, '#6f4e37', 35) + r(85, 170, 55, 50, '#457b9d') + r(210, 170, 55, 50, '#457b9d') + p('M560 360 q10 -120 -5 -190', null, '#7f5539', 16) + many(5, function (i) { var a = [[-90, 30], [-60, -40], [0, -60], [65, -35], [90, 35]][i]; return p('M555 170 q' + a[0] / 2 + ' ' + (a[1] - 30) + ' ' + a[0] + ' ' + a[1], null, '#2d6a4f', 14); }) + r(0, 360, 800, 140, '#d4a373'); },
+  phone: function () { return room('#3c096c', '#240046') + r(260, 30, 280, 420, '#10002b', 34) + r(275, 55, 250, 370, '#e0aaff', 14) + many(5, function (i) { return r(i % 2 ? 300 : 370, 80 + i * 62, 130, 40, i % 2 ? '#fff' : '#9d4edd', 18); }); }
+};
+var CAST = {
+  hero: { skin: '#e0a877', robe: '#f8f9fa', head: 'cap', cap: '#ff7b00' },
+  boss: { skin: '#c68a63', robe: '#e9ecef', head: 'shmagh', mustache: true },
+  lady: { skin: '#eab893', robe: '#33214f', head: 'hijab', cap: '#1f1433' },
+  kid: { skin: '#dca273', robe: '#2a9d8f', head: 'hair', cap: '#3a2618' }
+};
+var FACE = {
+  calm: ['M-22 -12 h14 M8 -12 h14', 'M-10 20 q10 7 20 0'],
+  happy: ['M-22 -14 q7 -6 14 0 M8 -14 q7 -6 14 0', 'M-16 14 q16 24 32 0 z'],
+  shock: ['M-22 -22 q7 -8 14 -2 M8 -24 q7 -6 14 2', 'M-8 18 a8 11 0 1 0 16 0 a8 11 0 1 0 -16 0'],
+  angry: ['M-23 -18 l15 8 M23 -18 l-15 8', 'M-12 24 q12 -10 24 0'],
+  smug: ['M-22 -12 h14 M8 -18 q7 -6 14 0', 'M-12 20 q14 8 24 -6']
+};
+function face(name) { var f = FACE[name]; return p(f[0], null, INK, 4) + p(f[1], name === 'happy' || name === 'shock' ? '#7a1426' : null, INK, 4); }
+function character(id, who, x) {
+  var k = CAST[who], head = c(0, 0, 44, k.skin);
+  var hat = k.head === 'cap' ? p('M-44 -14 q4 -44 44 -40 q40 -2 44 40 z', k.cap, INK, 3) + r(10, -22, 52, 10, k.cap, 5)
+    : k.head === 'shmagh' ? p('M-48 40 q-12 -100 48 -94 q60 -6 48 94 l-12 -50 q-36 -26 -72 0 z', '#fff', INK, 3) + p('M-36 -34 q36 -18 72 0 M-34 -42 q34 -14 68 0', null, '#d62828', 5) + p('M-38 -28 q38 -14 76 0', null, INK, 7)
+    : k.head === 'hijab' ? p('M-52 56 q-14 -118 52 -112 q66 -6 52 112 q-18 -10 -14 -52 q2 -38 -38 -38 q-40 0 -38 38 q4 42 -14 52 z', k.cap)
+    : p('M-44 -8 q-6 -52 44 -48 q52 -4 44 46 q-16 -28 -36 -22 q-24 10 -52 24 z', k.cap);
+  return '<g class="ch" id="' + id + '" style="transform:translate(' + x + 'px,0)"><ellipse cx="0" cy="446" rx="62" ry="10" fill="rgba(0,0,0,.2)"/>' +
+    '<g class="leg">' + r(-30, 376, 20, 66, INK, 8) + r(-36, 432, 30, 14, '#111', 7) + '</g><g class="leg">' + r(10, 376, 20, 66, INK, 8) + r(6, 432, 30, 14, '#111', 7) + '</g>' +
+    '<g class="up"><g class="arm b">' + r(-62, 262, 22, 90, k.robe, 11) + c(-51, 352, 13, k.skin) + '</g>' +
+    p('M-44 270 q44 -34 88 0 l10 122 q-54 16 -108 0 z', k.robe, INK, 3) +
+    '<g class="arm a">' + r(40, 262, 22, 90, k.robe, 11) + c(51, 352, 13, k.skin) + '</g>' +
+    '<g class="head" transform="translate(0 208)">' + head + hat + c(-15, 0, 6, INK) + c(15, 0, 6, INK) +
+    (k.mustache ? p('M-18 12 q18 -10 36 0', null, INK, 7) : '') + '<g class="face">' + face('calm') + '</g>' +
+    '<ellipse class="mouth-open" cx="0" cy="22" rx="9" ry="7" fill="#7a1426" opacity="0"/></g></g></g>';
+}
+/* أدوات تظهر حسب كلمات الموقف */
+var PROPS = [
+  [/جمل|إبل/, '<g transform="translate(60 250)">' + p('M20 190 v-80 q0 -30 30 -30 q20 -50 55 -10 q25 -40 55 5 q20 5 25 -15 l10 -55 q35 -20 45 5 l-25 8 l-8 70 q-10 30 -35 30 v72 h-16 v-65 h-90 v65 z', '#c99b66', INK, 4) + c(212, 4, 4, INK) + '</g>'],
+  [/خروف|ذبيحة/, '<g transform="translate(90 370)">' + c(30, 30, 30, '#fff') + c(62, 22, 34, '#fff') + c(95, 34, 28, '#fff') + c(120, 14, 18, INK) + r(30, 55, 9, 28, INK) + r(90, 55, 9, 28, INK) + '</g>'],
+  [/قط|أرنب/, '<g transform="translate(130 380)">' + c(30, 40, 30, '#f4a261') + c(62, 18, 22, '#f4a261') + p('M46 6 l4 -24 l16 18 M66 0 l18 -18 l0 26', '#f4a261') + c(56, 16, 3, INK) + c(70, 16, 3, INK) + p('M2 44 q-30 -10 -16 -40', null, '#f4a261', 9) + '</g>'],
+  [/كيك|حلا|حلوى/, '<g transform="translate(350 360)">' + r(0, 30, 100, 55, '#f7a8b8', 8) + r(10, 8, 80, 28, '#fff1e6', 8) + r(47, -16, 6, 24, '#457b9d') + c(50, -22, 7, '#ffb703') + '</g>'],
+  [/شنطة|عفش|مطار|رحلة/, '<g transform="translate(110 350)">' + r(0, 20, 80, 90, '#e63946', 12) + p('M24 20 v-20 h32 v20', null, INK, 7) + r(8, 50, 64, 8, '#fff') + c(14, 112, 7, INK) + c(66, 112, 7, INK) + '</g>'],
+  [/جوال|مكالم|رسال|مايك/, '<g transform="translate(360 290) rotate(-12)">' + r(0, 0, 54, 96, INK, 10) + r(5, 8, 44, 76, '#4cc9f0', 5) + '</g>'],
+  [/قهوة|دلة|كاس|موية|شاي/, '<g transform="translate(370 370)">' + r(0, 20, 46, 46, '#fff', 8) + p('M46 30 q24 6 0 24', null, '#fff', 7) + p('M14 10 q-8 -12 0 -22 M32 10 q-8 -12 0 -22', null, '#fff', 4) + '</g>'],
+  [/تنين|ديناصور/, '<g transform="translate(40 190)">' + p('M20 260 q-20 -110 60 -130 l20 -70 q50 -30 80 10 l-45 10 l-5 40 q50 20 40 90 l40 30 l-60 -5 v25 h-25 v-35 h-55 v35 z', '#52b788', INK, 4) + c(128, 62, 5, INK) + '</g>'],
+  [/بطيخ/, '<g transform="translate(370 370)">' + c(35, 40, 42, '#2d6a4f') + p('M35 -2 q-20 42 0 84 M35 -2 q20 42 0 84 M10 8 q-18 32 0 64', null, '#95d5b2', 5) + '</g>']
+];
+var SIZE = 800;
+function mount(host, env, text, second) {
+  var prop = PROPS.filter(function (x) { return x[0].test(text); })[0];
+  host.innerHTML = '<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="مشهد كرتوني"><g class="ps-cam">' +
+    (ENV[env] || ENV.street)() + (prop ? prop[1] : '') + character('ps-other', second, 190) + character('ps-hero', 'hero', 1000) + '</g></svg>';
+}
+function q(id) { return document.getElementById(id); }
+function set(id, mood, act) {
+  var g = q(id); if (!g) return;
+  ['walk', 'talk', 'shock', 'laugh', 'sit'].forEach(function (a) { g.classList.remove(a); });
+  if (mood) g.querySelector('.face').innerHTML = face(mood);
+  if (act) { void g.getBoundingClientRect(); g.classList.add(act); }
+}
+function move(id, x) { var g = q(id); if (g) g.style.transform = 'translate(' + x + 'px,0)'; }
+function camera(zoom, x, y) {
+  var cam = document.querySelector('#ps-view .ps-cam'); if (!cam) return;
+  cam.style.transform = 'translate(' + (400 - x * zoom) + 'px,' + (250 - y * zoom) + 'px) scale(' + zoom + ')';
+}
+return { mount: mount, set: set, move: move, camera: camera, envs: Object.keys(ENV), SIZE: SIZE };
+})();
+
+</script>
+<script>
+/* ورّط الستريمر: الشات يكتب، الستريمر يختار الفائز (لا عشوائي ولا ذكاء اصطناعي)، ثم يتمثل المشهد. */
+(function () {
+'use strict';
+var S = window.S3, $ = S.$, el = S.el, Sc = window.SpotScene;
+var CATS = { work: ['الدوام', 'office'], food: ['المطاعم', 'food'], travel: ['السفر', 'airport'], school: ['المدرسة', 'school'], shopping: ['التسوق', 'shop'],
+  tech: ['التقنية', 'tech'], gathering: ['الجمعات', 'majlis'], fantasy: ['المواقف الخيالية', 'city'], excuses: ['الأعذار', 'street'], mixup: ['سوء التفاهم', 'city'] };
+var TYPES = { excuse: ['عطنا عذر', 'وش عذرك؟!'], reply: ['وش تقول؟', 'ها؟ وش تقول؟'], fix: ['اخترع الحل', 'وش الحل الحين؟'], next: ['وش صار بعدها؟', 'وبعدين؟!'],
+  title: ['عنوان الموقف', 'وش تسمي اللي صار؟'], dub: ['رد الدبلجة', '...'], one: ['جملة واحدة', 'بجملة وحدة، قل'], explain: ['تفسير غريب', 'فسّر لي هذا!'] };
+var bank = null, cfg = {}, deck = [], round = 0, cur = null, answers = [], wins = new Map(), clock = null, left = 0, big = null, lastType = '';
+
+function load() {
+  if (bank) return bank;
+  var cat = 'work'; bank = [];
+  $('ps-bank').textContent.split('\n').forEach(function (line) {
+    line = line.trim(); if (!line) return;
+    if (line[0] === '#') { var k = line.slice(1).trim(); if (CATS[k]) cat = k; return; }
+    var a = line.split('|'); if (TYPES[a[0]]) bank.push({ cat: cat, type: a[0], text: a[1], env: a[2] || CATS[cat][1] });
+  });
+  return bank;
+}
+function chips(id, map) {
+  var f = $(id); if (f.querySelector('label')) return;
+  Object.keys(map).forEach(function (k) { var l = el('label'), i = el('input'); i.type = 'checkbox'; i.value = k; i.checked = true; l.append(i, map[k][0]); f.appendChild(l); });
+}
+var picked = function (id) { return [...document.querySelectorAll('#' + id + ' input:checked')].map(function (i) { return i.value; }); };
+
+var G = S.create({
+  tag: 'spot', name: 'ورّط الستريمر',
+  onSetup: function () {
+    chips('ps-cats', CATS); chips('ps-types', TYPES);
+    try { var v = JSON.parse(localStorage.getItem('ps_cfg') || '{}'); ['kw', 'rounds', 'dur', 'scene'].forEach(function (k) { if (v[k]) $('ps-' + k).value = v[k]; }); } catch (e) {}
+    G.setupError('');
+  },
+  onOpen: function () { toLobby(); },
+  onJoin: function (u) { if (G.phase === 'lobby') ticket(u); G.sfx('join'); meter(); },
+  onLeave: function (uid) { answers = answers.filter(function (a) { return a.u.uniqueId !== uid; }); wins.delete(uid); var t = $('ps-t-' + uid); if (t) t.remove(); if (G.phase === 'review') room(); meter(); },
+  onMessage: function (u, text) {
+    if (G.phase !== 'collect' || left <= 0 || answers.some(function (a) { return a.u.uniqueId === u.uniqueId; })) return;
+    if (text.length > 80 || !S.norm(text) || S.unsafe(text)) return;
+    answers.push({ u: u, text: text, star: false, open: !cfg.blur });
+    var t = el('div', 'ps-ticket done'); t.append(S.avatar(u), el('span', null, u.nickname)); $('ps-room').appendChild(t);
+    G.sfx('pop'); meter();
+  },
+  onReset: function () { clearInterval(clock); answers = []; wins.clear(); big = null; var r = $('ps-room'); if (r) r.textContent = ''; hush(); }
+});
+
+function ticket(u) { if ($('ps-t-' + u.uniqueId)) return; var t = el('div', 'ps-ticket'); t.id = 'ps-t-' + u.uniqueId; t.append(S.avatar(u), el('span', null, u.nickname)); $('ps-room').appendChild(t); }
+function meter() {
+  $('ps-count').textContent = G.phase === 'collect' || G.phase === 'review' ? answers.length : G.players.size;
+  $('ps-count-label').textContent = G.phase === 'collect' || G.phase === 'review' ? 'إجابة' : 'مشارك';
+  var go = $('ps-go'); if (go) go.disabled = G.players.size < 1;
+}
+function view(v) { $('pg-spot').dataset.view = v; }
+function actions(list) {
+  var f = $('ps-actions'); f.textContent = '';
+  list.forEach(function (a) { var b = el('button', 's3-btn' + (a[2] ? ' line' : ''), a[0]); b.onclick = a[1]; if (a[3]) b.id = a[3]; f.appendChild(b); });
+}
+function hush() { var b = $('ps-bubble'); if (b) { b.hidden = true; $('ps-credit').hidden = true; } }
+function bubble(at, text) { var b = $('ps-bubble'); b.hidden = true; void b.offsetWidth; b.dataset.at = at; b.textContent = text; b.hidden = false; }
+
+function toLobby() {
+  G.clear(); clearInterval(clock); G.phase = 'lobby'; view('lobby'); round = 0; answers = []; wins.clear(); hush();
+  $('ps-stage').classList.remove('open'); $('ps-view').textContent = ''; $('ps-clock').textContent = ''; $('ps-round').textContent = '';
+  var r = $('ps-room'); r.textContent = '';
+  var j = el('div', 'ps-join', 'احجز مقعدك، اكتب في الشات'); j.appendChild(el('b', null, G.keyword)); r.appendChild(j);
+  G.players.forEach(ticket);
+  actions([['ابدأ العرض', function () { if (G.phase === 'lobby' && G.players.size) next(); }, false, 'ps-go']]); meter();
+}
+function draw() {
+  if (!deck.length) deck = S.shuffle(load().filter(function (x) { return cfg.cats.indexOf(x.cat) >= 0 && cfg.types.indexOf(x.type) >= 0; }));
+  // ينوّع: لا يكرر نفس نوع الجولة مرتين متتاليتين إن أمكن
+  for (var i = deck.length - 1; i >= 0; i--) if (deck[i].type !== lastType) return deck.splice(i, 1)[0];
+  return deck.pop();
+}
+function next() {
+  G.clear(); clearInterval(clock); hush();
+  if (round >= cfg.rounds) return final();
+  cur = draw(); if (!cur) return;
+  lastType = cur.type; round++; answers = []; big = null;
+  G.phase = 'collect'; view('collect');
+  $('ps-round').textContent = 'الجولة ' + round + ' من ' + cfg.rounds;
+  $('ps-type').textContent = TYPES[cur.type][0] + ' · ' + CATS[cur.cat][0]; $('ps-text').textContent = cur.text;
+  var k = $('ps-card'); k.style.animation = 'none'; void k.offsetWidth; k.style.animation = '';
+  $('ps-room').textContent = ''; $('ps-stage').classList.remove('open');
+  left = cfg.dur; $('ps-clock').textContent = left; G.sfx('flip'); meter();
+  actions([['أغلق الإجابات', close], ['موقف ثاني', function () { round--; next(); }, true]]);
+  clock = setInterval(function () { $('ps-clock').textContent = --left; if (left <= 5 && left > 0) G.sfx('tick'); if (left <= 0) close(); }, 1000);
+}
+function close() {
+  if (G.phase !== 'collect') return;
+  clearInterval(clock); left = 0; $('ps-clock').textContent = ''; G.phase = 'review'; view('review'); room(); meter();
+}
+/* غرفة المراجعة: قراءة، ترتيب، قائمة مختصرة، تكبير، حذف، اعتماد */
+function room() {
+  var r = $('ps-room'); r.textContent = '';
+  var list = big ? [big] : answers;
+  if (!answers.length) r.appendChild(el('div', 'ps-join', 'ما وصلت ولا إجابة'));
+  list.forEach(function (a) {
+    var box = el('article', 'ps-script' + (a.star ? ' star' : '') + (a.open ? '' : ' blur') + (big ? ' big' : '')), head = el('div', 's3-row');
+    head.append(S.avatar(a.u), el('b', null, a.u.nickname));
+    var text = el('p', null, a.text); text.tabIndex = 0; text.onclick = function () { a.open = !a.open; room(); }; text.onkeydown = function (e) { if (e.key === 'Enter') text.onclick(); };
+    var row = el('div', 's3-row');
+    var mk = function (t, on, fn, label) { var b = el('button', 'ps-mini' + (on ? ' on' : ''), t); b.onclick = fn; if (label) b.setAttribute('aria-label', label); row.appendChild(b); };
+    mk('اعتمد الفائز', true, function () { play(a); });
+    mk('القائمة المختصرة', a.star, function () { a.star = !a.star; room(); });
+    mk(big ? 'تصغير' : 'تكبير', false, function () { big = big ? null : a; a.open = true; room(); });
+    mk('▲', false, function () { var i = answers.indexOf(a); if (i > 0) { answers[i] = answers[i - 1]; answers[i - 1] = a; room(); } }, 'قدّم');
+    mk('▼', false, function () { var i = answers.indexOf(a); if (i < answers.length - 1) { answers[i] = answers[i + 1]; answers[i + 1] = a; room(); } }, 'أخّر');
+    mk('حذف', false, function () { answers.splice(answers.indexOf(a), 1); if (big === a) big = null; room(); meter(); });
+    box.append(head, text, row); r.appendChild(box);
+  });
+  var acts = [['تخطّي الجولة', next, true]];
+  if (answers.some(function (a) { return a.star; })) acts.unshift(['اعرض المختصرة فقط', function () { answers = answers.filter(function (a) { return a.star; }); big = null; room(); meter(); }]);
+  actions(acts);
+}
+
+/* المشهد: دخول ← سؤال الطرف الثاني ← جواب الفائز ← ردة الفعل ← الكاتب */
+function play(a) {
+  if (G.phase !== 'review') return;
+  G.clear(); G.phase = 'scene'; view('scene'); $('ps-room').textContent = ''; hush();
+  wins.set(a.u.uniqueId, (wins.get(a.u.uniqueId) || 0) + 1);
+  var second = { office: 'boss', school: 'boss', majlis: 'boss', food: 'lady', shop: 'lady', airport: 'lady', phone: 'kid', tech: 'kid' }[cur.env] || ['boss', 'lady', 'kid'][S.rnd(3)];
+  Sc.mount($('ps-view'), cur.env, cur.text, second);
+  var k = cfg.scene, t = 0, at = function (ms, fn) { t += ms * k; G.later(fn, t); };
+  var react = [['happy', 'laugh'], ['shock', 'shock'], ['angry', null], ['smug', 'sit']][S.rnd(4)];
+  at(200, function () { $('ps-stage').classList.add('open'); Sc.camera(1, 400, 250); G.sfx('suspense'); });
+  at(900, function () { Sc.set('ps-hero', 'calm', 'walk'); Sc.move('ps-hero', 590); bubble('top', cur.text); });
+  at(1500, function () { Sc.set('ps-hero', 'calm'); });
+  at(1700, function () { hush(); Sc.camera(1.6, 230, 260); Sc.set('ps-other', 'shock', 'shock'); G.sfx('boing'); });
+  at(900, function () { Sc.set('ps-other', cur.type === 'dub' ? 'smug' : 'angry', 'talk'); if (cur.type !== 'dub') bubble('other', TYPES[cur.type][1]); G.sfx('talk'); });
+  at(2000, function () { hush(); Sc.set('ps-other', 'calm'); Sc.camera(1.55, 570, 260); Sc.set('ps-hero', 'smug'); });
+  at(1100, function () {
+    // عنوان الموقف يظهر كلافتة، ودبلجة الطرف الثاني تطلع على لسانه، والباقي حوار للبطل
+    if (cur.type === 'title') { Sc.camera(1, 400, 250); bubble('top', '«' + a.text + '»'); G.sfx('win'); }
+    else if (cur.type === 'dub') { Sc.camera(1.6, 230, 260); Sc.set('ps-other', 'happy', 'talk'); bubble('other', a.text); G.sfx('talk'); }
+    else { Sc.set('ps-hero', 'happy', 'talk'); bubble('hero', a.text); G.sfx('talk'); }
+  });
+  at(3600, function () { Sc.set('ps-hero', 'happy'); Sc.set('ps-other', react[0], react[1]); Sc.camera(1, 400, 250); G.sfx(react[1] === 'shock' ? 'boing' : 'pop'); });
+  at(1800, function () { credit(a); });
+  at(900, function () { done(); });
+  actions([['تخطّي المشهد', function () {
+    G.clear(); $('ps-stage').classList.add('open'); Sc.move('ps-hero', 590); Sc.set('ps-hero', 'happy'); Sc.camera(1, 400, 250);
+    bubble(cur.type === 'title' ? 'top' : cur.type === 'dub' ? 'other' : 'hero', a.text); credit(a); done();
+  }, true]]);
+}
+function credit(a) { var c = $('ps-credit'); c.textContent = ''; c.append(S.avatar(a.u), el('span', null, 'كتابة: ' + a.u.nickname)); c.hidden = false; G.sfx('win'); }
+function done() { if (G.phase !== 'scene') return; G.phase = 'scored'; actions([[round >= cfg.rounds ? 'ختام العرض' : 'الجولة التالية', next]]); }
+function final() {
+  G.phase = 'final'; view('final'); hush(); $('ps-round').textContent = ''; $('ps-clock').textContent = '';
+  var best = Math.max(0, ...wins.values()), champs = [...G.players.values()].filter(function (u) { return best && wins.get(u.uniqueId) === best; });
+  var r = $('ps-room'); r.textContent = '';
+  var box = el('div', 'ps-champ'), row = el('div', 's3-row');
+  champs.forEach(function (u) { row.appendChild(S.avatar(u)); });
+  box.append(row, el('h2', null, champs.length ? 'نجم العرض: ' + champs.map(function (u) { return u.nickname; }).join('، ') : 'انتهى العرض'), el('p', null, best ? 'إجابات فازت: ' + best : ''));
+  r.appendChild(box);
+  if (champs.length) { G.win(champs); G.sfx('win'); }
+  actions([['عرض جديد', function () { G.matchId++; toLobby(); }]]);
+}
+function launch() {
+  cfg = { cats: picked('ps-cats'), types: picked('ps-types'), rounds: Math.min(20, Math.max(1, parseInt($('ps-rounds').value, 10) || 5)),
+    dur: Math.min(180, Math.max(15, parseInt($('ps-dur').value, 10) || 60)), scene: +$('ps-scene').value || 1, blur: $('ps-blur').checked };
+  if (!load().some(function (x) { return cfg.cats.indexOf(x.cat) >= 0 && cfg.types.indexOf(x.type) >= 0; })) return G.setupError('⚠️ اختر نوع موقف ونوع جولة على الأقل');
+  deck = []; G.sound = $('ps-sound').checked;
+  try { localStorage.setItem('ps_cfg', JSON.stringify({ kw: $('ps-kw').value, rounds: cfg.rounds, dur: cfg.dur, scene: $('ps-scene').value })); } catch (e) {}
+  G.open($('ps-kw').value);
+}
+window.Spot = { G: G, launch: launch, close: close, play: play, home: function () { G.end(); S.home(); },
+  state: function () { return { phase: G.phase, round: round, cur: cur, answers: answers, wins: wins }; } };
+window.goSetupSpot = G.goSetup;
+})();
+
+</script>
+<script>
+/* إجابة بلا توأم — النقطة للإجابة الصحيحة التي لم يكتبها غيرك. لا فضل للسرعة. */
+(function () {
+'use strict';
+var S = window.S3, $ = S.$, el = S.el;
+var CATS = { daily: ['الحياة اليومية', '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],
+  food: ['الطعام', '<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3c-3 3-3 8 0 10v8"/>'], travel: ['السفر', '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5h6v3"/>'],
+  school: ['المدرسة', '<path d="M2 9l10-5 10 5-10 5zM6 12v5c4 3 8 3 12 0v-5"/>'], tech: ['التقنية', '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'],
+  animals: ['الحيوانات', '<circle cx="12" cy="16" r="4"/><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/>'],
+  colors: ['الألوان', '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'], saudi: ['السعودية', '<path d="M12 21V9M12 9C9 4 5 5 3 8c4-1 6 0 9 1zM12 9c3-5 7-4 9-1-4-1-6 0-9 1zM12 9c0-4 1-6 4-7"/>'],
+  jobs: ['المهن', '<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9"/>'], places: ['الأماكن', '<path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'],
+  sport: ['الرياضة', '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-2 5h-4l-2-5z"/>'], words: ['الكلمات', '<path d="M4 20L10 4h4l6 16M7 14h10"/>'],
+  creative: ['التفكير الإبداعي', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z"/>'], custom: ['سؤال الستريمر', '<path d="M12 4v16M4 12h16"/>'] };
+var LETTERS = 'ابتجحخدرسشصطعفقكمنهو'.split('');
+var BANK = null;
+var cfg = { mode: 'classic', rounds: 7, dur: 30, own: [] };
+var deck = [], round = 0, q = null, letter = '', answers = new Map(), groups = [], scores = new Map(), team = new Map(), clock = null, left = 0, sel = null, tie = null;
+
+function load() {
+  if (BANK) return BANK;
+  var cat = 'daily'; BANK = [];
+  $('nt-bank').textContent.split('\n').forEach(function (line) {
+    line = line.trim(); if (line[0] === '#') { var c = line.slice(1).trim(); if (CATS[c]) cat = c; return; }
+    var p = line.split('|'); if (p.length < 3) return;
+    BANK.push({ cat: cat, level: +p[0], q: p[1], a: p[2].split(',').map(function (g) { return g.split('='); }) });
+  });
+  return BANK;
+}
+
+/* مفتاح المجموعة: المرادفات المعتمدة للسؤال تأخذ نفس المفتاح؛ غيرها يبقى كما كُتب بعد التطبيع */
+function lookup(text) {
+  var n = S.norm(text);
+  if (q.a) for (var i = 0; i < q.a.length; i++) for (var j = 0; j < q.a[i].length; j++) if (S.norm(q.a[i][j]) === n) return { key: 'b' + i, label: q.a[i][0], known: true };
+  return { key: 'x' + n, label: text, known: false };
+}
+function letterOk(text) { if (!letter) return true; return S.norm(text).charAt(0) === S.norm(letter).charAt(0); }
+
+var G = S.create({
+  tag: 'notwin', name: 'إجابة بلا توأم',
+  onSetup: function () {
+    try { var v = JSON.parse(localStorage.getItem('nt_cfg') || '{}'); ['kw', 'rounds', 'dur', 'own'].forEach(function (k) { if (v[k]) $('nt-' + k).value = v[k]; }); if (v.mode) setMode(v.mode); if (v.sound === false) $('nt-sound').checked = false; } catch (e) {}
+    G.setupError('');
+  },
+  onOpen: function () { toLobby(); },
+  onJoin: function (u) {
+    if (cfg.mode === 'teams') { var a = 0; team.forEach(function (t) { if (t === 0) a++; }); team.set(u.uniqueId, a <= team.size - a ? 0 : 1); }
+    scores.set(u.uniqueId, scores.get(u.uniqueId) || 0);
+    if (G.phase === 'lobby') chip(u);
+    if (G.phase === 'collect') chip(u);
+    G.sfx('join'); meter();
+  },
+  onLeave: function (uid) { answers.delete(uid); scores.delete(uid); team.delete(uid); var c = $('nt-p-' + uid); if (c) c.remove(); meter(); },
+  onMessage: function (p, text) {
+    if (G.phase !== 'collect' || left <= 0 || answers.has(p.uniqueId) || (tie && !tie.has(p.uniqueId))) return;
+    if (text.length > 30 || S.unsafe(text) || !S.norm(text)) return;
+    answers.set(p.uniqueId, text); var c = $('nt-p-' + p.uniqueId); if (c) c.classList.add('done');
+    G.sfx('pop'); meter();
+    if (answers.size >= (tie ? tie.size : G.players.size)) close();
+  },
+  onReset: function () { clearInterval(clock); answers.clear(); scores.clear(); team.clear(); groups = []; tie = null; var a = $('nt-arena'); if (a) a.textContent = ''; }
+});
+
+function chip(u) {
+  if ($('nt-p-' + u.uniqueId)) return;
+  var c = el('div', 'nt-p'); c.id = 'nt-p-' + u.uniqueId;
+  c.append(S.avatar(u), el('span', null, (cfg.mode === 'teams' ? (team.get(u.uniqueId) ? 'ب · ' : 'أ · ') : '') + u.nickname));
+  $('nt-arena').appendChild(c);
+}
+function meter() {
+  $('nt-done').textContent = G.phase === 'lobby' ? G.players.size : answers.size;
+  $('nt-total').textContent = tie ? tie.size : G.players.size;
+  $('nt-done-label').textContent = G.phase === 'lobby' ? 'مشارك' : 'جاوبوا';
+  var s = $('nt-go'); if (s) s.disabled = G.players.size < 2;
+}
+function view(v) { $('pg-notwin').dataset.view = v; }
+function actions(list) {
+  var f = $('nt-actions'); f.textContent = '';
+  list.forEach(function (a) { var b = el('button', 's3-btn' + (a[2] ? ' line' : ''), a[0]); b.onclick = a[1]; if (a[3]) b.id = a[3]; f.appendChild(b); });
+}
+
+function toLobby() {
+  G.clear(); clearInterval(clock); G.phase = 'lobby'; view('lobby'); round = 0; tie = null; answers.clear();
+  scores.forEach(function (_, k) { scores.set(k, 0); });
+  var a = $('nt-arena'); a.textContent = '';
+  var j = el('div', 'nt-join', 'اكتب في الشات للانضمام'); j.appendChild(el('b', null, G.keyword)); a.appendChild(j);
+  G.players.forEach(chip); $('nt-clock').textContent = '';
+  actions([['ابدأ الجولة الأولى', start, false, 'nt-go']]); meter();
+}
+
+function buildDeck() {
+  if (cfg.mode === 'custom') return S.shuffle(cfg.own.map(function (t) { return { cat: 'custom', q: t, a: null }; }));
+  var pool = BANK.slice();
+  if (cfg.mode === 'fast') pool = pool.filter(function (x) { return x.level === 1; });
+  if (cfg.mode === 'letters') pool = pool.filter(function (x) { return x.cat !== 'words' && !/حرف/.test(x.q); });
+  S.shuffle(pool);
+  if (cfg.mode !== 'cats') return pool;
+  var by = {}; pool.forEach(function (x) { (by[x.cat] = by[x.cat] || []).push(x); });
+  var cats = S.shuffle(Object.keys(by)), out = [];
+  for (var i = 0; i < 60; i++) { var x = by[cats[i % cats.length]].pop(); if (x) out.push(x); }
+  return out;
+}
+function start() { if (G.phase !== 'lobby' || G.players.size < 2) return; deck = buildDeck(); round = 0; next(); }
+
+function next() {
+  G.clear(); clearInterval(clock);
+  if (round >= cfg.rounds && !tie) return final();
+  if (!deck.length) deck = buildDeck();
+  q = deck.pop(); round++; letter = '';
+  if (cfg.mode === 'letters') {
+    // حرف له 3 إجابات معروفة على الأقل، وإلا يجرّب سؤالاً آخر
+    for (var tries = 0; tries < 40 && !letter; tries++) {
+      var ok = S.shuffle(LETTERS.slice()).filter(function (l) { return q.a.filter(function (g) { return S.norm(g[0]).charAt(0) === S.norm(l); }).length >= 3; });
+      if (ok.length) letter = ok[0]; else q = deck.pop() || (deck = buildDeck()).pop();
+    }
+  }
+  answers.clear(); groups = []; sel = null; G.phase = 'collect'; view('collect');
+  $('nt-round').textContent = tie ? 'جولة حسم' : 'الجولة ' + round + ' من ' + cfg.rounds;
+  $('nt-cat').textContent = CATS[q.cat][0];
+  $('nt-icon').innerHTML = '<svg viewBox="0 0 24 24">' + CATS[q.cat][1] + '</svg>';
+  $('nt-qtext').textContent = q.q + (letter ? ' يبدأ بحرف «' + (letter === 'ا' ? 'أ' : letter) + '»' : '');
+  var box = $('nt-q'); box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+  $('nt-arena').textContent = ''; G.players.forEach(function (u) { if (!tie || tie.has(u.uniqueId)) chip(u); });
+  left = cfg.mode === 'fast' ? Math.min(cfg.dur, 15) : cfg.dur; $('nt-clock').textContent = left;
+  actions([['أغلق الإجابات', close, true]]); meter();
+  clock = setInterval(function () { $('nt-clock').textContent = --left; if (left <= 5 && left > 0) G.sfx('tick'); if (left <= 0) close(); }, 1000);
+}
+
+function close() {
+  if (G.phase !== 'collect') return;
+  clearInterval(clock); left = 0; G.phase = 'review'; view('review'); $('nt-clock').textContent = '';
+  var by = new Map();
+  answers.forEach(function (text, uid) {
+    var m = lookup(text), g = by.get(m.key);
+    if (!g) by.set(m.key, g = { label: m.label, uids: [], ok: !letterOk(text) ? false : (m.known || cfg.mode === 'custom' ? true : null) });
+    g.uids.push(uid);
+  });
+  groups = [...by.values()].sort(function (a, b) { return (a.ok === null ? 0 : 1) - (b.ok === null ? 0 : 1); });
+  review();
+}
+function who(uids) {
+  var r = el('div', 's3-row');
+  uids.forEach(function (id) { var u = G.players.get(id); if (!u) return; var a = S.avatar(u); a.title = u.nickname; r.appendChild(a); });
+  return r;
+}
+/* مراجعة الستريمر: اعتماد غير الموجود بالبنك، رفض الخطأ، ودمج إجابتين بنفس المعنى */
+function review() {
+  var a = $('nt-arena'); a.textContent = '';
+  if (!groups.length) a.appendChild(el('div', 'nt-join', 'ما وصلت ولا إجابة'));
+  groups.forEach(function (g) {
+    var box = el('div', 'nt-group' + (g.ok === null ? ' pend' : g.ok ? '' : ' no') + (sel === g ? ' sel' : ''));
+    var row = el('div', 's3-row');
+    var mk = function (t, on, fn) { var b = el('button', 'nt-mini' + (on ? ' on' : ''), t); b.onclick = fn; row.appendChild(b); };
+    mk('صحيحة', g.ok === true, function () { g.ok = true; review(); });
+    mk('خطأ', g.ok === false, function () { g.ok = false; review(); });
+    mk(sel === g ? 'إلغاء' : sel ? 'ادمج هنا' : 'دمج', false, function () {
+      if (sel === g) sel = null;
+      else if (sel) { g.uids = g.uids.concat(sel.uids); g.ok = g.ok === null ? sel.ok : g.ok; groups.splice(groups.indexOf(sel), 1); sel = null; }
+      else sel = g;
+      review();
+    });
+    box.append(el('b', null, g.label), who(g.uids), row); a.appendChild(box);
+  });
+  var pend = groups.filter(function (g) { return g.ok === null; }).length;
+  actions([[pend ? 'اكشف (غير المراجعة = خطأ: ' + pend + ')' : 'اكشف النتائج', reveal]].concat(pend ? [['اعتمد الباقي صحيح', function () { groups.forEach(function (g) { if (g.ok === null) g.ok = true; }); review(); }, true]] : []));
+}
+
+function reveal() {
+  if (G.phase !== 'review') return;
+  G.phase = 'reveal'; view('reveal'); sel = null; actions([]);
+  var a = $('nt-arena'); a.textContent = '';
+  // المرحلة 1: كل إجابة كبسولة، ثم المتطابقة تنجذب لبعضها
+  var sets = groups.map(function (g) {
+    return { g: g, caps: g.uids.map(function (id) { var u = G.players.get(id), c = el('div', 'nt-cap'); c.append(S.avatar(u), el('span', null, g.label)); return c; }) };
+  });
+  S.shuffle(sets.reduce(function (acc, s) { return acc.concat(s.caps); }, [])).forEach(function (c, i) { c.style.animationDelay = i * 40 + 'ms'; c.style.animationFillMode = 'backwards'; a.appendChild(c); });
+  var dups = sets.filter(function (s) { return s.caps.length > 1; });
+  G.later(function () {
+    var base = a.getBoundingClientRect(), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'nt-links'); a.appendChild(svg);
+    dups.forEach(function (s) {
+      var pts = s.caps.map(function (c) { var r = c.getBoundingClientRect(); return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2, c: c }; });
+      var cx = pts.reduce(function (t, p) { return t + p.x; }, 0) / pts.length, cy = pts.reduce(function (t, p) { return t + p.y; }, 0) / pts.length;
+      pts.forEach(function (p) {
+        var path = document.createElementNS(ns, 'path'); path.setAttribute('d', 'M' + p.x + ' ' + p.y + ' Q' + cx + ' ' + (cy - 40) + ' ' + cx + ' ' + cy); svg.appendChild(path);
+        if (!S.reduced()) p.c.animate([{ transform: 'none' }, { transform: 'translate(' + (cx - p.x) * .75 + 'px,' + (cy - p.y) * .75 + 'px)' }], { duration: 900, delay: 500, fill: 'forwards', easing: 'ease-in' });
+      });
+    });
+    if (dups.length) G.sfx('clash');
+  }, sets.length ? 900 : 0);
+  G.later(function () {
+    a.textContent = '';
+    var order = sets.slice().sort(function (x, y) { return y.caps.length - x.caps.length; });
+    order.forEach(function (s, i) {
+      G.later(function () {
+        var g = s.g, n = g.uids.length, uni = n === 1 && g.ok === true;
+        var box = el('div', 'nt-group ' + (g.ok !== true ? 'no' : uni ? 'uni' : 'dup'));
+        var u = G.players.get(g.uids[0]);
+        box.append(el('b', null, g.label + (n > 1 ? ' × ' + n : '')), who(g.uids), el('em', null, g.ok !== true ? 'غير صحيحة — 0' : uni ? u.nickname + ' +1' : 'إجابة مكررة — 0'));
+        a.appendChild(box);
+        if (uni) { scores.set(u.uniqueId, scores.get(u.uniqueId) + 1); G.sfx('pop'); spark(box); ranking(); }
+      }, i * 500);
+    });
+    G.later(done, order.length * 500 + 700);
+  }, dups.length ? 3200 : 1400);
+}
+function spark(from) {
+  if (S.reduced()) return;
+  var r = from.getBoundingClientRect(), t = $('nt-rank').getBoundingClientRect();
+  for (var i = 0; i < 8; i++) {
+    var d = el('i', 'nt-spark'); d.style.left = r.left + r.width / 2 + 'px'; d.style.top = r.top + 'px'; document.body.appendChild(d);
+    d.animate([{ transform: 'none' }, { transform: 'translate(' + (t.left + t.width / 2 - r.left - r.width / 2 + i * 6) + 'px,' + (t.top - r.top) + 'px)', opacity: .2 }], { duration: 800, delay: i * 50 }).onfinish = d.remove.bind(d);
+  }
+}
+function standings() {
+  if (cfg.mode === 'teams') return [0, 1].map(function (t) {
+    var n = 0; scores.forEach(function (v, id) { if (team.get(id) === t) n += v; });
+    return { u: { nickname: t ? 'الفريق ب' : 'الفريق أ' }, n: n, members: [...G.players.values()].filter(function (u) { return team.get(u.uniqueId) === t; }) };
+  }).sort(function (a, b) { return b.n - a.n; });
+  return [...G.players.values()].map(function (u) { return { u: u, n: scores.get(u.uniqueId) || 0, members: [u] }; }).sort(function (a, b) { return b.n - a.n; });
+}
+function ranking() {
+  var ol = $('nt-rank'), before = {};
+  [...ol.children].forEach(function (li) { before[li.dataset.k] = li.getBoundingClientRect().top; });
+  ol.textContent = '';
+  standings().slice(0, 8).forEach(function (e, i) {
+    var li = el('li'), k = e.u.uniqueId || e.u.nickname; li.dataset.k = k;
+    li.append(el('i', null, i + 1), S.avatar(e.u), el('span', null, e.u.nickname), el('b', null, e.n)); ol.appendChild(li);
+    if (before[k] && !S.reduced()) li.animate([{ transform: 'translateY(' + (before[k] - li.getBoundingClientRect().top) + 'px)' }, { transform: 'none' }], 450);
+  });
+}
+function done() {
+  G.phase = 'scored'; view('scored'); ranking();
+  if (tie) { var top = standings().filter(function (e) { return tie.has(e.u.uniqueId); }); if (top.length === 1 || top[0].n > top[1].n) return void actions([['أعلن الفائز', final]]); tie = new Set(top.filter(function (e) { return e.n === top[0].n; }).map(function (e) { return e.u.uniqueId; })); actions([['جولة حسم ثانية', next], ['أعلن فائزين مشتركين', final, true]]); return; }
+  actions([[round >= cfg.rounds ? 'النتيجة النهائية' : 'الجولة التالية', next]]);
+}
+function final() {
+  var st = standings(), best = st.length ? st[0].n : 0, champs = st.filter(function (e) { return e.n === best && best > 0; });
+  G.phase = 'final'; view('final'); $('nt-round').textContent = ''; $('nt-clock').textContent = '';
+  var a = $('nt-arena'); a.textContent = '';
+  var box = el('div', 'nt-champ'), row = el('div', 's3-row');
+  champs.forEach(function (e) { if (cfg.mode === 'teams') row.appendChild(who(e.members.map(function (u) { return u.uniqueId; }))); else row.appendChild(S.avatar(e.u)); });
+  box.append(row, el('h2', null, champs.length ? (champs.length > 1 ? 'فائزون مشتركون: ' : 'الفائز: ') + champs.map(function (e) { return e.u.nickname; }).join('، ') : 'ما فيه فائز هالمرة'));
+  a.appendChild(box); ranking();
+  var list = [['لعبة جديدة', function () { G.matchId++; toLobby(); }]];
+  var canTie = !tie && champs.length > 1 && cfg.mode !== 'teams';
+  if (canTie) list.push(['جولة حسم', function () { tie = new Set(champs.map(function (e) { return e.u.uniqueId; })); next(); }, true]);
+  actions(list);
+  var winners = champs.reduce(function (x, e) { return x.concat(e.members); }, []);
+  // مع احتمال جولة الحسم: الفوز يُسجّل عند مغادرة شاشة التعادل لا قبلها
+  if (canTie) { var mid = G.matchId; list[0][1] = function () { G.win(winners); G.matchId = mid + 1; toLobby(); }; actions(list); }
+  else if (champs.length) G.win(winners);
+  if (champs.length) G.sfx('win');
+}
+
+function setMode(m) {
+  cfg.mode = m; $('pg-setup-notwin').dataset.mode = m;
+  document.querySelectorAll('#nt-modes button').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.m === m); });
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#nt-modes button'); if (b) setMode(b.dataset.m); });
+
+function launch() {
+  cfg.rounds = Math.min(30, Math.max(1, parseInt($('nt-rounds').value, 10) || 7));
+  cfg.dur = Math.min(90, Math.max(10, parseInt($('nt-dur').value, 10) || 30));
+  cfg.own = $('nt-own').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  if (cfg.mode === 'custom' && !cfg.own.length) return G.setupError('⚠️ اكتب سؤالاً واحداً على الأقل');
+  G.sound = $('nt-sound').checked;
+  try { localStorage.setItem('nt_cfg', JSON.stringify({ kw: $('nt-kw').value, rounds: cfg.rounds, dur: cfg.dur, own: $('nt-own').value, mode: cfg.mode, sound: G.sound })); } catch (e) {}
+  load(); G.open($('nt-kw').value);
+}
+window.NoTwin = { G: G, launch: launch, start: start, close: close, reveal: reveal, lookup: lookup, home: function () { G.end(); S.home(); },
+  state: function () { return { phase: G.phase, round: round, q: q, groups: groups, scores: scores, left: left }; } };
+window.goSetupNoTwin = G.goSetup;
 })();
 
 </script>

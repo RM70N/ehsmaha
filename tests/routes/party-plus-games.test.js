@@ -50,7 +50,10 @@ async function drive(p, maxSteps) {
     await p.clock.install(); await p.goto(base + '/' + slug + '/', { waitUntil: 'load' }); await p.clock.runFor(500);
     check(slug + ': الصفحة تُحمَّل بعنوان اللعبة', (await p.title()).includes('احسمها') && (await p.evaluate(() => document.getElementById('app').innerText.length)) > 50);
     check(slug + ': زر العودة إلى /party', await p.evaluate(() => { const a = document.querySelector('#app .bar .home'); return !!a && a.getAttribute('href') === '/party'; }));
-    const r = await drive(p, 900);
+    // أصغر إعداد ممكن لتقصير اللعبة
+    const pre = { 'objects-on-trial': ['1', '30 ث'], 'reverse-story': ['السريعة', '4', '35 ث', '1'], 'who-wrote-the-script': ['فيلم سريع', '30 ث'] }[slug];
+    await p.evaluate((names) => { names.forEach((n) => { const b = [...document.querySelectorAll('#app button')].find((e) => e.innerText.trim() === n); if (b) b.click(); }); }, pre);
+    const r = await drive(p, 1800);
     check(slug + ': اللعبة تبلغ شاشة النهاية/الإعادة (شاشات مرّت: ' + r.seen.length + ')', r.done, { seen: r.seen.slice(-8), last: r.last && r.last.text && r.last.text.slice(0, 160) });
     check(slug + ': لا أخطاء JS/Console', errs.length === 0, errs.slice(0, 3));
     check(slug + ': لا طلبات خارجية', ext.length === 0, ext.slice(0, 3));

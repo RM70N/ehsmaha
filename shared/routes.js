@@ -22,8 +22,8 @@
     P('levels', '/levels', 'المستوى', 'levelsOpen', 'levels'),
     P('frames', '/frames', 'الإطارات', 'framesOpen', 'frames'),
     P('faq', '/faq', 'الأسئلة الشائعة', null, 'faq'),
-    P('solo-home', '/solo', 'ألعاب فردية', null, 'solo-home'),
-    P('party-home', '/party', 'ألعاب الجماعة', null, 'party-home'),
+    Object.assign(P('solo-home', '/solo', 'ألعاب فردية', null, 'solo-home'), { assets: ['solo-art.js'] }),
+    Object.assign(P('party-home', '/party', 'ألعاب الجماعة', null, 'party-home'), { assets: ['party-art.js'] }),
     P('ahsemha-home', '/ahsemha', 'أحسمها (الأسئلة)', null, 'ahsemha-home'),
     P('contest-top20', '/top20', 'مسابقة التوب 20', null, 'contest-top20'),
     P('wordle', '/wordle', 'وردل', null, 'wordle-mode-select'),
@@ -84,7 +84,10 @@
     G('fastans', '/fast-answer', 'أسرع جواب', 'goSetupFastAns', 'setup-fastans', 'party'),
     G('pdraw', '/party-draw', 'خمن الرسمة (جماعي)', 'goSetupPDraw', 'setup-pdraw', 'party'),
     G('ptop10', '/party-top10', 'توب 10 (جماعي)', 'goSetupPTop10', 'setup-ptop10', 'party'),
-    Object.assign(G('flagguess', '/flag-guess', 'خمن الدولة', 'goSetupFlagGuess', 'setup-flagguess'), { assets: ['flags.json'] })   // assets: ملفات تُنشر بجانب مدخل المسار (بيانات الأعلام)
+    Object.assign(G('flagguess', '/flag-guess', 'خمن الدولة', 'goSetupFlagGuess', 'setup-flagguess'), { assets: ['flags.json'] }),   // assets: ملفات تُنشر بجانب مدخل المسار (بيانات الأعلام)
+    G('lastcard', '/last-card', 'البطاقة الأخيرة', 'goSetupLastCard', 'setup-lastcard'),
+    G('spot', '/put-streamer-on-spot', 'ورّط الستريمر', 'goSetupSpot', 'setup-spot'),
+    G('notwin', '/no-twin-answers', 'إجابة بلا توأم', 'goSetupNoTwin', 'setup-notwin')
   ];
   // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /lia/ /ops/ /subathon/ …
   var EXTERNAL = [

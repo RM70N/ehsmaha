@@ -24374,6 +24374,7 @@ function show(page) {
   if (typeof cannonOnShow === 'function') cannonOnShow(page); // المدفع البشري: إنهاء الجولة عند مغادرة صفحتها
   if (typeof ccHostOnShow === 'function') ccHostOnShow(page); // انصب علي: إيقاف الإطار (صوت/WebGL) عند مغادرة صفحته
   if (typeof dlmHostOnShow === 'function') dlmHostOnShow(page); // لا تسمع كلامي: تفريغ الإطار وحفظ التقدم عند مغادرة صفحته
+  if (window.S3) window.S3.onShow(page); // ألعاب الستريمر الجديدة: مغادرة صفحاتها تنهي اللعبة وتنظّف المؤقتات والمستمع
   if (typeof flagGuessOnShow === 'function') flagGuessOnShow(page); // خمن الدولة: إنهاء القيم وتنظيف المؤقتات/المستمع عند مغادرة صفحاتها
   if (typeof lateJoinOnShow === 'function') lateJoinOnShow(page); // «لاعب متأخر»: زر اللعبة النشطة وتصفير الجولة عند المغادرة
   if (page === 'home' && typeof homeClearGameListeners === 'function') { homeClearGameListeners(null); if (typeof homeConnPillRender === 'function') homeConnPillRender(); }
@@ -34664,6 +34665,27 @@ function winScreenOnShow(page) {
 {{@include flag-guess/flag-guess.html}}
 <script>
 {{@include flag-guess/flag-guess.js}}
+</script>
+
+<!-- ==================== ألعاب الستريمر الجديدة: البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم ==================== -->
+<style>
+{{@include new-streamer-games/games.css}}
+</style>
+{{@include new-streamer-games/games.html}}
+<script>
+{{@include new-streamer-games/core.js}}
+</script>
+<script>
+{{@include new-streamer-games/lastcard.js}}
+</script>
+<script>
+{{@include new-streamer-games/scene.js}}
+</script>
+<script>
+{{@include new-streamer-games/spot.js}}
+</script>
+<script>
+{{@include new-streamer-games/notwin.js}}
 </script>
 
 <!-- ==================== CROWN STEAL GAME ==================== -->
