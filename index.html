@@ -3875,6 +3875,10 @@ body.hlob-home #top-right-cluster{display:none!important}
 .eh-modal .status-msg{display:block;background:none;border:0;padding:0;margin:8px 0;min-height:22px;font-weight:700;font-size:14.5px;text-align:center;color:var(--tx2)}
 .eh-modal .status-msg.err{color:var(--bad)}.eh-modal .status-msg.ok{color:var(--ok)}.eh-modal .status-msg.load{color:var(--tx2)}
 
+/* في صفحات الفائزين/الإطارات/المستوى يجلس زر القائمة في صف «رجوع» فلا يغطي العنوان */
+body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-cluster{top:14px}
+@media (max-width:480px){body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-cluster{top:12px}}
+
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -54633,6 +54637,9 @@ function toast(m) { const t = $('#eh-toast'); t.textContent = m; t.classList.add
 const PREVIEW = false;
 ['homeOpenQuickConnect','homeQuickReconnectClick','topnavGoSection','openJam3atna','openWindowsApp','openCodeRace','subathonOpen','show','sideDrawerOpen','sideDrawerGoProfile'].forEach(n => { if (typeof window[n] !== 'function') console.warn('[home] دالة الموقع غير موجودة:', n); });
 window.lobbyGoLibrary = () => go('eh-library'); // يستعملها topnavGoSection('streamer') وتدفق الربط
+window.homeApplyFilter = cat => setFilter({cat: cat || 'all'}); // اسم قديم باقٍ للتوافق مع أي استدعاء خارجي
+window.lobbyRender = () => sync();
+window.lobbyState = () => ({ q: st.q, cat: st.cat, shown: $$('#eh-wall > *').length, total: games.length, detail: panelTag });
 
 /* ---------- السجل الحقيقي هو المصدر الوحيد ---------- */
 let games = [], byTag = new Map();

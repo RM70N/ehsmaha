@@ -27,7 +27,7 @@ async function drive(p, maxSteps) {
     const pickIdx = await p.evaluate((skip) => {
       const re = new RegExp(skip); const app = document.getElementById('app');
       const btns = [...app.querySelectorAll('button,a.btn,[role=button]')].filter((e) => e.offsetParent !== null && !e.disabled && !re.test((e.innerText || '').trim()));
-      const bad = /^(رجوع|إلغاء|السابق|تخطي|إنهاء|اخرجوا|الرئيسية|إعادة)/;
+      const bad = /^(رجوع|إلغاء|السابق|تخطي|إنهاء|اخرجوا|الرئيسية|إعادة|اعتراض)/;
       const prim = btns.findIndex((e) => e.classList.contains('btn') && !bad.test((e.innerText || '').trim()));
       if (prim >= 0) return prim;
       const prefer = btns.findIndex((e) => /(ابدأ|افتحوا|التالي|متابعة|هيا|يلا|استمر|ابدؤوا|اعرض|صوّت|احكم|أعلن|نفّذ|حسناً|حسنا|موافق|أضف|\+ إضافة|جاهز|سجّل|اختر|ابدأوا|شاهد|عرض|ارفع|انتهى|تم)/.test((e.innerText || '')) && !/إضافة/.test(e.innerText || ''));
@@ -36,7 +36,7 @@ async function drive(p, maxSteps) {
     }, SKIP.source);
     if (pickIdx < 0) { await p.clock.runFor(2000); continue; }
     await p.evaluate(([idx, skip]) => { const re = new RegExp(skip); const app = document.getElementById('app'); const btns = [...app.querySelectorAll('button,a.btn,[role=button]')].filter((e) => e.offsetParent !== null && !e.disabled && !re.test((e.innerText || '').trim())); btns[idx].click(); }, [pickIdx, SKIP.source]);
-    await p.clock.runFor(1500);
+    await p.clock.runFor(4000);
     last = st.text;
   }
   return { done: false, seen: [...seen], last };

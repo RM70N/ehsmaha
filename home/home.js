@@ -233,6 +233,9 @@ function toast(m) { const t = $('#eh-toast'); t.textContent = m; t.classList.add
 const PREVIEW = false;
 ['homeOpenQuickConnect','homeQuickReconnectClick','topnavGoSection','openJam3atna','openWindowsApp','openCodeRace','subathonOpen','show','sideDrawerOpen','sideDrawerGoProfile'].forEach(n => { if (typeof window[n] !== 'function') console.warn('[home] دالة الموقع غير موجودة:', n); });
 window.lobbyGoLibrary = () => go('eh-library'); // يستعملها topnavGoSection('streamer') وتدفق الربط
+window.homeApplyFilter = cat => setFilter({cat: cat || 'all'}); // اسم قديم باقٍ للتوافق مع أي استدعاء خارجي
+window.lobbyRender = () => sync();
+window.lobbyState = () => ({ q: st.q, cat: st.cat, shown: $$('#eh-wall > *').length, total: games.length, detail: panelTag });
 
 /* ---------- السجل الحقيقي هو المصدر الوحيد ---------- */
 let games = [], byTag = new Map();
