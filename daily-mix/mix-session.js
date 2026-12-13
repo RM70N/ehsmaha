@@ -36,6 +36,8 @@
     if (!S || !S.active || S.phase !== 'play' || !user) return;
     var p = player(user), win = S.stageWins[S.stage] = S.stageWins[S.stage] || [];
     if (win.indexOf(p.id) >= 0) return;               // لا نقاط مضاعفة لنفس اللاعب في نفس المرحلة
+    // ألعاب الفرق: كل أعضاء الفريق الفائز يأخذون نقاط المركز الأول نفسها (عدالة بين المشاركين)، والحد الأقصى للاعب في المرحلة 100
+    if (meta(S.games[S.stage]).team) { p.pts[S.stage] = POINTS[0]; win.push(p.id); save(); bar(); return; }
     if (win.length >= POINTS.length) return;          // الحد الأقصى للمرحلة: 100+75+50 (موحّد لكل المراحل)
     p.pts[S.stage] = POINTS[win.length]; win.push(p.id); save(); bar();
   }
@@ -86,6 +88,7 @@
     if (m.off || !m.runnable && typeof window[m.fn] !== 'function') { toast('هذه اللعبة غير متاحة الآن'); return; }
     S.phase = 'play'; save(); $('mx-session').hidden = true; bar();
     var fn = m.fn || ''; if (typeof window[fn] === 'function') window[fn](); else console.warn('[mix] دالة التشغيل غير موجودة:', fn);
+    var sp = document.querySelector('.page.active'); carryOver(sp && sp.id);
   }
   function toast(msg) { try { window.toast(msg); } catch (e) {} }
   function endStage() {
@@ -118,32 +121,96 @@
       var a = e.target.closest('[data-a]'); if (!a || !S) return;
       var k = a.dataset.a;
       if (k === 'play') play(); else if (k === 'advance') advance(); else if (k === 'end') { if (confirm('إنهاء جلسة احسمها؟')) stop(); }
-      else if (k === 'again') { var t = S.games.slice(); stop(true); start({ games: t, date: S.date, day: S.day }); }
+      else if (k === 'again') { var t = S.games.slice(), kw = S.keyword, pp = S.participants; stop(true); start({ games: t, date: S.date, day: S.day }); S.keyword = kw; S.participants = pp; save(); lobbyRender(); }
       else if (k === 'lib') { stop(); window.show('home'); }
+      else if (k === 'begin') { if (Object.keys(S.participants).length) { lobbyClose(); S.stage = 0; intro(); } }
+      else if (k === 'kw') { var v = ($('mxl-in').value || '').trim(); if (v) { S.keyword = v.slice(0, 20); S._seen = {}; save(); lobbyRender(); } }
+      else if (k === 'reset') { if (confirm('مسح كل المشاركين؟')) { S.participants = {}; S.kicked = {}; S._seen = {}; save(); lobbyRender(); } }
+      else if (k === 'kick') { var kb = $('mxl-kick'); kb.hidden = !kb.hidden; kb.innerHTML = Object.keys(S.participants).map(function (id) { return '<button type="button" data-a="kick1" data-id="' + esc(id) + '">' + esc(S.participants[id].nickname) + ' ✕</button>'; }).join('') || 'لا مشاركين'; }
+      else if (k === 'kick1') { var kid = a.dataset.id; delete S.participants[kid]; S.kicked[kid] = 1; save(); lobbyRender(); }
       else if (k === 'skipfx') { var el = $('mx-session').querySelector('.mxs-intro'); if (el) el.classList.add('skip'); }
     });
+  }
+
+
+  /* ---------- ساحة الانتظار: انضمام واحد بكلمة واحدة تدوم عبر المراحل الأربع ---------- */
+  var normKw = function (x) { return String(x || '').normalize('NFKC').replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, '').toLowerCase(); };
+  function lobbyListener(evt) {
+    if (!S || !S.active || S.phase !== 'lobby') return;
+    var list = (evt && evt.messages) || (evt && evt.type ? [evt] : []);
+    list.forEach(function (m) {
+      var type = m && (m.type || m.event); if (type !== 'chat' && type !== 'comment' && type !== 'WebcastChatMessage') return;
+      var text = String(m.comment || m.content || (m.data && m.data.comment) || '').trim(); if (!text || normKw(text) !== normKw(S.keyword)) return;
+      var id = m.msgId || m.eventId; if (id) { if (S._seen[id]) return; S._seen[id] = 1; }
+      var u; try { u = window.extractUser(m); } catch (e) { return; }
+      if (!u || !u.uniqueId || S.participants[u.uniqueId] || S.kicked[u.uniqueId]) return;
+      try { if (typeof window.followGateAllows === 'function' && !window.followGateAllows('dailymix', u)) { toast('⚠️ ' + (u.nickname || u.uniqueId) + ' لازم يتابع عشان ينضم'); return; } } catch (e) {}
+      S.participants[u.uniqueId] = { uniqueId: u.uniqueId, nickname: u.nickname || u.uniqueId, avatar: u.avatar || '', platform: u.platform || null, sid: u.sid || '', rawUniqueId: u.rawUniqueId || u.uniqueId };
+      save(); lobbyRender(true);
+    });
+  }
+  function lobbyOpen() {
+    S.phase = 'lobby'; S._seen = {}; save();
+    try { window.homeRegisterGameListener('dailymix', lobbyListener); } catch (e) { console.warn('[mix] تسجيل المستمع', e); }
+    lobbyRender(); var r = root(); r.dataset.phase = 'lobby';
+  }
+  function lobbyClose() { try { window.homeUnregisterGameListener('dailymix'); } catch (e) {} }
+  function lobbyRender(added) {
+    var r = root(), ps = Object.keys(S.participants).map(function (k) { return S.participants[k]; }), c = connOn();
+    var av = function (p, i) { return '<li class="mxl-p' + (added && i === ps.length - 1 ? ' in' : '') + '" data-id="' + esc(p.uniqueId) + '"><span class="mxs-av">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" referrerpolicy="no-referrer">' : esc(String(p.nickname).charAt(0))) + '</span><b>' + esc(p.nickname) + '</b></li>'; };
+    r.innerHTML = head() + '<div class="mxs-panel mxl"><p class="mxp-kicker">ساحة انتظار احسمها — ' + esc(S.date) + '</p><div class="mxl-kw"><small>اكتبوا في الشات للانضمام</small><b id="mxl-kw" dir="auto">' + esc(S.keyword) + '</b></div>' +
+      '<div class="mxl-meta"><span class="mxp-conn ' + (c ? 'on' : '') + '"><i></i>' + (c ? 'البث مربوط' : 'البث غير مربوط') + '</span><span class="mxl-count"><b>' + AR(ps.length) + '</b> مشارك</span></div>' +
+      '<div class="mxl-games">' + S.games.map(function (g, i) { return '<span><i>' + AR(i + 1) + '</i>' + esc(meta(g).name) + '</span>'; }).join('') + '</div>' +
+      '<ul class="mxl-grid' + (ps.length > 24 ? ' dense' : '') + '">' + (ps.length ? ps.map(av).join('') : '<li class="mxl-empty">بانتظار أول مشارك…</li>') + '</ul>' +
+      '<p class="mxp-note">انضمامك هنا يدوم للمراحل الأربع: تُعاد تسجيلك تلقائياً في كل لعبة، والإقصاء من لعبة لا يمنعك من التالية.</p>' +
+      '<div class="mxs-btns"><label class="mxl-edit">الكلمة <input id="mxl-in" value="' + esc(S.keyword) + '" maxlength="20"></label><button type="button" data-a="kw">تغيير الكلمة</button><button type="button" data-a="kick">طرد لاعب</button><button type="button" data-a="reset">ريست</button><button type="button" class="primary" data-a="begin" ' + (ps.length ? '' : 'disabled') + '>ابدأ المنافسة</button></div><div class="mxl-kick" id="mxl-kick" hidden></div></div>';
+  }
+  function connOn() { try { return typeof window.homeHasActiveConnection === 'function' && window.homeHasActiveConnection(); } catch (e) { return false; } }
+
+  /* ---------- نقل المشاركين بين الألعاب: نعيد إرسال كلمة الانضمام بصيغة رسالة الشات الحقيقية ---------- */
+  var watcher = null;
+  function replayJoins() {
+    Object.keys(S.participants).forEach(function (k) {
+      var u = S.participants[k];
+      try { window.homeDispatchToGameListeners({ type: 'chat', comment: S.keyword, msgId: 'mix-' + S.stage + '-' + k + '-' + Date.now(), user: { uniqueId: u.uniqueId, nickname: u.nickname, profilePictureUrl: u.avatar, avatarUrl: u.avatar, platform: u.platform, isFollower: true, followKnown: true } }); } catch (e) { console.warn('[mix] نقل مشارك', e); }
+    });
+  }
+  function carryOver(startPage) {
+    if (watcher) clearInterval(watcher);
+    if (!Object.keys(S.participants).length) return;
+    setTimeout(function () {                           // املأ كلمة الانضمام في صفحة الإعداد بنفس كلمة احسمها
+      var pg = document.querySelector('.page.active'), inp = pg && [].slice.call(pg.querySelectorAll('input')).filter(function (i) { return (i.type === 'text' || !i.type) && /kw|keyword/i.test(i.id); })[0];
+      if (inp && !inp.value) { inp.value = S.keyword; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    }, 500);
+    var n = 0;
+    watcher = setInterval(function () {
+      var act = document.querySelector('.page.active'), id = act && act.id;
+      if (++n > 400 || !S || S.phase !== 'play') { clearInterval(watcher); return; }
+      if (id && id !== startPage && !/^pg-setup/.test(id) && id !== 'pg-dailymix') { clearInterval(watcher); setTimeout(replayJoins, 400); setTimeout(replayJoins, 2500); }
+    }, 700);
   }
 
   function start(t) {
     hook();
     var games = t.games.slice();
-    S = { active: true, v: 1, day: t.day, date: t.date, games: games, stage: 0, phase: 'intro', players: {}, stageWins: [[], [], [], []], startedAt: Date.now() };
-    save(); intro(); try { window.show('dailymix'); } catch (e) {}
+    S = { active: true, v: 2, day: t.day, date: t.date, games: games, stage: 0, phase: 'lobby', keyword: 'احسمها', participants: {}, kicked: {}, _seen: {}, players: {}, stageWins: [[], [], [], []], startedAt: Date.now() };
+    save(); try { window.show('dailymix'); } catch (e) {} lobbyOpen();
   }
   function stop(keepNav) {
+    lobbyClose(); if (watcher) clearInterval(watcher);
     S = null; try { sessionStorage.removeItem(KEY); } catch (e) {} bar(); var r = $('mx-session'); r.hidden = true; r.innerHTML = '';
     if (!keepNav) { try { if (window.mixPageRender) window.mixPageRender(); } catch (e) {} }
   }
   /* استعادة الجلسة بعد تحديث الصفحة: النقاط والمرحلة تُستعاد، وقائمة انضمام المرحلة الجارية تبدأ من جديد */
   function restore() {
     var v = load(); if (!v) return; S = v; hook();
-    if (S.phase === 'play') { S.phase = 'intro'; save(); }
+    if (S.phase === 'play') { S.phase = 'intro'; save(); } if (S.phase === 'lobby') { S._seen = {}; }
   }
   window.addEventListener('beforeunload', function () { if (S && S.active) save(); });
   /* عند دخول صفحة احسمها أثناء جلسة: نعرض شاشة المرحلة الحالية (مثلاً بعد الرجوع من لعبة) */
   new MutationObserver(function () {
     if (!S || !S.active) return;
-    if (page.classList.contains('active')) { if (S.phase === 'intro') intro(); else if (S.phase === 'results') results(); else if (S.phase === 'final') final(); else if (S.phase === 'play') { /* رجوع أثناء اللعب: نبقى على الشريط */ } }
+    if (page.classList.contains('active')) { if (S.phase === 'lobby') lobbyOpen(); else if (S.phase === 'intro') intro(); else if (S.phase === 'results') results(); else if (S.phase === 'final') final(); else if (S.phase === 'play') { /* رجوع أثناء اللعب: نبقى على الشريط */ } }
     else if (S.phase !== 'play') { /* غادر الصفحة وهي بين مرحلتين */ }
   }).observe(page, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('load', function () { setTimeout(restore, 800); });

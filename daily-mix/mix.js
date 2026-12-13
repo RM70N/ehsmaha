@@ -25,7 +25,7 @@
       var fn = (c.getAttribute('onclick') || '').split('(')[0].trim(), slot = c.querySelector('[data-badge-slot]');
       var badge = slot ? ['maintenance', 'new', 'update'].filter(function (b) { return slot.classList.contains(b); })[0] || '' : '';
       var txt = function (s) { var e = c.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
-      return { id: c.dataset.tag, cat: c.dataset.category || '?', fn: fn, runnable: !!fn && typeof window[fn] === 'function', off: c.classList.contains('disabled') || badge === 'maintenance', badge: badge, name: txt('.gcard-name'), desc: txt('.gcard-desc') };
+      return { id: c.dataset.tag, cat: c.dataset.category || '?', team: (c.dataset.category === 'teams') || ((c.dataset.extraCats || '').split(/\s+/).indexOf('teams') >= 0), fn: fn, runnable: !!fn && typeof window[fn] === 'function', off: c.classList.contains('disabled') || badge === 'maintenance', badge: badge, name: txt('.gcard-name'), desc: txt('.gcard-desc') };
     });
   }
 

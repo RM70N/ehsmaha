@@ -51,13 +51,30 @@ async function open(b, base, route) {
   await pg.evaluate(() => { show('dailymix'); }); await sleep(800);
   await pg.evaluate(() => document.getElementById('mx-go').click()); await sleep(800);
   const games = await pg.evaluate(() => EhsMix.today().games);
-  check('بدء احسمها: شاشة كشف المرحلة الأولى باسم لعبتها', await pg.evaluate((g) => !document.getElementById('mx-session').hidden && document.getElementById('mx-session').textContent.includes(EhsMix.today().meta(g).name), games[0]));
+  check('بدء احسمها: ساحة انتظار بكلمة الانضمام وأسماء الألعاب الأربع', await pg.evaluate(() => { const t = document.getElementById('mx-session').textContent; return !!document.querySelector('.mxl') && t.includes('احسمها') && EhsMix.today().games.every((g) => t.includes(EhsMix.today().meta(g).name)); }));
+  const say = (id, nick, text, mid) => pg.evaluate(([id, nick, text, mid]) => homeDispatchToGameListeners({ type: 'chat', comment: text, msgId: mid, user: { uniqueId: id, nickname: nick, isFollower: true } }), [id, nick, text, mid]);
+  for (const i of [1, 2, 3, 4, 5]) await say('u' + i, 'لاعب' + i, 'احسمها', 'j' + i);
+  await say('u1', 'لاعب1', 'احسمها', 'jdup'); await say('zz', 'غريب', 'كلام آخر', 'jx'); await sleep(400);
+  check('الانضمام بالكلمة: 5 مشاركين فقط، لا تكرار ولا كلمة خاطئة', await pg.evaluate(() => Object.keys(EhsMixSession.state ? JSON.parse(sessionStorage.getItem('ehsMixSession')).participants : {}).length) === 5);
+  await pg.evaluate(() => { document.querySelector('#mx-session [data-a=kick]').click(); document.querySelector('#mxl-kick [data-id=u5]').click(); }); await sleep(300);
+  await say('u5', 'لاعب5', 'احسمها', 'j5b'); await sleep(300);
+  check('الطرد: المطرود لا يعود بالانضمام ثانية', await pg.evaluate(() => { const p = JSON.parse(sessionStorage.getItem('ehsMixSession')).participants; return Object.keys(p).length === 4 && !p.u5; }));
+  await pg.evaluate(() => { const f0 = EhsMix.today().meta(EhsMix.today().games[0]).fn; window[f0] = () => { window.__opened.push(EhsMix.today().games[0]); show('setup-cr'); }; });
+  await pg.evaluate(() => document.querySelector('#mx-session [data-a=begin]').click()); await sleep(500);
+  check('بدء المنافسة: شاشة كشف المرحلة الأولى باسم لعبتها', await pg.evaluate((g) => !document.getElementById('mx-session').hidden && document.getElementById('mx-session').textContent.includes(EhsMix.today().meta(g).name), games[0]));
   const users = ['u1', 'u2', 'u3', 'u4'].map((id, i) => ({ uniqueId: id, nickname: 'لاعب' + (i + 1), avatar: '' }));
   const wins = [[0, 1, 2], [1, 0, 3], [2, 3], [0, 3, 1]];
   for (let s = 0; s < 4; s++) {
     await pg.evaluate(() => document.querySelector('#mx-session [data-a=play]').click()); await sleep(400);
     const opened = await pg.evaluate(() => window.__opened.slice());
     check('المرحلة ' + (s + 1) + ': تُشغَّل دالة اللعبة الأصلية الصحيحة', opened[opened.length - 1] === games[s] && opened.length === s + 1, opened);
+    if (s === 0) {
+      await pg.evaluate(() => { window.__cap = []; show('cr'); homeRegisterGameListener('cr', (e) => window.__cap.push(e)); }); await sleep(3800);
+      const cap = await pg.evaluate(() => window.__cap.map((e) => [e.user.uniqueId, e.comment]));
+      const ids = [...new Set(cap.map((x) => x[0]))].sort();
+      check('نقل المشاركين: يُعاد تسجيل الأربعة تلقائياً في لعبة المرحلة بنفس الكلمة', JSON.stringify(ids) === JSON.stringify(['u1', 'u2', 'u3', 'u4']) && cap.every((x) => x[1] === 'احسمها'), cap);
+      await pg.evaluate(() => homeUnregisterGameListener('cr'));
+    }
     await pg.evaluate((w) => { /* فوز غير مرتبط خارج المرحلة لا يُحتسب بعد الآن */ w.forEach((i) => window.recordWin({ uniqueId: 'u' + (i + 1), nickname: 'لاعب' + (i + 1) }, 'x', 1)); window.recordWin({ uniqueId: 'u' + (w[0] + 1), nickname: 'لاعب' + (w[0] + 1) }, 'x', 1); }, wins[s]);
     await pg.evaluate(() => document.querySelector('#mx-bar [data-a=next]').click()); await sleep(600);
     const r = await pg.evaluate(() => ({ res: !!document.querySelector('.mxs-results'), rows: [...document.querySelectorAll('.mxs-rank tbody tr')].length }));
@@ -84,6 +101,15 @@ async function open(b, base, route) {
     const t = await o.evaluate(() => { ownerSwitchTab('dailymix'); const b = document.getElementById('owner-mix-body').innerText; return { b, tab: !!document.getElementById('owner-tab-dailymix') }; });
     check('لوحة المالك: «إدارة احسمها» تعرض اليوم والغد والدورة والمتبقي والجديد والسجل والصحة', t.tab && ['تشكيلة اليوم', 'تشكيلة الغد', 'الدورة الحالية', 'الألعاب المتبقية', 'ألعاب جديدة مكتشفة', 'ألعاب مؤجلة', 'الجلسات النشطة', 'سجل التشكيلات', 'صحة النظام'].every((x) => t.b.includes(x)), t.b.slice(0, 200));
     await o.context().close(); }
+  // ألعاب الفرق: كل أعضاء الفريق الفائز بنفس نقاط المركز الأول
+  { const tp = await open(b, base); await tp.evaluate(() => { homeConnections.tiktok = { ws: {}, username: 's' }; });
+    const r = await tp.evaluate(() => { const t = EhsMix.today(); EhsMixSession.start({ games: ['tug', 'cr', 'ev', 'main'], day: t.day, date: t.date });
+      const isTeam = t.meta('tug').team, notTeam = t.meta('cr').team;
+      ['a', 'b', 'c'].forEach((i) => homeDispatchToGameListeners({ type: 'chat', comment: 'احسمها', msgId: 'x' + i, user: { uniqueId: i, nickname: i, isFollower: true } }));
+      return new Promise((res) => setTimeout(() => { document.querySelector('#mx-session [data-a=begin]').click(); window.tug = window.goSetupTug = () => {}; const fn = t.meta('tug').fn; window[fn] = () => {}; document.querySelector('#mx-session [data-a=play]').click();
+        ['a', 'b', 'c'].forEach((i) => EhsMixSession._onWin({ uniqueId: i, nickname: i }, 'tug')); const st = EhsMixSession.state(); res({ isTeam, notTeam, pts: Object.values(st.players).map((p) => p.pts[0]) }); }, 500)); });
+    check('ألعاب الفرق: كل الفائزين من الفريق ينالون 100 (وغير الفرق 100/75/50)', r.isTeam && !r.notTeam && r.pts.length === 3 && r.pts.every((x) => x === 100), r);
+    await tp.context().close(); }
   check('لا أخطاء JS', p.errs.length === 0 && pg.errs.length === 0, p.errs.concat(pg.errs));
   for (const w of [360, 768, 1440]) { await pg.setViewportSize({ width: w, height: 900 }); await pg.evaluate(() => { EhsMixSession.stop(); show('dailymix'); }); await sleep(500); const o = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); check('لا تمرير أفقي لصفحة احسمها عند ' + w, o <= 0, o); }
   await b.close(); srv.close(); const ok = results.filter(Boolean).length; console.log('\n' + ok + '/' + results.length + ' passed'); process.exit(ok === results.length ? 0 : 1);

@@ -125,3 +125,27 @@
 #mx-bar em{font-style:normal;color:#34D399;font-weight:800}
 #mx-bar button{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(196,176,255,.3);background:rgba(237,233,255,.08);color:inherit;font:700 13px 'Tajawal',sans-serif;cursor:pointer}
 #mx-bar button.hl{background:#7C3AED;border-color:transparent;color:#fff}
+
+/* ساحة الانتظار */
+#pg-dailymix .mxl-kw{display:grid;gap:4px;text-align:center;padding:22px;border-radius:20px;background:linear-gradient(135deg,#2a1c4c,#120a24);border:1px solid var(--ac2)}
+#pg-dailymix .mxl-kw small{color:var(--tx2);font-weight:700}
+#pg-dailymix .mxl-kw b{font:800 clamp(44px,11vw,120px)/1.1 var(--disp);color:#fff;word-break:break-word}
+#pg-dailymix .mxl-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#pg-dailymix .mxl-count b{font:800 34px var(--disp);color:var(--gold)}
+#pg-dailymix .mxl-games{display:flex;gap:8px;flex-wrap:wrap}
+#pg-dailymix .mxl-games span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-weight:700;font-size:13.5px}
+#pg-dailymix .mxl-games i{font-style:normal;width:22px;height:22px;border-radius:8px;background:var(--ac);display:grid;place-items:center;font:800 12px var(--disp)}
+#pg-dailymix .mxl-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;min-height:120px}
+#pg-dailymix .mxl-grid.dense{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+#pg-dailymix .mxl-grid.dense b{display:none}
+#pg-dailymix .mxl-p{display:grid;justify-items:center;gap:4px;font-size:13px;text-align:center;min-width:0}
+#pg-dailymix .mxl-p b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pg-dailymix .mxl-p.in{animation:mxJoin .6s var(--ease)}
+@keyframes mxJoin{from{opacity:0;transform:translateY(-40px) scale(.6)}60%{transform:translateY(4px) scale(1.08)}to{opacity:1;transform:none}}
+#pg-dailymix .mxl-empty{grid-column:1/-1;color:var(--mut);align-self:center;text-align:center}
+#pg-dailymix .mxl-edit{display:flex;align-items:center;gap:6px;font-weight:700}
+#pg-dailymix .mxl-edit input{min-height:42px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--tx);width:140px}
+#pg-dailymix .mxl-kick{display:flex;gap:8px;flex-wrap:wrap}
+#pg-dailymix .mxl-kick button{padding:6px 12px;border-radius:10px;background:var(--s2);border:1px solid var(--line)}
+#pg-dailymix .mxs-btns button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){#pg-dailymix .mxl-p.in{animation:none}}
