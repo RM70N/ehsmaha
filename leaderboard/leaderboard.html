@@ -1,18 +1,22 @@
-<div id="pg-leaderboard" class="page">
-  <div class="lb-wrap">
-    <button type="button" class="lb-back" onclick="leaderboardBack()">↩ رجوع</button>
-    <header class="lb-header">
-      <div class="lb-title">🏆 لوحة الفائزين</div>
-      <div class="lb-sub" id="lb-scope">كل الستريمرز</div>
+<div id="pg-leaderboard" class="page eh-champions">
+  <div class="eh-wrap">
+    <button type="button" class="eh-back" onclick="leaderboardBack()"><span data-ic="back"></span>رجوع</button>
+    <header class="ch-hero">
+      <div><h1>لوحة الفائزين</h1><p>أبطال احسمها، منافسة لا تنتهي.</p><p class="ch-scope"><span data-ic="live"></span><span id="lb-scope">كل الستريمرز</span></p></div>
+      <div class="ch-trophy" data-art="trophy" aria-hidden="true"></div>
     </header>
-    <div class="lb-filters">
-      <button type="button" class="lb-filter-btn active" id="lb-filter-all" onclick="showAllScores()">كل الستريمرز</button>
-      <button type="button" class="lb-filter-btn" id="lb-filter-streamer" onclick="filterScoreByCurrentStreamer()">الستريمر الحالي</button>
-      <button type="button" class="lb-filter-btn" id="lb-merge-btn" style="display:none" onclick="lbMergeOpen()">🔀 دمج فوزات</button>
-      <button type="button" class="lb-filter-btn" id="lb-dedupe-btn" style="display:none" onclick="lbDedupeOpen()">🧹 دمج المكرر</button>
+    <div class="ch-tools">
+      <div class="eh-seg" role="group" aria-label="نطاق الترتيب"><i aria-hidden="true"></i>
+        <button type="button" class="lb-filter-btn active" id="lb-filter-all" onclick="showAllScores()"><span data-ic="globe"></span>كل الستريمرز</button>
+        <button type="button" class="lb-filter-btn" id="lb-filter-streamer" onclick="filterScoreByCurrentStreamer()"><span data-ic="live"></span>الستريمر الحالي</button>
+      </div>
+      <div class="ch-owner" data-owner hidden><small>أدوات المالك</small>
+        <button type="button" class="eh-btn eh-btn-line" id="lb-merge-btn" onclick="lbMergeOpen()"><span data-ic="merge"></span>دمج فوزات</button>
+        <button type="button" class="eh-btn eh-btn-line" id="lb-dedupe-btn" onclick="lbDedupeOpen()"><span data-ic="dedupe"></span>دمج المكرر</button>
+      </div>
     </div>
-    <div class="lb-podium" id="lb-podium"></div>
-    <div class="lb-list" id="lb-list"></div>
-    <div class="lb-empty" id="lb-empty">لا توجد فوزات بعد 🎮<br><span style="font-size:12.5px;">العب أي لعبة وبتظهر الأسماء هنا</span></div>
+    <div id="lb-podium" class="lb-podium"></div>
+    <div id="lb-list" class="lb-list"></div>
+    <div id="lb-empty" class="eh-state" hidden></div>
   </div>
 </div>

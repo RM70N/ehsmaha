@@ -1,0 +1,28 @@
+<div id="side-drawer-overlay" class="eh-navigation" onclick="if(event.target===this) sideDrawerClose()">
+  <aside id="side-drawer" role="dialog" aria-modal="true" aria-label="قائمة الحساب" tabindex="-1">
+    <div class="drawer-head">
+      <span class="nv-brand"><img data-logo alt=""><span><b>احسمها</b><small>القائمة</small></span></span>
+      <button type="button" class="drawer-close-btn" onclick="sideDrawerClose()" aria-label="إغلاق القائمة"><i></i><i></i><i></i></button>
+    </div>
+    <!-- زر البروفايل: بشكله ووظيفته الأصلية بدون أي تغيير -->
+    <button type="button" class="drawer-profile" onclick="sideDrawerGoProfile()">
+      <span class="drawer-avatar" id="drawer-avatar">؟</span>
+      <span class="drawer-profile-txt"><span class="drawer-username" id="drawer-username">—</span><span class="drawer-profile-sub">عرض البروفايل</span></span>
+      <span class="drawer-chevron" aria-hidden="true">‹</span>
+    </button>
+    <nav class="drawer-nav" aria-label="أقسام الحساب">
+      <h2 class="nv-group">المنافسة والإنجازات</h2>
+      <button type="button" class="drawer-item" data-page="leaderboard" onclick="sideDrawerGoLeaderboard()"><span class="drawer-ic" data-ic="cup"></span><span class="drawer-item-label"><b>لوحة الفائزين</b><small>اكتشف أبطال احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <button type="button" class="drawer-item" data-page="frames" onclick="sideDrawerGoFrames()"><span class="drawer-ic" data-ic="frame"></span><span class="drawer-item-label"><b>الإطارات</b><small>استعرض مجموعتك واختر إطارك.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <button type="button" class="drawer-item" data-page="levels" onclick="sideDrawerGoLevels()"><span class="drawer-ic" data-ic="level"></span><span class="drawer-item-label"><b>المستوى</b><small>تابع تقدمك وإنجازاتك.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <h2 class="nv-group">المساعدة والتواصل</h2>
+      <button type="button" class="drawer-item" onclick="sideDrawerRunFeedback()"><span class="drawer-ic" data-ic="feedback"></span><span class="drawer-item-label"><b>اقتراح أو مشكلة واجهتني</b><small>رسالتك توصل لفريق احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <button type="button" class="drawer-item" onclick="sideDrawerRunHelp()"><span class="drawer-ic" data-ic="guide"></span><span class="drawer-item-label"><b>كيف ألعب</b><small>فردي، جمعات، وبث مباشر.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <h2 class="nv-group">المكافآت</h2>
+      <button type="button" class="drawer-item nv-reward" onclick="scodeOpenPanel()"><span class="drawer-ic" data-ic="key"></span><span class="drawer-item-label"><b>كود سري</b><small>افتح جائزتك بالكود.</small></span><span class="nv-go" data-ic="chev"></span></button>
+    </nav>
+    <div class="drawer-spacer"></div>
+    <button type="button" class="drawer-logout" onclick="sideDrawerLogout()"><span data-ic="logout"></span>تسجيل خروج من الحساب</button>
+    <p class="nv-sign">احسمها، ألعاب التحدي والبث المباشر</p>
+  </aside>
+</div>

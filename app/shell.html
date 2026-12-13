@@ -1948,149 +1948,14 @@ body{padding-top:64px;}
 
 /* زر البرجر (☰) — ثابت بكل صفحات الموقع، أول عنصر بالكتلة (order:1 = أقصى
    اليمين باتجاه RTL). */
-#burger-fab-btn{flex-shrink:0;width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--border);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;order:1;transition:transform .15s,border-color .15s,background .15s;}
-#burger-fab-btn.visible{display:flex;}
-#burger-fab-btn:hover{transform:scale(1.07);border-color:var(--accent2);background:var(--surface2);}
-#burger-fab-btn:active{transform:scale(.96);}
-.burger-line{display:block;width:18px;height:2px;border-radius:2px;background:var(--accent2);}
 @media (max-width:480px){
   #top-right-cluster{top:70px;right:10px;gap:6px;}
   .auth-user-chip{padding:5px 12px;}
   .auth-user-name{max-width:84px;font-size:12px;}
-  #burger-fab-btn{width:36px;height:36px;border-radius:10px;gap:3.5px;}
-  .burger-line{width:16px;}
 }
 @media (max-width:360px){
   .auth-user-name{max-width:64px;font-size:11.5px;}
   .auth-user-chip{padding:5px 10px;}
-}
-
-/* ===== SIDE DRAWER (القائمة الجانبية — تفتح من اليمين، RTL) ===== */
-/* z-index أعلى من كل المودالات الحالية (99999) وأقل من شاشة "الدومين انتقل"
-   (999999) فما ينكسر ترتيب أي طبقة موجودة. */
-#side-drawer-overlay{position:fixed;inset:0;z-index:100000;background:rgba(6,3,16,.68);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s ease;}
-#side-drawer-overlay.open{opacity:1;pointer-events:auto;}
-#side-drawer{position:absolute;top:0;right:0;bottom:0;width:min(85vw,340px);max-width:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:-18px 0 48px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:6px;padding:14px 14px 18px;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,.61,.36,1);}
-#side-drawer-overlay.open #side-drawer{transform:translateX(0);}
-@media (prefers-reduced-motion:reduce){
-  #side-drawer{transition:none;}
-  #side-drawer-overlay{transition:none;}
-}
-@media (min-width:1024px){ #side-drawer{width:312px;} }
-@media (max-width:360px){ #side-drawer{width:min(90vw,300px);padding:12px 12px 16px;} }
-
-.drawer-head{display:flex;justify-content:flex-start;margin-bottom:4px;}
-.drawer-close-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:var(--font);font-size:13px;font-weight:800;border-radius:var(--radius-pill,999px);padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .15s;}
-.drawer-close-btn:hover{color:var(--text);border-color:var(--accent2);}
-
-.drawer-profile{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:linear-gradient(150deg,rgba(124,58,237,.22),var(--surface2));border:1px solid var(--border-strong);border-radius:16px;padding:13px 14px;cursor:pointer;font-family:var(--font);margin-bottom:10px;transition:border-color .15s,transform .15s;}
-.drawer-profile:hover{border-color:var(--accent2);transform:translateY(-1px);}
-.drawer-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,var(--accent-light),var(--accent));display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#fff;flex-shrink:0;overflow:hidden;}
-.drawer-profile-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.drawer-username{font-size:15px;font-weight:900;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.drawer-profile-sub{font-size:11.5px;font-weight:700;color:var(--muted);}
-.drawer-chevron{color:var(--muted);font-size:20px;line-height:1;flex-shrink:0;}
-
-.drawer-nav{display:flex;flex-direction:column;gap:8px;}
-.drawer-item{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 14px;cursor:pointer;font-family:var(--font);font-size:14.5px;font-weight:800;color:var(--text);transition:all .15s;}
-.drawer-item:hover{border-color:var(--accent2);background:rgba(167,139,255,.12);}
-.drawer-item-label{flex:1;min-width:0;}
-.drawer-ic{width:30px;height:30px;flex-shrink:0;border-radius:9px;background:rgba(167,139,255,.14);color:var(--accent2);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;line-height:1;}
-.drawer-ic svg{width:17px;height:17px;display:block;}
-.drawer-spacer{flex:1;min-height:18px;}
-.drawer-logout{width:100%;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.55);color:#ff6b6b;border-radius:14px;padding:13px 14px;cursor:pointer;font-family:var(--font);font-size:14.5px;font-weight:900;transition:all .15s;}
-.drawer-logout:hover{background:rgba(239,68,68,.24);color:#fff;border-color:var(--red);}
-
-/* ===== LEADERBOARD PAGE (صفحة لوحة الفائزين المستقلة) ===== */
-#pg-leaderboard{align-items:center;padding:26px 16px 60px;overflow-y:auto;background:radial-gradient(ellipse 900px 560px at 50% -6%,rgba(124,58,237,.34),transparent 62%),var(--bg);}
-.lb-wrap{width:100%;max-width:720px;display:flex;flex-direction:column;}
-.lb-back{align-self:flex-end;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-family:var(--font);font-size:14px;font-weight:800;border-radius:var(--radius-pill,999px);padding:9px 18px;cursor:pointer;margin-bottom:18px;transition:all .15s;}
-.lb-back:hover{color:var(--text);border-color:var(--accent2);background:rgba(167,139,255,.14);}
-.lb-header{text-align:center;margin-top:46px;margin-bottom:16px;}
-.lb-title{font-family:var(--font-brand,var(--font));font-size:clamp(24px,5vw,34px);font-weight:900;background:linear-gradient(150deg,var(--accent-light),var(--accent2),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
-.lb-sub{margin-top:6px;font-size:13px;font-weight:800;color:var(--muted);}
-.lb-filters{display:flex;gap:8px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
-.lb-filter-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-family:var(--font);font-size:13px;font-weight:800;border-radius:var(--radius-pill,999px);padding:9px 18px;cursor:pointer;transition:all .15s;}
-.lb-filter-btn:hover{border-color:var(--accent2);color:var(--text);}
-.lb-filter-btn.active{background:linear-gradient(100deg,var(--accent-light),var(--accent));border-color:var(--accent);color:var(--text-on-accent);}
-
-.lb-podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:10px;align-items:end;margin-bottom:22px;}
-.lb-podium:empty{display:none;}
-.lb-pod{display:flex;flex-direction:column;align-items:center;gap:7px;background:linear-gradient(170deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:18px;padding:16px 10px 14px;min-width:0;}
-.lb-pod-1{order:2;border-color:var(--gold);background:linear-gradient(170deg,rgba(245,158,11,.20),var(--surface));box-shadow:0 14px 40px rgba(245,158,11,.20);padding-top:22px;padding-bottom:20px;}
-.lb-pod-2{order:1;border-color:rgba(216,222,233,.42);}
-.lb-pod-3{order:3;border-color:rgba(224,164,88,.42);}
-.lb-pod-medal{font-size:30px;line-height:1;}
-.lb-pod-1 .lb-pod-medal{font-size:38px;}
-.lb-pod-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,var(--accent-light),var(--accent));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;}
-.lb-pod-1 .lb-pod-avatar{width:54px;height:54px;font-size:22px;background:linear-gradient(140deg,#FFD97A,var(--gold));color:#2E1065;}
-.lb-pod-name{font-size:13.5px;font-weight:900;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;}
-.lb-pod-wins{font-size:15px;font-weight:900;color:var(--gold);direction:ltr;}
-.lb-pod-1 .lb-pod-wins{font-size:19px;}
-
-.lb-list{display:flex;flex-direction:column;gap:8px;}
-.lb-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 14px;transition:border-color .15s,transform .15s;}
-.lb-row:hover{border-color:var(--border-strong);transform:translateX(-3px);}
-.lb-row-rank{width:34px;height:34px;flex-shrink:0;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--accent2);direction:ltr;}
-.lb-row-name{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.lb-row-wins{flex-shrink:0;font-size:14px;font-weight:900;color:var(--gold);direction:ltr;display:flex;align-items:center;gap:5px;}
-.lb-empty{display:none;text-align:center;padding:44px 20px;color:var(--muted);font-size:14px;font-weight:700;line-height:1.9;background:var(--surface);border:1px dashed var(--border-strong);border-radius:18px;}
-.lb-empty.visible{display:block;}
-@media (max-width:480px){
-  .lb-header{margin-top:34px;}
-  .lb-podium{gap:7px;}
-  .lb-pod{padding:12px 6px 11px;border-radius:15px;}
-  .lb-pod-medal{font-size:24px;}
-  .lb-pod-1 .lb-pod-medal{font-size:30px;}
-  .lb-pod-avatar{width:36px;height:36px;font-size:15px;}
-  .lb-pod-1 .lb-pod-avatar{width:44px;height:44px;font-size:18px;}
-  .lb-pod-name{font-size:11.5px;}
-  .lb-pod-wins{font-size:13px;}
-  .lb-pod-1 .lb-pod-wins{font-size:16px;}
-  .lb-row{padding:10px 11px;gap:9px;}
-  .lb-row-rank{width:30px;height:30px;font-size:12px;}
-  .lb-row-name{font-size:13px;}
-}
-
-/* ===== LEVELS PAGE (صفحة المستوى — نفس مكوّنات لوحة الفائزين حرفياً) =====
-   #pg-levels يستخدم نفس خلفية/هيدر/فلاتر/بطاقات #pg-leaderboard بالضبط
-   (lb-wrap / lb-back / lb-header / lb-title / lb-sub / lb-filters /
-   lb-filter-btn / lb-list / lb-row / lb-row-name / lb-empty) — ما انبنى أي
-   ستايل صفحة جديد. الكلاسات تحت إضافات فقط للعناصر اللي ما لها مقابل بلوحة
-   الفائزين: أفاتار داخل الصف، عدد الراوندات، شريط تقدم XP، ورقم اللفل. */
-#pg-levels{align-items:center;padding:26px 16px 60px;overflow-y:auto;background:radial-gradient(ellipse 900px 560px at 50% -6%,rgba(124,58,237,.34),transparent 62%),var(--bg);}
-
-/* ===== FRAMES PAGE (صفحة الإطارات — من البروفايل: كامل أو "إطاراتي" فقط) =====
-   نفس خلفية/هيدر #pg-leaderboard بالضبط — معرض إطارات الأفتار مع حالة
-   للعرض فقط بقفل على غير المملوك (وضع catalog) أو المملوكة فقط بلا قفل (وضع owned). */
-#pg-frames{align-items:center;padding:26px 16px 60px;overflow-y:auto;background:radial-gradient(ellipse 900px 560px at 50% -6%,rgba(124,58,237,.34),transparent 62%),var(--bg);}
-.frm-hint,.frm-owned-hint{text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin:-10px 0 18px;line-height:1.8;}
-.frm-browse-all-link{display:inline-block;background:none;border:none;color:var(--accent2);font-family:var(--font);font-size:13px;font-weight:800;cursor:pointer;margin-bottom:16px;text-decoration:underline;}
-.frm-grid{width:100%;max-width:720px;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px;}
-.frm-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:9px;transition:border-color .15s,transform .15s;}
-.frm-card:hover{border-color:var(--border-strong);transform:translateY(-2px);}
-.frm-card-active{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2),0 10px 26px rgba(124,58,237,.25);}
-.frm-card-locked{opacity:.6;}
-.frm-share-btn{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:rgba(11,5,24,.5);border:1px solid var(--border);color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;padding:0;}
-.frm-share-btn:hover{border-color:var(--brand-pink,var(--accent2));color:var(--brand-pink,var(--accent2));}
-@keyframes frmSharedPulse{0%,100%{box-shadow:0 0 0 rgba(236,72,153,0)}50%{box-shadow:0 0 30px rgba(236,72,153,.6)}}
-.frm-card-shared-highlight{animation:frmSharedPulse 1.1s ease-in-out 3;border-color:var(--brand-pink,var(--accent2))!important;}
-.frm-thumb{width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.06),transparent 70%);}
-.frm-thumb img{width:100%;height:100%;object-fit:contain;}
-.frm-name{font-size:12.5px;font-weight:800;color:var(--text);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
-.frm-use-btn{width:100%;background:linear-gradient(100deg,var(--accent-light),var(--accent));border:none;color:var(--text-on-accent);font-family:var(--font);font-size:12.5px;font-weight:900;border-radius:var(--radius-pill,999px);padding:8px 10px;cursor:pointer;transition:filter .15s;}
-.frm-use-btn:hover{filter:brightness(1.1);}
-.frm-use-btn-active{background:linear-gradient(100deg,#22c55e,#16a34a);}
-.frm-lock{font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;}
-.frm-pick-btn{width:100%;background:linear-gradient(100deg,#a855f7,#6d28d9);border:none;color:#fff;font-family:var(--font);font-size:12.5px;font-weight:900;border-radius:var(--radius-pill,999px);padding:8px 10px;cursor:pointer;transition:filter .15s;}
-.frm-pick-btn:hover{filter:brightness(1.12);}
-.frm-picks{width:100%;max-width:720px;text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:10px 14px;margin:0 0 16px;line-height:1.7;}
-.frm-picks-open{color:var(--text);border-style:solid;border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2);}
-.frm-owned-empty{display:none;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:40px 20px;color:var(--muted);}
-.frm-owned-empty-icon{font-size:44px;}
-.frm-owned-empty-text{font-size:14px;font-weight:700;max-width:320px;line-height:1.8;}
-@media (max-width:480px){
-  .frm-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;}
 }
 
 /* ===== FRAMES — OWNER PANEL (رفع/منح إطارات ديناميكية) ===== */
@@ -2177,6 +2042,7 @@ body{padding-top:64px;}
 {{@include solo/solo.css}}
 {{@include party/party.css}}
 {{@include home/home.css}}
+{{@include nav/nav.css}}
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -6776,7 +6642,7 @@ setTimeout(function () {
 <!-- ====== TOP-RIGHT: BURGER (☰) + USERNAME TEXT ONLY ======
      كل ما كان هنا سابقاً (زر ؟، زر 💡، الأفاتار، زر تسجيل الخروج) انتقل
      للقائمة الجانبية تحت. اسم اليوزر بقي نصّاً فقط (بدون صورة ولا أي أيقونة). -->
-<div id="top-right-cluster">
+<div id="top-right-cluster" class="eh-navigation">
   <button type="button" id="burger-fab-btn" onclick="sideDrawerOpen()" title="القائمة" aria-label="فتح القائمة" aria-haspopup="dialog" aria-expanded="false" aria-controls="side-drawer">
     <span class="burger-line"></span><span class="burger-line"></span><span class="burger-line"></span>
   </button>
@@ -6786,48 +6652,7 @@ setTimeout(function () {
 </div>
 
 <!-- ====== SIDE DRAWER (القائمة الجانبية — slide-in من اليمين) ====== -->
-<div id="side-drawer-overlay" onclick="if(event.target===this) sideDrawerClose()">
-  <aside id="side-drawer" role="dialog" aria-modal="true" aria-label="قائمة الحساب">
-
-    <div class="drawer-head">
-      <button type="button" class="drawer-close-btn" onclick="sideDrawerClose()" aria-label="إغلاق القائمة">✕ إغلاق</button>
-    </div>
-
-    <button type="button" class="drawer-profile" onclick="sideDrawerGoProfile()">
-      <div class="drawer-avatar" id="drawer-avatar">؟</div>
-      <div class="drawer-profile-txt">
-        <div class="drawer-username" id="drawer-username">—</div>
-        <div class="drawer-profile-sub">عرض البروفايل</div>
-      </div>
-      <div class="drawer-chevron">‹</div>
-    </button>
-
-    <nav class="drawer-nav">
-      <button type="button" class="drawer-item" onclick="sideDrawerGoLeaderboard()">
-        <span class="drawer-ic">🏆</span><span class="drawer-item-label">لوحة الفائزين</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="sideDrawerGoFrames()">
-        <span class="drawer-ic">🖼️</span><span class="drawer-item-label">إطارات</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="sideDrawerGoLevels()">
-        <span class="drawer-ic">⭐</span><span class="drawer-item-label">المستوى</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="sideDrawerRunFeedback()">
-        <span class="drawer-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/></svg></span>
-        <span class="drawer-item-label">اقتراح أو مشكلة واجهتني</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="sideDrawerRunHelp()">
-        <span class="drawer-ic">؟</span><span class="drawer-item-label">كيف ألعب</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="scodeOpenPanel()">
-        <span class="drawer-ic">🔑</span><span class="drawer-item-label">كود سري</span>
-      </button>
-    </nav>
-
-    <div class="drawer-spacer"></div>
-    <button type="button" class="drawer-logout" onclick="sideDrawerLogout()">تسجيل خروج من الحساب</button>
-  </aside>
-</div>
+{{@include nav/drawer.html}}
 
 <!-- ====== OWNER / MODERATOR / EVENTS / CATEGORY FABS ====== -->
 <div id="bottom-right-cluster">
@@ -7041,83 +6866,7 @@ setTimeout(function () {
 </div>
 
 <!-- ====== HELP MODAL (كيف تلعب) ====== -->
-<div class="owner-modal-overlay" id="help-modal-overlay" onclick="if(event.target===this) helpClose()">
-  <div class="owner-modal help-modal">
-    <div class="owner-modal-head">
-      <div class="owner-modal-title help-modal-title">❓ كيف تلعب</div>
-      <button class="owner-modal-close" onclick="helpClose()">✕</button>
-    </div>
-    <div class="help-body">
-
-      <div class="help-section-label">استفسار؟ واجهتك مشكلة؟</div>
-      <p class="help-text">حياك — حسابنا بالتيك توك <a class="api-link" href="https://www.tiktok.com/@ehsmaha7" target="_blank">ehsmaha7@</a></p>
-
-      <div class="help-section-label">شرح مبسط عن اللعبة</div>
-      <p class="help-text">فيها 3 أقسام:</p>
-
-
-      <div class="help-mode-card">
-        <div class="help-mode-title">🎮 العاب فردية</div>
-        <div class="help-mode-desc">لو تبي تلعب لحالك — ألعاب مصممة عشان تلعبها وحدك بدون أي لاعبين ثانين.</div>
-      </div>
-
-      <div class="help-mode-card">
-        <div class="help-mode-title">العاب الجمعات</div>
-        <div class="help-mode-desc">تلعب مع اخوانك أو أهلك بنفس الجهاز — ألعاب جماعية للجمعات والتجمعات.</div>
-      </div>
-
-      <div class="help-mode-card">
-        <div class="help-mode-title">🎥 العاب الستريمر</div>
-        <div class="help-mode-desc">لو انت ستريمر وتبي تلعب مع متابعينك — تربط اللعبة ببثك المباشر ويشاركون من الشات. تقدر تربطها بـ: تيك توك، تويتش، كيك، ويوتيوب.</div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<!-- ====== FEEDBACK MODAL (اقتراح / مشكلة واجهتني) ====== -->
-<div class="owner-modal-overlay" id="feedback-modal-overlay" onclick="if(event.target===this) feedbackClose()">
-  <div class="owner-modal help-modal">
-    <div class="owner-modal-head">
-      <div class="owner-modal-title help-modal-title">💡 اقتراح</div>
-      <button class="owner-modal-close" onclick="feedbackClose()">✕</button>
-    </div>
-    <div class="help-body">
-      <div class="field">
-        <label>النوع</label>
-        <div class="msg-position-toggle">
-          <button type="button" class="msg-pos-btn active" id="feedback-type-problem" onclick="feedbackSetType('problem')">مشكلة واجهتني</button>
-          <button type="button" class="msg-pos-btn" id="feedback-type-suggestion" onclick="feedbackSetType('suggestion')">اقتراح إضافة شيء جديد</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>التفاصيل</label>
-        <textarea id="feedback-textarea" class="updates-textarea" placeholder="اكتب هنا..." maxlength="1000"></textarea>
-      </div>
-      <button type="button" class="btn-primary" id="feedback-submit-btn" onclick="feedbackSubmit()">إرسال</button>
-      <div class="status-msg" id="feedback-status"></div>
-    </div>
-  </div>
-</div>
-
-<!-- ====== SECRET CODE MODAL (كود سري) ====== -->
-<div class="owner-modal-overlay" id="scode-modal-overlay" onclick="if(event.target===this) scodeClosePanel()">
-  <div class="owner-modal help-modal">
-    <div class="owner-modal-head">
-      <div class="owner-modal-title help-modal-title">🔑 كود سري</div>
-      <button class="owner-modal-close" onclick="scodeClosePanel()">✕</button>
-    </div>
-    <div class="help-body">
-      <p class="help-text">تحقق من حسابنا في تيك توك <a class="api-link" href="https://www.tiktok.com/@ehsmaha7" target="_blank" rel="noopener">@ehsmaha7</a></p>
-      <div class="field">
-        <label>عندك كود؟</label>
-        <input type="text" id="scode-input" placeholder="اكتب الكود هنا..." autocomplete="off" onkeydown="if(event.key==='Enter') scodeRedeem();" />
-      </div>
-      <button type="button" class="btn-primary" id="scode-redeem-btn" onclick="scodeRedeem()">استلام الجائزة</button>
-      <div class="status-msg" id="scode-status"></div>
-    </div>
-  </div>
-</div>
+{{@include nav/modals.html}}
 
 <!-- ====== PROFILE PAGE (صفحة البروفايل — بطاقة رئيسية + شريط جانبي) ======
      كل زر هنا ينادي دالة موجودة أصلاً بالموقع (playerTiktokModalOpen،
@@ -27340,44 +27089,8 @@ function scoreBuildRanking(filterStreamer) {
   return Array.from(groups.values()).map(g => [g.key, g]).sort((a, b) => (b[1].wins || 0) - (a[1].wins || 0));
 }
 
-const LB_MEDALS = ['🥇', '🥈', '🥉'];
 
-function lbInitial(name) {
-  const n = (name || '').trim();
-  return n ? n.charAt(0).toUpperCase() : '؟';
-}
 
-// يرسم صفحة لوحة الفائزين: منصّة للمراكز الثلاثة الأولى (ميدالية + أفاتار
-// بالحرف الأول + عدد الفوزات) ثم صفوف مرقّمة لبقية المتصدرين.
-function lbRenderRanking(sorted) {
-  const podium = document.getElementById('lb-podium');
-  const list = document.getElementById('lb-list');
-  const empty = document.getElementById('lb-empty');
-  if (!podium || !list || !empty) return; // الصفحة غير موجودة (حماية)
-
-  if (!sorted.length) {
-    podium.innerHTML = '';
-    list.innerHTML = '';
-    empty.classList.add('visible');
-    return;
-  }
-  empty.classList.remove('visible');
-
-  podium.innerHTML = sorted.slice(0, 3).map(([, v], i) => `
-    <div class="lb-pod lb-pod-${i + 1}">
-      <div class="lb-pod-medal" aria-hidden="true">${LB_MEDALS[i]}</div>
-      <div class="lb-pod-avatar">${esc(lbInitial(v.nickname))}</div>
-      <div class="lb-pod-name" title="${esc(v.nickname || '')}">${esc(v.nickname || '')}</div>
-      <div class="lb-pod-wins">${v.wins || 0} 🏆</div>
-    </div>`).join('');
-
-  list.innerHTML = sorted.slice(3).map(([, v], i) => `
-    <div class="lb-row">
-      <div class="lb-row-rank">${i + 4}</div>
-      <div class="lb-row-name" title="${esc(v.nickname || '')}">${esc(v.nickname || '')}</div>
-      <div class="lb-row-wins">${v.wins || 0} 🏆</div>
-    </div>`).join('');
-}
 
 // نفس الاسم والتوقيع القديم — كل الأماكن اللي كانت تناديه (تسجيل فوز، أدوات
 // الهدايا، الفعاليات...) تستمر تشتغل كما هي، بس المخرج صار صفحة لوحة الفائزين.
@@ -27397,12 +27110,6 @@ function renderScorePanel(filterStreamer) {
 function toggleScoreBody() { /* اللوح المصغّر انحذف — لا شيء يُطوى */ }
 function scoreBodyApplyInitialState() { /* اللوح المصغّر انحذف */ }
 
-function lbSyncMergeBtn() {
-  const mb = document.getElementById('lb-merge-btn');
-  if (mb) mb.style.display = isOwnerAccount() ? '' : 'none'; // زر دمج الفوزات: للمالك فقط
-  const db2 = document.getElementById('lb-dedupe-btn');
-  if (db2) db2.style.display = isOwnerAccount() ? '' : 'none';
-}
 
 function leaderboardOpen() {
   lbSyncMergeBtn();
@@ -28358,81 +28065,8 @@ function levelsRowRole(row) {
   return 'viewers';
 }
 
-// أفاتار الصف — نفس مصدر ونفس آلية البديل المستخدمة بشاشات الانتظار
-// (buildParticipantChip): صورة المنصة أولاً، وعند فشلها البروكسي ثم دائرة
-// ملونة بالحرف الأول بنفس لون participantChipColor الثابت لكل شخص.
-function levelsAvatarHtml(row) {
-  const name = row.username || row.key || '؟';
-  const color = participantChipColor(row.key);
-  const fallback = '<div class="lvl-avatar-fb" style="background:' + color + '">' + esc(name.charAt(0).toUpperCase() || '؟') + '</div>';
-  if (!row.avatar) return fallback;
-  return '<img class="lvl-avatar" src="' + esc(row.avatar) + '" data-avatar-src="' + esc(row.avatar) +
-    '" data-avatar-fallback="' + escAttr(fallback) + '" referrerpolicy="no-referrer" style="background:' + color +
-    '" onerror="avatarOnErrorHandler(this)" />';
-}
 
-function levelsRowHtml(row) {
-  const p = levelsProgressFromXp(row.xp);
-  const role = levelsRowRole(row);
-  const roleLabel = role === 'streamers' ? '📡 ستريمر' : (role === 'players' ? '👤 لاعب' : '👁 متابع');
-  // "بيانات غير كافية بعد" — ما لعب ولا راوند، أو راوند واحد فقط.
-  const fresh = (row.roundsPlayed || 0) <= 1; // راوند واحد فقط = لسا ما فيه بيانات كافية
-  const meta = fresh
-    ? '<span class="lvl-fresh-note">🌱 أول راوند — لسا بالبداية</span>' +
-      '<span class="lvl-meta-next">' + (p.isMax ? 'أعلى لفل' : (p.xpForNextLevel - p.xpIntoLevel) + ' XP للفل ' + (p.level + 1)) + '</span>'
-    : '<span class="lvl-meta-xp">' + p.xpIntoLevel + ' / ' + p.xpForNextLevel + ' XP</span>' +
-      '<span class="lvl-meta-next">' + (p.isMax ? 'أعلى لفل' : 'باقي ' + (p.xpForNextLevel - p.xpIntoLevel) + ' للفل ' + (p.level + 1)) + '</span>';
 
-  return '<div class="lb-row lvl-row' + (p.isMax ? ' lvl-row-max' : '') + (fresh ? ' lvl-row-fresh' : '') + '">' +
-    levelsAvatarHtml(row) +
-    '<div class="lvl-main">' +
-      '<div class="lvl-top">' +
-        '<span class="lb-row-name" title="' + escAttr(row.username || row.key) + '">' + esc(row.username || row.key) + '</span>' +
-        '<span class="lvl-rounds" title="عدد الراوندات التي لعبها">🎮 ' + (row.roundsPlayed || 0) + '</span>' +
-        '<span class="lvl-tag lvl-tag-' + role.slice(0, -1) + '">' + roleLabel + '</span>' +
-      '</div>' +
-      '<div class="lvl-bar"><div class="lvl-bar-fill" style="width:' + p.percent + '%"></div></div>' +
-      '<div class="lvl-meta">' + meta + '</div>' +
-    '</div>' +
-    '<div class="lvl-badge" title="اللفل الحالي">' +
-      '<span class="lvl-badge-lbl">LEVEL</span>' +
-      '<span class="lvl-badge-num">' + p.level + '</span>' +
-    '</div>' +
-  '</div>';
-}
-
-function levelsRender() {
-  const list = document.getElementById('lvl-list');
-  const empty = document.getElementById('lvl-empty');
-  const scope = document.getElementById('lvl-scope');
-  if (!list || !empty) return; // الصفحة غير موجودة (حماية، نفس أسلوب lbRenderRanking)
-
-  if (scope) scope.textContent = LEVELS_FILTER_LABELS[levelsFilter] || 'الكل';
-  ['all', 'players', 'streamers', 'viewers'].forEach(f => {
-    const btn = document.getElementById('lvl-filter-' + f);
-    if (btn) btn.classList.toggle('active', levelsFilter === f);
-  });
-
-  const rows = [...levelsRows.values()]
-    .filter(r => (r.roundsPlayed || 0) >= 1) // ما يظهر إلا من لعب راوند فعلاً
-    .filter(r => levelsFilter === 'all' || levelsRowRole(r) === levelsFilter)
-    .sort((a, b) => (b.xp || 0) - (a.xp || 0) || (b.roundsPlayed || 0) - (a.roundsPlayed || 0));
-
-  if (!rows.length) {
-    list.innerHTML = '';
-    // حالة فارغة أنيقة بثلاث صيغ: تحميل / ما فيه بيانات إطلاقاً / الفلتر
-    // الحالي فاضي بينما فيه بيانات بفئات ثانية.
-    empty.innerHTML = levelsPageLoading
-      ? 'جاري تحميل المستويات… ⏳'
-      : (levelsRows.size
-        ? 'ما فيه أحد بفئة "' + (LEVELS_FILTER_LABELS[levelsFilter] || 'الكل') + '" بعد ⭐<br><span style="font-size:12.5px;">جرّب فلتر ثاني، أو العب راوند وبتظهر البطاقات هنا</span>'
-        : 'ما فيه بيانات مستوى بعد ⭐<br><span style="font-size:12.5px;">أول ما أي أحد يلعب راوند — ببث، أو لعبة فردية، أو جمعات — تنحفظ بطاقته هنا تلقائياً مع لفله وشريط تقدمه</span>');
-    empty.classList.add('visible');
-    return;
-  }
-  empty.classList.remove('visible');
-  list.innerHTML = rows.map(levelsRowHtml).join('');
-}
 
 // قراءة وحدة عند كل فتح للصفحة (users/activeStreamers) + مستمع حيّ دائم على
 // levels — نفس أسلوب scoreFirestoreBoot بالضبط.
@@ -28794,51 +28428,7 @@ function framesPublicExtraBoot() {
 if (window.__fb) framesPublicExtraBoot();
 else window.addEventListener('fb-ready', framesPublicExtraBoot, { once: true });
 
-// بطاقة معرض العرض العام — الإطار المملوك عليه أزرار استعمال/إلغاء، وغير
-// المملوك يعتمد على لفل اللاعب: لو عنده اختيار متاح (لفل 5 فما فوق، وكل +3
-// لفلات اختيار إضافي) يظهر له زر "اختيار" يأخذ فيه الإطار لنفسه فوراً، وإلا
-// يظهر مقفولاً بذكر اللفل اللي يفتح له الاختيار الجاي.
-function framesCardHtml(f) {
-  const owned = framesSelfOwned.includes(f.id);
-  const active = framesSelfActive === f.id;
-  const locked = !owned;
-  let btnHtml;
-  if (active) {
-    btnHtml = '<button type="button" class="frm-use-btn frm-use-btn-active" onclick="framesSetActive(\'\')">✓ مُستخدَم</button>';
-  } else if (owned) {
-    btnHtml = '<button type="button" class="frm-use-btn" onclick="framesSetActive(\'' + f.id + '\')">استعمال</button>';
-  } else if (f.ownerOnly) {
-    btnHtml = '<div class="frm-lock">👑 إطار المالك</div>';
-  } else if (framesRemainingPicks() > 0) {
-    btnHtml = '<button type="button" class="frm-pick-btn" onclick="framesPick(\'' + f.id + '\')">🎯 اختيار</button>';
-  } else {
-    btnHtml = '<div class="frm-lock">🔒 وصّل لفل ' + framesNextUnlockLevel(framesSelfLevel) + ' عشان تختار</div>';
-  }
-  const img = f.gallery || f.imageUrl || '';
-  return '<div class="frm-card' + (active ? ' frm-card-active' : '') + (locked ? ' frm-card-locked' : '') + '" data-frame-id="' + escAttr(f.id) + '">' +
-    '<button type="button" class="frm-share-btn" title="نسخ رابط هذا الإطار" onclick="framesShareLink(\'' + f.id + '\')">🔗</button>' +
-    '<div class="frm-thumb"><img src="' + img + '" alt="' + escAttr(f.name || '') + '" loading="lazy" /></div>' +
-    '<div class="frm-name">' + esc(f.name || '') + '</div>' +
-    btnHtml +
-  '</div>';
-}
 
-// بطاقة وضع "إطاراتي" (من البروفايل) — كل ما يظهر هنا مملوك أصلاً (مُختار
-// بلفله أو مُمنوح من الإدارة)، فما فيه حالة قفل أو اختيار، بس
-// "استعمال"/"✓ مستخدم حالياً".
-function framesOwnedCardHtml(f) {
-  const active = framesSelfActive === f.id;
-  const btnHtml = active
-    ? '<button type="button" class="frm-use-btn frm-use-btn-active" onclick="framesSetActive(\'\')">✓ مُستخدَم حالياً</button>'
-    : '<button type="button" class="frm-use-btn" onclick="framesSetActive(\'' + f.id + '\')">استعمال</button>';
-  const img = f.gallery || f.imageUrl || '';
-  return '<div class="frm-card' + (active ? ' frm-card-active' : '') + '" data-frame-id="' + escAttr(f.id) + '">' +
-    '<button type="button" class="frm-share-btn" title="نسخ رابط هذا الإطار" onclick="framesShareLink(\'' + f.id + '\')">🔗</button>' +
-    '<div class="frm-thumb"><img src="' + img + '" alt="' + escAttr(f.name || '') + '" loading="lazy" /></div>' +
-    '<div class="frm-name">' + esc(f.name || '') + '</div>' +
-    btnHtml +
-  '</div>';
-}
 
 // الرسم غير متزامن (ينتظر framesResolveFrame للإطارات الخاصة)، وينطلق عدة
 // مرات بسرعة عند الإقلاع (framesOnValue يبث من فَيرستور وRTDB لكل مفتاح).
@@ -28847,50 +28437,7 @@ function framesOwnedCardHtml(f) {
 // بعدها نداء أحدث، بنفس نمط profileAvatarFrameSyncSeq.
 let framesRenderSeq = 0;
 
-// يرسم وضع "المعرض الكامل" — الكتالوج الفعّال بأكمله (ثابت + عام) للعرض فقط،
-// المملوك منه بأزرار استعمال والباقي مقفول. الإطارات الخاصة (private) ما
-// تظهر هنا أبداً (مو للعرض العام) إلا لو الشخص نفسه يملكها فعلاً — عندها
-// تُدمج بنهاية القائمة.
-async function framesRenderCatalogMode() {
-  const grid = document.getElementById('frm-grid');
-  if (!grid) return;
-  const seq = ++framesRenderSeq;
-  const effective = framesEffectiveCatalog();
-  const ownedPrivateOnly = framesSelfOwned.filter(id => !effective.some(f => f.id === id));
-  let extraOwned = [];
-  if (ownedPrivateOnly.length) {
-    const resolved = await Promise.all(ownedPrivateOnly.map(id => framesResolveFrame(id)));
-    if (seq !== framesRenderSeq) return;
-    extraOwned = resolved.filter(Boolean);
-  }
-  grid.innerHTML = framesVisibleList(effective.concat(extraOwned)).map(framesCardHtml).join('');
-  framesRenderPicksBar();
-}
 
-// يرسم وضع "إطاراتي" (من زر البروفايل) — فقط الإطارات المملوكة فعلياً
-// (عامة + مُهداة خاصة)، بدون أي بطاقة مقفلة.
-async function framesRenderOwnedMode() {
-  const grid = document.getElementById('frm-grid');
-  if (!grid) return;
-  const seq = ++framesRenderSeq;
-  const emptyEl = document.getElementById('frm-owned-empty');
-  if (!framesSelfOwned.length) {
-    grid.innerHTML = '';
-    if (emptyEl) emptyEl.style.display = 'flex';
-    return;
-  }
-  if (emptyEl) emptyEl.style.display = 'none';
-  const resolved = await Promise.all(framesSelfOwned.map(id => framesResolveFrame(id)));
-  if (seq !== framesRenderSeq) return;
-  const visible = framesVisibleList(resolved.filter(Boolean));
-  if (!visible.length) {
-    grid.innerHTML = '';
-    if (emptyEl) emptyEl.style.display = 'flex';
-    return;
-  }
-  grid.innerHTML = visible.map(framesOwnedCardHtml).join('');
-  framesRenderPicksBar();
-}
 
 function framesRenderCurrent() {
   if (framesViewMode === 'owned') framesRenderOwnedMode();
@@ -28898,42 +28445,11 @@ function framesRenderCurrent() {
   framesRenderPicksBar();
 }
 
-// شريط فوق الشبكة يوضّح للاعب حالته بالضبط: كم اختيار متاح له الحين، أو أي
-// لفل يفتح له الاختيار الجاي — عشان ما يضل يضغط على بطاقات مقفلة بلا ما يعرف
-// السبب.
-function framesRenderPicksBar() {
-  const el = document.getElementById('frm-picks');
-  if (!el) return;
-  if (framesViewMode === 'owned') { el.style.display = 'none'; return; }
-  el.style.display = '';
-  const remaining = framesRemainingPicks();
-  if (remaining > 0) {
-    el.className = 'frm-picks frm-picks-open';
-    el.textContent = '🎯 لفلك ' + framesSelfLevel + ' — تقدر تختار ' + (remaining === 1 ? 'إطار واحد' : remaining + ' إطارات') + ' الحين، اضغط "اختيار" على اللي يعجبك';
-  } else {
-    el.className = 'frm-picks';
-    const first = framesAllowanceForLevel(framesSelfLevel) === 0;
-    el.textContent = '🔒 لفلك ' + framesSelfLevel + ' — وصّل لفل ' + framesNextUnlockLevel(framesSelfLevel) + ' عشان تختار ' + (first ? 'أول إطار لك' : 'إطار ثاني');
-  }
-}
 
 // تُبقى للتوافق مع أي نداء قديم (framesLoadSelf وغيرها) — تعيد الرسم بوضع
 // العرض الحالي (framesViewMode).
 function framesRender() { framesRenderCurrent(); }
 
-function framesRenderShell() {
-  const isOwned = framesViewMode === 'owned';
-  const hint = document.getElementById('frm-hint');
-  const ownedHint = document.getElementById('frm-owned-hint');
-  const browseAllLink = document.getElementById('frm-browse-all-link');
-  const title = document.getElementById('frm-page-title');
-  const sub = document.getElementById('frm-page-sub');
-  if (hint) hint.style.display = isOwned ? 'none' : '';
-  if (ownedHint) ownedHint.style.display = isOwned ? '' : 'none';
-  if (browseAllLink) browseAllLink.style.display = isOwned ? '' : 'none';
-  if (title) title.textContent = isOwned ? '🖼️ إطاراتي' : '🖼️ إطارات';
-  if (sub) sub.textContent = isOwned ? 'الإطارات اللي تملكها فعلياً' : 'زيّن أفتارك بألعاب الستريمر';
-}
 
 // ==================== نظام احتياطي خاص ببيانات الإطارات (Firestore -> Realtime Database) ====================
 // مسار levels/{key} (الحقلين ownedFrames و activeFrame) فقط. يعيد استخدام
@@ -34103,6 +33619,9 @@ function winScreenOnShow(page) {
 </script>
 <script>
 {{@include home/home.js}}
+</script>
+<script>
+{{@include nav/nav.js}}
 </script>
 
 <!-- ==================== CROWN STEAL GAME ==================== -->
