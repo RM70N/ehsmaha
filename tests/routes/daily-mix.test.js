@@ -77,6 +77,13 @@ async function open(b, base, route) {
   // استعادة الجلسة بعد تحديث الصفحة
   await pg.reload({ waitUntil: 'load' }); await sleep(4500); await pg.evaluate(() => show('dailymix')); await sleep(800);
   check('استعادة الجلسة بعد التحديث: الترتيب النهائي باقٍ', await pg.evaluate(() => !!document.querySelector('.mxs-champ') || !!document.querySelector('.mxs-panel')));
+  // لوحة المالك: إدارة احسمها
+  { const o = await E.newPage(b, ROOT, PORT, { db: { 'adminAccess/u1': { status: 'active', permissions: { admin_dashboard_view: true } } } });
+    await o.addInitScript(() => { window.__fakeUser && (window.__fakeUser.email = 'malshaifan1@gmail.com'); });
+    await o.goto(base + '/', { waitUntil: 'load' }); await sleep(4500); await o.evaluate(() => { document.querySelectorAll('.wlc-root').forEach((e) => e.remove()); show('home'); }); await sleep(800);
+    const t = await o.evaluate(() => { ownerSwitchTab('dailymix'); const b = document.getElementById('owner-mix-body').innerText; return { b, tab: !!document.getElementById('owner-tab-dailymix') }; });
+    check('لوحة المالك: «إدارة احسمها» تعرض اليوم والغد والدورة والمتبقي والجديد والسجل والصحة', t.tab && ['تشكيلة اليوم', 'تشكيلة الغد', 'الدورة الحالية', 'الألعاب المتبقية', 'ألعاب جديدة مكتشفة', 'ألعاب مؤجلة', 'الجلسات النشطة', 'سجل التشكيلات', 'صحة النظام'].every((x) => t.b.includes(x)), t.b.slice(0, 200));
+    await o.context().close(); }
   check('لا أخطاء JS', p.errs.length === 0 && pg.errs.length === 0, p.errs.concat(pg.errs));
   for (const w of [360, 768, 1440]) { await pg.setViewportSize({ width: w, height: 900 }); await pg.evaluate(() => { EhsMixSession.stop(); show('dailymix'); }); await sleep(500); const o = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); check('لا تمرير أفقي لصفحة احسمها عند ' + w, o <= 0, o); }
   await b.close(); srv.close(); const ok = results.filter(Boolean).length; console.log('\n' + ok + '/' + results.length + ' passed'); process.exit(ok === results.length ? 0 : 1);

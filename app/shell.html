@@ -6968,6 +6968,7 @@ setTimeout(function () {
       <button type="button" class="owner-tab" id="owner-tab-cwsessions" onclick="ownerSwitchTab('cwsessions')">🌍 الدول</button>
       <button type="button" class="owner-tab" id="owner-tab-events" onclick="ownerSwitchTab('events')">🎉 فعاليات</button>
       <button type="button" class="owner-tab" id="owner-tab-gifts" onclick="ownerSwitchTab('gifts')">🎁 هدايا</button>
+      <button type="button" class="owner-tab" id="owner-tab-dailymix" onclick="ownerSwitchTab('dailymix')">🧩 إدارة احسمها</button>
       <button type="button" class="owner-tab" id="owner-tab-store" onclick="ownerSwitchTab('store')">🛍️ متجر</button>
       <button type="button" class="owner-tab" id="owner-tab-event100" onclick="ownerSwitchTab('event100')">🎪 عدد جديد</button>
       <button type="button" class="owner-tab" id="owner-tab-ahsemha" onclick="ownerSwitchTab('ahsemha')">فئات</button>
@@ -7167,6 +7168,11 @@ setTimeout(function () {
           <div class="owner-empty">جارِ التحميل...</div>
         </div>
       </div>
+    </div>
+
+    <!-- إدارة احسمها (التشكيلة اليومية) -->
+    <div class="owner-panel-body" id="owner-panel-dailymix">
+      <div class="owner-list" id="owner-mix-body"><div class="owner-empty">جارِ التحميل...</div></div>
     </div>
 
     <!-- SECRET CODES TAB (أكواد سرية) -->
@@ -19066,7 +19072,7 @@ function ownerClosePanel() {
 }
 function ownerSwitchTab(tab) {
   if (tab === 'users') ownerUsersEnsure();
-  ['users','streamers','games','stats','updates','moderators','frames','devspecial','feedback','messages','rounds','cwsessions','events','gifts','store','event100','ahsemha','scode','sevt'].forEach(t => {
+  ['users','streamers','games','stats','updates','moderators','frames','devspecial','feedback','messages','rounds','cwsessions','events','gifts','store','event100','ahsemha','scode','sevt','dailymix'].forEach(t => {
     document.getElementById('owner-tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('owner-panel-' + t).classList.toggle('active', t === tab);
   });
@@ -19093,6 +19099,7 @@ function ownerSwitchTab(tab) {
   if (tab === 'event100') event100AdminRenderPanel();
   if (tab === 'ahsemha') { ahsemhaAdminListBoot(); ahsemhaRenderEditorsList(); ahsemhaAdminRenderList('ahsemha-categories-list', 'ahsemha-categories-count'); }
   if (tab === 'scode') scodeRenderTab();
+  if (tab === 'dailymix' && typeof mixOwnerBoot === 'function') mixOwnerBoot();
   if (tab === 'sevt') { sevtAdminBoot(); homeStatsAdminBoot(); discordAdminBoot(); if (typeof brgOwnerBoot === 'function') brgOwnerBoot(); }
 }
 
@@ -33639,6 +33646,9 @@ function winScreenOnShow(page) {
 </script>
 <script>
 {{@include daily-mix/mix-session.js}}
+</script>
+<script>
+{{@include daily-mix/mix-owner.js}}
 </script>
 
 <!-- ==================== CROWN STEAL GAME ==================== -->
