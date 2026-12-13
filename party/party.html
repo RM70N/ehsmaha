@@ -1,48 +1,159 @@
 <div id="pg-party-home" class="page">
-  <div class="home-wrap">
-    <div class="section-hero">
-      <button class="back-btn section-hero-back" onclick="show('home')">رجوع</button>
-      <div class="section-hero-icon" style="background:rgba(236,72,153,.14);color:var(--brand-pink);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" fill="none"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-      <div class="section-hero-title">العاب الجمعات</div>
-      <div class="section-hero-sub">مع أصدقائك في غرفة واحدة — اختر لعبتكم وابدأوا</div>
-    </div>
-    <div class="games-grid">
 
-    <div class="gcard" data-tag="describechar" onclick="goSetupDescribeChar()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" fill="none"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-      <div class="gcard-name">وصف الشخصية</div>
-      <div class="gcard-desc">كل دور شخص يشوف اسم شخصية مشهورة ويوصفها لباقي المجموعة بدون ما يذكر اسمها — ومين يعرفها أول ياخذ النقطة!</div>
+  <section class="eh-party-hero eh-party-wrap" aria-labelledby="eh-party-title">
+    <div class="eh-party-copy">
+      <button type="button" class="eh-party-back" onclick="show('home')"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>رجوع</button>
+      <h1 id="eh-party-title"><span>جمعتكم أحلى</span><span>بالتحدي.</span></h1>
+      <p class="eh-party-lead"><span style="--c:#8b5cf6">مين الأذكى؟</span> <span style="--c:#ffc53d">مين الأسرع؟</span> <span style="--c:#f2616b">ومين بيحسمها؟</span></p>
+      <p class="eh-party-sub">حوّل جمعتكم إلى منافسة ممتعة مع ألعاب وتحديات جماعية تجمع بين الذكاء والسرعة والضحك.</p>
+      <div class="eh-party-cta">
+        <button type="button" class="eh-btn eh-btn-ac" data-eh="explore">استكشف ألعاب الجمعات<svg class="eh-ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <button type="button" class="eh-btn eh-btn-gh" data-eh="random"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.600 0 2.800-1 3.800-2.500M13.700 9.500C14.700 8 15.900 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>اختر لنا لعبة</button>
+      </div>
+    </div>
+    <div class="eh-party-stage" aria-hidden="true"></div>
+  </section>
+
+  <section class="eh-party-featured eh-party-wrap" aria-labelledby="eh-party-feat-h">
+    <h2 id="eh-party-feat-h">ابدأوا التحدي</h2>
+    <p>ألعاب مختلفة، وتحديات تجمعكم في منافسة واحدة.</p>
+    <div class="eh-party-feat-grid"></div>
+  </section>
+
+  <section class="eh-party-gallery eh-party-wrap" aria-labelledby="eh-party-lib-h">
+    <header class="eh-party-head">
+      <div>
+        <h2 id="eh-party-lib-h">مكتبة ألعاب الجمعات</h2>
+        <p>اختاروا لعبتكم وخلّوا التحدي يبدأ.</p>
+      </div>
+      <p class="eh-party-count" role="status" aria-live="polite"></p>
+    </header>
+    <div class="eh-party-toolbar">
+      <label class="eh-party-search">
+        <svg class="eh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" placeholder="ابحث باسم اللعبة" aria-label="ابحث باسم اللعبة" autocomplete="off">
+      </label>
+      <div class="eh-party-filters" role="group" aria-label="تصنيف الألعاب">
+        <button type="button" data-cat="all" aria-pressed="true">جميع الألعاب</button>
+        <button type="button" data-cat="speed" aria-pressed="false">سرعة البديهة</button>
+        <button type="button" data-cat="draw" aria-pressed="false">الرسم والتخمين</button>
+        <button type="button" data-cat="know" aria-pressed="false">المعرفة</button>
+        <button type="button" data-cat="strategy" aria-pressed="false">التحديات الاستراتيجية</button>
+      </div>
+      <button type="button" class="eh-party-reset" data-eh="reset" hidden><svg class="eh-ic" viewBox="0 0 24 24"><path d="M4 4v6h6M5 15a8 8 0 1 0 1.500-8.500L4 10"/></svg>إعادة ضبط</button>
     </div>
 
-    <div class="gcard" data-tag="countrywarparty" onclick="goSetupPCW()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18"/><path d="M12 3c-3 3-3 15 0 18"/></svg></div>
-      <div class="gcard-name">الدول</div>
-      <div class="gcard-desc">كل لاعب ياخذ دولة سرية، وكل جولة شخص عشوائي يقصي دولة بالضغط عليها — آخر دولة تبقى تفوز!</div>
+    <!-- سجل الألعاب الأساسي الوحيد: نفس data-tag و onclick و data-badge-slot و gcard-icon في الموقع -->
+    <div class="games-grid eh-party-grid">
+      <div class="gcard eh-party-card" data-tag="describechar" data-cat="draw" onclick="goSetupDescribeChar()">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" fill="none"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>الرسم والتخمين</span><span>٢ إلى ١٥ لاعب</span></p>
+          <div class="gcard-name">وصف الشخصية</div>
+          <div class="gcard-desc">يطلع لك اسم شخصية مشهورة، اوصفها بدون ما تقول اسمها وخل الباقين يعرفونها.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: وصف الشخصية"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="countrywarparty" data-cat="strategy" onclick="goSetupPCW()">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18"/><path d="M12 3c-3 3-3 15 0 18"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>التحديات الاستراتيجية</span><span>٢ إلى ٢٠ لاعب</span></p>
+          <div class="gcard-name">الدول</div>
+          <div class="gcard-desc">كل لاعب له دولة سرية. تنحذف الدول وحدة وحدة، وآخر دولة تبقى تفوز.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: الدول"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="fastans" data-cat="speed" onclick="goSetupFastAns()">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13h5l-1 9 8-11h-5z"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>سرعة البديهة</span><span>٢ إلى ٢٠ لاعب</span></p>
+          <div class="gcard-name">أسرع جواب</div>
+          <div class="gcard-desc">سؤال وقنبلة تعد تنازليًا، وأول من يوصل ٥ نقاط يفوز.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: أسرع جواب"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="pdraw" data-cat="draw" onclick="goSetupPDraw()">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 1 5-1 5-4 0-2 2-3 4-5l6-6 2 2-6 6c-2 2-3 4-5 4-3 0-4 2-6 3z"/><path d="M14 6l4 4"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>الرسم والتخمين</span><span>٣ إلى ٢٠ لاعب</span></p>
+          <div class="gcard-name">خمن الرسمة </div>
+          <div class="gcard-desc">لاعب يرسم على السبورة، وأول تخمين صحيح ياخذ النقطة.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: خمن الرسمة"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="ptop10" data-cat="know" onclick="goSetupPTop10()">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 3"/><path d="M16 6h3a3 3 0 0 1-3 3"/><path d="M10 20h4"/><path d="M12 13v7"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>المعرفة</span><span>٢ إلى ٢٠ لاعب</span></p>
+          <div class="gcard-name">توب 10</div>
+          <div class="gcard-desc">خمنوا ترتيب أفضل ١٠ في موضوع يختاره الذكاء الاصطناعي. كل ما علا المركز زادت نقاطه.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: توب 10"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="objectstrial" data-cat="strategy" onclick="goPartyPlus('objects-on-trial')">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>التحديات الاستراتيجية</span><span>٣ إلى ١٥ لاعب</span></p>
+          <div class="gcard-name">محكمة الأشياء</div>
+          <div class="gcard-desc">المنبه متهم والوسادة شاهدة. مرافعات واعتراضات وتصويت، وحكم يضحك الجميع.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: محكمة الأشياء"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="reversestory" data-cat="know" onclick="goPartyPlus('reverse-story')">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>المعرفة</span><span>٢ إلى ١٢ لاعب</span></p>
+          <div class="gcard-name">القصة بالعكس</div>
+          <div class="gcard-desc">ابدأوا من النهاية وارجعوا للخلف. كل لاعب يضيف حدثًا، وتنكشف القصة بترتيبها الصحيح.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: القصة بالعكس"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
+      <div class="gcard eh-party-card" data-tag="whowrotescript" data-cat="draw" onclick="goPartyPlus('who-wrote-the-script')">
+        <span class="badge" data-badge-slot></span>
+        <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg></div>
+        <span data-art></span>
+        <div class="eh-party-body">
+          <p class="eh-party-kind"><span>الرسم والتخمين</span><span>٣ إلى ١٢ لاعب</span></p>
+          <div class="gcard-name">من كتب السيناريو؟</div>
+          <div class="gcard-desc">اختاروا الشخصيات والمكان والمشكلة، وشاهدوا فيلمكم الكرتوني المتحرك.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-party-play" aria-label="ابدأ اللعب: من كتب السيناريو؟"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        </div>
+      </div>
     </div>
 
-    <div class="gcard" data-tag="fastans" onclick="goSetupFastAns()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13h5l-1 9 8-11h-5z"/></svg></div>
-      <div class="gcard-name">أسرع جواب</div>
-      <div class="gcard-desc">لاعب عشوائي ياخذ سؤال والقنبلة تعد تنازلياً — جاوب بسرعة قبل ما ينتهي الوقت! أول وحد يوصل 5 نقاط يفوز</div>
+    <div class="eh-party-empty" hidden>
+      <svg viewBox="0 0 160 100" aria-hidden="true"><ellipse cx="80" cy="88" rx="56" ry="6" fill="#000" opacity=".35"/><g fill="#43307a"><circle cx="46" cy="44" r="11"/><path d="M28 86q4-28 18-28t18 28Z"/></g><g fill="#2a1c4c"><circle cx="114" cy="44" r="11"/><path d="M96 86q4-28 18-28t18 28Z"/></g><g fill="#7C3AED"><circle cx="80" cy="30" r="13"/><path d="M59 86q4-36 21-36t21 36Z"/></g></svg>
+      <h3>ما لقينا لعبة بهالبحث</h3>
+      <p>جرّبوا اسمًا ثانيًا أو غيّروا التصنيف.</p>
+      <button type="button" class="eh-btn eh-btn-lt" data-eh="reset">عرض جميع الألعاب</button>
     </div>
+  </section>
 
-    <div class="gcard" data-tag="pdraw" onclick="goSetupPDraw()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 1 5-1 5-4 0-2 2-3 4-5l6-6 2 2-6 6c-2 2-3 4-5 4-3 0-4 2-6 3z"/><path d="M14 6l4 4"/></svg></div>
-      <div class="gcard-name">خمن الرسمة </div>
-      <div class="gcard-desc">لاعب عشوائي ياخذ فكرة رسمة سرية ويرسمها على نفس الشاشة، وباقي المجموعة يحاولون يخمنونها — مين عرفها ياخذ النقطة!</div>
+  <dialog class="eh-party-pick" aria-labelledby="eh-party-pick-name">
+    <button type="button" class="eh-party-close" data-eh="close" aria-label="إغلاق"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="eh-party-pick-art eh-party-live"></div>
+    <div class="eh-party-pick-body">
+      <p class="eh-party-kind"></p>
+      <h3 id="eh-party-pick-name" aria-live="polite"></h3>
+      <p class="eh-party-pick-desc"></p>
+      <div class="eh-party-cta">
+        <button type="button" class="eh-btn eh-btn-lt" data-eh="play"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M16 5.500v13L5 12Z"/></svg>ابدأ اللعب</button>
+        <button type="button" class="eh-btn eh-btn-gh" data-eh="random">اختر غيرها</button>
+      </div>
     </div>
-
-    <div class="gcard" data-tag="ptop10" onclick="goSetupPTop10()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 3"/><path d="M16 6h3a3 3 0 0 1-3 3"/><path d="M10 20h4"/><path d="M12 13v7"/></svg></div>
-      <div class="gcard-name">توب 10</div>
-      <div class="gcard-desc">الذكاء الاصطناعي يختار موضوعاً ويرتّب أشهر 10 أشياء فيه — اذكروها بالترتيب واكسبوا نقاط بقدر ترتيبها! 5 جولات، حياتين لكل لاعب</div>
-    </div>
-
-    </div>
-  </div>
+  </dialog>
 </div>

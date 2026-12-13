@@ -821,12 +821,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 }
 
 /* ===== HOME ===== */
-#pg-party-home{
-  align-items:stretch;justify-content:flex-start;padding:0 0 80px;
-  background:radial-gradient(1100px 520px at 82% -8%, rgba(124,58,237,.34), transparent 62%),
-             radial-gradient(760px 420px at 8% 4%, rgba(236,72,153,.14), transparent 60%),
-             var(--bg);
-}
 #pg-ahsemha-teams .back-btn{position:absolute;top:80px;right:24px;margin-bottom:0;}
 .logo{width:96px;height:96px;margin:0 auto 18px;border-radius:24px;overflow:hidden;box-shadow:0 10px 34px rgba(139,92,246,.4);}
 .logo svg{display:block;width:100%;height:100%;}
@@ -881,7 +875,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .gcard-pin-btn.pinned{background:rgba(236,72,153,.16);border-color:var(--brand-pink);color:var(--brand-pink);}
 .gcard-pin-btn.pinned svg{fill:currentColor;}
 .gcard-tag{font-size:11px;font-weight:800;border-radius:var(--radius-pill);padding:4px 10px;}
-#pg-party-home .games-grid{max-width:none;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;}
 @media (max-width:480px){.home-wrap{padding:0 16px;}}
 
 /* ===== SECTION HERO (فردي/جمعات hub pages) ===== */
@@ -2182,6 +2175,7 @@ body{padding-top:64px;}
 
 {{@include profile/profile.css}}
 {{@include solo/solo.css}}
+{{@include party/party.css}}
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -12589,6 +12583,7 @@ function soloRecordCompletion() {
 
 {{@include profile/profile.js}}
 {{@include solo/solo.js}}
+{{@include party/party.js}}
 
 // قائمة مختصرة بأشهر مزوّدي الإيميلات المؤقتة/الوهمية — حماية أولى بسيطة، مو
 // كاملة (سهل التحايل عليها بمزوّد جديد غير مدرج)، لكن توقف المزارع العادية
