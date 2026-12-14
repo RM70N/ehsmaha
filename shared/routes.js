@@ -88,7 +88,8 @@
     G('lastcard', '/last-card', 'البطاقة الأخيرة', 'goSetupLastCard', 'setup-lastcard'),
     G('spot', '/put-streamer-on-spot', 'ورّط الستريمر', 'goSetupSpot', 'setup-spot'),
     G('notwin', '/no-twin-answers', 'إجابة بلا توأم', 'goSetupNoTwin', 'setup-notwin'),
-    G('dailymix', '/daily-mix', 'احسمها', 'goDailyMix', 'dailymix')
+    G('dailymix', '/daily-mix', 'احسمها', 'goDailyMix', 'dailymix'),
+    G('gamefusion', '/game-fusion', 'دمج الألعاب', 'goGameFusion', 'gamefusion')
   ];
   // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /lia/ /ops/ /subathon/ …
   var EXTERNAL = [

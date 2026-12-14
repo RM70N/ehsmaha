@@ -214,6 +214,8 @@ const CATS = [
 
 /* ألعاب الستريمر الجديدة: البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم */
 Object.assign(DETAILS, {
+  gamefusion: {cmd: ['الستريمر يختار', 'لعبتين ويدمجهما'], idea: 'اختر لعبة أساسية ولعبة مضافة، فيصنع المحرك جولة واحدة جديدة: عالم الأساسية وقانونها، وميكانيكية المضافة تقرر من يملك التأثير. احفظ الدمج بحسابك وشغّله مع جمهورك في أي وقت.',
+    how: ['افتح غرفة الدمج واختر اللعبة الأساسية ثم المضافة.', 'شاهد مشهد الدمج واقرأ القواعد الناتجة.', 'عدّل الإعدادات (الكلمة المفتاحية، العدد، القوة) أو ابدأ مباشرة.', 'احفظ الدمج ليظهر في مكتبتك، وشغّله بنفس اتصال البث.']},
   dailymix: {cmd: ['الشات يكتب', 'كلمة كل مرحلة'], idea: 'تجربة مسابقات من أربع مراحل، كل مرحلة لعبة ستريمر أصلية من مكتبة احسمها تتغير تلقائياً كل يوم. النقاط تتجمع عبر المراحل وتنتهي بتتويج بطل احسمها.',
     how: ['تُحدَّد ألعاب اليوم الأربع تلقائياً بتوقيت الرياض ولا تتغير بتحديث الصفحة.', 'تبدأ كل مرحلة بلعبتها الأصلية وكلمة انضمامها.', 'يأخذ فائز كل مرحلة نقاط احسمها، والإقصاء من لعبة لا يمنع المشاركة في التي بعدها.', 'بعد المرحلة الرابعة يُتوَّج صاحب أعلى مجموع.']},
   lastcard: {cmd: ['الشات يكتب', 'رقم البطاقة'], idea: 'لكل متابع بطاقة واحدة تحمل صورته واسمه. تُخلط البطاقات، وصاحب الدور يكتب رقم بطاقة لتنكشف: من تنكشف بطاقته يخرج، وآخر بطاقة متبقية تفوز.',
@@ -272,6 +274,8 @@ const pin = tag => card(tag)?.querySelector('.gcard-pin-btn')?.click();
 /* ---------- قطع العرض ---------- */
 function artInner(g) {
   if (g.tag === 'dailymix' && window.EhsMix) return window.EhsMix.coverHtml();
+  if (g.tag === 'gamefusion' && window.EhsFusionCover) return window.EhsFusionCover.main();
+  if (g.tag.startsWith('gf-') && window.EhsFusionCover) return window.EhsFusionCover.saved(g.tag);
   if (IMG[g.tag]) return `<img src="${IMG[g.tag]}" alt="" loading="lazy" decoding="async">${OVER[g.tag] ? `<svg class="over" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OVER[g.tag]}</svg>` : ''}`;
   return COVERS[g.tag] || `<svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#2a1c4c"/><text x="160" y="105" text-anchor="middle" fill="#EDE9FF" font-size="24">${esc(g.name)}</text></svg>`;
 }
@@ -508,6 +512,7 @@ function fillPanel() {
   $('#eh-p-start').textContent = g.off ? 'تحت الصيانة' : 'ابدأ اللعبة';
   $('#eh-p-fav').setAttribute('aria-pressed', g.pinned);
   $('#eh-p-fav').classList.toggle('btn-lt', g.pinned); $('#eh-p-fav').classList.toggle('btn-gh', !g.pinned);
+  try { window.EhsFusionHome?.decoratePanel(panelTag, $('#eh-panel-body .panel-b')); } catch (e) {}
 }
 function openPanel(tag, from) {
   panelTag = tag; opener = from || null; fillPanel();

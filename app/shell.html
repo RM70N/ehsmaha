@@ -2010,6 +2010,9 @@ body{padding-top:64px;}
 {{@include home/home.css}}
 {{@include nav/nav.css}}
 {{@include daily-mix/mix-page.css}}
+{{@include game-fusion/fusion.css}}
+{{@include game-fusion/fusion-extra.css}}
+{{@include game-fusion/fusion-card.css}}
 {{@include auth/auth.css}}
 
 /* ===== OWNER PANEL ===== */
@@ -6836,6 +6839,7 @@ setTimeout(function () {
 <!-- ====== HELP MODAL (كيف تلعب) ====== -->
 {{@include nav/modals.html}}
 {{@include daily-mix/mix-page.html}}
+{{@include game-fusion/fusion.html}}
 
 <!-- ====== PROFILE PAGE (صفحة البروفايل — بطاقة رئيسية + شريط جانبي) ======
      كل زر هنا ينادي دالة موجودة أصلاً بالموقع (playerTiktokModalOpen،
@@ -33543,6 +33547,9 @@ function winScreenOnShow(page) {
 </script>
 <script>
 {{@include daily-mix/mix-owner.js}}
+</script>
+<script>
+{{@include game-fusion/fusion-home.js}}
 </script>
 <script>
 {{@include auth/auth.js}}

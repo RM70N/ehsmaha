@@ -1,0 +1,18 @@
+<!-- ====== دمج الألعاب (gamefusion) — صفحة مستقلة داخل الموقع؛ كل أنماطها تحت #pg-gamefusion ====== -->
+<div id="pg-gamefusion" class="page" data-view="lab" data-mode="live">
+<header class="top"><img src="/assets/branding/icon-96.png" alt=""><b>دمج الألعاب</b><span class="env" id="gf-env"></span><span class="sp"></span>
+<div class="hostbar" id="gf-hostbar" hidden><button class="btn sm ghost" data-kick>طرد لاعب</button><button class="btn sm ghost" data-late aria-pressed="false">لاعب متأخر</button><button class="btn sm ghost" data-reset>ريست</button></div>
+<button class="btn sm ghost" data-mute></button><button class="btn sm ghost" data-home>دمجاتي</button><button class="btn sm ghost" data-gohome>الرئيسية</button></header>
+<main>
+<section class="view" id="v-lib"><div class="libtop"><div><h1>دمجاتي</h1><p class="note" id="libcount"></p></div><input type="search" id="libq" placeholder="ابحث في الألعاب والدمجات" aria-label="بحث المكتبة"></div><div id="libhero"></div><div id="libsaved"></div><h2 class="sec">كل الألعاب</h2><div class="grid" id="libgrid"></div></section>
+<section class="view" id="v-lab"><div class="lab">
+<div class="chamber" id="chamber"><div class="chead"><h1>غرفة الدمج</h1><div id="status" role="status"></div></div><div class="bench" id="bench"></div><div id="preview" aria-live="polite"></div><div id="forgebox"></div></div>
+<div class="shelf"><div class="filters"><input type="search" id="q" placeholder="ابحث باسم اللعبة" aria-label="بحث"><div class="chips" id="filters"></div></div><div class="picks" id="picks"></div></div>
+</div></section>
+<section class="view" id="v-result"></section>
+<section class="view" id="v-play"></section>
+</main>
+<div id="dock"></div>
+<div id="fusion" role="dialog" aria-label="عملية الدمج"><canvas></canvas><button class="btn ghost" id="skip">تخطَّ</button></div>
+<dialog id="dlg"></dialog><div id="gf-toast" role="status" hidden></div>
+</div>

@@ -68,6 +68,7 @@ on:
       - flag-guess/**
       - home/**
       - auth/**
+      - game-fusion/**
       - solo/**
       - party/**
       - party-plus/**

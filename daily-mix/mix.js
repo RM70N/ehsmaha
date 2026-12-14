@@ -21,7 +21,7 @@
   function now() { return Date.now() + offset; }
 
   function registry() {
-    return [].slice.call(document.querySelectorAll('#pg-home .hlob-registry .gcard[data-tag]')).filter(function (c) { return c.dataset.tag !== SELF; }).map(function (c) {
+    return [].slice.call(document.querySelectorAll('#pg-home .hlob-registry .gcard[data-tag]')).filter(function (c) { return c.dataset.tag !== SELF && !c.dataset.feature; }).map(function (c) {
       var fn = (c.getAttribute('onclick') || '').split('(')[0].trim(), slot = c.querySelector('[data-badge-slot]');
       var badge = slot ? ['maintenance', 'new', 'update'].filter(function (b) { return slot.classList.contains(b); })[0] || '' : '';
       var txt = function (s) { var e = c.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
