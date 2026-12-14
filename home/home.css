@@ -431,29 +431,3 @@
 /* الصفحة الرئيسية الجديدة لها شريطها وقائمتها (زر القائمة يفتح درج الموقع الحقيقي): نخفي مجموعة الزر/الحساب العلوية للموقع هنا فقط حتى لا تتكرر */
 body.hlob-home #top-right-cluster{display:none!important}
 
-/* ===== كرت «احسمها»: أربعة عوالم ألعاب (الأغلفة الحقيقية لتشكيلة اليوم). الحركة عند التأشير/التركيز فقط ===== */
-#pg-home .eh .mx-cover{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,#2a1c4c,#0b0518 70%);isolation:isolate}
-#pg-home .eh .mx-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-#pg-home .eh .mx-lines path{fill:none;stroke:#A78BFF;stroke-width:1.2;stroke-dasharray:4 6;opacity:.35;transition:opacity .45s var(--ease),stroke-dashoffset .6s linear}
-#pg-home .eh .mx-l{position:absolute;overflow:hidden;border-radius:10px;border:1px solid rgba(196,176,255,.35);box-shadow:0 10px 24px -10px #000;transition:transform .45s var(--ease),left .45s var(--ease),top .45s var(--ease),opacity .45s}
-#pg-home .eh .mx-l .mx-img{position:absolute;inset:0}
-#pg-home .eh .mx-l .mx-img>*{width:100%;height:100%;object-fit:cover;display:block}
-#pg-home .eh .mx-name{position:absolute;inset:auto 0 0;padding:14px 6px 4px;font:700 10px var(--body);text-align:center;color:#fff;background:linear-gradient(transparent,rgba(11,5,24,.85));opacity:.9;transition:opacity .3s}
-#pg-home .eh .mx-l{aspect-ratio:16/10;height:auto}
-#pg-home .eh .mx-l1{z-index:4;width:52%;left:24%;top:30%}
-#pg-home .eh .mx-l2{z-index:3;width:38%;left:58%;top:6%;opacity:.92}
-#pg-home .eh .mx-l3{z-index:2;width:38%;left:4%;top:6%;opacity:.92}
-#pg-home .eh .mx-l4{z-index:1;width:34%;left:60%;top:56%;opacity:.85}
-#pg-home .eh .mx-badge{position:absolute;z-index:6;top:8px;inset-inline-start:8px;padding:3px 9px;border-radius:999px;background:#FFC53D;color:#1b0b3a;font:800 10.5px var(--body)}
-#pg-home .eh .mx-logo{position:absolute;z-index:6;inset-inline-end:8px;bottom:8px;display:flex;align-items:center;gap:6px;color:#fff;font:800 14px var(--disp)}
-#pg-home .eh .mx-empty{display:grid;place-items:center;color:#fff;font:800 22px var(--disp)}
-@media (hover:hover){
-  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l1{transform:translate(0,-6%) scale(1.06)}
-  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l2{transform:translate(8%,-4%) rotate(5deg)}
-  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l3{transform:translate(-8%,-4%) rotate(-5deg)}
-  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-l4{transform:translate(6%,12%) rotate(4deg)}
-  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-lines path{opacity:.85;stroke-dashoffset:-40}
-  #pg-home .eh .mx-name{opacity:.35}
-  #pg-home .eh :is(.tile,.prem,.lens,.spine,.row-t):is(:hover,:focus-within) .mx-name{opacity:1}
-}
-@media (prefers-reduced-motion:reduce){#pg-home .eh .mx-l,#pg-home .eh .mx-lines path{transition:none}}

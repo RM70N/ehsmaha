@@ -51,11 +51,10 @@
 
   /* غلاف الكرت: الألعاب الأربع الفعلية لليوم (لا غلاف ثابت) */
   function coverHtml() {
-    var t; try { t = today(); } catch (e) { return '<div class="mx-cover mx-empty"><b>احسمها</b></div>'; }
-    var art = function (id) { return window.EhsHomeArt ? window.EhsHomeArt(id) : ''; };
-    var order = ['mx-l1', 'mx-l2', 'mx-l3', 'mx-l4'];
-    var layers = t.games.map(function (id, i) { var m = t.meta(id); return '<div class="mx-l ' + order[i] + '" data-id="' + id + '"><div class="mx-img">' + art(id) + '</div><span class="mx-name">' + m.name + '</span></div>'; }).join('');
-    return '<div class="mx-cover" aria-hidden="true"><svg class="mx-lines" viewBox="0 0 320 200" preserveAspectRatio="none"><path d="M70 150 L160 100 L250 60 M70 60 L160 100 L250 150" /></svg>' + layers + '<div class="mx-badge">تشكيلة اليوم</div><div class="mx-logo"><img src="/assets/branding/icon-96.png" alt="" width="34" height="34"><b>احسمها</b></div></div>';
+    var t; try { t = today(); } catch (e) { return '<div class="mxc"><div class="hub"><strong>احسمها</strong></div></div>'; }
+    var A = window.MixArena;
+    var q = t.games.map(function (id, i) { var m = t.meta(id), w = A.world(id, m.cat); return '<div class="q q' + (i + 1) + '" style="--h:' + w.h + '">' + A.art(id) + A.motif(w) + '<b>' + m.name + '</b></div>'; }).join('');
+    return '<div class="mxc" aria-hidden="true">' + q + '<svg class="paths" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M88 14L50 50 12 14M88 86L50 50 12 86"/></svg><div class="hub"><em>4</em><img src="' + window.MIX_LOGO + '" alt=""><strong>احسمها</strong><small>أربع ألعاب تتغير يومياً</small></div><span class="cta">ابدأ التجربة</span></div>';
   }
   function refreshCards() { [].forEach.call(document.querySelectorAll('#pg-home [data-tag="' + SELF + '"] .art'), function (el) { el.innerHTML = coverHtml(); }); }
 
@@ -65,3 +64,4 @@
   function watchRegistry() { var r = document.querySelector('#pg-home .hlob-registry'); if (!r) return; new MutationObserver(function () { clearTimeout(window.__mixRT); window.__mixRT = setTimeout(refreshCards, 500); }).observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); }
   watchRegistry();
 })();
+
