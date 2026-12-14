@@ -328,7 +328,8 @@
         hideEls(pg, '.legacy-connect-box,.back-btn,.btn-primary,.status-msg,.field,.api-section,.platform-toggle,.adv-section,[id$="-adv"]');
         var t = pg.querySelector('.setup-title'); if (t) { this.t0 = t.textContent; t.textContent = t.textContent.split(' ')[0] + ' إعداد ' + cfg.name; }
         var sub = pg.querySelector('.setup-sub'); if (sub) { this.s0 = sub.textContent; sub.textContent = 'ساحة ' + o.names[cfg.base] + ' بميكانيكية ' + o.names[cfg.add]; }
-        (sub || box).insertAdjacentElement('afterend', block); this.block = block; this.t = t; this.sub = sub;
+        if (pg.querySelector('.setup-box')) (sub || box).insertAdjacentElement('afterend', block); else { block.classList.add('fxo-setup-float'); pg.appendChild(block); }
+        this.block = block; this.t = t; this.sub = sub;
       } else {
         pg = document.createElement('div'); pg.className = 'page'; pg.innerHTML = '<div class="setup-box"><div class="setup-title">إعداد ' + esc(cfg.name) + '</div></div>'; pg.querySelector('.setup-box').appendChild(block); document.body.appendChild(pg); this.restore = takeOver(pg); this.pg = pg; this.gen = true; this.block = block;
       }

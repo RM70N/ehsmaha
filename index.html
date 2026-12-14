@@ -4502,6 +4502,8 @@ body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #burger-f
 .fxo-setup-block .btn-primary.fxo-alt{background:transparent;border:1px solid rgba(201,183,232,.4);color:#C9B7E8}
 .fxo-setup-block .status-msg{display:block}
 .page.fxo-live .fxo-ctrl{z-index:40}
+/* صفحات إعداد بتصميم خاص (مثل المدفع): تبقى الصفحة الأصلية ظاهرة كما هي وتُوضع حقول الدمج في بطاقة عائمة فوقها */
+.fxo-setup-float{position:fixed;left:50%;top:calc(var(--fxo-top,84px) + 16px);transform:translateX(-50%);z-index:80;width:min(94vw,520px);max-height:calc(100dvh - var(--fxo-top,84px) - 32px);overflow:auto;background:rgba(13,6,32,.94);border:1px solid rgba(201,183,232,.35);border-radius:18px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
 
 :is(#pg-auth,#pg-choose-username) *,:is(#pg-auth,#pg-choose-username) *::before,:is(#pg-auth,#pg-choose-username) *::after{box-sizing:border-box;margin:0;padding:0}
 :is(#pg-auth,#pg-choose-username){--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.13);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9D8FC0;--ac:#7C3AED;--ac2:#A78BFF;--gold:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);--disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif}
