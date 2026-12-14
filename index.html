@@ -57056,8 +57056,9 @@ window.EHS_MIX_CONFIG = {"epochDay":20801,"frozen":[["almeezan","battery","bomb"
     if (watcher) clearInterval(watcher);
     if (!Object.keys(S.participants).length) return;
     setTimeout(function () {                           // املأ كلمة الانضمام في صفحة الإعداد بنفس كلمة احسمها
-      var pg = document.querySelector('.page.active'), inp = pg && [].slice.call(pg.querySelectorAll('input')).filter(function (i) { return (i.type === 'text' || !i.type) && /kw|keyword/i.test(i.id); })[0];
-      if (inp && !inp.value) { inp.value = S.keyword; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      var pg = document.querySelector('.page.active'), inp = pg && [].slice.call(pg.querySelectorAll('input')).filter(function (i) { return (i.type === 'text' || !i.type) && /kw|keyword/i.test(i.id) && !/move|pull|team|hint/i.test(i.id); })[0];
+      /* تُستبدل حتى الكلمة الافتراضية للعبة (انضم/دخول/زجاج…) بكلمة احسمها، وإلا لن ينضم المشاركون المنقولون */
+      if (inp && inp.value !== S.keyword) { inp.value = S.keyword; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
     }, 500);
     var n = 0;
     watcher = setInterval(function () {
