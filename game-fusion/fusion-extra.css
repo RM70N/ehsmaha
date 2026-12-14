@@ -1,0 +1,17 @@
+/* ===== إضافات التكامل (شريط الستريمر، وضع التجربة، المشاركون الحقيقيون) ===== */
+#pg-gamefusion .top{flex-wrap:wrap;height:auto;min-height:56px}
+#pg-gamefusion .hostbar{display:flex;gap:6px;flex-wrap:wrap}
+#pg-gamefusion .top .env.test{color:var(--fx-gold)}
+#pg-gamefusion .top .env.live{color:var(--ok)}
+#pg-gamefusion .av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+#pg-gamefusion .av{overflow:hidden}
+#pg-gamefusion .testbar{background:rgba(255,197,61,.12);border:1px dashed var(--fx-gold);color:var(--fx-gold);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+#pg-gamefusion .livebar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--s1);border:1px solid var(--fx-line);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+#pg-gamefusion .livebar b{color:var(--fx-gold)}
+#pg-gamefusion[data-conn=off] .livebar .cn{color:var(--bad)}
+#pg-gamefusion .status-msg{min-height:20px;margin-top:8px;font-size:14px;color:var(--mut)}
+#pg-gamefusion .status-msg.err{color:var(--bad)}
+#pg-gamefusion .cta .btn.ghost[data-test]{border-style:dashed}
+#pg-gamefusion .scard-art .sync{position:absolute;inset-block-end:8px;inset-inline-start:8px;font-size:11px;background:rgba(9,4,20,.8);padding:2px 8px;border-radius:99px;color:var(--mut)}
+/* زر القائمة الجانبية للموقع عائم يمين الشاشة: نترك له مساحة */
+@media(min-width:861px){#pg-gamefusion main{padding-inline-start:84px}}

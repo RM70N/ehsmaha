@@ -66,6 +66,15 @@ on:
       - CNAME
       - '**/index.html'
       - flag-guess/**
+      - home/**
+      - auth/**
+      - game-fusion/**
+      - solo/**
+      - party/**
+      - party-plus/**
+      - objects-on-trial/**
+      - reverse-story/**
+      - who-wrote-the-script/**
       - app/**
       - shared/**
       - tools/split.js

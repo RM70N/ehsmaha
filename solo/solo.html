@@ -1,69 +1,150 @@
 <div id="pg-solo-home" class="page">
-  <div class="home-wrap">
-    <div class="section-hero">
-      <button class="back-btn section-hero-back" onclick="show('home')">رجوع</button>
-      <div class="section-hero-icon" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
-      <div class="section-hero-title">ألعاب فردية</div>
-      <div class="section-hero-sub">لعبة واحدة، أنت والتحدي — اختر لعبتك وابدأ</div>
-    </div>
-    <div class="games-grid">
 
-    <div class="gcard" data-tag="callcenter" onclick="goCallCenter()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2.2 2A14.5 14.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/><path d="M15 4.5a5 5 0 0 1 4.5 4.5M15 8a2 2 0 0 1 1.5 1.5"/></svg></div>
-      <div class="gcard-name">انصب علي</div>
-      <div class="gcard-desc">ألعب موظف مركز اتصالات ثلاثي الأبعاد — متصلون أذكياء يردون عليك بحرية، وأنت تقنعهم وتجمع هدف اليوم من غير ما تنصب عليك المكالمة!</div>
+  <section class="eh-solo-hero eh-solo-wrap" aria-labelledby="eh-solo-title">
+    <div class="eh-solo-copy">
+      <button type="button" class="eh-solo-back" onclick="show('home')"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>رجوع</button>
+      <h1 id="eh-solo-title"><span>أنت والتحدي.</span></h1>
+      <p class="eh-solo-lead">اختبر تركيزك، تحدَّ سرعتك، واكتشف قدراتك.</p>
+      <p class="eh-solo-sub">مجموعة من الألعاب والتحديات الفردية، العبها في أي وقت وبدون الحاجة إلى بث مباشر.</p>
+      <div class="eh-solo-cta">
+        <button type="button" class="eh-btn eh-btn-ac" data-eh="explore">استكشف الألعاب<svg class="eh-ic" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <button type="button" class="eh-btn eh-btn-gh" data-eh="random"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.600 0 2.800-1 3.800-2.500M13.700 9.500C14.700 8 15.900 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>اختر لي لعبة</button>
+      </div>
     </div>
+    <div class="eh-solo-stage" aria-hidden="true"></div>
+  </section>
 
-    <div class="gcard" data-tag="dontlisten" onclick="goDontListen()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.6 16.4V7.8M5.2 10.2l2.4-2.4 2.4 2.4"/><path d="M16.4 7.6v8.6M14 13.8l2.4 2.4 2.4-2.4"/></svg></div>
-      <div class="gcard-name">لا تسمع كلامي</div>
-      <div class="gcard-desc">مو كل شيء تشوفه هو الصح! اختبر تركيزك وسرعة بديهتك، تجاهل المعلومات المضللة واتبع القانون الصحيح قبل انتهاء الوقت. ثق بالقانون، مو بعينك.</div>
-    </div>
+  <section class="eh-solo-featured eh-solo-wrap" aria-labelledby="eh-solo-feat-h">
+    <h2 id="eh-solo-feat-h">وش بتلعب اليوم؟</h2>
+    <div class="eh-solo-feat-grid"></div>
+  </section>
 
-    <div class="gcard" data-tag="oneletter" onclick="goSetupOneLetter()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4l6 16"/><path d="M6.5 14h7"/><path d="M19 16v4"/></svg></div>
-      <div class="gcard-name">تحدي الحرف الواحد</div>
-      <div class="gcard-desc">يعطيك النظام موضوعاً سهلاً — اكتب 5 أشياء مرتبطة فيه، والذكاء الاصطناعي يتحقق من كل إجابة !</div>
-    </div>
-
-    <div class="gcard" data-tag="guesscountry" onclick="goSetupGuessCountry()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="8" ry="3.5" fill="none"/><path d="M4 6.5v11c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-11"/><path d="M4 12c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5"/></svg></div>
-      <div class="gcard-name">توقع الدولة</div>
-      <div class="gcard-desc">يطلع لك اسم عملة، وعندك 30 ثانية و3 محاولات عشان تتوقع الدولة اللي تستخدمها!</div>
-    </div>
-
-    <div class="gcard" data-tag="timersolo" onclick="goSetupTimerSolo()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="none"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg></div>
-      <div class="gcard-name">لعبة التوقيت</div>
-      <div class="gcard-desc">النظام يختار وقتاً عشوائياً بين 0 و30 ثانية ويعرضه لك — اضغط ابدأ وحاول توقف بالضبط عند نفس الثانية عشان تفوز!</div>
-    </div>
-
-    <div class="gcard" data-tag="memorybuttons" onclick="goSetupMemoryButtons()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2" fill="none"/><rect x="14" y="3" width="7" height="7" rx="2" fill="none"/><rect x="3" y="14" width="7" height="7" rx="2" fill="none"/><rect x="14" y="14" width="7" height="7" rx="2" fill="none"/></svg></div>
-      <div class="gcard-name">حفظ الأزرار</div>
-      <div class="gcard-desc">شبكة 9 أزرار تضيء بترتيب معيّن، وعليك تكرار نفس الترتيب — كل مستوى يضيف ومضة جديدة، وأي خطأ ينهي اللعبة!</div>
+  <section class="eh-solo-gallery eh-solo-wrap" aria-labelledby="eh-solo-lib-h">
+    <header class="eh-solo-head">
+      <div>
+        <h2 id="eh-solo-lib-h">مكتبة الألعاب الفردية</h2>
+        <p>اختر تحديك وابدأ اللعب مباشرة.</p>
+      </div>
+      <p class="eh-solo-count" role="status" aria-live="polite"></p>
+    </header>
+    <div class="eh-solo-toolbar">
+      <label class="eh-solo-search">
+        <svg class="eh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input type="search" placeholder="ابحث باسم اللعبة" aria-label="ابحث باسم اللعبة" autocomplete="off">
+      </label>
+      <div class="eh-solo-filters" role="group" aria-label="تصنيف الألعاب">
+        <button type="button" data-cat="all" aria-pressed="true">الكل</button>
+        <button type="button" data-cat="focus" aria-pressed="false">التركيز والسرعة</button>
+        <button type="button" data-cat="memory" aria-pressed="false">الذاكرة والملاحظة</button>
+        <button type="button" data-cat="guess" aria-pressed="false">التخمين والمعرفة</button>
+        <button type="button" data-cat="sim" aria-pressed="false">المحاكاة</button>
+      </div>
+      <button type="button" class="eh-solo-reset" data-eh="reset" hidden><svg class="eh-ic" viewBox="0 0 24 24"><path d="M4 4v6h6M5 15a8 8 0 1 0 1.500-8.500L4 10"/></svg>إعادة ضبط</button>
     </div>
 
-    <div class="gcard" data-tag="gwsolo" onclick="goSetupGwSolo()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
-      <div class="gcard-name">خمّن الموضوع</div>
-      <div class="gcard-desc">النظام يختار كلمة سرية من بنك جاهز — خمّنها بمساعدة التلميح قبل ما تخلص محاولاتك!</div>
+    <!-- سجل الألعاب الأساسي الوحيد: نفس data-tag و onclick و data-badge-slot في الموقع -->
+    <div class="games-grid eh-solo-grid">
+      <div class="gcard eh-solo-card" data-tag="callcenter" data-cat="sim" onclick="goCallCenter()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">محاكاة ثلاثية الأبعاد</p>
+          <div class="gcard-name">انصب علي</div>
+          <div class="gcard-desc">أنت موظف مركز اتصالات: أقنع المتصلين واجمع هدف اليوم من غير ما ينصبون عليك.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: انصب علي"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="dontlisten" data-cat="focus" onclick="goDontListen()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">تركيز وسرعة بديهة</p>
+          <div class="gcard-name">لا تسمع كلامي</div>
+          <div class="gcard-desc">مو كل شيء تشوفه صح. تجاهل المضلل واتبع القانون قبل ما ينتهي الوقت.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: لا تسمع كلامي"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="oneletter" data-cat="focus" onclick="goSetupOneLetter()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">كلمات وسرعة خاطر</p>
+          <div class="gcard-name">تحدي الحرف الواحد</div>
+          <div class="gcard-desc">يعطيك النظام موضوعًا سهلًا، اكتب ٥ أشياء مرتبطة فيه والذكاء الاصطناعي يتحقق منها.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: تحدي الحرف الواحد"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="guesscountry" data-cat="guess" onclick="goSetupGuessCountry()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">معرفة جغرافية</p>
+          <div class="gcard-name">توقع الدولة</div>
+          <div class="gcard-desc">يطلع لك اسم عملة، ومعك ٣٠ ثانية و٣ محاولات تتوقع فيها الدولة.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: توقع الدولة"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="timersolo" data-cat="focus" onclick="goSetupTimerSolo()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">دقة التوقيت</p>
+          <div class="gcard-name">لعبة التوقيت</div>
+          <div class="gcard-desc">وقت عشوائي بين ٠ و٣٠ ثانية، وقّف العداد عنده بالضبط.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: لعبة التوقيت"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="memorybuttons" data-cat="memory" onclick="goSetupMemoryButtons()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">ذاكرة بصرية</p>
+          <div class="gcard-name">حفظ الأزرار</div>
+          <div class="gcard-desc">٩ أزرار تضيء بترتيب معيّن، كرره كما هو. كل مستوى يزيد ومضة.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: حفظ الأزرار"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="gwsolo" data-cat="guess" onclick="goSetupGwSolo()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">تخمين بالتلميح</p>
+          <div class="gcard-name">خمّن الموضوع</div>
+          <div class="gcard-desc">كلمة سرية من بنك جاهز، خمّنها بمساعدة التلميح قبل ما تخلص محاولاتك.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: خمّن الموضوع"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
+      <div class="gcard eh-solo-card" data-tag="findballsolo" data-cat="memory" onclick="goSetupFindballSolo()">
+        <span class="badge" data-badge-slot></span>
+        <span data-art></span>
+        <div class="eh-solo-body">
+          <p class="eh-solo-kind">قوة ملاحظة</p>
+          <div class="gcard-name">اعثر على الكورة</div>
+          <div class="gcard-desc">الكورة تحت واحد من ٣ أكواب تتبادل أماكنها. خمّن رقم الكوب.</div>
+          <button type="button" class="eh-btn eh-btn-gh eh-solo-play" aria-label="العب الآن: اعثر على الكورة"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        </div>
+      </div>
     </div>
 
-    <div class="gcard" data-tag="findballsolo" onclick="goSetupFindballSolo()">
-      <span class="badge" data-badge-slot></span>
-      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="none"/><path d="M16.5 16.5 21 21"/><path d="M8.5 11h5"/></svg></div>
-      <div class="gcard-name">اعثر على الكورة</div>
-      <div class="gcard-desc">الكورة تختبئ تحت أحد 3 أكواب ثم تتبادل الأماكن — خمّن رقم الكوب قبل ما ينتهي الوقت!</div>
+    <div class="eh-solo-empty" hidden>
+      <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M14 84 24 40q2-8 10-8h8q8 0 10 8l10 44ZM98 84l10-44q2-8 10-8h8q8 0 10 8l10 44Z" fill="#2a1c4c"/><path d="m56 74 10-44q2-8 10-8h8q8 0 10 8l10 44Z" fill="#43307a" transform="translate(0 -14)"/><circle cx="80" cy="80" r="0" fill="#FFC53D"/><ellipse cx="80" cy="85" rx="20" ry="3" fill="#000" opacity=".35"/></svg>
+      <h3>ما لقينا لعبة بهالبحث</h3>
+      <p>جرّب اسمًا ثانيًا أو غيّر التصنيف.</p>
+      <button type="button" class="eh-btn eh-btn-lt" data-eh="reset">عرض جميع الألعاب</button>
     </div>
+  </section>
 
+  <dialog class="eh-solo-pick" aria-labelledby="eh-solo-pick-name">
+    <button type="button" class="eh-solo-close" data-eh="close" aria-label="إغلاق"><svg class="eh-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="eh-solo-pick-art eh-solo-live"></div>
+    <div class="eh-solo-pick-body">
+      <p class="eh-solo-kind"></p>
+      <h3 id="eh-solo-pick-name" aria-live="polite"></h3>
+      <p class="eh-solo-pick-desc"></p>
+      <div class="eh-solo-cta">
+        <button type="button" class="eh-btn eh-btn-lt" data-eh="play"><svg class="eh-ic eh-fill" viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500Z"/></svg>العب الآن</button>
+        <button type="button" class="eh-btn eh-btn-gh" data-eh="random">اختر غيرها</button>
+      </div>
     </div>
-  </div>
+  </dialog>
 </div>

@@ -1,0 +1,263 @@
+/* ===== EHSMAHA SOLO — كل القواعد محصورة داخل #pg-solo-home ===== */
+#pg-solo-home{--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.13);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9d8fc0;--ac:#7C3AED;--ac2:#A78BFF;--new:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);
+  --disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg);color:var(--tx);font-family:var(--body);line-height:1.6;direction:rtl;text-align:start;align-items:stretch;justify-content:flex-start;padding:0 0 calc(80px + env(safe-area-inset-bottom));overflow-x:clip}
+#pg-solo-home *,#pg-solo-home *::before,#pg-solo-home *::after{box-sizing:border-box}
+#pg-solo-home :where(h1,h2,h3,p){margin:0;padding:0}
+#pg-solo-home :where(h1,h2,h3){font-family:var(--disp);font-weight:800;line-height:1.35;color:var(--tx);letter-spacing:0;text-wrap:balance}
+#pg-solo-home :where(button,input){font:inherit;color:inherit}
+#pg-solo-home :where(button){cursor:pointer;background:none;border:0}
+#pg-solo-home [hidden]{display:none!important}
+#pg-solo-home :focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+#pg-solo-home .eh-solo-wrap{width:100%;max-width:1320px;margin-inline:auto;padding-inline:clamp(16px,3.2vw,40px)}
+#pg-solo-home .eh-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pg-solo-home .eh-ic.eh-fill{fill:currentColor}
+
+/* ===== الأزرار ===== */
+#pg-solo-home .eh-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;font-weight:700;font-size:16px;white-space:nowrap;transition:background-color .18s,color .18s,border-color .18s,transform .18s var(--ease)}
+#pg-solo-home .eh-btn:active{transform:scale(.97)}
+#pg-solo-home .eh-btn-ac{background:var(--ac);color:#fff}
+#pg-solo-home .eh-btn-ac:hover{background:#6d28d9}
+#pg-solo-home .eh-btn-lt{background:var(--tx);color:#1b0b3a}
+#pg-solo-home .eh-btn-lt:hover{background:#fff}
+#pg-solo-home .eh-btn-gh{background:rgba(237,233,255,.07);border:1px solid var(--line)}
+#pg-solo-home .eh-btn-gh:hover{background:rgba(237,233,255,.15)}
+#pg-solo-home .eh-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== المشهد الافتتاحي ===== */
+#pg-solo-home .eh-solo-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(16px,3vw,48px);padding-block:20px 0}
+#pg-solo-home .eh-solo-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px;color:var(--mut);font-weight:700;transition:color .18s}
+#pg-solo-home .eh-solo-back:hover{color:var(--tx)}
+#pg-solo-home .eh-solo-copy h1{font-size:clamp(36px,5vw,54px);line-height:1.35}
+#pg-solo-home .eh-solo-copy h1 span{display:block;animation:ehMask .9s var(--ease) both}
+#pg-solo-home .eh-solo-lead{font-size:clamp(18px,1.9vw,23px);font-weight:700;color:var(--tx2);margin-top:8px}
+#pg-solo-home .eh-solo-sub{color:var(--mut);font-size:16px;margin-top:12px;max-width:44ch}
+#pg-solo-home .eh-solo-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+#pg-solo-home .eh-solo-copy>:not(h1){animation:ehRise .7s var(--ease) both}
+#pg-solo-home .eh-solo-copy>.eh-solo-lead{animation-delay:.18s}
+#pg-solo-home .eh-solo-copy>.eh-solo-sub{animation-delay:.26s}
+#pg-solo-home .eh-solo-copy>.eh-solo-cta{animation-delay:.34s}
+#pg-solo-home .eh-solo-stage{position:relative;aspect-ratio:1.36;direction:ltr;--px:0;--py:0}
+#pg-solo-home .eh-solo-stage>div{position:absolute;animation:ehGlide 1s var(--ease) both;animation-delay:var(--d);translate:calc(var(--px)*var(--z)*1px) calc(var(--py)*var(--z)*1px);transition:translate .5s var(--ease)}
+#pg-solo-home .eh-solo-stage img{display:block;width:100%;height:100%}
+
+/* ===== المشهد داخل الغلاف ===== */
+#pg-solo-home .eh-solo-art{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;background:var(--s2);container-type:inline-size;direction:ltr}
+#pg-solo-home .eh-scene{position:absolute;inset:0;transition:transform .7s var(--ease)}
+#pg-solo-home .eh-solo-live.live .eh-scene{transform:scale(1.045)}
+#pg-solo-home .eh-scene>img,#pg-solo-home .eh-scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pg-solo-home .eh-sp{position:absolute;overflow:hidden;transition:transform .5s var(--ease),opacity .35s}
+#pg-solo-home .eh-sp>img{display:block;width:calc(var(--f,1)*100%);height:100%;max-width:none}
+#pg-solo-home .eh-sp.off{opacity:0}
+#pg-solo-home .eh-fx{opacity:0;transition:opacity .3s}
+#pg-solo-home .live .eh-fx{opacity:1}
+
+/* انصب علي: الشاشة تضيء، موجات، حركة السماعة، إشعار */
+#pg-solo-home .live [data-art=callcenter] .s-lit{opacity:1}
+#pg-solo-home .live [data-art=callcenter] .s-headset{animation:ehHeadset 2.4s ease-in-out infinite;transform-origin:50% 90%}
+#pg-solo-home .live [data-art=callcenter] .eh-wave{animation:ehWave 1.3s ease-out infinite;animation-delay:var(--d)}
+#pg-solo-home .eh-wave{opacity:0;transform-box:view-box;transform-origin:var(--o)}
+#pg-solo-home .eh-note{position:absolute;left:4cqw;bottom:4cqw;display:flex;align-items:center;gap:1.6cqw;padding:2cqw 3cqw;border-radius:2.6cqw;background:var(--tx);color:#1b0b3a;font:700 3.6cqw/1.2 var(--body);direction:rtl;opacity:0;transform:translateY(3cqw);transition:opacity .3s .35s,transform .45s var(--ease) .35s}
+#pg-solo-home .eh-note i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--ok)}
+#pg-solo-home .live .eh-note{opacity:1;transform:none}
+
+/* لا تسمع كلامي: السهمان ينقلبان، الوقت ينقص، خيار يتميّز */
+#pg-solo-home .live [data-art=dontlisten] :is(.s-a1,.s-a2){animation:ehSwapA 2.6s var(--ease) infinite}
+#pg-solo-home .live [data-art=dontlisten] :is(.s-b1,.s-b2){animation:ehSwapB 2.6s var(--ease) infinite}
+#pg-solo-home .live [data-art=dontlisten] .s-bar{animation:ehTime 2.6s linear infinite;transform-origin:left}
+#pg-solo-home .live [data-art=dontlisten] .s-press{animation:ehPick 2.6s linear infinite}
+
+/* الحرف الواحد: المكعبات تنتقل للخانات وتظهر الصحّات بالتتابع */
+#pg-solo-home [data-art=oneletter] .eh-sp{transition:transform .65s var(--ease) var(--d,0s),opacity .3s var(--d,0s)}
+#pg-solo-home .live [data-art=oneletter] [class*=" s-c"]{transform:translate(var(--mx),var(--my))}
+#pg-solo-home .live [data-art=oneletter] [class*=" s-k"]{opacity:1}
+#pg-solo-home .live [data-art=oneletter] .s-lit{opacity:1}
+
+/* توقع الدولة: دوران الكرة، إضاءة مناطق، عملات، علامة استفهام */
+#pg-solo-home .live [data-art=guesscountry] .s-globe>img{animation:ehGlobe 1.8s ease-in-out infinite alternate}
+#pg-solo-home [data-art=guesscountry] .s-lit{transition:opacity .5s .9s}
+#pg-solo-home .live [data-art=guesscountry] .s-lit{opacity:1}
+#pg-solo-home .live [data-art=guesscountry] .s-globe>img{animation-iteration-count:1;animation-direction:normal;animation-fill-mode:forwards}
+#pg-solo-home .live [data-art=guesscountry] .s-card{animation:ehFlipOut .6s var(--ease) .5s both}
+#pg-solo-home .live [data-art=guesscountry] .s-q{animation:ehFlipIn .6s var(--ease) .5s both}
+#pg-solo-home .live [data-art=guesscountry] .s-c0{transform:translate(-2cqw,-3cqw)}
+#pg-solo-home .live [data-art=guesscountry] .s-c1{transform:translate(-1cqw,2cqw)}
+#pg-solo-home .live [data-art=guesscountry] .s-c2{transform:translate(-3cqw,1cqw)}
+
+/* التوقيت: الأرقام تتحرك، الحلقة تتقدم، المؤشر يتوقف، ومضة نجاح */
+#pg-solo-home .live [data-art=timersolo] .s-digits>img{animation:ehDigits 1.5s step-end forwards}
+#pg-solo-home [data-art=timersolo] .eh-prog{stroke-dasharray:100;stroke-dashoffset:100}
+#pg-solo-home .live [data-art=timersolo] .eh-prog{animation:ehProg 1.5s var(--ease) forwards}
+#pg-solo-home [data-art=timersolo] .eh-hand{transform-box:view-box;transform-origin:var(--o)}
+#pg-solo-home .live [data-art=timersolo] .eh-hand{animation:ehHand 1.5s var(--ease) forwards}
+#pg-solo-home .live [data-art=timersolo] .s-flash{animation:ehFlash .9s ease-out 1.45s both}
+#pg-solo-home .live [data-art=timersolo] .s-btn{animation:ehPress .4s ease 1.35s}
+
+/* حفظ الأزرار: تتابع الإضاءة، مسار، نجاح */
+#pg-solo-home [data-art=memorybuttons] .eh-sp{transition:opacity .3s}
+#pg-solo-home .live [data-art=memorybuttons] [class*=" s-l"]{animation:ehBlink 3.6s linear infinite both;animation-delay:var(--d)}
+#pg-solo-home [data-art=memorybuttons] .eh-path{stroke-dasharray:100;stroke-dashoffset:100}
+#pg-solo-home .live [data-art=memorybuttons] .eh-path{animation:ehPath 3.6s linear infinite}
+#pg-solo-home .live [data-art=memorybuttons] .s-ok{animation:ehOk 3.6s linear infinite}
+
+/* خمّن الموضوع: قلب بطاقة، حروف تنزل، تلميح يضيء */
+#pg-solo-home .live [data-art=gwsolo] .s-back{animation:ehFlipOut .7s var(--ease) both}
+#pg-solo-home .live [data-art=gwsolo] .s-front{animation:ehFlipIn .7s var(--ease) both}
+#pg-solo-home [data-art=gwsolo] .s-hint{transition:opacity .5s .5s}
+#pg-solo-home .live [data-art=gwsolo] .s-hint{opacity:1}
+#pg-solo-home [data-art=gwsolo] :is(.s-t1,.s-t2){transform:translateY(-9cqw)}
+#pg-solo-home .live [data-art=gwsolo] :is(.s-t1,.s-t2){opacity:1;transform:none;transition:opacity .25s var(--d),transform .5s var(--ease) var(--d)}
+#pg-solo-home .live [data-art=gwsolo] .s-side{transform:translate(2cqw,-1.5cqw)}
+
+/* اعثر على الكورة: الكأس الأوسط مرفوع ساكنًا، ثم ينزل وتتبدل الأكواب */
+#pg-solo-home [data-art=findballsolo] .s-u1{transform:translateY(-9cqw)}
+#pg-solo-home .live [data-art=findballsolo] .s-u1{animation:ehCup1 4.2s var(--ease) infinite}
+#pg-solo-home .live [data-art=findballsolo] .s-u0{animation:ehCup0 4.2s var(--ease) infinite}
+#pg-solo-home .live [data-art=findballsolo] .s-u2{animation:ehCup2 4.2s var(--ease) infinite}
+#pg-solo-home .live [data-art=findballsolo] .s-ball{animation:ehBall 4.2s var(--ease) infinite}
+
+/* ===== المختارة: تخطيط تحريري ===== */
+#pg-solo-home .eh-solo-featured{padding-top:clamp(40px,5vw,72px)}
+#pg-solo-home h2{font-size:clamp(24px,2.6vw,32px)}
+#pg-solo-home .eh-solo-featured h2{margin-bottom:20px}
+#pg-solo-home .eh-solo-feat-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+#pg-solo-home .eh-solo-feat{position:relative;display:block;width:100%;padding:0;border-radius:20px;overflow:hidden;text-align:start;border:1px solid var(--line);background:var(--s2);transition:border-color .25s,transform .18s var(--ease)}
+#pg-solo-home .eh-solo-feat:first-child{grid-row:span 2}
+#pg-solo-home .eh-solo-feat:hover{border-color:rgba(167,139,255,.55)}
+#pg-solo-home .eh-solo-feat:active{transform:scale(.99)}
+#pg-solo-home .eh-solo-feat .eh-solo-art{height:100%;aspect-ratio:auto;min-height:100%}
+#pg-solo-home .eh-solo-feat:first-child .eh-solo-art{aspect-ratio:16/10}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-art{aspect-ratio:16/10}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-scene{top:-6%;bottom:6%}
+#pg-solo-home .eh-solo-over{position:absolute;inset:auto 0 0;display:flex;align-items:end;justify-content:space-between;gap:16px;padding:56px 24px 20px;background:linear-gradient(to top,rgba(11,5,24,.96) 25%,rgba(11,5,24,.7) 55%,transparent)}
+#pg-solo-home .eh-solo-over strong{display:block;font:800 20px/1.4 var(--disp)}
+#pg-solo-home .eh-solo-over small{display:block;color:var(--tx2);font-size:14px;margin-top:2px}
+#pg-solo-home .eh-solo-feat:first-child .eh-solo-over{padding:80px 32px 28px}
+#pg-solo-home .eh-solo-feat:first-child strong{font-size:clamp(24px,2.8vw,34px)}
+#pg-solo-home .eh-solo-feat:first-child small{font-size:16px;max-width:52ch}
+#pg-solo-home .eh-solo-go{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;background:rgba(237,233,255,.12);border:1px solid var(--line);white-space:nowrap;transition:background-color .2s,color .2s}
+#pg-solo-home .eh-solo-feat:first-child .eh-solo-go,#pg-solo-home .eh-solo-feat:hover .eh-solo-go{background:var(--tx);color:#1b0b3a}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-over small{display:none}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-go{width:44px;padding:0;justify-content:center}
+#pg-solo-home .eh-solo-feat:not(:first-child) .eh-solo-go span{display:none}
+
+/* ===== المكتبة ===== */
+#pg-solo-home .eh-solo-gallery{padding-top:clamp(48px,6vw,88px);scroll-margin-top:80px}
+#pg-solo-home .eh-solo-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
+#pg-solo-home .eh-solo-head p{color:var(--mut);font-size:16px}
+#pg-solo-home .eh-solo-head .eh-solo-count{color:var(--tx2);font-size:14px;font-weight:700}
+#pg-solo-home .eh-solo-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
+#pg-solo-home .eh-solo-search{display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:320px;min-height:46px;padding:0 14px;margin:0;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--mut);transition:border-color .2s}
+#pg-solo-home .eh-solo-search:focus-within{border-color:var(--ac2)}
+#pg-solo-home .eh-solo-search input{flex:1;min-width:0;height:44px;margin:0;padding:0;background:none;border:0;outline:0;color:var(--tx);font-size:16px}
+#pg-solo-home .eh-solo-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+#pg-solo-home .eh-solo-filters button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--mut);font-weight:700;font-size:14px;transition:background-color .18s,color .18s,border-color .18s}
+#pg-solo-home .eh-solo-filters button:hover{color:var(--tx);background:var(--s2)}
+#pg-solo-home .eh-solo-filters button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+#pg-solo-home .eh-solo-reset{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;color:var(--tx2);font-weight:700;font-size:14px}
+
+#pg-solo-home .games-grid.eh-solo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px;width:100%;max-width:none;margin:0}
+#pg-solo-home .gcard.eh-solo-card{position:relative;display:flex;flex-direction:column;padding:0;margin:0;overflow:hidden;border-radius:16px;background:var(--s1);border:1px solid var(--line);box-shadow:none;cursor:pointer;text-align:start;transform:none;transition:border-color .25s,background-color .25s,transform .18s var(--ease),opacity .5s,translate .6s var(--ease)}
+#pg-solo-home .gcard.eh-solo-card::before{content:none}
+#pg-solo-home .gcard.eh-solo-card:hover,#pg-solo-home .gcard.eh-solo-card:focus-within{border-color:rgba(167,139,255,.55);background:var(--s2);box-shadow:none;transform:none}
+#pg-solo-home .gcard.eh-solo-card:active{transform:scale(.985)}
+#pg-solo-home .eh-solo-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
+#pg-solo-home .eh-solo-kind{color:var(--ac2);font-size:13px;font-weight:700}
+#pg-solo-home .gcard.eh-solo-card .gcard-name{font:800 19px/1.5 var(--disp);color:var(--tx);margin:2px 0 4px}
+#pg-solo-home .gcard.eh-solo-card .gcard-desc{color:var(--mut);font-size:14.5px;line-height:1.65;margin:0 0 14px}
+#pg-solo-home .eh-solo-play{margin-top:auto;width:100%;min-height:46px}
+#pg-solo-home .eh-solo-card:hover .eh-solo-play,#pg-solo-home .eh-solo-card:focus-within .eh-solo-play{background:var(--tx);border-color:var(--tx);color:#1b0b3a}
+
+/* الشارات: نفس .badge التي يكتبها النظام الحالي */
+#pg-solo-home .badge{position:absolute;top:12px;left:12px;right:auto;z-index:3;display:none;padding:3px 12px;margin:0;border-radius:8px;font:800 13px/1.7 var(--body);direction:rtl;pointer-events:none}
+#pg-solo-home .badge.new{display:block;background:var(--new);color:#2b1a00}
+#pg-solo-home .badge.update{display:block;background:var(--tx);color:#1b0b3a}
+#pg-solo-home .badge.soon{display:block;background:var(--s3);color:var(--tx2)}
+#pg-solo-home .badge.maintenance{display:flex;align-items:center;gap:6px;background:var(--bad);color:#2a0606;font-size:0}
+#pg-solo-home .badge.maintenance::after{content:'تحت الصيانة';font-size:13px}
+#pg-solo-home .badge.maintenance::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 6a4.500 4.500 0 0 0-5.700 5.700L3 17.500 6.500 21l5.800-5.800A4.500 4.500 0 0 0 18 9.500l-3 3-3.500-3.500Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.500 6a4.500 4.500 0 0 0-5.700 5.700L3 17.500 6.500 21l5.800-5.800A4.500 4.500 0 0 0 18 9.500l-3 3-3.500-3.500Z'/%3E%3C/svg%3E") center/contain no-repeat}
+#pg-solo-home .gcard.eh-solo-card.disabled{opacity:1;cursor:not-allowed}
+#pg-solo-home .gcard.disabled .eh-solo-art{filter:grayscale(.85) brightness(.45)}
+#pg-solo-home .gcard.disabled .eh-solo-play{opacity:.45;cursor:not-allowed;background:none;border-color:var(--line);color:var(--mut)}
+#pg-solo-home .gcard-pin-btn{position:absolute;top:10px;right:10px;left:auto;z-index:3;width:36px;height:36px;border-radius:10px;background:rgba(11,5,24,.7)}
+
+#pg-solo-home .eh-solo-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 16px;text-align:center;border:1px dashed var(--line);border-radius:20px}
+#pg-solo-home .eh-solo-empty svg{width:160px}
+#pg-solo-home .eh-solo-empty h3{font-size:20px}
+#pg-solo-home .eh-solo-empty p{color:var(--mut);margin-bottom:12px}
+
+/* ===== «اختر لي لعبة» ===== */
+#pg-solo-home .eh-solo-pick{position:fixed;inset:0;margin:auto;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--s1);color:var(--tx)}
+#pg-solo-home .eh-solo-pick[open]{animation:ehRise .35s var(--ease)}
+#pg-solo-home .eh-solo-pick::backdrop{background:rgba(5,2,12,.8)}
+#pg-solo-home .eh-solo-close{position:absolute;top:10px;right:10px;z-index:4;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(11,5,24,.75)}
+#pg-solo-home .eh-solo-pick-body{padding:18px 24px 24px}
+#pg-solo-home .eh-solo-pick-body h3{font-size:24px}
+#pg-solo-home .eh-solo-pick-desc{color:var(--mut);margin-top:4px}
+#pg-solo-home .eh-solo-pick-body .eh-solo-cta{margin-top:18px}
+#pg-solo-home .eh-solo-pick-body .eh-btn{flex:1}
+#pg-solo-home .eh-solo-pick.rolling .eh-solo-pick-body .eh-solo-cta{visibility:hidden}
+
+/* ===== ظهور عند التمرير ===== */
+#pg-solo-home .eh-reveal{opacity:0;translate:0 24px;transition:opacity .6s var(--ease),translate .7s var(--ease),border-color .25s,transform .18s var(--ease)}
+#pg-solo-home .eh-reveal.in{opacity:1;translate:0}
+
+/* ===== المقاسات ===== */
+@media (max-width:1199px){
+  #pg-solo-home .games-grid.eh-solo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:899px){
+  #pg-solo-home .eh-solo-hero{grid-template-columns:minmax(0,1fr);text-align:center;padding-top:8px}
+  #pg-solo-home .eh-solo-stage{order:-1;width:100%;max-width:600px;margin:0 auto -8px}
+  #pg-solo-home .eh-solo-back{position:absolute;top:8px;z-index:2;inset-inline-start:16px}
+  #pg-solo-home .eh-solo-hero{position:relative;padding-top:36px}
+  #pg-solo-home .eh-solo-sub{margin-inline:auto}
+  #pg-solo-home .eh-solo-cta{justify-content:center}
+  #pg-solo-home .eh-solo-feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pg-solo-home .eh-solo-feat:first-child{grid-row:auto;grid-column:1/-1}
+}
+@media (max-width:640px){
+  #pg-solo-home .games-grid.eh-solo-grid{grid-template-columns:minmax(0,1fr)}
+  #pg-solo-home .eh-solo-hero .eh-btn{flex:1;padding:0 12px}
+  #pg-solo-home .eh-solo-search{max-width:none;flex-basis:100%}
+  #pg-solo-home .eh-solo-filters{margin-inline:-16px;padding-inline:16px;max-width:calc(100% + 32px)}
+  #pg-solo-home .eh-solo-feat-grid{grid-template-columns:minmax(0,1fr)}
+  #pg-solo-home .eh-solo-over,#pg-solo-home .eh-solo-feat:first-child .eh-solo-over{position:static;padding:14px 16px;background:var(--s1)}
+  #pg-solo-home .eh-solo-feat:not(:first-child) .eh-scene{top:0;bottom:0}
+  #pg-solo-home .eh-solo-feat:first-child strong{font-size:22px}
+  #pg-solo-home .eh-solo-feat:first-child small{display:none}
+  #pg-solo-home .eh-solo-feat .eh-solo-art{height:auto;min-height:0}
+  #pg-solo-home .eh-solo-go span{display:none}
+  #pg-solo-home .eh-solo-feat .eh-solo-go{width:44px;padding:0;justify-content:center}
+}
+@media (min-width:2400px){#pg-solo-home .eh-solo-wrap{zoom:1.4}}
+
+@keyframes ehMask{from{clip-path:inset(0 0 100% 0);transform:translateY(24px)}to{clip-path:inset(-20% 0 -20% 0);transform:none}}
+@keyframes ehRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes ehGlide{from{opacity:0;transform:translateY(36px) scale(.97)}}
+@keyframes ehHeadset{25%{transform:rotate(-3deg) translateY(-1%)}75%{transform:rotate(3deg)}}
+@keyframes ehWave{0%{opacity:0;transform:scale(.5)}30%{opacity:.9}100%{opacity:0;transform:scale(1.35)}}
+@keyframes ehSwapA{0%,40%{opacity:1;transform:scaleX(1)}49%{opacity:1;transform:scaleX(0)}50%,89%{opacity:0;transform:scaleX(0)}90%{opacity:1;transform:scaleX(0)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes ehSwapB{0%,49%{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(0)}58%,88%{opacity:1;transform:scaleX(1)}89%{opacity:1;transform:scaleX(0)}90%,100%{opacity:0;transform:scaleX(0)}}
+@keyframes ehTime{from{transform:scaleX(1.9)}to{transform:scaleX(.15)}}
+@keyframes ehPick{0%,62%,92%,100%{opacity:0}66%,88%{opacity:1}}
+@keyframes ehGlobe{from{transform:translateX(0);animation-timing-function:steps(1,end)}20%{transform:translateX(-16.6667%);animation-timing-function:steps(1,end)}40%{transform:translateX(-33.3333%);animation-timing-function:steps(1,end)}60%{transform:translateX(-50%);animation-timing-function:steps(1,end)}80%{transform:translateX(-66.6667%);animation-timing-function:steps(1,end)}to{transform:translateX(-83.3333%)}}
+@keyframes ehFlipOut{0%{opacity:1;transform:scaleX(1)}50%{opacity:1;transform:scaleX(0)}51%,100%{opacity:0;transform:scaleX(0)}}
+@keyframes ehFlipIn{0%,49%{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(0)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes ehDigits{0%{transform:translateX(0)}20%{transform:translateX(-20%)}45%{transform:translateX(-40%)}70%{transform:translateX(-60%)}95%,100%{transform:translateX(-80%)}}
+@keyframes ehProg{to{stroke-dashoffset:43.3}}
+@keyframes ehHand{from{transform:rotate(0)}to{transform:rotate(204deg)}}
+@keyframes ehFlash{30%{opacity:1}100%{opacity:.25}}
+@keyframes ehPress{50%{transform:translateY(8%)}}
+@keyframes ehBlink{0%{opacity:0}3%,12%{opacity:1}18%,100%{opacity:0}}
+@keyframes ehPath{0%{stroke-dashoffset:100}50%,86%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ehOk{0%,62%,86%,100%{opacity:0}68%,78%{opacity:1}}
+@keyframes ehCup1{0%{transform:translate(0,-9cqw)}10%{transform:translate(0,0)}26%{transform:translate(calc(var(--gap)*-1),0)}44%,56%{transform:translate(var(--gap),0)}64%,72%{transform:translate(var(--gap),-9cqw)}80%{transform:translate(var(--gap),0)}92%{transform:translate(0,0)}100%{transform:translate(0,-9cqw)}}
+@keyframes ehCup0{0%,10%{transform:translate(0,0)}18%{transform:translate(calc(var(--gap)*.5),2.5cqw)}26%,80%{transform:translate(var(--gap),0)}86%{transform:translate(calc(var(--gap)*.5),2.5cqw)}92%,100%{transform:translate(0,0)}}
+@keyframes ehCup2{0%,26%{transform:translate(0,0)}35%{transform:translate(calc(var(--gap)*-1),2.5cqw)}44%,80%{transform:translate(calc(var(--gap)*-2),0)}86%{transform:translate(calc(var(--gap)*-1),2.5cqw)}92%,100%{transform:translate(0,0)}}
+@keyframes ehBall{0%,10%{transform:translate(0,0)}26%{transform:translate(calc(var(--gap)*-1),0)}44%,80%{transform:translate(var(--gap),0)}92%,100%{transform:translate(0,0)}}
+
+@media (prefers-reduced-motion:reduce){
+  #pg-solo-home *,#pg-solo-home *::before,#pg-solo-home *::after{animation:none!important;transition:none!important}
+  #pg-solo-home .live .eh-scene{transform:none}
+}

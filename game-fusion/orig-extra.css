@@ -1,0 +1,87 @@
+/* الراوند بتصميم اللعبة الأساسية: حاوية المحوّل + النافذة الوظيفية المؤقتة (بمكوّنات اللعبة الأصلية) + لافتة الأساسية */
+#pg-gamefusion .stage.orig{background:none;border:0;padding:0;min-height:0;overflow:visible}
+#pg-gamefusion .stage.orig .bgart{display:none}
+#pg-gamefusion .fxo-host{position:relative;width:100%}
+#pg-gamefusion .fxo-nodes{position:absolute;inset:0}
+#pg-gamefusion .fxo-pick{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(7,3,18,.82);backdrop-filter:blur(3px);border-radius:inherit;padding:3cqw;animation:rdWinRise .35s both}
+#pg-gamefusion .fxo-pick-box{width:100%;max-height:100%;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:2cqw;align-items:center}
+#pg-gamefusion .fxo-pick-t{font-size:4.4cqw;font-weight:900;color:#F2C66D;line-height:1.35}
+#pg-gamefusion .fxo-pick-s{font-size:3cqw;color:#C9B7E8}
+#pg-gamefusion .fxo-pick-b{width:100%;font-size:3cqw;color:#EDE9FF}
+#pg-gamefusion .fxo-pick-b .rd-roster-grid,#pg-gamefusion .fxo-pick-b .rd-cgrid{max-height:none}
+#pg-gamefusion .fxo-pick-b .ch{display:flex;flex-direction:column;gap:2cqw;align-items:center}
+#pg-gamefusion .padwrap{position:relative}
+#pg-gamefusion .pad.a{position:relative}
+#pg-gamefusion .rdnote{position:absolute;inset-inline:0;bottom:calc(100% + 6px);text-align:center;color:#ff3b3b;font:800 14px/1.35 var(--disp);text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
+#pg-gamefusion[data-view=lab] .bench{padding-top:22px}
+#pg-gamefusion main{width:100%;box-sizing:border-box}
+#pg-gamefusion .stage.orig{min-width:0}
+
+/* ===== وضع اللعب: الراوند الأصلي بالشاشة الكاملة (الهيدر الموحّد + الراوند فقط) ===== */
+#pg-gamefusion:not([data-view=play]):not([data-view=setup]) .gf-header{display:none}
+#pg-gamefusion:is([data-view=play],[data-view=setup]){height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;align-items:stretch;padding:0}
+#pg-gamefusion:is([data-view=play],[data-view=setup]) .top,#pg-gamefusion:is([data-view=play],[data-view=setup]) #dock{display:none}
+#pg-gamefusion .gf-header{flex:none;width:100%}
+#pg-gamefusion[data-view=play] main{flex:1;min-height:0;width:100%;max-width:none;padding:0;margin:0}
+#pg-gamefusion[data-view=play] #v-play{height:100%}
+#pg-gamefusion[data-view=play] .play{display:block;height:100%;gap:0}
+#pg-gamefusion[data-view=play] .stage{height:100%;min-height:0;border:0;border-radius:0}
+#pg-gamefusion[data-view=play] .stage:not(.orig){overflow:auto;padding:16px}
+#pg-gamefusion .stage.orig{padding:0;overflow:hidden}
+#pg-gamefusion .stage.orig .fxo-host{height:100%;display:flex;align-items:center;justify-content:center}
+#pg-gamefusion .fxo-host #fxo-stage.fxo-cw{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0}
+#pg-gamefusion .fxo-host #fxo-stage.fxo-rou{height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0}
+body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #burger-fab-btn,body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #auth-user-chip{display:none!important}
+#pg-gamefusion .gf-tools-btn{position:fixed;left:12px;bottom:12px;z-index:40;opacity:.55;font-size:12px;padding:6px 10px;border-radius:8px;background:#1a1030;color:#C4B0FF;border:1px dashed rgba(196,176,255,.4)}
+#pg-gamefusion .gf-tools-btn:hover{opacity:1}
+#pg-gamefusion .gf-testtag{position:fixed;left:12px;bottom:46px;z-index:40;font-size:11px;color:#FFC53D;opacity:.7;margin:0}
+#pg-gamefusion .gf-tools{width:min(92vw,520px);max-height:86dvh;overflow:auto}
+/* قلة المشاركين: تكبير بطاقات الدول بنفس نسب التصميم الأصلي (سلّم ثانٍ فوق سلالم الأصل) */
+@media (min-width:1024px){
+ #fxo-stage.fxo-cw .rd-cgrid:not(:has(.rd-ccard:nth-child(13))){--cwc-min:17cqw;--cwc-gap:1.6cqw;--cwc-chip:7.6cqw;--cwc-chipfs:4.6cqw;--cwc-flag:4.9cqw;--cwc-name:2.5cqw;--cwc-pad:1.5cqw;--cwc-cgap:.8cqw;--cwc-rad:2.1cqw}
+ #fxo-stage.fxo-cw .rd-cgrid:not(:has(.rd-ccard:nth-child(13))) .rd-cnum{min-width:5.6cqw;height:5.6cqw;font-size:max(20px,3.4cqw)}
+}
+#pg-gamefusion .fxo-host #fxo-stage.fxo-chairs{height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0}
+/* صفحات الألعاب بتخطيط «عمودي بالصفحة» (سباق الشات…): تملأ الشاشة بنفس مكوّنات اللعبة الأصلية */
+#pg-gamefusion .fxo-page{position:relative;width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2dvh,24px);padding:clamp(10px,2dvh,28px) clamp(10px,3vw,48px);background:radial-gradient(ellipse at 50% 0,rgba(124,58,237,.16),transparent 60%),var(--bg)}
+#pg-gamefusion .fxo-page .game-title-header{width:min(100%,1200px)}
+#pg-gamefusion .fxo-cr .cr-track-wrap{width:100%;max-width:min(1500px,96%);margin:0;flex:1;justify-content:center;max-height:100%}
+#pg-gamefusion .fxo-cr .cr-lane{height:clamp(48px,min(11dvh,calc(70dvh / var(--n,8))),120px)}
+#pg-gamefusion .fxo-cr .cr-car-emoji{font-size:clamp(28px,5dvh,56px)}
+#pg-gamefusion .fxo-cr .cr-car-name{font-size:clamp(12px,2dvh,22px)}
+#pg-gamefusion .fxo-cr .cr-lane::after{font-size:clamp(24px,4dvh,44px)}
+#pg-gamefusion .fxo-ovwrap{position:absolute;inset:0;pointer-events:none}
+#pg-gamefusion .fxo-ovwrap .fxo-pick{pointer-events:auto}
+/* تحدي اللعبة المضافة: شريط سفلي لا يحجب ساحة اللعبة الأصلية */
+#pg-gamefusion .fxo-pick.fxo-trial{background:none;backdrop-filter:none;align-items:flex-end;padding:0;pointer-events:none}
+#pg-gamefusion .fxo-pick.fxo-trial .fxo-pick-box{pointer-events:auto;width:min(100%,1100px);background:rgba(13,6,32,.94);border:1px solid rgba(232,160,200,.35);border-bottom:0;border-radius:18px 18px 0 0;padding:clamp(8px,1.6dvh,20px) clamp(12px,3vw,40px);gap:clamp(4px,1dvh,12px)}
+#pg-gamefusion .fxo-page .fxo-pick-t{font-size:clamp(18px,3.6dvh,40px)}
+#pg-gamefusion .fxo-page .fxo-pick-s,#pg-gamefusion .fxo-page .fxo-pick-b{font-size:clamp(14px,2.4dvh,26px)}
+#pg-gamefusion .fxo-pick.fxo-trial .fxo-pick-box{max-height:34dvh;overflow:auto}
+#pg-gamefusion .fxo-trial .fxo-pick-b .ch{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.4dvh,16px)}
+#pg-gamefusion .fxo-trial .fxo-pick-b .ch>div{min-width:min(280px,40%)}
+
+/* PageHost: صفحة اللعبة الأصلية نفسها بالشاشة الكاملة تحت الهيدر الموحّد */
+.page.fxo-live{display:flex!important;flex-direction:column;position:fixed!important;left:0;right:0;top:var(--fxo-top,84px);bottom:0;z-index:35;overflow:auto;height:auto!important;max-height:none!important;padding:0!important;background:var(--bg)}
+.page.fxo-live .top-bar,.page.fxo-live .game-bottom-row,.page.fxo-live .panel-right,.page.fxo-live .game-special-btn,.page.fxo-live .rf-badge,.page.fxo-live .s3-bar,.page.fxo-live .lc-actions,.page.fxo-live .ps-actions,.page.fxo-live .nt-actions{display:none!important}
+.page.fxo-live [class$="-layout"]{display:block!important;height:auto!important;overflow:visible!important;grid-template-columns:1fr!important}
+.page.fxo-live .panel{width:100%!important;max-width:none!important;border:0!important;background:none!important;box-shadow:none!important;padding:clamp(8px,2dvh,24px) clamp(8px,3vw,48px)!important;align-items:center;display:flex;flex-direction:column;height:auto!important;overflow:visible!important}
+.page.fxo-live .participants-overlay{display:flex!important;max-width:min(1300px,96vw)!important}
+.page.fxo-live [class*="-word-box"],.page.fxo-live [class*="-desc-box"],.page.fxo-live [class*="-product-box"],.page.fxo-live [class*="-timer-box"],.page.fxo-live [class*="-no-winner-box"],.page.fxo-live .ig-card{max-width:min(1100px,94vw)!important}
+.page.fxo-live .game-title-header{max-width:min(1100px,94vw)}
+.page.fxo-live .fxo-ovwrap{position:fixed;left:0;right:0;top:var(--fxo-top,84px);bottom:0;pointer-events:none;z-index:5}
+.page.fxo-live .fxo-ovwrap .fxo-pick{pointer-events:auto}
+.page.fxo-live .fxo-ctrl{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:6}
+.page.fxo-live .fxo-ctrl .rd-btn{font-size:clamp(16px,2.6dvh,26px);height:clamp(44px,6dvh,64px);padding:0 clamp(20px,3vw,48px);border-radius:999px;background:#C9A84C;color:#150a2c;font-weight:900;border:0;cursor:pointer}
+.page.fxo-live .gs-stage .empty{display:none}
+.page.fxo-live .gs-foot{display:none!important}
+
+[data-fxo-hide]{display:none!important}
+.fxo-setup-block{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.fxo-pair{display:flex;gap:12px;align-items:center;justify-content:center;font-weight:900;font-size:clamp(20px,3.2dvh,30px);color:#F2C66D}
+.fxo-pair b{color:#C9B7E8}
+.fxo-setup-block .btn-primary.fxo-alt{background:transparent;border:1px solid rgba(201,183,232,.4);color:#C9B7E8}
+.fxo-setup-block .status-msg{display:block}
+.page.fxo-live .fxo-ctrl{z-index:40}
+/* صفحات إعداد بتصميم خاص (مثل المدفع): تبقى الصفحة الأصلية ظاهرة كما هي وتُوضع حقول الدمج في بطاقة عائمة فوقها */
+.fxo-setup-float{position:fixed;left:50%;top:calc(var(--fxo-top,84px) + 16px);transform:translateX(-50%);z-index:80;width:min(94vw,520px);max-height:calc(100dvh - var(--fxo-top,84px) - 32px);overflow:auto;background:rgba(13,6,32,.94);border:1px solid rgba(201,183,232,.35);border-radius:18px;padding:18px;box-shadow:0 18px 60px rgba(0,0,0,.6)}

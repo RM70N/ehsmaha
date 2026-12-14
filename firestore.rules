@@ -59,6 +59,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ===== دمج الألعاب: كل ستريمر يقرأ ويكتب ويحذف دمجاته فقط =====
+    // الغلاف لا يُخزَّن (يُركَّب من coverStyle + اللعبتين + الاسم)، والحقول محصورة بالقائمة أدناه.
+    function fusionShape(d, id) {
+      return d.keys().hasOnly(['fusionId','ownerUid','name','baseGameId','secondaryGameId','settings','rulesVersion','coverStyle','createdAt','updatedAt','lastPlayedAt'])
+        && d.fusionId == id
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.baseGameId is string && d.baseGameId.size() > 0 && d.baseGameId.size() <= 40
+        && d.secondaryGameId is string && d.secondaryGameId.size() > 0 && d.secondaryGameId.size() <= 40
+        && d.baseGameId != d.secondaryGameId
+        && d.settings is map && d.rulesVersion is number && d.coverStyle is number
+        && d.createdAt is number && d.updatedAt is number;
+    }
+    match /gameFusions/{fusionId} {
+      allow read: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid
+        && fusionShape(request.resource.data, fusionId);
+      allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && fusionShape(request.resource.data, fusionId);
+      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+    }
+
     match /usernames/{usernameLower} {
       allow read: if true;
       allow create: if request.auth != null

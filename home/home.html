@@ -1,0 +1,638 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-cast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4m8.4 0a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2m14.2 0a10 10 0 0 1 0 14.2"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></symbol>
+ <symbol id="i-modes" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.8S4.5 15.4 4.5 10.2A3.9 3.9 0 0 1 12 8.4a3.9 3.9 0 0 1 7.5 1.8c0 5.2-7.5 9.6-7.5 9.6z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5m8-5h4c0 3-2 5-4 5M12 14v4m-4 2h8"/></symbol>
+ <symbol id="i-frame" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 8h8v8H8z"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6 .8-4.4 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.300 9.400l6-.8z"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7m0 3v.1"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l-4 4 4 4m-4-4h10"/></symbol>
+</svg>
+<div class="eh" dir="rtl" lang="ar">
+
+<header class="nav" id="eh-nav"><div class="wrap">
+  <a class="brand" href="#eh-top" data-go="eh-top"><img data-logo alt="" width="40" height="40">احسمها</a>
+  <nav class="links" aria-label="التنقل الرئيسي">
+    <a href="#eh-top" data-go="eh-top">الرئيسية</a><a href="#eh-new" data-go="eh-new">الجديد</a><a href="#eh-arena" data-go="eh-arena">ساحة الستريمر</a><a href="#eh-modes" data-go="eh-modes">الأطوار</a><a href="#eh-library" data-go="eh-library">مكتبة الألعاب</a><i></i>
+  </nav>
+  <span class="sp"></span>
+  <button type="button" class="btn btn-ac btn-sm nav-cta" onclick="homeOpenQuickConnect()"><svg class="ic mv"><use href="#i-cast"/></svg>ابدأ بثاً</button>
+  <button type="button" class="ib avatar" data-act="profile" aria-label="حسابي"><svg class="ic"><use href="#i-user"/></svg></button>
+  <button type="button" class="ib" data-act="menu" aria-label="القائمة" aria-haspopup="dialog"><svg class="ic"><use href="#i-menu"/></svg></button>
+</div></header>
+
+<nav class="dock" aria-label="التنقل السريع">
+  <button type="button" data-go="eh-top"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
+  <button type="button" data-go="eh-modes"><svg class="ic"><use href="#i-modes"/></svg>الأطوار</button>
+  <button type="button" class="go" onclick="homeOpenQuickConnect()"><svg class="ic"><use href="#i-cast"/></svg>ابدأ بثاً</button>
+  <button type="button" data-go="eh-library"><svg class="ic"><use href="#i-grid"/></svg>المكتبة</button>
+  <button type="button" data-act="profile"><svg class="ic"><use href="#i-user"/></svg>حسابي</button>
+</nav>
+
+<main id="eh-top">
+<section class="hero" aria-labelledby="eh-h1"><div class="wrap">
+  <div class="stage-col">
+    <div class="stage" id="eh-stage" role="img" aria-label="محاكاة: رسائل الشات تغيّر ما يحدث داخل اللعبة">
+      <img id="eh-simg" alt="">
+      <svg class="fx" id="eh-fx" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="stage-top"><div class="chip" id="eh-sname"></div><div class="chip" id="eh-score"></div></div>
+      <div class="feed" id="eh-feed"></div>
+      <div class="verdict" id="eh-verdict"></div>
+    </div>
+    <div class="reel" id="eh-reel" role="group" aria-label="اختر مشهداً"></div>
+  </div>
+  <div class="hero-copy">
+    <h1 id="eh-h1"><span>كل بث له تحدٍّ</span><span>وكل متابع له دور</span></h1>
+    <p>منصة الألعاب التفاعلية اللي تحوّل جمهورك إلى مشاركين في كل جولة</p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-ac" onclick="homeOpenQuickConnect()"><svg class="ic mv"><use href="#i-cast"/></svg>ابدأ بثاً</button>
+      <button type="button" class="btn btn-gh" data-go="eh-arena">استكشف ألعاب الستريمر</button>
+      <button type="button" class="btn btn-gh home-event-cta-btn" id="home-event-cta-btn" onclick="openCodeRace()">سباق الأكواد</button>
+      <div class="home-discord-cta" id="home-discord-cta"><a class="btn btn-dc home-discord-btn" id="home-discord-btn" href="https://discord.gg/wsNNMqXEV" target="_blank" rel="noopener noreferrer">سيرفر الديسكورد</a></div>
+    </div>
+  </div>
+  <div class="cast" id="eh-cast" data-state="off">
+    <div class="cast-row">
+      <span class="lamp"></span>
+      <div class="cast-txt"><div id="home-conn-badge" class="home-hero-badge offline"><b id="home-conn-badge-text">غير متصل</b></div><small id="eh-cast-sub">اربط بثك وخلّ الشات يلعب</small></div>
+      <button type="button" class="btn btn-lt btn-sm" id="eh-quick" onclick="homeOpenQuickConnect()">ربط سريع</button>
+    </div>
+    <div class="cast-bar"></div>
+    <div class="plats" aria-label="المنصات المتاحة">
+      <button type="button" data-plat="tiktok">TikTok</button><button type="button" data-plat="twitch">Twitch</button><button type="button" data-plat="kick">Kick</button><button type="button" data-plat="youtube">YouTube</button>
+    </div>
+    <button type="button" id="home-quick-reconnect-btn" class="btn btn-ac btn-sm" style="display:none" onclick="homeQuickReconnectClick()">ابدأ بالحساب المحفوظ <bdi dir="ltr">@<span id="home-quick-reconnect-user"></span></bdi></button>
+    <div id="home-platform-status-bar"></div>
+    <div id="home-live-counter"><b id="home-live-counter-num">0</b><span>لاعب مسجّل</span></div>
+  </div>
+</div></section>
+
+<div class="wrap">
+    <div class="home-event-winners" id="home-event-winners" style="display:none;">
+      <div class="hew-title">🏆 نتائج فعالية أفضل ستريمر</div>
+      <div class="hew-cards">
+        <div class="hew-card">
+          <div class="hew-avatar-wrap" id="hew-duration-avatar">—</div>
+          <div class="hew-name" id="hew-duration-name">—</div>
+          <div class="hew-label">أطول بث — <span id="hew-duration-value">—</span></div>
+        </div>
+        <div class="hew-card">
+          <div class="hew-avatar-wrap" id="hew-wins-avatar">—</div>
+          <div class="hew-name" id="hew-wins-name">—</div>
+          <div class="hew-label">الأكثر فوزاً — <span id="hew-wins-value">—</span></div>
+        </div>
+      </div>
+    </div>
+</div>
+<section class="sec" id="eh-new" aria-labelledby="eh-new-h"><div class="wrap">
+  <div class="sec-head"><div><h2 id="eh-new-h">العرض الأول</h2><p>أحدث ما وصل لاحسمها، جرّبه قبل غيرك</p></div><span class="kind" id="eh-new-count"></span></div>
+  <div class="premiere" id="eh-premiere"></div>
+  <div class="more-new" id="eh-more-new"></div>
+</div></section>
+
+<section class="arena-sec rv" id="eh-arena" aria-labelledby="eh-arena-h"><div class="wrap">
+  <div class="sec-head"><div><h2 id="eh-arena-h">ساحة الستريمر</h2><p>اكتب أمر الشات بنفسك وشف وش يصير داخل اللعبة</p></div><button type="button" class="btn btn-ac" onclick="homeOpenQuickConnect()"><svg class="ic mv"><use href="#i-cast"/></svg>ابدأ بثاً</button></div>
+  <div class="arena">
+    <div class="chan" id="eh-chan" role="tablist" aria-label="أنواع ألعاب الستريمر"></div>
+    <div class="demo">
+      <div class="demo-screen" id="eh-demo" aria-live="polite"></div>
+      <div class="demo-chat"><span>محاكاة، اضغط كأنك من الشات</span><div id="eh-cmds" style="display:flex;gap:8px;flex-wrap:wrap"></div><div class="demo-log" id="eh-log"></div></div>
+    </div>
+  </div>
+  <div class="strip-head"><h3 id="eh-strip-h"></h3><button type="button" class="btn btn-gh btn-sm" id="eh-strip-all">اعرضها كلها في المكتبة</button></div>
+  <div class="strip" id="eh-strip"></div>
+</div></section>
+
+<section class="sec rv" id="eh-modes" aria-labelledby="eh-modes-h"><div class="wrap">
+  <div class="sec-head"><div><h2 id="eh-modes-h">أطوار احسمها</h2><p>ببث أو بدون، لحالك أو مع ربعك</p></div></div>
+  <div class="modes" id="eh-modelist"></div>
+</div></section>
+
+<section class="sec rv" id="eh-top-games" aria-labelledby="eh-sug-h"><div class="wrap">
+  <div class="sec-head"><div><h2 id="eh-sug-h">ألعاب مقترحة</h2><p id="eh-sug-sub">لعبة من كل نوع، تبدأ منها بثك</p></div></div>
+  <div class="spines" id="eh-spines"></div>
+</div></section>
+
+<section class="sec rv" id="eh-pick" aria-labelledby="eh-pick-h"><div class="wrap"><div class="picker">
+  <div><h2 id="eh-pick-h">محتار وش تلعب؟</h2><p>خلّها علينا، نختار لك من ألعاب الستريمر</p>
+    <div class="acts"><button type="button" class="btn btn-lt" id="eh-spin">اختر لي لعبة</button><button type="button" class="btn btn-ac" id="eh-won-start" hidden>ابدأ اللعبة</button><button type="button" class="btn btn-gh" id="eh-won-info" hidden>التفاصيل</button></div></div>
+  <div class="lens" id="eh-lens" aria-live="polite"></div>
+</div></div></section>
+
+<section class="sec" id="eh-library" aria-labelledby="eh-lib-h"><div class="wrap">
+  <div class="sec-head" id="home-lib-head"><div><h2 id="eh-lib-h">مكتبة ألعاب الستريمر</h2><p id="home-lib-count" aria-live="polite"></p></div></div>
+  <div class="lib-bar">
+    <div class="lib-row">
+      <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="eh-q" placeholder="اسم اللعبة، نوعها، أو أمر الشات" autocomplete="off" enterkeyhint="search" aria-label="ابحث في الألعاب"></label>
+      <div class="views" role="group" aria-label="طريقة العرض"><button type="button" data-view="wall" aria-pressed="true">جدار</button><button type="button" data-view="shelves" aria-pressed="false">رفوف</button><button type="button" data-view="list" aria-pressed="false">قائمة</button></div>
+    </div>
+    <div class="filters" id="home-lib-filters" role="group" aria-label="تصفية حسب النوع"></div>
+  </div>
+  <div id="eh-wall-box"><div class="wall" id="eh-wall"></div><div class="empty" id="eh-empty" hidden><p>ما لقينا لعبة بهذا البحث، جرّب اسماً أقصر أو</p><button type="button" class="btn btn-gh" id="eh-reset" style="margin-top:12px">اعرض كل الألعاب</button></div></div>
+</div></section>
+
+<section class="sec rv" id="eh-faq" aria-labelledby="eh-faq-h"><div class="wrap faq">
+  <div class="sec-head"><h2 id="eh-faq-h">الأسئلة الشائعة</h2></div>
+  <div>
+      <details><summary>ايش هي منصة احسمها؟</summary><p>منصة ويب عربية مجانية فيها +60 لعبة تفاعلية، منها ألعاب تُدار من شات البث على تيك توك وتويتش وكيك ويوتيوب، وألعاب فردية وجماعية ما تحتاج بث.</p></details>
+      <details><summary>كيف أربط تيك توك؟</summary><p>اكتب اسم المستخدم داخل احسمها ويبدأ الربط خلال ثوانٍ بدون مفتاح API أو برنامج. تويتش وكيك ويوتيوب عن طريق رابط البث.</p></details>
+      <details><summary>هل احسمها مجانية؟</summary><p>نعم، التسجيل واللعب مجاني بالكامل، ويكفي حساب بالبريد أو قوقل.</p></details>
+      <details><summary>أقدر ألعب بدون بث؟</summary><p>نعم، الألعاب الفردية وألعاب الجمعات ما تحتاج بث.</p></details></div>
+      <button type="button" class="btn btn-gh btn-sm" onclick="show('faq')">كل الأسئلة</button>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="#eh-top" data-go="eh-top"><img data-logo alt="" width="40" height="40">احسمها</a><p style="color:var(--mut);margin-top:8px">خلّ جمهورك يحسمها</p></div>
+    <div><h4>العب</h4><button type="button" data-go="eh-library">مكتبة الستريمر</button><button type="button" onclick="topnavGoSection('solo')">ألعاب فردية</button><button type="button" onclick="topnavGoSection('party')">ألعاب الجمعات</button><button type="button" onclick="openJam3atna()">جمعتنا</button></div>
+    <div><h4>أدوات</h4><button type="button" onclick="subathonOpen()">السابثون</button><button type="button" onclick="openCodeRace()">سباق الأكواد</button><button type="button" onclick="openWindowsApp()">تطبيق ويندوز</button></div>
+    <div><h4>المنصة</h4><button type="button" onclick="sideDrawerGoLeaderboard()">لوحة المتصدرين</button><button type="button" onclick="show('faq')">الأسئلة الشائعة</button><a class="fl" href="https://discord.gg/wsNNMqXEV" target="_blank" rel="noopener noreferrer">ديسكورد</a></div>
+  </div>
+  
+</div></footer>
+
+<!-- سجل الألعاب الأصلي (مخفي): مصدر الحقيقة — لا تغيّر data-tag ولا onclick -->
+  <div class="games-grid hlob-registry" aria-hidden="true" id="hlob-registry">
+
+<!-- BEGIN dailymix:card (احسمها — تجربة الأربع ألعاب اليومية؛ لا تدخل في محرك التوزيع) -->
+    <div class="gcard" data-tag="dailymix" data-category="mix" data-short="أربع ألعاب مختلفة كل يوم، ومنافسة واحدة تنتهي ببطل احسمها." onclick="goDailyMix()">
+      <span class="gcard-num">٠٠</span>
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="7" height="7" rx="1.600"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.600"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.600"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.600"/></svg></div>
+      <div class="gcard-name">احسمها</div>
+      <div class="gcard-desc">أربع ألعاب مختلفة كل يوم، ومنافسة واحدة تنتهي ببطل احسمها. التشكيلة تتجدد تلقائياً عند منتصف الليل بتوقيت السعودية.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(124,58,237,.18);color:#C4B0FF;">تجربة متعددة الألعاب</span></div>
+    </div>
+<!-- END dailymix:card -->
+<!-- BEGIN gamefusion:card (دمج الألعاب — خاصية؛ لا تدخل في محرك التوزيع اليومي ولا في قائمة الألعاب القابلة للدمج) -->
+    <div class="gcard" data-tag="gamefusion" data-feature="fusion" data-category="mix" data-short="اختر لعبتين واصنع تجربة جديدة." onclick="goGameFusion()">
+      <span class="gcard-num">٠٠</span>
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></div>
+      <div class="gcard-name">دمج الألعاب</div>
+      <div class="gcard-desc">اختر لعبتين واصنع تجربة جديدة. ميكانيكيات اللعبتين تتحد في جولة واحدة، تحفظها بحسابك وتشغّلها مع جمهورك متى تبي.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(124,58,237,.18);color:#C4B0FF;">تجربة متعددة الألعاب</span></div>
+    </div>
+<!-- END gamefusion:card -->
+<!-- BEGIN cannon:card (المدفع البشري — أول لعبة بالمكتبة) -->
+    <div class="gcard" data-tag="cannon" data-category="3d" data-short="اكتب زاوية وقوة وانطلق من المدفع. الستريمر يرمي عوائق في السماء والهدايا تحميك. الأبعد يفوز." onclick="goSetupCannon()">
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l9-9 4 4-9 9z"/><path d="M14 6l2-2 4 4-2 2"/><path d="M3 21h5"/><circle cx="6" cy="19" r="1" fill="currentColor"/></svg></div>
+      <div class="gcard-name">المدفع البشري</div>
+      <div class="gcard-desc">اكتب زاوية وقوة وانطلق من المدفع. الستريمر يرمي عوائق في السماء والهدايا تحميك. الأبعد يفوز.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(255,138,61,.14);color:#FF8A3D;">ثلاثية الأبعاد</span></div>
+    </div>
+<!-- END cannon:card -->
+
+    <div class="gcard" data-tag="cr" data-category="chat" onclick="goSetupCr()">
+      <span class="gcard-num">٠١</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h6l3-6 3 6h3"/><path d="M5 6h14"/><circle cx="8" cy="21" r="1.2" fill="currentColor"/><circle cx="17" cy="21" r="1.2" fill="currentColor"/></svg></div>
+      <div class="gcard-name">سباق الشات</div>
+      <div class="gcard-desc">كل متسابق ياخذ سيارة — كل رسالة بالشات خطوة، وكل هدية دفعة أكبر! أول سيارة توصل خط النهاية تفوز.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="ev" data-category="luck" onclick="goSetupEv()">
+      <span class="gcard-num">٠٢</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3" fill="none"/><path d="M9 4h6v4H9z"/><path d="M9 14h6"/></svg></div>
+      <div class="gcard-name">التصويت بالإقصاء</div>
+      <div class="gcard-desc">صوّتوا بالشات باسم اللاعب اللي تبونه يتقدّم — أقل لاعب أصوات كل جولة يُقصى حتى يبقى فائز واحد!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+    <div class="gcard" data-tag="main" data-category="guess" onclick="goSetup()">
+      <span class="gcard-num">٠٣</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4l6 16"/><path d="M6.5 14h7"/><path d="M19 16v4"/></svg></div>
+      <div class="gcard-name">اوجد الكلمة</div>
+      <div class="gcard-desc"> اوجد الكلمة المتابعين يتوقعون كلمة سرية من شات البث مع توضيحات الحروف الملونة</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+    <div class="gcard" data-tag="guessword" data-category="guess" onclick="goSetupGuessWord()">
+      <span class="gcard-num">٠٤</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.6V17a3 3 0 0 0 4 2.8"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.6V17a3 3 0 0 1-4 2.8"/><path d="M12 5v14"/></svg></div>
+      <div class="gcard-name">خمّن الموضوع</div>
+      <div class="gcard-desc">المتابعون يخمنون كلمة سرية من شات البث — أول من يكتبها بالضبط يفوز بالراوند</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+    <div class="gcard" data-tag="sniper" data-category="luck" onclick="goSetupSniper()">
+      <span class="gcard-num">٠٥</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none"/><circle cx="12" cy="12" r="5" fill="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></div>
+      <div class="gcard-name">القناص</div>
+      <div class="gcard-desc">المتابع يختار رقم يختبئ فيه من شبكة قابلة للتعديل (حتى 100 مربع) والستريمر يحاول يقصيه بأسلحته المتاحة</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+    <div class="gcard" data-tag="battery" data-category="chat" onclick="goSetupBattery()">
+      <span class="gcard-num">٠٦</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="16" height="9" rx="3" fill="none"/><path d="M21 11v3"/><path d="M6 12.5h6"/></svg></div>
+      <div class="gcard-name">الزر المشحون</div>
+      <div class="gcard-desc">المتابعون يكتبون "اشحن" بالشات — كل رسالة تشحن البطارية نسبة عشوائية، ومين يوصلها لـ100% هو الفائز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="rou" data-category="luck" onclick="goSetupRoulette()">
+      <span class="gcard-num">٠٧</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 3v6"/><path d="M21 12h-6"/><path d="M12 21v-6"/><path d="M3 12h6"/></svg></div>
+      <div class="gcard-name">دائرة الإقصاء</div>
+      <div class="gcard-desc">دائرة يكتب فيها أسماء المتابعين ويعتمد على الحظ — تختار من يُقصى حتى يبقى فائز واحد</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+    <div class="gcard" data-tag="tmr" data-category="guess" onclick="goSetupTimer()">
+      <span class="gcard-num">٠٨</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="none"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/></svg></div>
+      <div class="gcard-name">لعبة التوقيت</div>
+      <div class="gcard-desc">الستريمر يحدد وقت محدد  (أقصاه 30 ثانية) والمتابعون يكتبون "وقف" — أقرب واحد للوقت يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+<!-- BEGIN bomb3d:card (القنبلة المتحركة 3D — بتصميم جديد) -->
+    <div class="gcard" data-tag="bomb" data-category="luck" data-extra-cats="3d" onclick="goSetupBomb()">
+      <span class="gcard-num">٠٩</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14.5" r="6.5"/><path d="M14.8 9.8 17 7.6"/><path d="M17 4.2v3.4h3.4"/><path d="M7.4 12.2a3.8 3.8 0 0 1 2-1.5"/></svg></div>
+      <div class="gcard-name">القنبلة المتحركة</div>
+      <div class="gcard-desc">لاعبون مجسّمون ثلاثيو الأبعاد وقنبلة بفتيل مشتعل — من معه القنبلة يكتب رقم لاعب آخر بالشات ليمررها له. من تنفجر عنده يُقصى وآخر ناجٍ يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">٣D</span></div>
+    </div>
+<!-- END bomb3d:card -->
+
+    <div class="gcard" data-tag="ll" data-category="chat" onclick="goSetupLastLetter()">
+      <span class="gcard-num">١٠</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 10 4l6 16"/><path d="M6.5 14h7"/><path d="M19 16v4"/></svg></div>
+      <div class="gcard-name">آخر حرف</div>
+      <div class="gcard-desc">الستريمر يكتب كلمة والمتابعون يكملون السلسلة — كل لاعب عنده 10 ثوانٍ يجيب كلمة من آخر حرف. من يخطئ أو يكرر يُقصى!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="wai" data-category="guess" onclick="goSetupWhoAmI()">
+      <span class="gcard-num">١١</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v5a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7z"/><circle cx="9" cy="11" r="1.3" fill="currentColor"/><circle cx="15" cy="11" r="1.3" fill="currentColor"/></svg></div>
+      <div class="gcard-name">من أنا؟</div>
+      <div class="gcard-desc">الستريمر يعطي وصفاً لشخصية سرية — المتابعون يخمنونها من الشات، أول من يجيبها صح يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+    <div class="gcard" data-tag="rw" data-category="chat" onclick="goSetupReverseWord()">
+      <span class="gcard-num">١٢</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 8 4 12l4 4"/><path d="M16 8l4 4-4 4"/></svg></div>
+      <div class="gcard-name">عكس الكلمة</div>
+      <div class="gcard-desc">الستريمر يكتب كلمة في الشات — أول متابع يكتب عكسها بالضبط يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="pgs" data-category="guess" onclick="goSetupPriceGuess()">
+      <span class="gcard-num">١٣</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg></div>
+      <div class="gcard-name">تخمين السعر</div>
+      <div class="gcard-desc">الستريمر يكتب اسم منتج وسعره سر — المتابعون يخمنون السعر، لكل واحد محاولتين فقط، أقرب واحد يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+    <div class="gcard" data-tag="cs" data-category="chat" onclick="goSetupCrownSteal()">
+      <span class="gcard-num">١٤</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 5 7l4 4 3-6 3 6 4-4 2 11z"/><path d="M3 21h18"/></svg></div>
+      <div class="gcard-name">سرقة التاج</div>
+      <div class="gcard-desc">أول متابع يكتب "تاج" يحصل عليه ويبدأ عدّ 5 ثوانٍ — يقدر أي متابع يسرقه بكتابة "اسرق"! من يصمد 5 ثوانٍ بدون سرقة يفوز</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="lsc" data-category="chat" onclick="goSetupLetterScramble()">
+      <span class="gcard-num">١٥</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5l4 10h6"/><path d="M18 4l3 3-3 3"/><path d="M3 17h5"/></svg></div>
+      <div class="gcard-name">ترتيب الحروف</div>
+      <div class="gcard-desc">الستريمر يكتب كلمة مبعثرة الحروف — أول متابع يرتبها ويكتب الكلمة الصحيحة يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="cw" data-category="luck" onclick="goSetupCountryWar()">
+      <span class="gcard-num">١٦</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="none"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18"/><path d="M12 3c-3 3-3 15 0 18"/></svg></div>
+      <div class="gcard-name">الدول</div>
+      <div class="gcard-desc">كل متابع ياخذ دولة سرية عشوائية — الدائرة تختار شخصاً يقدر يقصي أي دولة يبيها، آخر دولة تبقى تفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+    <div class="gcard" data-tag="box" data-category="luck" onclick="goSetupBox()">
+      <span class="gcard-num">١٧</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="3" fill="none"/><path d="M12 8v13"/><path d="M3 13h18"/><path d="M12 8C9 8 7 3 12 3s3 5 0 5"/></svg></div>
+      <div class="gcard-name">الصندوق العشوائي</div>
+      <div class="gcard-desc">كل دور متابع يختار صندوق من 1 إلى 3 — صندوق إقصاء، صندوق حصانة، وصندوق فاضي. ترتيب الصناديق يتغير كل مرة!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+    <div class="gcard" data-tag="chairs" data-category="luck" onclick="goSetupChairs()">
+      <span class="gcard-num">١٨</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v8h12V4"/><path d="M4 12h16"/><path d="M7 12v8"/><path d="M17 12v8"/></svg></div>
+      <div class="gcard-name">الكرسي المتحرك</div>
+      <div class="gcard-desc">تدور الدائرة بكل المشاركين ثم تظهر كراسي محدودة بأرقام عشوائية — أول من يكتب رقم الكرسي بالشات يحجزه وينجو، والباقي يُقصى حتى يبقى فائز واحد!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+    <div class="gcard" data-tag="findball" data-category="guess" data-extra-cats="3d" onclick="goSetupFindball()">
+      <span class="gcard-num">١٩</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="none"/><path d="M16.5 16.5 21 21"/><path d="M8.5 11h5"/></svg></div>
+      <div class="gcard-name">اعثر على الكورة</div>
+      <div class="gcard-desc">الكورة تختبئ تحت أحد 3 أكواب ثم تتبادل الأماكن بسرعة تزيد كل جولة — خمّن رقم الكوب بالشات! من يخطئ يُقصى، ومن يرسل هدية بعد الإقصاء يرجع للعبة!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+    <div class="gcard" data-tag="wr" data-category="chat" onclick="goSetupWordRace()">
+      <span class="gcard-num">٢٠</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h6l3-6 3 6h3"/><path d="M5 6h14"/><circle cx="8" cy="21" r="1.2" fill="currentColor"/><circle cx="17" cy="21" r="1.2" fill="currentColor"/></svg></div>
+      <div class="gcard-name">سباق الكلمات السريع</div>
+      <div class="gcard-desc">الستريمر يكتب جملة أو كلمة سرية — أول متابع يكتبها بالشات بدون أي خطأ يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+
+    <div class="gcard" data-tag="draw" data-category="guess" onclick="goSetupDraw()">
+      <span class="gcard-num">٢١</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c3 1 5-1 5-4 0-2 2-3 4-5l6-6 2 2-6 6c-2 2-3 4-5 4-3 0-4 2-6 3z"/><path d="M14 6l4 4"/></svg></div>
+      <div class="gcard-name">خمن الرسمة</div>
+      <div class="gcard-desc">الستريمر يرسم الشيء اللي يبيه بنفسه — أول متابع يخمن الرسمة صح بالشات يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+
+    <div class="gcard" data-tag="tug" data-category="teams" data-extra-cats="3d" onclick="goSetupTug()">
+      <span class="gcard-num">٢٢</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13c3-6 6 6 10 0s6 6 10 0"/><circle cx="4" cy="11" r="1.4" fill="currentColor"/><circle cx="20" cy="11" r="1.4" fill="currentColor"/></svg></div>
+      <div class="gcard-name">شد الحبل</div>
+      <div class="gcard-desc">فريقان مجسّمان ثلاثيا الأبعاد يشدّان حبلاً واحداً — كل كلمة سحب بالشات تزيد قوة فريقك، والفريق اللي يوصّل العقدة لنهاية الساحة يفوز بالنقاط كاملة!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(236,72,153,.14);color:var(--brand-pink);">فرق</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">٣D</span></div>
+    </div>
+
+    <div class="gcard" data-tag="rlgl" data-category="luck" onclick="goSetupRlgl()">
+      <span class="gcard-num">٢٣</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="20" rx="4" fill="none"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg></div>
+      <div class="gcard-name">الضوء الأخضر · الضوء الأحمر</div>
+      <div class="gcard-desc">اكتبوا كلمة الحركة وقت الأخضر فقط للتقدّم نحو خط النهاية — من يكتبها وقت الأحمر يُقصى فوراً!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+
+<!-- BEGIN maze:card (مولَّد آلياً — لا تعدّله يدوياً) -->
+<div class="gcard" data-tag="maze" data-category="chat" onclick="goSetupMz()">
+  <span class="badge" data-badge-slot></span>
+  <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v6"/><path d="M7 13v8"/><path d="M12 7v4"/><path d="M12 15v6"/><path d="M17 3v10"/><path d="M17 17v4"/></svg></div>
+  <div class="gcard-name">المتاهة</div>
+  <div class="gcard-desc">متاهة جديدة كل جولة! المتابعون يكتبون يمين / يسار / فوق / تحت بالشات عشان يتحركون — أول وحد يوصل للتاج يفوز.</div>
+  <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+</div>
+<!-- END maze:card -->
+<!-- BEGIN top10live:card (مولَّد آلياً — لا تعدّله يدوياً) -->
+<div class="gcard" data-tag="tt10" data-category="chat" onclick="goSetupTT10()">
+  <span class="badge" data-badge-slot></span>
+  <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V9"/><path d="M12 17V6"/><path d="M16 17v-4"/></svg></div>
+  <div class="gcard-name">توب 10</div>
+  <div class="gcard-desc">700 سؤال بقائمة من 10 إجابات لكل سؤال — المتابعون يخمنون بالشات وكل إجابة توديها نقاطها. 3 جولات، وأعلى نقاط بالنهاية يفوز!</div>
+  <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+</div>
+<!-- END top10live:card -->
+
+<!-- BEGIN glasspath:card (مولَّد آلياً — لا تعدّله يدوياً) -->
+<div class="gcard" data-tag="glz" data-category="luck" onclick="goSetupGlz()">
+  <span class="badge" data-badge-slot></span>
+  <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h7l2-16 2 16h7"/><path d="M9 14h6"/></svg></div>
+  <div class="gcard-name">الطريق الزجاجي</div>
+  <div class="gcard-desc">60 سؤال (30 عن السعودية و30 ثقافة دينية) بخيارين لكل سؤال — من يجاوب صح يعبر على الزجاج السليم، ومن يخطئ ينكسر تحته! آخر صامد يفوز.</div>
+  <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+</div>
+<!-- END glasspath:card -->
+
+<!-- BEGIN volcanic-lands:card (مولَّد آلياً — لا تعدّله يدوياً) -->
+    <div class="gcard" data-tag="volcanic-lands" data-category="luck" onclick="goSetupVolcanicLands()">
+      <span class="gcard-num">٢٤</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L14.5 7h-5z"/><path d="M12 7V3"/><path d="M9 3.5 12 3l3 .5"/></svg></div>
+      <div class="gcard-name">الأراضي البركانية</div>
+      <div class="gcard-desc">سؤال في المنتصف وأربعة خيارات — اكتب رقم إجابتك بالشات لترفع برجك، واللافا تصعد كل جولة حتى يبقى ناجٍ واحد!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+<!-- END volcanic-lands:card -->
+
+<!-- BEGIN hz:card (لعبة ضربة الحظ — مولَّد يدوياً) -->
+    <div class="gcard" data-tag="hz" data-category="luck" onclick="goSetupHz()">
+      <span class="gcard-num">٢٥</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.8 2 1.8 4-.2 5.6C10 10 10 12 12 13"/><path d="M6 13a6 6 0 0 0 12 0"/><path d="M9 13h6v3a3 3 0 0 1-6 0z"/><path d="M8 21h8"/></svg></div>
+      <div class="gcard-name">مين بالصندوق؟</div>
+      <div class="gcard-desc">كل متابع يكتب الكلمة المفتاحية يختبئ تلقائياً بصندوق حظ عشوائي — حتى هو ما يعرف مكانه! الستريمر يضغط «ابدأ الراوند» وتختار بنفسها صندوقاً بالحظ البحت. آخر صندوق يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+<!-- END hz:card -->
+
+<!-- BEGIN ig:card (لعبة خمن الصورة — مولّد يدوياً) -->
+    <div class="gcard" data-tag="ig" data-category="guess" onclick="goSetupIG()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="none"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5-4 4-3-3-6 6"/></svg></div>
+      <div class="gcard-name">خمن الصورة</div>
+      <div class="gcard-desc">إيموجيات ترمز لكلمة سرية (دولة، أكلة، حيوان، مهنة، رياضة أو شيء) — أول متابع يخمنها صح من الشات يفوز بالراوند!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+<!-- END ig:card -->
+    <div class="gcard" data-tag="fg" data-category="guess" onclick="goSetupFlagGuess()">
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.5 3.5L18 12H5"/><circle cx="19" cy="18" r="3"/><path d="M19 16.5v.01M19 19.5v.01"/></svg></div>
+      <div class="gcard-name">خمن الدولة</div>
+      <div class="gcard-desc">يظهر علم — أول متابع يكتب اسم الدولة صح في الشات يأخذ الراوند. 5 راوندات والتعادل يحسمه الأسرع!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+<!-- END fg:card -->
+
+<!-- BEGIN roulette3d:card (الروسي 3D — إضافة فقط) -->
+    <div class="gcard" data-tag="roulette3d" data-category="luck" data-extra-cats="3d" onclick="goSetupRoulette3d()">
+      <span class="gcard-num">٣٠</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M8 6h8l2 4H6z"/><ellipse cx="12" cy="18" rx="9" ry="3.5"/><path d="M12 18l4-1.6"/></svg></div>
+      <div class="gcard-name">الغرفة المظلمة</div>
+      <div class="gcard-desc">غرفة مظلمة ومصباح وطاولة — الأداة تدور وتختار لاعبًا، ويكتب قراره بالشات: ١ خاطر أو ٢ لا تخاطر. آخر ناجٍ يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+<!-- END roulette3d:card -->
+
+<!-- BEGIN xo:card (إكس أو — بطولة إقصائية بالشات) -->
+<style>
+.gcard[data-tag="xo"]{background:radial-gradient(120% 90% at 100% 0%,rgba(201,180,255,.16),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(242,198,109,.10),transparent 60%),linear-gradient(165deg,var(--surface),var(--bg-3))}
+.gcard[data-tag="xo"] .xo-art{position:relative;width:92px;height:92px;margin-bottom:16px;border-radius:20px;background:rgba(10,6,22,.55);border:1px solid rgba(201,180,255,.28);box-shadow:inset 0 0 22px rgba(123,63,228,.25),0 8px 22px rgba(0,0,0,.35);transition:transform .25s}
+.gcard[data-tag="xo"]:hover .xo-art{transform:rotate(-4deg) scale(1.06)}
+.gcard[data-tag="xo"] .xo-art svg{width:100%;height:100%;display:block}
+.gcard[data-tag="xo"] .xo-g{stroke:rgba(201,180,255,.4);stroke-width:1.6;stroke-linecap:round}
+.gcard[data-tag="xo"] .xo-x{stroke:#C9B4FF;stroke-width:3.2;stroke-linecap:round;fill:none}
+.gcard[data-tag="xo"] .xo-o{stroke:#F2C66D;stroke-width:3.2;fill:none}
+.gcard[data-tag="xo"] .xo-w{stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.9;stroke-dasharray:70;stroke-dashoffset:70;filter:drop-shadow(0 0 4px #C9B4FF);animation:xoCardWin 3.6s ease-in-out infinite}
+@keyframes xoCardWin{0%,35%{stroke-dashoffset:70}55%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-70}}
+.gcard[data-tag="xo"] .xo-art svg.xo-crown{position:absolute;top:-11px;inset-inline-start:-9px;width:26px;height:26px;color:#F2C66D;filter:drop-shadow(0 2px 6px rgba(242,198,109,.55));transform:rotate(-14deg)}
+.gcard[data-tag="xo"] .xo-chip{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 10px;border-radius:999px;background:rgba(201,180,255,.1);border:1px dashed rgba(201,180,255,.35);font-size:12px;font-weight:800;color:var(--accent-light)}
+.gcard[data-tag="xo"] .xo-chip b{color:#F2C66D;font-size:13px}
+@media (prefers-reduced-motion:reduce){.gcard[data-tag="xo"] .xo-w{animation:none;stroke-dashoffset:0}}
+</style>
+    <div class="gcard" data-tag="xo" data-category="luck" onclick="goSetupXo()">
+      <span class="gcard-num">٣١</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon xo-art" style="font-size:0">
+        <svg viewBox="0 0 96 96" aria-hidden="true">
+          <path class="xo-g" d="M38 14v68M58 14v68M14 38h68M14 58h68"/>
+          <path class="xo-x" d="M18 18l14 14M32 18L18 32"/>
+          <circle class="xo-o" cx="48" cy="25" r="7.5"/>
+          <path class="xo-x" d="M64 18l14 14M78 18L64 32"/>
+          <circle class="xo-o" cx="25" cy="48" r="7.5"/>
+          <path class="xo-x" d="M40 40l16 16M56 40L40 56"/>
+          <circle class="xo-o" cx="71" cy="48" r="7.5"/>
+          <path class="xo-x" d="M18 64l14 14M32 64L18 78"/>
+          <path class="xo-x" d="M64 64l14 14M78 64L64 78"/>
+          <path class="xo-w" d="M20 20L76 76"/>
+        </svg>
+        <svg class="xo-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/><rect x="5" y="20" width="14" height="2" rx="1"/></svg>
+      </div>
+      <div class="gcard-name">إكس أو</div>
+      <div class="gcard-desc">بطولة إقصائية بالشات — يواجه كل متسابق خصماً عشوائياً على لوحة إكس أو، يكتب رقم المربع بدوره، والفائز يتأهل حتى يتبقى بطل واحد يتوّج بالتاج.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">رقم المربع ١–٩</span></div>
+    </div>
+<!-- END xo:card -->
+
+<!-- BEGIN ehsnew:cards (اكذب عليّ + الميزان 3D + وش تغيّر؟) -->
+    <div class="gcard" data-tag="ek" data-category="chat" onclick="goSetupEk()">
+      <span class="gcard-num">٣٢</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="7" height="12" rx="1.5" transform="rotate(-8 6.5 12)"/><rect x="14" y="6" width="7" height="12" rx="1.5" transform="rotate(8 17.5 12)"/><path d="M10.5 11.5h3"/><path d="M12 3v2"/></svg></div>
+      <div class="gcard-name">اكذب عليّ</div>
+      <div class="gcard-desc">أنت تكتب ثلاث قصص وواحدة منها كذبة — والمشاهدون يصوّتون بالشات: ١ أو ٢ أو ٣ لكشف الكذبة. مين يكشفك أكثر؟</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--brand-lilac,#C4B0FF);">تخمين وكشف</span></div>
+    </div>
+    <div class="gcard" data-tag="almeezan" data-category="luck" data-extra-cats="3d" onclick="goSetupAlmeezan()">
+      <span class="gcard-num">٣٣</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17"/><path d="M7 20h10"/><path d="M4 8h16"/><path d="M4 8l-2.5 6a3 3 0 0 0 5 0L4 8z"/><path d="M20 8l-2.5 6a3 3 0 0 0 5 0L20 8z"/></svg></div>
+      <div class="gcard-name">الميزان</div>
+      <div class="gcard-desc">ميزان ثلاثي الأبعاد — كل لاعب يختار كفّة يمين أو يسار بالشات، والكفّة الأثقل تسقط لاعبيها. اختر الجهة الأخف وانجُ!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--brand-lilac,#C4B0FF);">3D</span></div>
+    </div>
+    <div class="gcard" data-tag="wesh" data-category="chat" data-extra-cats="3d" onclick="goSetupWesh()">
+      <span class="gcard-num">٣٤</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="9" cy="10.5" r="2"/><path d="M14 8.5h4M14 12.5h3"/></svg></div>
+      <div class="gcard-name">وش تغيّر؟</div>
+      <div class="gcard-desc">مشهد ثلاثي الأبعاد يتغيّر فيه شيء واحد خلف غطاء قصير — اكتب رقم العنصر ونوع التغيير بالشات قبل الكل. لعبة صامتة بالكامل.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(236,72,153,.14);color:var(--brand-pink);">ملاحظة وسرعة</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--brand-lilac,#C4B0FF);">3D</span></div>
+    </div>
+    <div class="gcard" data-tag="hq" data-category="chat" onclick="goSetupHq()">
+      <span class="gcard-num">٣٥</span>
+      <span class="badge" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="16" rx="3"/><circle cx="15.5" cy="11.5" r="3.4"/><path d="M15.5 8.1v6.8M12.1 11.5h6.8"/><rect x="6" y="8" width="3" height="7" rx="1"/><path d="M7 19.5v1.5M17 19.5v1.5"/></svg></div>
+      <div class="gcard-name">حلّها قبلي</div>
+      <div class="gcard-desc">خزنة برمز سرّي من 3 أرقام. جرّب من الشات، اقرأ نتائج محاولات الجميع، وافتحها قبل غيرك!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">استنتاج وألغاز</span></div>
+    </div>
+<!-- BEGIN latatayeh:card -->
+    <div class="gcard" data-tag="latatayeh" data-category="luck" data-extra-cats="3d" onclick="goSetupLatatayeh()">
+      <span class="gcard-num">٣٦</span>
+      <span class="badge new" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="4" rx="1"/><rect x="3.5" y="9" width="4" height="4" rx="1"/><rect x="9.5" y="9" width="4" height="4" rx="1"/><rect x="16" y="8" width="5" height="4" rx="1" stroke-dasharray="2.2 1.8"/><rect x="6" y="15" width="12" height="4" rx="1"/><path d="M3 21.5h18"/></svg></div>
+      <div class="gcard-name">لا تطيّحه</div>
+      <div class="gcard-desc">برج خشبي مرقّم بفيزياء حقيقية — اللي عليه الدور يكتب رقم القطعة في الشات وتنسحب فعلياً من البرج. يثبت أو يطيح، واللي يطيّحه يخسر!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--brand-lilac,#C4B0FF);">3D</span></div>
+    </div>
+<!-- END latatayeh:card -->
+<!-- BEGIN harfnajat:card -->
+    <div class="gcard" data-tag="harfnajat" data-category="chat" data-extra-cats="3d" onclick="goSetupHarfNajat()">
+      <span class="gcard-num">٣٧</span>
+      <span class="badge new" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l6.2-10.5h5.6L21 21"/><path d="M9.2 10.5L10 7.5M14.8 10.5L14 7.5"/><path d="M8.8 4.2l1.4 1.6M12 2.6v2.3M15.2 4.2l-1.4 1.6"/><path d="M2.5 21h19"/><path d="M12 12.8v5.4M10 15.5h4"/></svg></div>
+      <div class="gcard-name">حرف النجاة</div>
+      <div class="gcard-desc">فوق قمة بركانية يطلع لك حرف وفئة (حيوان، جماد، نبات، إنسان، بلاد) — جاوب من الشات خلال ٢٠ ثانية والستريمر يحكم. الرفض أو ضياع الوقت يرميك في اللافا، وآخر لاعب باقٍ يفوز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">فئات وحروف</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--brand-lilac,#C4B0FF);">3D</span></div>
+    </div>
+<!-- END harfnajat:card -->
+<!-- BEGIN spaceodyssey:card -->
+    <div class="gcard" data-tag="spaceodyssey" data-category="3d" data-extra-cats="teams chat" onclick="goSetupSpaceOdyssey()">
+      <span class="gcard-num">٣٨</span>
+      <span class="badge new" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3 2.4 4.6 5.6 4.6 9.3v4.2H7.4v-4.2c0-3.7 1.6-6.9 4.6-9.3z"/><circle cx="12" cy="10" r="1.7"/><path d="M7.4 13.2L4.2 16.6V20l3.2-1.8M16.6 13.2l3.2 3.4V20l-3.2-1.8"/><path d="M10 19.2c.4 1.2 1 2 2 2.9 1-.9 1.6-1.7 2-2.9"/></svg></div>
+      <div class="gcard-name">رحلة الفضاء</div>
+      <div class="gcard-desc">انطلق مع فريقك في رحلة فضائية ثلاثية الأبعاد، صوّتوا على الإجابات، اجمعوا النقاط، وسابقوا الفريق المنافس للوصول إلى كوكب الكنز!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(236,72,153,.14);color:#EC4899;">فريقان</span><span class="gcard-tag" style="background:rgba(255,90,31,.14);color:#FF5A1F;">3D</span></div>
+    </div>
+<!-- END spaceodyssey:card -->
+<!-- BEGIN colorrush:card -->
+    <div class="gcard" data-tag="colorrush" data-category="chat" data-extra-cats="3d luck" onclick="goSetupColorRush()">
+      <span class="gcard-num">٣٩</span>
+      <span class="badge new" data-badge-slot></span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke-dasharray="2.2 1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke-dasharray="2.2 1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M15.8 17.2l1.5 1.6 2.6-3"/></svg></div>
+      <div class="gcard-name">ركز باللون</div>
+      <div class="gcard-desc">ركز على اللون، اختر المنصة الصحيحة قبل انتهاء الوقت، ونافس المتابعين حتى تصبح آخر لاعب متبقٍ!</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">سرعة وتركيز</span><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--brand-lilac,#C4B0FF);">3D</span></div>
+    </div>
+<!-- END colorrush:card -->
+<!-- BEGIN lastcard:card -->
+    <div class="gcard" data-tag="lastcard" data-category="luck" data-short="بطاقة وحدة لكل متابع، وآخر بطاقة تكسب" onclick="goSetupLastCard()">
+      <span class="gcard-num">٤٠</span>
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="2.5"/><path d="M12 9l2.2 3L12 15l-2.2-3z"/></svg></div>
+      <div class="gcard-name">البطاقة الأخيرة</div>
+      <div class="gcard-desc">لكل متابع بطاقة واحدة بصورته واسمه. تُخلط البطاقات، وصاحب الدور يكتب رقم بطاقة لتنكشف: من تنكشف بطاقته يخرج، وآخر بطاقة تفوز.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(245,158,11,.14);color:var(--brand-amber);">حظ وإقصاء</span></div>
+    </div>
+<!-- END lastcard:card -->
+<!-- BEGIN spot:card -->
+    <div class="gcard" data-tag="spot" data-category="chat" data-short="موقف محرج، والشات يكتب الحوار، والمشهد يتمثل" onclick="goSetupSpot()">
+      <span class="gcard-num">٤١</span>
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v9H9l-4 3.500V15H4z"/><path d="M8 10h8"/></svg></div>
+      <div class="gcard-name">ورّط الستريمر</div>
+      <div class="gcard-desc">يظهر موقف محرج والشات يكتب ما سيقوله الستريمر أو يفعله. الستريمر يختار الإجابة الفائزة ثم يتمثل المشهد بشخصيات كرتونية متحركة.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(34,211,238,.14);color:var(--brand-cyan);">شات جماعي</span></div>
+    </div>
+<!-- END spot:card -->
+<!-- BEGIN notwin:card -->
+    <div class="gcard" data-tag="notwin" data-category="guess" data-short="جاوب بشي ما يخطر على غيرك" onclick="goSetupNoTwin()">
+      <span class="gcard-num">٤٢</span>
+      <span class="badge new" data-badge-slot>جديد</span>
+      <div class="gcard-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="4.500"/><circle cx="15" cy="12" r="4.500" stroke-dasharray="2.500 2"/></svg></div>
+      <div class="gcard-name">إجابة بلا توأم</div>
+      <div class="gcard-desc">سؤال لكل جولة وكل متابع يكتب إجابة واحدة. الإجابة الصحيحة التي لم يكتبها غيرك تعطيك نقطة، وإذا تكررت لا يأخذ أحد شيئاً.</div>
+      <div class="gcard-tags"><span class="gcard-tag" style="background:rgba(167,139,255,.14);color:var(--accent2);">تخمين</span></div>
+    </div>
+<!-- END notwin:card -->
+<!-- END ehsnew:cards -->
+  </div>
+<div class="scrim" id="eh-scrim"></div>
+<aside class="panel" id="eh-panel" role="dialog" aria-label="تفاصيل اللعبة">
+  <button type="button" class="ib x" data-act="close" aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button>
+  <div class="panel-scroll" id="eh-panel-body"></div>
+  <div class="panel-f"><button type="button" class="btn btn-ac" id="eh-p-start">ابدأ اللعبة</button><button type="button" class="btn btn-gh" id="eh-p-fav" aria-pressed="false"><svg class="ic"><use href="#i-heart"/></svg>المفضلة</button></div>
+</aside>
+<div class="toast" id="eh-toast" role="status"></div>
+</div>

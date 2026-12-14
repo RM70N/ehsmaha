@@ -1,0 +1,2 @@
+/* مولَّد بـtools/daily-mix-freeze.js — الدورة 0 مجمَّدة بألعاب السجل وقت الإطلاق، والدورات التالية تُشتق من السجل الحيّ */
+window.EHS_MIX_CONFIG = {"epochDay":20801,"frozen":[["almeezan","battery","bomb","box","cannon","chairs","colorrush","cr","cs","cw","draw","ek","ev","fg","findball","glz","guessword","harfnajat","hq","hz","ig","lastcard","latatayeh","ll","lsc","main","maze","notwin","pgs","rlgl","rou","roulette3d","rw","sniper","spaceodyssey","spot","tmr","tt10","tug","volcanic-lands","wai","wesh","wr","xo"]]};

@@ -21,4 +21,12 @@ ROUTES.forEach((r) => (r.assets || []).forEach((a) => {
   if (!fs.existsSync(from)) { console.error('ملف مسار مفقود:', d + '/' + a); process.exit(1); }
   fs.copyFileSync(from, path.join(dest, d, a));
 }));
+// ملفات ثابتة مشتركة وصفحات مستقلة غير مولَّدة من السجل (خطوط التصميم الجديد، وألعاب الجمعات الثلاث المعزولة)
+const STATIC = ['shared/eh-fonts.css', 'auth/auth-art.js', 'home/home-art.js', 'game-fusion/engine.js', 'game-fusion/worlds.js', 'game-fusion/renderers.js', 'game-fusion/fusion-art.js', 'game-fusion/fusion.js', 'party-plus', 'objects-on-trial', 'reverse-story', 'who-wrote-the-script'];
+STATIC.forEach((f) => {
+  const from = path.join(ROOT, f);
+  if (!fs.existsSync(from)) { console.error('ملف ثابت مفقود:', f); process.exit(1); }
+  fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true });
+  fs.cpSync(from, path.join(dest, f), { recursive: true });
+});
 console.log('نُسخ ' + n + ' مدخل مسار إلى ' + dest);

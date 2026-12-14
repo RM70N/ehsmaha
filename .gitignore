@@ -11,3 +11,5 @@ Thumbs.db
 .task/
 downloads/
 tests/routes/.idx-tmp*.html
+_site/
+_site2/

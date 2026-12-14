@@ -1,19 +1,24 @@
-<div id="pg-frames" class="page">
-  <div class="lb-wrap">
-    <button type="button" class="lb-back" onclick="framesBack()">↩ رجوع</button>
-    <header class="lb-header">
-      <div class="lb-title" id="frm-page-title">🖼️ إطارات</div>
-      <div class="lb-sub" id="frm-page-sub">زيّن أفتارك بألعاب الستريمر</div>
+<div id="pg-frames" class="page eh-cosmetic-gallery">
+  <div class="eh-wrap">
+    <button type="button" class="eh-back" onclick="framesBack()"><span data-ic="back"></span>رجوع</button>
+    <header class="fr-hero">
+      <div class="fr-intro">
+        <h1>مجموعتك، هويتك.</h1>
+        <p id="frm-hint">أول إطار تختاره عند لفل 5، وكل 3 لفلات بعدها يفتح لك إطار إضافي. الإطارات اللي تمنحها الإدارة ما تنخصم من حصتك.</p>
+        <p id="frm-owned-hint" hidden>كل الإطارات اللي تملكها. اختر أي واحد وفعّله.</p>
+      </div>
+      <figure class="fr-show" id="fr-show"></figure>
     </header>
-    <div class="frm-hint" id="frm-hint">هذا معرض كل الإطارات الموجودة بالموقع. أول ما توصل لفل 5 تختار إطار من هنا ويصير لك دايم، وكل 3 لفلات بعدها يُفتح لك اختيار إطار إضافي. الإطار اللي تفعّله يظهر حول أفتارك أول ما تدخل أي راوند بألعاب الستريمر.</div>
-    <div class="frm-hint" id="frm-owned-hint" style="display:none;">الإطارات اللي تملكها فعلياً — اللي اخترتها بلفلك واللي وصلتك من إدارة الموقع. اضغط "استعمال" لتفعيل أي وحدة.</div>
-    <div class="frm-picks" id="frm-picks"></div>
-    <button type="button" class="frm-browse-all-link" id="frm-browse-all-link" style="display:none;" onclick="framesOpen('catalog')">🔓 تصفح كل الإطارات</button>
-    <div class="frm-grid" id="frm-grid"></div>
-    <div class="frm-owned-empty" id="frm-owned-empty">
-      <div class="frm-owned-empty-icon">🖼️</div>
-      <div class="frm-owned-empty-text">ما عندك أي إطار لسا. أول ما توصل لفل 5 تقدر تختار إطار من المعرض ويصير لك دايم، وكل 3 لفلات بعدها يُفتح لك اختيار إطار إضافي.</div>
-      <button type="button" class="btn-primary" style="width:auto;padding:12px 28px;" onclick="framesOpen('catalog')">شوف كل الإطارات الموجودة</button>
+    <div class="fr-progress" id="frm-picks"></div>
+    <div class="fr-head">
+      <div><h2 id="frm-page-title">الإطارات</h2><p id="frm-page-sub">زيّن أفتارك بألعاب الستريمر</p></div>
+      <button type="button" class="eh-btn eh-btn-line" id="frm-browse-all-link" onclick="framesOpen('catalog')" hidden>تصفّح كل الإطارات</button>
     </div>
+    <div class="fr-tools">
+      <div class="fr-chips" role="group" aria-label="تصفية الإطارات" id="fr-chips"></div>
+      <label class="fr-search"><span data-ic="search"></span><input type="search" id="fr-q" placeholder="ابحث باسم الإطار" aria-label="ابحث باسم الإطار" autocomplete="off"></label>
+    </div>
+    <div id="frm-grid" class="fr-grid"></div>
+    <div id="frm-owned-empty" class="eh-state" hidden></div>
   </div>
 </div>
