@@ -291,7 +291,11 @@
     chrome('guessword', 'خمّن الموضوع', 'guessword', null), chrome('ev', 'التصويت بالإقصاء', 'ev', function (pg, g, ctx, H) { H.setT(pg, 'ev-timer-num', H.left()); }),
     chrome('sniper', 'القناص', 'sniper', null), chrome('tmr', 'لعبة التوقيت', 'timer', null), chrome('rlgl', 'الإشارة', 'rlgl', null),
     chrome('maze', 'المتاهة', 'maze', null), chrome('hz', 'ضربة الحظ', 'hz', null), chrome('draw', 'خمن الرسمة', 'draw', null),
-    chrome('volcanic-lands', 'أبراج فوق اللافا', 'volcanic-lands', null)
+    chrome('volcanic-lands', 'أبراج فوق اللافا', 'volcanic-lands', null),
+    chrome('cannon', 'المدفع البشري', 'cannon', null),
+    chrome('main', 'اوجد الكلمة', 'dash', function (pg, g, ctx, H) { H.setT(pg, 'main-timer-num', H.left()); H.setT(pg, 'main-hint-display', g.phase === 'trial' ? String(g.state.q || g.trial.title) : (g.log[0] || '')); H.disp(pg, 'main-hint-box', true, 'flex'); H.disp(pg, 'main-timer-box', true, 'flex'); }),
+    { id: 'fg', title: 'تخمين الأعلام', page: 'flagguess', mount: function (pg) { setView(pg, 'play'); }, unmount: function (pg) { unView(pg); },
+      fill: function (pg, g, ctx, H) { H.setT(pg, 'fg-round', g.turn); H.setT(pg, 'fg-num', g.alive().length); H.setT(pg, 'fg-secs', H.left()); H.setT(pg, 'fg-ask', g.phase === 'trial' ? String(g.state.q || g.trial.title) : (g.log[0] || '')); } }
   );
 
   /* ═════════════ صفحة الإعداد وصفحة الانتظار بتصميم اللعبة الأساسية (صفحاتها الأصلية نفسها) ═════════════ */
