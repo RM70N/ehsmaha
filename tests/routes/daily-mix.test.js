@@ -20,7 +20,7 @@ async function open(b, base, route) {
   check('الكرت داخل مكتبة الستريمر وبنفس نظام السجل', c.inWall && c.reg >= 45 && c.regIds.includes('dailymix'), c);
   check('تصنيف «تجربة متعددة الألعاب» موجود بدون تغيير التصنيفات الأخرى', c.cats.some((x) => /تجربة متعددة الألعاب/.test(x)) && ['شات جماعي', 'فرق', 'حظ وإقصاء', 'تخمين', 'ثلاثية الأبعاد'].every((n) => c.cats.some((x) => x.includes(n))), c.cats);
   check('تشكيلة اليوم: 4 ألعاب مختلفة', c.games.length === 4 && c.uniq === 4, c.games);
-  check('احسمها لا تدخل محرك التوزيع (لا في اليوم ولا في الدورة)', !c.hasSelf && c.cycleTotal === c.reg - 1, c);
+  check('احسمها لا تدخل محرك التوزيع (لا في اليوم ولا في الدورة)', !c.hasSelf && c.cycleTotal === c.reg - 2 && !c.regIds.slice().sort().includes('zzz'), c);   // السجل = 44 لعبة + احسمها + دمج الألعاب (الاثنتان خارج التوزيع)
   check('غلاف الكرت = الألعاب الأربع الفعلية لليوم', JSON.stringify([...c.coverIds].sort()) === JSON.stringify([...c.games].sort()), c.coverIds);
   check('الوقت من ترويسة الخادم (متزامن)', c.synced === true);
   // البحث والمفضلة والتصنيف
@@ -28,7 +28,7 @@ async function open(b, base, route) {
   check('البحث يجد الكرت', await p.evaluate(() => !![...document.querySelectorAll('#eh-wall > *')].find((e) => e.dataset.tag === 'dailymix')));
   await p.evaluate(() => { document.getElementById('eh-reset').click(); }); await sleep(300);
   await p.evaluate(() => { const b = [...document.querySelectorAll('#home-lib-filters button')].find((x) => /متعددة/.test(x.textContent)); b.click(); }); await sleep(800);
-  check('فلتر «تجربة متعددة الألعاب» يعرض الكرت وحده', await p.evaluate(() => { const t = [...document.querySelectorAll('#eh-wall > *')].map((e) => e.dataset.tag); return t.length === 1 && t[0] === 'dailymix'; }));
+  check('فلتر «تجربة متعددة الألعاب» يعرض كرتي احسمها ودمج الألعاب فقط', await p.evaluate(() => { const t = [...document.querySelectorAll('#eh-wall > *')].map((e) => e.dataset.tag); return t.length === 2 && t.includes('dailymix') && t.includes('gamefusion'); }));
   // الثبات: جهاز/سياق جديد = نفس التشكيلة
   const p2 = await open(b, base); const g2 = await p2.evaluate(() => EhsMix.today().games.join(','));
   check('سياق/جهاز آخر يعرض نفس التشكيلة', g2 === c.games.join(','), [g2, c.games.join(',')]); await p2.context().close();

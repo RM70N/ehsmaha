@@ -197,6 +197,30 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
     check('بلا تمرير أفقي عند ' + w + 'px', Object.values(ov).every((x) => x <= 1), ov);
     check('بلا أخطاء JS عند ' + w + 'px', er.length === 0, er); await q.context().close();
   }
+  // ===== 9) الأداء والتسرّب: فتح/لعب/مغادرة عدة مرات =====
+  p = await E.newPage(b, ROOT, PORT, {}); const perrs = []; p.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) perrs.push(e.message); });
+  await p.addInitScript(() => { window.__fakeRich = true; window.__ivs = new Set(); const si = window.setInterval, ci = window.clearInterval; window.setInterval = function (...a) { const id = si.apply(this, a); window.__ivs.add(id); return id; }; window.clearInterval = function (id) { window.__ivs.delete(id); return ci.call(this, id); }; });
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' }); await sleep(4500);
+  await p.evaluate(() => { document.querySelectorAll('.wlc-root').forEach((e) => e.remove()); window.confirm = () => true; });
+  const t0 = Date.now(); await p.evaluate(() => goGameFusion()); await p.waitForFunction(() => document.querySelectorAll('#picks .pick').length === 44, null, { timeout: 20000 }); const openMs = Date.now() - t0;
+  check('فتح مكتبة الاختيار (تحميل كسول + رسم 44 كرتاً) أقل من 6 ثوانٍ: ' + openMs + 'ms', openMs < 6000, openMs);
+  const cdp = await p.context().newCDPSession(p); await cdp.send('HeapProfiler.enable');
+  const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); const r = await cdp.send('Runtime.getHeapUsage'); return r.usedSize / 1048576; };
+  await p.evaluate(() => { window.__gf.view('lab'); }); await sleep(500);
+  const base0 = await p.evaluate(() => window.__ivs.size), h0 = await heap(); const pairs = [['cw', 'rou'], ['cr', 'ev'], ['tug', 'glz'], ['main', 'bomb'], ['xo', 'cannon'], ['almeezan', 'lastcard']];
+  for (let i = 0; i < 6; i++) {
+    await p.evaluate(([a, b2]) => { const g = window.__gf; g.S.a = a; g.S.b = b2; g.S.cfg = window.Fusion.compose(a, b2, g.S.names || Object.fromEntries(window.EhsFusion.data.games.map((x) => [x.id, x.name]))); g.startLobby(true); }, pairs[i]); await sleep(300);
+    await p.evaluate(() => { window.__gf.begin(); }); await sleep(700);
+    await p.evaluate(() => { show('cannon-setup'); }).catch(() => {}); await p.evaluate(() => { show('home'); }); await sleep(500);
+    await p.evaluate(() => window.goGameFusion()); await sleep(300);
+  }
+  await p.evaluate(() => { show('home'); }); await sleep(800);
+  const lk = await p.evaluate(() => ({ ivs: window.__ivs.size, game: window.__gf.game(), listener: !!homeGameListeners.gamefusion, audio: 0 }));
+  const h1 = await heap();
+  check('بعد 6 دورات لعب/مغادرة: لا مؤقتات متراكمة ولا جلسة نشطة ولا مستمع بث', lk.ivs <= base0 && !lk.game && !lk.listener, { base0, lk });
+  check('الذاكرة لا تتسرّب: نمو الكومة بعد 6 دورات أقل من 25MB (' + (h1 - h0).toFixed(1) + 'MB)', h1 - h0 < 25, [h0, h1]);
+  check('لا أخطاء JS (دورات الفتح/اللعب/المغادرة)', perrs.length === 0, perrs); await p.context().close();
+
   await b.close(); srv.close();
   const f = results.filter((x) => !x).length; console.log('\n' + (results.length - f) + '/' + results.length + ' passed'); process.exit(f ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

@@ -208,7 +208,7 @@ var IDS = Object.keys(A);
 var Adapters = { trial: function (id) { return T[id]; }, arena: function (id) { return A[id]; } };
 function defaults(base, add) {
   var a = A[base], t = T[add];
-  return { maxPlayers: 30, keyword: 'دخول', turnSeconds: 0, maxTurns: 40, strength: t.event ? 40 : (a.type === 'pick' ? 100 : 65), target: a.target || 0, selfPick: true, shields: true, late: false, sfx: true, motion: true };
+  return { maxPlayers: 30, keyword: 'دخول', turnSeconds: 0, maxTurns: 40, strength: t.event ? 40 : (a.type === 'pick' ? (t.decision && t.decision !== a.kind ? 50 : 100) : 65), target: a.target || 0, selfPick: true, shields: true, late: false, sfx: true, motion: true };
 }
 function compose(base, add, names, settings) {
   var a = A[base], t = T[add];
