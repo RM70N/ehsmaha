@@ -297,7 +297,7 @@
   /* ═════════════ صفحة الإعداد وصفحة الانتظار بتصميم اللعبة الأساسية (صفحاتها الأصلية نفسها) ═════════════ */
   var PMAP = { cw: 'countrywar', rou: 'roulette', tmr: 'timer', ll: 'lastletter', wai: 'whoami', rw: 'reverseword', pgs: 'priceguess', cs: 'crownsteal', lsc: 'letterscramble', wr: 'wordrace', fg: 'flagguess', main: 'dash' };
   var pgEl = function (id) { return document.getElementById('pg-' + id); };
-  var gamePage = function (id) { var p = PMAP[id] || id; var e = pgEl(p); return e && !e.querySelector('iframe') ? p : null; };
+  var gamePage = function (id) { var p = PMAP[id] || id; var e = pgEl(p); return e && !e.querySelector('iframe') && e.querySelector('.participants-usernames') ? p : null; };
   var setupPage = function (id) { var p = 'setup-' + (PMAP[id] || id); return pgEl(p) ? p : null; };
   var TAKE = ['display:flex', 'flex-direction:column', 'position:fixed', 'left:0', 'right:0', 'top:var(--fxo-top,84px)', 'bottom:0', 'z-index:35', 'overflow:auto', 'height:auto', 'max-height:none', 'padding:0', 'background:var(--bg)'];
   function takeOver(pg) {
@@ -379,6 +379,34 @@
       if (this.ctl) this.ctl.remove(); if (this.restore) this.restore(); this.pg = this.ctl = this.restore = null;
     }
   };
+
+  /* ألعاب الستريمر الجديدة (البطاقة الأخيرة · ورّط الستريمر · إجابة بلا توأم): صفحاتها الأصلية في وضع «اللعب» */
+  var setView = function (pg, v) { pg.__v0 = pg.__v0 || pg.dataset.view; pg.dataset.view = v; };
+  var unView = function (pg) { if (pg.__v0) pg.dataset.view = pg.__v0; delete pg.__v0; };
+  PAGES.push({ id: 'lastcard', title: 'البطاقة الأخيرة', page: 'lastcard', win: 'lastcard-winner', prize: 'آخر بطاقة بقيت على الطاولة',
+    mount: function (pg) { setView(pg, 'play'); var b = pg.querySelector('#lc-board'); if (b) { this.b0 = b.innerHTML; b.className = 'lc-board picking'; } },
+    unmount: function (pg) { unView(pg); var b = pg.querySelector('#lc-board'); if (b) { b.textContent = ''; b.className = 'lc-board'; } var t = pg.querySelector('#lc-turn'); if (t) t.textContent = ''; },
+    fill: function (pg, g, ctx, H) {
+      var b = pg.querySelector('#lc-board'), sig = g.players.map(function (p) { return p.id + p.alive; }).join('|');
+      if (b && b.dataset.sig !== sig) {
+        b.dataset.sig = sig; b.textContent = '';
+        g.players.slice().sort(function (x, y) { return x.slot - y.slot; }).forEach(function (p) {
+          var u = ctx.user(p.id), n = document.createElement('div'); n.className = 'lc-card down' + (p.alive ? '' : ' gone');
+          n.innerHTML = '<div class="lc-inner"><div class="lc-face lc-front"><small>' + p.slot + '</small><span class="s3-av"></span><b>' + esc(p.name) + '</b></div><div class="lc-face lc-back-face"><b>' + p.slot + '</b><span>احسمها</span></div></div>';
+          var av = n.querySelector('.s3-av'); if (window.S3 && S3.avatar) av.replaceWith(S3.avatar({ nickname: p.name, avatar: u && u.avatar })); b.appendChild(n);
+        });
+      }
+      H.setT(pg, 'lc-count', g.alive().length); H.setT(pg, 'lc-count-label', 'بطاقة باقية');
+      var by = g.phase === 'pick' ? g.map[g.pick.by] : null;
+      H.setT(pg, 'lc-turn', by ? 'الدور على ' + by.name + ' — اكتب رقم البطاقة' : g.phase === 'trial' ? g.trial.title + ' — ' + g.trial.cmd : g.phase === 'result' ? (g.log[0] || '') : '');
+    } });
+  PAGES.push({ id: 'spot', title: 'ورّط الستريمر', page: 'spot', win: 'spot-winner', inline: true,
+    mount: function (pg) { setView(pg, 'play'); }, unmount: function (pg) { unView(pg); H0(pg, 'ps-text', ''); },
+    fill: function (pg, g, ctx, H) { H.setT(pg, 'ps-count', g.alive().length); H.setT(pg, 'ps-round', 'الجولة ' + g.turn); H.setT(pg, 'ps-clock', g.phase === 'trial' || g.phase === 'pick' ? H.left() : ''); H.setT(pg, 'ps-type', g.trial ? g.trial.title : ''); H.setT(pg, 'ps-text', g.phase === 'trial' ? String(g.state.q || '') : (g.log[0] || '')); } });
+  PAGES.push({ id: 'notwin', title: 'إجابة بلا توأم', page: 'notwin', win: 'notwin-winner', inline: true,
+    mount: function (pg) { setView(pg, 'play'); }, unmount: function (pg) { unView(pg); H0(pg, 'nt-qtext', ''); },
+    fill: function (pg, g, ctx, H) { H.setT(pg, 'nt-total', g.alive().length); H.setT(pg, 'nt-round', 'الجولة ' + g.turn); H.setT(pg, 'nt-clock', g.phase === 'trial' || g.phase === 'pick' ? H.left() : ''); H.setT(pg, 'nt-cat', g.trial ? g.trial.title : ''); H.setT(pg, 'nt-qtext', g.phase === 'trial' ? String(g.state.q || '') : (g.log[0] || '')); } });
+  function H0(pg, id, t) { var e = pg.querySelector('#' + id); if (e) e.textContent = t; }
 
   window.EhsFusionRenderers = {
     register: function (id, r) { REG[id] = r; },
