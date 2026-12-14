@@ -66982,21 +66982,23 @@ function autoUpdateCanReloadNow() {
   return true;
 }
 
+/* التحديث التلقائي: لا يُعاد تحميل الصفحة إلا عند نزول نسخة جديدة فعلاً.
+   المقارنة بمعرّف النسخة المنشورة (version.json الذي يكتبه النشر)، لا بترويسات ETag/Last-Modified
+   لأن شبكة التوزيع تُرجع قيماً مختلفة بين خوادمها فكانت تسبب ريفرش مفاجئاً بلا تحديث.
+   ولا يُنفَّذ إلا بعد رؤية المعرّف الجديد نفسه في فحصين متتاليين. أي فشل شبكة أو غياب الملف = لا شيء. */
+let autoUpdatePendingValue = null;
 async function autoUpdateCheck() {
   try {
-    const res = await fetch(location.pathname + '?_ac=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+    const res = await fetch('/version.json?_ac=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return;
-    const marker = res.headers.get('etag') || res.headers.get('last-modified');
-    if (!marker) return; // السيرفر ما يرجع أي رأس نقدر نقارن فيه — نتجاهل بصمت
-    if (autoUpdateLastCheckValue === null) {
-      autoUpdateLastCheckValue = marker; // أول فحص فقط يثبّت خط الأساس، بدون ريفرش
-      return;
-    }
-    if (marker !== autoUpdateLastCheckValue) {
-      autoUpdateAvailable = true;
-      autoUpdateTryReloadNow();
-    }
-  } catch (err) { /* best-effort — أي فشل شبكة نتجاهله ونحاول بالدورة الجاية */ }
+    const j = await res.json();
+    const marker = j && j.v ? String(j.v) : '';
+    if (!marker) return;
+    if (autoUpdateLastCheckValue === null) { autoUpdateLastCheckValue = marker; return; } // أول فحص يثبّت خط الأساس
+    if (marker === autoUpdateLastCheckValue) { autoUpdatePendingValue = null; autoUpdateAvailable = false; return; }
+    if (autoUpdatePendingValue === marker) { autoUpdateAvailable = true; autoUpdateTryReloadNow(); }
+    else autoUpdatePendingValue = marker;
+  } catch (err) { /* best-effort */ }
 }
 
 function autoUpdateTryReloadNow() {
