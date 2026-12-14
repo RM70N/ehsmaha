@@ -203,6 +203,93 @@
     tick: function () {}, unmount: function () { hideWin(); }
   };
 
+  /* ═════════════ PageHost: يعرض صفحة اللعبة الأصلية نفسها (#pg-<لعبة> بدومها وCSS الحقيقيين) بالشاشة الكاملة،
+     ويملأ عناصرها الأصلية من حالة محرك الدمج. لا يُشغَّل أي منطق أصلي (لا مستمع/مؤقت/recordWin) لأن الصفحة لم تُبدأ أصلاً. ═════════════ */
+  var $id = function (pg, id) { return pg.querySelector('#' + id); };
+  var setT = function (pg, id, t) { var e = $id(pg, id); if (e) e.textContent = t; return e; };
+  var disp = function (pg, id, on, v) { var e = $id(pg, id); if (e) e.style.display = on ? (v || 'block') : 'none'; return e; };
+  function board(pg, g, ctx, T) {
+    /* لوحة المشاركين الأصلية (p-username-tag) كعدّاد تقدّم الساحة */
+    var wrap = pg.querySelector('.participants-usernames'); if (!wrap) return;
+    var sig = g.players.map(function (p) { return p.id + ':' + p.alive + ':' + p.score + ':' + p.h; }).join('|');
+    if (wrap.dataset.sig === sig) return; wrap.dataset.sig = sig;
+    wrap.innerHTML = g.players.map(function (p, i) {
+      var u = ctx.user(p.id), val = g.a.type === 'pick' ? (p.shield ? '🛡️' : '') : g.a.type === 'climb' ? p.h : p.score + (g.cfg.settings.target ? '/' + g.cfg.settings.target : '');
+      return '<div class="p-username-tag" style="width:84px;opacity:' + (p.alive ? 1 : .3) + '"><div class="p-avatar-wrap"><div class="p-avatar-circle" style="background:' + grad(i) + '">' + chip(u || p.name) + '</div></div><span class="p-username-name">' + p.num + ' · ' + esc(p.name) + '</span><b style="color:#F2C66D;font-size:13px">' + esc(val) + '</b></div>';
+    }).join('');
+    var c = pg.querySelector('.participants-big-count'); if (c) c.textContent = g.alive().length;
+    var l = pg.querySelector('.participants-label'); if (l) l.textContent = 'متبقّون في الراوند';
+  }
+  function pageHost(spec) {
+    return {
+      id: spec.id, title: spec.title, page: spec.page,
+      mount: function (host, g, ctx) {
+        var pg = document.getElementById('pg-' + spec.page); if (!pg) throw new Error('pg-' + spec.page);
+        this.pg = pg; this.saved = pg.getAttribute('style'); pg.classList.add('fxo-live'); var gsS = pg.querySelector('.gs-stage'); this.gsHad = gsS && gsS.classList.contains('has-live'); this.pgHad = pg.classList.contains('gs-live'); if (gsS) gsS.classList.add('has-live'); this.outs = new Outs();
+        ['display:flex', 'flex-direction:column', 'position:fixed', 'left:0', 'right:0', 'top:var(--fxo-top,84px)', 'bottom:0', 'z-index:35', 'overflow:auto', 'height:auto', 'max-height:none', 'padding:0', 'background:var(--bg)'].forEach(function (d) { var k = d.split(':'); pg.style.setProperty(k[0], k.slice(1).join(':'), 'important'); });
+        var w = document.createElement('div'); w.className = 'fxo-ovwrap'; w.id = 'fxo-ov-stage'; w.innerHTML = '<div data-r="ov"></div>'; pg.appendChild(w); this.ow = w;
+        var c = document.createElement('div'); c.className = 'fxo-ctrl'; pg.appendChild(c); this.ctl = c;
+        this.q = function (k) { return w.querySelector('[data-r=' + k + ']'); };
+        if (spec.mount) spec.mount(pg, g, ctx);
+      },
+      update: function (g, ctx) {
+        var pg = this.pg, hh = document.querySelector('#gf-header'); pg.style.setProperty('--fxo-top', (hh ? Math.round(hh.getBoundingClientRect().bottom) : 84) + 'px');
+        var st = pg.querySelector('.status-strip'); if (st) { st.className = 'status-strip ' + (g.winners ? 'finished' : 'active'); st.textContent = g.winners ? '🏆 انتهت الجولة' : g.phase === 'trial' ? '▶ ' + g.trial.title + ' — ' + g.trial.cmd : g.phase === 'pick' ? '🎯 القرار عند ' + g.map[g.pick.by].name : g.phase === 'result' ? (g.log[0] || '') : ''; }
+        board(pg, g, ctx);
+        if (spec.fill) spec.fill(pg, g, ctx, { setT: setT, disp: disp, left: function () { return Math.max(0, Math.ceil(g.secs - g.x.elapsed())); } });
+        var nb = ctx.nextBtn(g); if (this.ctl.dataset.n !== String(nb)) { this.ctl.dataset.n = String(nb); this.ctl.innerHTML = nb ? '<button class="rd-btn" data-next>الدور التالي</button>' : ''; }
+        var who = g.pick && g.pick.by && g.map[g.pick.by] ? g.map[g.pick.by].name : '';
+        this.outs.fire(g, ctx, 'fxo-ov-stage', who ? 'بواسطة ' + who : '', '');
+        var ov = this.q('ov'), need = g.phase === 'trial' ? !spec.inline : g.phase === 'pick', key = need ? g.turn + ':' + g.phase + ':' + (g.pick ? g.pick.kind : g.trial && g.trial.id) : '';
+        if (key !== ov.dataset.k) { ov.dataset.k = key; ov.innerHTML = need ? pickPanel(g, ctx) : ''; }
+        if (g.winners && g.phase === 'end') winner(g, ctx, spec.win || (spec.page + '-winner'), function () { return spec.prize || 'فاز بالجولة'; }); else if (ctx.shown) { ctx.shown = null; hideWin(); }
+      },
+      tick: function (g) { if (spec.tick) spec.tick(this.pg, g, { setT: setT, left: function () { return Math.max(0, Math.ceil(g.secs - g.x.elapsed())); } }); },
+      unmount: function () { var pg = this.pg; if (!pg) return; pg.classList.remove('fxo-live'); var gsS2 = pg.querySelector('.gs-stage'); if (gsS2 && !this.gsHad) gsS2.classList.remove('has-live'); if (this.saved == null) pg.removeAttribute('style'); else pg.setAttribute('style', this.saved); if (this.ow) this.ow.remove(); if (this.ctl) this.ctl.remove(); var wrap = pg.querySelector('.participants-usernames'); if (wrap) delete wrap.dataset.sig; if (spec.unmount) spec.unmount(pg); this.pg = null; hideWin(); }
+    };
+  }
+
+  /* عائلة «سؤال/كلمة/صورة في الشات»: صندوق السؤال الأصلي + المؤقت + كشف الإجابة */
+  function qSpec(id, title, page, p) {
+    var strip = function (q) { return String(q == null ? '' : q).replace(/^(اعكس|رتّب|رتب)\s*:\s*/, ''); };
+    return { id: id, title: title, page: page, inline: true,
+      fill: function (pg, g, ctx, H) {
+        var trial = g.phase === 'trial', res = g.phase === 'result';
+        if (trial) { H.disp(pg, p.box, true); H.setT(pg, p.display, strip(g.state.q)); if (p.hint) H.setT(pg, p.hint, g.trial.cmd); }
+        if (p.timerBox) { H.disp(pg, p.timerBox, trial); if (trial) H.setT(pg, p.timer, H.left()); }
+        if (p.reveal) { H.disp(pg, p.noWin, res && !!g.note); if (res) H.setT(pg, p.reveal, String(g.note || '').replace(/^[^:]*:\s*/, '')); }
+        if (res && p.hideBox) H.disp(pg, p.box, false);
+      },
+      tick: function (pg, g, H) { if (p.timer && g.phase === 'trial') H.setT(pg, p.timer, H.left()); } };
+  }
+  var PAGES = [
+    qSpec('rw', 'عكس الكلمة', 'reverseword', { box: 'rw-word-box', display: 'rw-word-display', hint: 'rw-answer-hint', timerBox: 'rw-timer-box', timer: 'rw-timer-num', noWin: 'rw-no-winner-box', reveal: 'rw-reveal-answer', hideBox: true }),
+    qSpec('wai', 'من أنا؟', 'whoami', { box: 'wai-desc-box', display: 'wai-desc-display', timerBox: 'wai-timer-box', timer: 'wai-timer-num', noWin: 'wai-no-winner-box', reveal: 'wai-reveal-name', hideBox: true }),
+    qSpec('pgs', 'تخمين السعر', 'priceguess', { box: 'pgs-product-box', display: 'pgs-product-display', noWin: 'pgs-no-winner-box', reveal: 'pgs-reveal-price', hideBox: true }),
+    qSpec('lsc', 'ترتيب الحروف', 'letterscramble', { box: 'lsc-word-box', display: 'lsc-word-display', hint: 'lsc-word-hint', timerBox: 'lsc-timer-box', timer: 'lsc-timer-num' }),
+    qSpec('wr', 'سباق الكلمات', 'wordrace', { box: 'wr-word-box', display: 'wr-word-display' }),
+    qSpec('ig', 'خمن الصورة', 'ig', { box: 'ig-card', display: 'ig-card-emoji', timerBox: 'ig-timer-box', timer: 'ig-timer-num', noWin: 'ig-no-winner-box', reveal: 'ig-reveal-answer', hideBox: false })
+  ];
+  PAGES.push({ id: 'battery', title: 'الزر المشحون', page: 'battery', win: 'battery-winner', fill: function (pg, g, ctx, H) {
+    var T = Math.max(1, g.cfg.settings.target || 10), lead = g.players.slice().sort(function (a, b) { return b.score - a.score; })[0], pct = Math.min(100, Math.round((lead ? lead.score : 0) / T * 100));
+    var fill = $id(pg, 'battery-fill-bar'); if (fill) fill.style.height = pct + '%'; H.setT(pg, 'battery-pct-num', pct + '%');
+    H.setT(pg, 'battery-last-charger', lead && lead.score ? lead.name : '—'); H.setT(pg, 'battery-last-line', lead && lead.score ? 'يتصدر الشحن' : 'لسا محد شحن'); } });
+
+  /* صفحات أصلية بقشرتها الكاملة (عنوان اللعبة وشريط الحالة ولوحة المشاركين + عناصر الجولة الأصلية حيث رُبطت) */
+  function chrome(id, title, page, fill) { return { id: id, title: title, page: page, fill: fill }; }
+  var holderOf = function (g) { return g.state && g.state.holder ? g.map[g.state.holder] : null; };
+  PAGES.push(
+    chrome('cs', 'سرقة التاج', 'crownsteal', function (pg, g, ctx, H) { var h = holderOf(g); H.disp(pg, 'cs-waiting-box', false); H.disp(pg, 'cs-crown-box', true, 'flex'); H.setT(pg, 'cs-holder-name', h ? h.name : 'التاج حر'); H.setT(pg, 'cs-timer-num', h ? Math.max(0, 5 - Math.floor(g.x.elapsed() - (g.state.at || 0))) : '—'); }),
+    chrome('box', 'الصندوق العشوائي', 'box', function (pg, g, ctx, H) { var by = g.phase === 'pick' ? g.map[g.pick.by] : null; H.disp(pg, 'box-turn-banner', !!by, 'flex'); if (by) { H.setT(pg, 'box-turn-name', by.name); H.setT(pg, 'box-timer-num', H.left()); } }),
+    chrome('tt10', 'توب 10', 'tt10', function (pg, g, ctx, H) { H.disp(pg, 'tt10-waiting-box', false); H.disp(pg, 'tt10-play-box', true); H.setT(pg, 'tt10-question-text', g.phase === 'trial' ? String(g.state.q || g.trial.title) : g.trial ? g.trial.title : ''); H.setT(pg, 'tt10-round-num', g.turn); }),
+    chrome('glz', 'الجسر الزجاجي', 'glz', function (pg, g, ctx, H) { H.disp(pg, 'glz-lobby-box', false); H.disp(pg, 'glz-play-box', true); H.setT(pg, 'glz-question-text', g.phase === 'trial' ? String(g.state.q || g.trial.title) : (g.log[0] || '')); H.setT(pg, 'glz-round-num', g.turn); H.setT(pg, 'glz-alive-num', g.alive().length); }),
+    chrome('ll', 'آخر حرف', 'lastletter', function (pg, g, ctx, H) { var by = g.phase === 'pick' ? g.map[g.pick.by] : null; if (by) H.setT(pg, 'll-cur-name', by.name); H.setT(pg, 'll-timer-num', H.left()); }),
+    chrome('guessword', 'خمّن الموضوع', 'guessword', null), chrome('ev', 'التصويت بالإقصاء', 'ev', function (pg, g, ctx, H) { H.setT(pg, 'ev-timer-num', H.left()); }),
+    chrome('sniper', 'القناص', 'sniper', null), chrome('tmr', 'لعبة التوقيت', 'timer', null), chrome('rlgl', 'الإشارة', 'rlgl', null),
+    chrome('maze', 'المتاهة', 'maze', null), chrome('hz', 'ضربة الحظ', 'hz', null), chrome('draw', 'خمن الرسمة', 'draw', null),
+    chrome('volcanic-lands', 'أبراج فوق اللافا', 'volcanic-lands', null)
+  );
+
   window.EhsFusionRenderers = {
     register: function (id, r) { REG[id] = r; },
     get: function (id) { return REG[id] || null; },
@@ -210,5 +297,5 @@
     title: function (id) { return REG[id] ? REG[id].title : null; },
     helpers: { esc: esc, flagOf: flagOf, rosterCells: rosterCells, countryCards: countryCards, grad: grad, chip: chip }
   };
-  window.EhsFusionRenderers.register('cw', cw); window.EhsFusionRenderers.register('rou', rou); window.EhsFusionRenderers.register('chairs', chairs); window.EhsFusionRenderers.register('cr', cr);
+  window.EhsFusionRenderers.register('cw', cw); window.EhsFusionRenderers.register('rou', rou); window.EhsFusionRenderers.register('chairs', chairs); window.EhsFusionRenderers.register('cr', cr); PAGES.forEach(function (sp) { window.EhsFusionRenderers.register(sp.id, pageHost(sp)); });
 })();

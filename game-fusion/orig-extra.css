@@ -60,3 +60,18 @@ body:has(#pg-gamefusion.active[data-view=play]) #burger-fab-btn,body:has(#pg-gam
 #pg-gamefusion .fxo-pick.fxo-trial .fxo-pick-box{max-height:34dvh;overflow:auto}
 #pg-gamefusion .fxo-trial .fxo-pick-b .ch{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.4dvh,16px)}
 #pg-gamefusion .fxo-trial .fxo-pick-b .ch>div{min-width:min(280px,40%)}
+
+/* PageHost: صفحة اللعبة الأصلية نفسها بالشاشة الكاملة تحت الهيدر الموحّد */
+.page.fxo-live{display:flex!important;flex-direction:column;position:fixed!important;left:0;right:0;top:var(--fxo-top,84px);bottom:0;z-index:35;overflow:auto;height:auto!important;max-height:none!important;padding:0!important;background:var(--bg)}
+.page.fxo-live .top-bar,.page.fxo-live .game-bottom-row,.page.fxo-live .panel-right,.page.fxo-live .game-special-btn,.page.fxo-live .rf-badge{display:none!important}
+.page.fxo-live [class$="-layout"]{display:block!important;height:auto!important;overflow:visible!important;grid-template-columns:1fr!important}
+.page.fxo-live .panel{width:100%!important;max-width:none!important;border:0!important;background:none!important;box-shadow:none!important;padding:clamp(8px,2dvh,24px) clamp(8px,3vw,48px)!important;align-items:center;display:flex;flex-direction:column;height:auto!important;overflow:visible!important}
+.page.fxo-live .participants-overlay{display:flex!important;max-width:min(1300px,96vw)!important}
+.page.fxo-live [class*="-word-box"],.page.fxo-live [class*="-desc-box"],.page.fxo-live [class*="-product-box"],.page.fxo-live [class*="-timer-box"],.page.fxo-live [class*="-no-winner-box"],.page.fxo-live .ig-card{max-width:min(1100px,94vw)!important}
+.page.fxo-live .game-title-header{max-width:min(1100px,94vw)}
+.page.fxo-live .fxo-ovwrap{position:fixed;left:0;right:0;top:var(--fxo-top,84px);bottom:0;pointer-events:none;z-index:5}
+.page.fxo-live .fxo-ovwrap .fxo-pick{pointer-events:auto}
+.page.fxo-live .fxo-ctrl{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:6}
+.page.fxo-live .fxo-ctrl .rd-btn{font-size:clamp(16px,2.6dvh,26px);height:clamp(44px,6dvh,64px);padding:0 clamp(20px,3vw,48px);border-radius:999px;background:#C9A84C;color:#150a2c;font-weight:900;border:0;cursor:pointer}
+.page.fxo-live .gs-stage .empty{display:none}
+.page.fxo-live .gs-foot{display:none!important}
