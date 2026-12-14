@@ -105,7 +105,7 @@ function tick(now) {
 }
 document.addEventListener('visibilitychange', wake); addEventListener('scroll', wake, { passive: true }); addEventListener('resize', function () { anims.forEach(function (a) { a.done = false; }); wake(); });
 
-function view(v) { if (v !== 'play') { stopLoop(); endLive(); } $$('.view').forEach(function (e) { e.classList.toggle('on', e.id === 'v-' + v); }); root.dataset.view = v; window.scrollTo(0, 0); wake(); }
+function view(v) { var RR = window.EhsFusionRenderers; if (RR) { if (v !== 'setup') RR.setup.hide(); if (v !== 'play') RR.lobby.hide(); } if (v !== 'play') { stopLoop(); endLive(); } $$('.view').forEach(function (e) { e.classList.toggle('on', e.id === 'v-' + v); }); root.dataset.view = v; window.scrollTo(0, 0); wake(); }
 
 /* ══ المكتبة ══ */
 function tile(g, extra) {
@@ -374,7 +374,7 @@ function renderResult() {
   var num = function (f) { return '<div class="stp"><label for="set-' + f[0] + '">' + f[1] + '</label><div><button type="button" data-step="' + f[0] + '" data-d="-1" aria-label="أقل">−</button><input id="set-' + f[0] + '" type="number" data-set="' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" value="' + s[f[0]] + '"><button type="button" data-step="' + f[0] + '" data-d="1" aria-label="أكثر">+</button></div></div>'; };
   var tog = function (f) { return '<label class="tog"><input type="checkbox" data-set="' + f[0] + '"' + (s[f[0]] ? ' checked' : '') + '><i></i>' + f[1] + '</label>'; };
   $('#v-result').innerHTML = '<div class="release" style="--a:' + col(cfg.base) + ';--b:' + col(cfg.add) + '">' +
-    '<header class="hero"><img class="hbg" src="' + cover(cfg.add) + '" alt=""><div class="hcover"><img alt="غلاف ' + esc(cfg.name) + '" src="' + coverData(cfg, 0) + '"></div><div class="htext"><span class="seal">إصدار جديد</span><h1>' + esc(cfg.name) + '</h1><div class="pair"><img src="' + cover(cfg.base) + '" alt=""><span>' + esc(names[cfg.base]) + '</span><b>×</b><img src="' + cover(cfg.add) + '" alt=""><span>' + esc(names[cfg.add]) + '</span></div><p>' + esc(cfg.why) + '</p><div class="row cta"><button class="btn gold big" data-start>ابدأ اللعب</button><button class="btn ghost" data-test>جرّب بدون بث</button><button class="btn" data-save>احفظ الدمج</button><button class="btn ghost" data-back>تعديل الدمج</button></div></div></header>' +
+    '<header class="hero"><img class="hbg" src="' + cover(cfg.add) + '" alt=""><div class="hcover"><img alt="غلاف ' + esc(cfg.name) + '" src="' + coverData(cfg, 0) + '"></div><div class="htext"><span class="seal">إصدار جديد</span><h1>' + esc(cfg.name) + '</h1><div class="pair"><img src="' + cover(cfg.base) + '" alt=""><span>' + esc(names[cfg.base]) + '</span><b>×</b><img src="' + cover(cfg.add) + '" alt=""><span>' + esc(names[cfg.add]) + '</span></div><p>' + esc(cfg.why) + '</p><div class="row cta"><button class="btn gold big" data-start>ابدأ اللعب</button><button class="btn" data-save>احفظ الدمج</button><button class="btn ghost" data-back>تعديل الدمج</button></div></div></header>' +
     '<div class="status-msg" id="gamefusion-status" role="alert"></div><h2 class="sec">كيف تنلعب</h2><div class="panels">' + rulePanels(cfg) + '</div>' + ratio(cfg) + '<p class="note">' + esc(cfg.timing) + ' · ' + esc(cfg.join) + '</p>' +
     '<div class="cmds"><span>أوامر الشات</span>' + cfg.commands.filter(function (v, i, l) { return v && l.indexOf(v) === i; }).map(function (v) { return '<b>' + esc(v) + '</b>'; }).join('') + '</div>' +
     '<details class="fold"><summary>القواعد كاملة</summary><ul>' + cfg.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></details>' +
@@ -452,8 +452,14 @@ function liveLeave(uid) {
 }
 function liveMsg(user, text) { if (S.game && !S.game.winners) { S.game.message(user.uniqueId, text); afterSoon(); } }
 function afterSoon() { if (ui.soon) return; ui.soon = setTimeout(function () { ui.soon = 0; after(); }, 120); }
-function startLobby(test) {
+function openSetup() {
+  var RR = window.EhsFusionRenderers; if (!S.cfg) return;
+  view('setup');
+  RR.setup.show({ cfg: S.cfg, names: names, onStart: function (o) { startLobby(false, o); }, onTest: function (o) { startLobby(true, o); }, onBack: function () { view('result'); } });
+}
+function startLobby(test, opts) {
   S.game = null; auto = false; stopLoop();
+  if (opts) { S.cfg = F.compose(S.cfg.base, S.cfg.add, names, Object.assign({}, S.cfg.settings, opts)); }
   if (test) {
     endLive(); setMode('test'); idc = 0; S.byId = {}; S.players = [];
     TEST.slice(0, 5).forEach(addPlayer); showPlay(); return;
@@ -465,7 +471,8 @@ function startLobby(test) {
 function addPlayer(name) {
   name = String(name).trim().slice(0, 18);
   if (!name || (S.cfg && S.players.length >= S.cfg.settings.maxPlayers) || S.players.some(function (p) { return p.name === name; })) return false;
-  var p = { id: 'sim_' + (++idc), name: name, test: true }; S.players.push(p); S.byId[p.id] = p;
+  var hue = HUE[idc % 8], svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + hue + '"/><circle cx="32" cy="25" r="11" fill="#150a2c" opacity=".75"/><path d="M10 60c2-14 12-20 22-20s20 6 22 20z" fill="#150a2c" opacity=".75"/></svg>';
+  var p = { id: 'sim_' + (++idc), name: name, test: true, avatar: 'data:image/svg+xml;utf8,' + encodeURIComponent(svg) }; S.players.push(p); S.byId[p.id] = p;
   if (S.game && !S.game.winners && S.cfg.settings.late) S.game.addPlayer(p);
   return true;
 }
@@ -505,7 +512,7 @@ function recordResult(g) {
   if (users.length) live.win(users);
   live.phase = 'lobby';
 }
-function leave() { var s0 = $('#stage'); if (s0 && s0._r) { s0._r.unmount(); s0._r = null; s0._g = null; } stopLoop(); if (cine) cine.finish(true); endLive(); S.game = null; if (ac) try { ac.suspend(); } catch (e) {} }
+function leave() { var RR0 = window.EhsFusionRenderers; if (RR0) { RR0.setup.hide(); RR0.lobby.hide(); } var s0 = $('#stage'); if (s0 && s0._r) { s0._r.unmount(); s0._r = null; s0._g = null; } stopLoop(); if (cine) cine.finish(true); endLive(); S.game = null; if (ac) try { ac.suspend(); } catch (e) {} }
 function advanceTurn() { var g = S.game; ui.cine = false; ui.drawn = null; g.next(); SFX.turn(); ui.shown = g.phase; renderPlay(); }
 function step() {
   var g = S.game; if (!g || g.winners) return;
@@ -621,6 +628,11 @@ function renderPlay() {
   var R = window.EhsFusionRenderers && window.EhsFusionRenderers.get(S.cfg.base);
   if (g && R) { origRender(st, g, R); return; }
   if (st._r) { st._r.unmount(); st._r = null; st._g = null; st.classList.remove('orig'); }
+  var RRl = window.EhsFusionRenderers; if (g && RRl) RRl.lobby.hide();
+  if (!g && RRl && RRl.lobby.supports(S.cfg.base)) {
+    st.innerHTML = '';
+    if (RRl.lobby.show({ cfg: S.cfg, keyword: S.cfg.settings.keyword, players: S.players.map(function (p) { var m = S.byId[p.id] || {}; return { id: p.id, name: p.name, avatar: p.avatar || m.avatar, user: m.user }; }), onStart: begin })) return;
+  }
   if (!g) { st.innerHTML = bg + '<div class="prompt" style="padding-top:60px"><h2>الانضمام مفتوح</h2><p>اكتبوا «' + esc(S.cfg.settings.keyword) + '» · ' + S.players.length + ' من ' + S.cfg.settings.maxPlayers + '</p></div><div class="g-cells">' + roster.map(function (p) { return '<div class="cell">' + pname(g, p, isTest(p) ? 'تجريبي' : '') + '</div>'; }).join('') + '</div><p style="text-align:center;margin-top:20px"><button class="btn gold" data-begin>ابدأ الجولة</button></p>'; return; }
   var t = promptText(g), direct = g.pick && g.pick.added && g.pick.kind === 'player' && g.cfg.add === 'rou' && (g.phase === 'pick' || g.phase === 'result');
   var keep = g.phase === 'trial' && g.state.draw && ui.drawn && $('.pad', st);
@@ -665,7 +677,7 @@ listen('click', function (e) {
     ready([cfg.base, cfg.add]).then(function () { setTimeout(function () { b.classList.remove('firing'); fuse(cfg, renderResult); }, calm || !cfg.settings.motion ? 0 : 280); });
   }
   else if ('back' in d) { view('lab'); renderPicks(); renderBench(); }
-  else if ('start' in d) startLobby(false); else if ('save' in d) saveDialog(); else if ('rules' in d) renderResult();
+  else if ('start' in d) openSetup(); else if ('save' in d) saveDialog(); else if ('rules' in d) renderResult();
   else if ('begin' in d) begin(); else if ('lobby' in d) { stopLoop(); S.game = null; if (live && S.mode === 'live' && live.phase !== 'idle') live.phase = 'lobby'; renderPlay(); }
   else if ('next' in d) advanceTurn();
   else if ('bot' in d) { if (S.game) { S.game.botStep(); after(); } else { var free = TEST.filter(function (n) { return !S.players.some(function (p) { return p.name === n; }); })[0]; if (free) addPlayer(free); renderPlay(); } }

@@ -4437,9 +4437,9 @@ body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-
 #pg-gamefusion .stage.orig{min-width:0}
 
 /* ===== وضع اللعب: الراوند الأصلي بالشاشة الكاملة (الهيدر الموحّد + الراوند فقط) ===== */
-#pg-gamefusion:not([data-view=play]) .gf-header{display:none}
-#pg-gamefusion[data-view=play]{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;align-items:stretch;padding:0}
-#pg-gamefusion[data-view=play] .top,#pg-gamefusion[data-view=play] #dock{display:none}
+#pg-gamefusion:not([data-view=play]):not([data-view=setup]) .gf-header{display:none}
+#pg-gamefusion:is([data-view=play],[data-view=setup]){height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;align-items:stretch;padding:0}
+#pg-gamefusion:is([data-view=play],[data-view=setup]) .top,#pg-gamefusion:is([data-view=play],[data-view=setup]) #dock{display:none}
 #pg-gamefusion .gf-header{flex:none;width:100%}
 #pg-gamefusion[data-view=play] main{flex:1;min-height:0;width:100%;max-width:none;padding:0;margin:0}
 #pg-gamefusion[data-view=play] #v-play{height:100%}
@@ -4450,7 +4450,7 @@ body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-
 #pg-gamefusion .stage.orig .fxo-host{height:100%;display:flex;align-items:center;justify-content:center}
 #pg-gamefusion .fxo-host #fxo-stage.fxo-cw{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0}
 #pg-gamefusion .fxo-host #fxo-stage.fxo-rou{height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0}
-body:has(#pg-gamefusion.active[data-view=play]) #burger-fab-btn,body:has(#pg-gamefusion.active[data-view=play]) #auth-user-chip{display:none!important}
+body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #burger-fab-btn,body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #auth-user-chip{display:none!important}
 #pg-gamefusion .gf-tools-btn{position:fixed;left:12px;bottom:12px;z-index:40;opacity:.55;font-size:12px;padding:6px 10px;border-radius:8px;background:#1a1030;color:#C4B0FF;border:1px dashed rgba(196,176,255,.4)}
 #pg-gamefusion .gf-tools-btn:hover{opacity:1}
 #pg-gamefusion .gf-testtag{position:fixed;left:12px;bottom:46px;z-index:40;font-size:11px;color:#FFC53D;opacity:.7;margin:0}
@@ -4494,6 +4494,14 @@ body:has(#pg-gamefusion.active[data-view=play]) #burger-fab-btn,body:has(#pg-gam
 .page.fxo-live .fxo-ctrl .rd-btn{font-size:clamp(16px,2.6dvh,26px);height:clamp(44px,6dvh,64px);padding:0 clamp(20px,3vw,48px);border-radius:999px;background:#C9A84C;color:#150a2c;font-weight:900;border:0;cursor:pointer}
 .page.fxo-live .gs-stage .empty{display:none}
 .page.fxo-live .gs-foot{display:none!important}
+
+[data-fxo-hide]{display:none!important}
+.fxo-setup-block{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.fxo-pair{display:flex;gap:12px;align-items:center;justify-content:center;font-weight:900;font-size:clamp(20px,3.2dvh,30px);color:#F2C66D}
+.fxo-pair b{color:#C9B7E8}
+.fxo-setup-block .btn-primary.fxo-alt{background:transparent;border:1px solid rgba(201,183,232,.4);color:#C9B7E8}
+.fxo-setup-block .status-msg{display:block}
+.page.fxo-live .fxo-ctrl{z-index:40}
 
 :is(#pg-auth,#pg-choose-username) *,:is(#pg-auth,#pg-choose-username) *::before,:is(#pg-auth,#pg-choose-username) *::after{box-sizing:border-box;margin:0;padding:0}
 :is(#pg-auth,#pg-choose-username){--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.13);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9D8FC0;--ac:#7C3AED;--ac2:#A78BFF;--gold:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);--disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif}
@@ -9801,6 +9809,7 @@ setTimeout(function () {
 <div class="shelf"><div class="filters"><input type="search" id="q" placeholder="ابحث باسم اللعبة" aria-label="بحث"><div class="chips" id="filters"></div></div><div class="picks" id="picks"></div></div>
 </div></section>
 <section class="view" id="v-result"></section>
+<section class="view" id="v-setup"></section>
 <section class="view" id="v-play"></section>
 </main>
 <div id="dock"></div>

@@ -213,10 +213,14 @@
     var wrap = pg.querySelector('.participants-usernames'); if (!wrap) return;
     var sig = g.players.map(function (p) { return p.id + ':' + p.alive + ':' + p.score + ':' + p.h; }).join('|');
     if (wrap.dataset.sig === sig) return; wrap.dataset.sig = sig;
+    var frag = [];
     wrap.innerHTML = g.players.map(function (p, i) {
       var u = ctx.user(p.id), val = g.a.type === 'pick' ? (p.shield ? '🛡️' : '') : g.a.type === 'climb' ? p.h : p.score + (g.cfg.settings.target ? '/' + g.cfg.settings.target : '');
-      return '<div class="p-username-tag" style="width:84px;opacity:' + (p.alive ? 1 : .3) + '"><div class="p-avatar-wrap"><div class="p-avatar-circle" style="background:' + grad(i) + '">' + chip(u || p.name) + '</div></div><span class="p-username-name">' + p.num + ' · ' + esc(p.name) + '</span><b style="color:#F2C66D;font-size:13px">' + esc(val) + '</b></div>';
+      var el; try { el = buildParticipantChip(Object.assign({ uniqueId: p.id, nickname: p.name, avatar: '' }, u || {}, { nickname: p.name }), p.num); } catch (e) { el = null; }
+      if (!el) return '<div class="p-username-tag" style="width:84px;opacity:' + (p.alive ? 1 : .3) + '"><div class="p-avatar-circle" style="background:' + grad(i) + '">' + chip(u || p.name) + '</div><span class="p-username-name">' + esc(p.name) + '</span></div>';
+      el.style.opacity = p.alive ? 1 : .3; el.insertAdjacentHTML('beforeend', '<b style="color:#F2C66D;font-size:13px">' + esc(val) + '</b>'); frag.push(el); return '';
     }).join('');
+    frag.forEach(function (e) { wrap.appendChild(e); });
     var c = pg.querySelector('.participants-big-count'); if (c) c.textContent = g.alive().length;
     var l = pg.querySelector('.participants-label'); if (l) l.textContent = 'متبقّون في الراوند';
   }
@@ -290,11 +294,97 @@
     chrome('volcanic-lands', 'أبراج فوق اللافا', 'volcanic-lands', null)
   );
 
+  /* ═════════════ صفحة الإعداد وصفحة الانتظار بتصميم اللعبة الأساسية (صفحاتها الأصلية نفسها) ═════════════ */
+  var PMAP = { cw: 'countrywar', rou: 'roulette', tmr: 'timer', ll: 'lastletter', wai: 'whoami', rw: 'reverseword', pgs: 'priceguess', cs: 'crownsteal', lsc: 'letterscramble', wr: 'wordrace', fg: 'flagguess', main: 'dash' };
+  var pgEl = function (id) { return document.getElementById('pg-' + id); };
+  var gamePage = function (id) { var p = PMAP[id] || id; var e = pgEl(p); return e && !e.querySelector('iframe') ? p : null; };
+  var setupPage = function (id) { var p = 'setup-' + (PMAP[id] || id); return pgEl(p) ? p : null; };
+  var TAKE = ['display:flex', 'flex-direction:column', 'position:fixed', 'left:0', 'right:0', 'top:var(--fxo-top,84px)', 'bottom:0', 'z-index:35', 'overflow:auto', 'height:auto', 'max-height:none', 'padding:0', 'background:var(--bg)'];
+  function takeOver(pg) {
+    var saved = pg.getAttribute('style'), hh = document.querySelector('#gf-header');
+    pg.classList.add('fxo-live'); pg.style.setProperty('--fxo-top', (hh ? Math.round(hh.getBoundingClientRect().bottom) : 84) + 'px');
+    TAKE.forEach(function (d) { var k = d.split(':'); pg.style.setProperty(k[0], k.slice(1).join(':'), 'important'); });
+    return function () { pg.classList.remove('fxo-live'); if (saved == null) pg.removeAttribute('style'); else pg.setAttribute('style', saved); };
+  }
+  var hid = [];
+  function hideEls(pg, sel) { [].forEach.call(pg.querySelectorAll(sel), function (e) { if (!e.hasAttribute('data-fxo-hide')) { e.setAttribute('data-fxo-hide', '1'); hid.push(e); } }); }
+  function unhide() { hid.forEach(function (e) { e.removeAttribute('data-fxo-hide'); }); hid = []; }
+  function retitle(pg, cfg) { var n = pg.querySelector('.gth-name'); if (n) { pg.__n = pg.__n || n.textContent; n.textContent = cfg.name; } var d = pg.querySelector('.gth-desc'); if (d) { pg.__d = pg.__d || d.textContent; d.textContent = cfg.win; } }
+  function retitleBack(pg) { var n = pg.querySelector('.gth-name'); if (n && pg.__n != null) n.textContent = pg.__n; var d = pg.querySelector('.gth-desc'); if (d && pg.__d != null) d.textContent = pg.__d; delete pg.__n; delete pg.__d; }
+
+  /* صفحة الإعداد: صفحة إعداد اللعبة الأساسية الأصلية (عنوانها وإطارها وحقولها) + حقول الدمج: الكلمة المفتاحية والعدد */
+  var setupHost = {
+    supports: function (id) { return true; },
+    show: function (o) {
+      this.hide(); var base = o.cfg.base, sp = setupPage(base), cfg = o.cfg, self = this;
+      var kw = '<div class="field"><label for="fxo-kw">الكلمة المفتاحية للانضمام</label><input type="text" id="fxo-kw" maxlength="20" value="' + esc(cfg.settings.keyword) + '" placeholder="مثال: ادخل" autocomplete="off" /><div class="field-hint">من يكتبها بالشات ينضم للراوند</div></div>' +
+        '<div class="field"><label for="fxo-max">أقصى عدد للمشاركين</label><input type="number" id="fxo-max" min="2" max="60" value="' + esc(cfg.settings.maxPlayers) + '" dir="ltr" style="direction:ltr;text-align:right" /></div>';
+      var pair = '<div class="fxo-pair"><span>' + esc(o.names[cfg.base]) + '</span><b>×</b><span>' + esc(o.names[cfg.add]) + '</span></div><div class="setup-sub fxo-rules">' + esc(cfg.win) + ' · ' + esc(cfg.join) + '</div>';
+      var btns = '<button class="btn-primary" type="button" data-fxo="start">جهّز الساحة</button><button class="btn-primary fxo-alt" type="button" data-fxo="test">جرّب بدون بث (تجربة معلنة)</button><button class="btn-primary fxo-alt" type="button" data-fxo="back">رجوع للدمج</button><div class="status-msg" id="gamefusion-status" role="alert"></div>';
+      var block = document.createElement('div'); block.className = 'fxo-setup-block'; block.innerHTML = pair + kw + btns;
+      var pg, box;
+      if (sp) {
+        pg = pgEl(sp); box = pg.querySelector('.setup-box') || pg; this.restore = takeOver(pg); this.pg = pg;
+        hideEls(pg, '.legacy-connect-box,.back-btn,.btn-primary,.status-msg,.field,.api-section,.platform-toggle,.adv-section,[id$="-adv"]');
+        var t = pg.querySelector('.setup-title'); if (t) { this.t0 = t.textContent; t.textContent = t.textContent.split(' ')[0] + ' إعداد ' + cfg.name; }
+        var sub = pg.querySelector('.setup-sub'); if (sub) { this.s0 = sub.textContent; sub.textContent = 'ساحة ' + o.names[cfg.base] + ' بميكانيكية ' + o.names[cfg.add]; }
+        (sub || box).insertAdjacentElement('afterend', block); this.block = block; this.t = t; this.sub = sub;
+      } else {
+        pg = document.createElement('div'); pg.className = 'page'; pg.innerHTML = '<div class="setup-box"><div class="setup-title">إعداد ' + esc(cfg.name) + '</div></div>'; pg.querySelector('.setup-box').appendChild(block); document.body.appendChild(pg); this.restore = takeOver(pg); this.pg = pg; this.gen = true; this.block = block;
+      }
+      var q = function (k) { return block.querySelector('[data-fxo=' + k + ']'); };
+      var grab = function () { var kwv = block.querySelector('#fxo-kw').value.trim() || 'دخول', mx = Math.max(2, Math.min(60, +block.querySelector('#fxo-max').value || 30)); return { keyword: kwv, maxPlayers: mx }; };
+      q('start').onclick = function () { o.onStart(grab()); }; q('test').onclick = function () { o.onTest(grab()); }; q('back').onclick = function () { o.onBack(); };
+      block.querySelector('#fxo-kw').onkeydown = function (e) { if (e.key === 'Enter') o.onStart(grab()); };
+      setTimeout(function () { try { block.querySelector('#fxo-kw').focus(); } catch (e) {} }, 50);
+    },
+    hide: function () {
+      if (!this.pg) return; unhide();
+      if (this.block) this.block.remove();
+      if (this.t && this.t0 != null) this.t.textContent = this.t0; if (this.sub && this.s0 != null) this.sub.textContent = this.s0;
+      if (this.restore) this.restore(); if (this.gen) this.pg.remove();
+      this.pg = this.block = this.restore = this.t = this.sub = null; this.gen = false; this.t0 = this.s0 = null;
+    }
+  };
+
+  /* صفحة الانتظار: صفحة اللعبة الأصلية في حالة الانتظار (لوحة المشاركين بأفتاراتهم وإطاراتهم وأسمائهم + الكلمة المفتاحية) */
+  var lobbyHost = {
+    supports: function (id) { return !!gamePage(id); },
+    show: function (o) {
+      var base = o.cfg.base, id = gamePage(base); if (!id) return false;
+      var pg = pgEl(id);
+      if (this.pg !== pg) { this.hide(); this.pg = pg; this.restore = takeOver(pg); hideEls(pg, '.top-bar,.game-bottom-row,.panel-right,.rf-badge'); var c = document.createElement('div'); c.className = 'fxo-ctrl'; pg.appendChild(c); this.ctl = c; retitle(pg, o.cfg); }
+      var ov = pg.querySelector('.participants-overlay'); if (ov) ov.style.display = 'flex';
+      var st = pg.querySelector('.status-strip'); if (st) { st.className = 'status-strip waiting'; st.textContent = '⏳ في انتظار المشاركين — اكتب «' + o.keyword + '» في الشات للانضمام'; }
+      var kwb = pg.querySelector('.game-special-btn'); if (kwb) { kwb.style.setProperty('display', 'inline-flex', 'important'); kwb.innerHTML = 'الكلمة المفتاحية: <b>' + esc(o.keyword) + '</b> 🔑'; }
+      var wrap = pg.querySelector('.participants-usernames');
+      var sig = o.players.map(function (p) { return p.id + p.name + (p.avatar || ''); }).join('|');
+      if (wrap && wrap.dataset.lsig !== sig) {
+        wrap.dataset.lsig = sig; wrap.innerHTML = '';
+        if (!o.players.length) wrap.innerHTML = '<span class="p-empty-placeholder" style="font-size:12px;color:var(--muted)">في انتظار المشاركين...</span>';
+        o.players.forEach(function (p, i) { var u = Object.assign({ uniqueId: p.id, nickname: p.name, avatar: p.avatar || '' }, p.user || {}, { nickname: p.name }); try { wrap.appendChild(buildParticipantChip(u, i + 1)); } catch (e) { wrap.insertAdjacentHTML('beforeend', '<div class="p-username-tag"><div class="p-avatar-circle" style="background:' + grad(i) + '">' + chip(u) + '</div><span class="p-username-name">' + esc(p.name) + '</span></div>'); } });
+      }
+      var cn = pg.querySelector('.participants-big-count'); if (cn) cn.textContent = o.players.length;
+      var lb = pg.querySelector('.participants-label'); if (lb) lb.textContent = 'مشارك دخل ' + o.cfg.name + ' (الحد ' + o.cfg.settings.maxPlayers + ')';
+      var b = this.ctl.querySelector('button'); if (!b) { this.ctl.innerHTML = '<button class="rd-btn" data-begin type="button">▶ ابدأ الراوند</button>'; b = this.ctl.querySelector('button'); b.onclick = function () { o.onStart(); }; }
+      b.disabled = o.players.length < 2; b.style.opacity = b.disabled ? '.5' : '1';
+      return true;
+    },
+    hide: function () {
+      if (!this.pg) return; var pg = this.pg; unhide(); retitleBack(pg);
+      var ov = pg.querySelector('.participants-overlay'); if (ov) ov.style.display = ''; var kwb = pg.querySelector('.game-special-btn'); if (kwb) kwb.style.removeProperty('display');
+      var wrap = pg.querySelector('.participants-usernames'); if (wrap) { delete wrap.dataset.lsig; wrap.innerHTML = '<span class="p-empty-placeholder" style="font-size:12px;color:var(--muted)">في انتظار المشاركين...</span>'; }
+      var st = pg.querySelector('.status-strip'); if (st) { st.className = 'status-strip waiting'; }
+      if (this.ctl) this.ctl.remove(); if (this.restore) this.restore(); this.pg = this.ctl = this.restore = null;
+    }
+  };
+
   window.EhsFusionRenderers = {
     register: function (id, r) { REG[id] = r; },
     get: function (id) { return REG[id] || null; },
     ids: function () { return Object.keys(REG); },
     title: function (id) { return REG[id] ? REG[id].title : null; },
+    setup: setupHost, lobby: lobbyHost,
     helpers: { esc: esc, flagOf: flagOf, rosterCells: rosterCells, countryCards: countryCards, grad: grad, chip: chip }
   };
   window.EhsFusionRenderers.register('cw', cw); window.EhsFusionRenderers.register('rou', rou); window.EhsFusionRenderers.register('chairs', chairs); window.EhsFusionRenderers.register('cr', cr); PAGES.forEach(function (sp) { window.EhsFusionRenderers.register(sp.id, pageHost(sp)); });

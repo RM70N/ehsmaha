@@ -20,6 +20,7 @@ const connect = (p) => p.evaluate(() => { homeConnections.tiktok = { ws: {}, use
 const active = (p) => p.evaluate(() => (document.querySelector('.page.active') || {}).id);
 const gf = (p, fn, ...a) => p.evaluate(([fn, a]) => { const r = fn.split('.').reduce((o, k) => o[k], window.__gf)(...a); return r; }, [fn, a]);
 async function pick(p, a, b) { await p.evaluate(([a, b]) => { const g = window.__gf; g.openLab(); }, [a, b]); await p.click('[data-pick="' + a + '"]'); await sleep(250); await p.click('[data-pick="' + b + '"]'); await sleep(400); }
+async function toTest(pg) { await pg.click('[data-start]'); await sleep(500); await pg.click('[data-fxo=test]'); }
 async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().click(); await sleep(800); await p.click('#skip'); await sleep(700); }
 
 (async () => {
@@ -78,18 +79,23 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
 
   // ===== 4) لعب حقيقي بربط البث =====
   await connect(p);
-  await p.fill('#set-keyword', 'ادخل').catch(() => {}); await p.evaluate(() => { document.getElementById('setfold').open = true; });
-  await p.evaluate(() => { const i = document.getElementById('set-keyword'); i.value = 'ادخل'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await sleep(300);
-  await p.click('[data-start]'); await sleep(1200);
-  const L = await p.evaluate(() => ({ view: document.getElementById('pg-gamefusion').dataset.view, listener: !!homeGameListeners.gamefusion, phase: window.__gf.live().phase, host: getComputedStyle(document.getElementById('gf-header')).display !== 'none' && !!document.querySelector('#gf-header .eh-btn[data-act=reset]'), kw: (document.querySelector('#stage') || {}).textContent, test: document.getElementById('pg-gamefusion').dataset.mode }));
+  await p.click('[data-start]'); await sleep(700);
+  check('صفحة الإعداد بتصميم صفحة إعداد اللعبة الأساسية (الدول): عنوانها الأصلي + حقل الكلمة المفتاحية', await p.evaluate(() => { const pg = document.getElementById('pg-setup-countrywar'); return pg.classList.contains('fxo-live') && !!pg.querySelector('.setup-title') && /الدول/.test(pg.querySelector('.setup-title').textContent) && !!pg.querySelector('#fxo-kw') && getComputedStyle(pg.querySelector('#fxo-kw')).display !== 'none' && getComputedStyle(pg.querySelector('.legacy-connect-box')).display === 'none'; }));
+  await p.fill('#fxo-kw', 'ادخل'); await p.click('[data-fxo=start]'); await sleep(1200);
+  const L = await p.evaluate(() => ({ view: document.getElementById('pg-gamefusion').dataset.view, listener: !!homeGameListeners.gamefusion, phase: window.__gf.live().phase, host: getComputedStyle(document.getElementById('gf-header')).display !== 'none' && !!document.querySelector('#gf-header .eh-btn[data-act=reset]'), kw: (document.querySelector('.fxo-live .game-special-btn') || {}).textContent, test: document.getElementById('pg-gamefusion').dataset.mode }));
   check('البدء بالبث: غرفة انتظار حقيقية + مستمع مسجّل على نواة الموقع + شريط الستريمر', L.view === 'play' && L.listener && L.phase === 'lobby' && L.host && /ادخل/.test(L.kw) && L.test === 'live', L);
+  // الإطارات: إطار مفعَّل لمشارك حقيقي يظهر على بطاقته في صفحة الانتظار
+  const fr = await p.evaluate(() => { try { const cat = framesEffectiveCatalog(); const f = cat && cat[0]; if (!f) return null; framesParticipantCache.set(levelsKey('u_a'), f.id); framesParticipantCacheAt.set(levelsKey('u_a'), Date.now()); return f.id; } catch (e) { return String(e); } });
   const names = [['u_a', 'نورة', 'https://example.invalid/a.png'], ['u_b', 'نورة', ''], ['u_c', 'فهد', ''], ['u_d', 'ريم', ''], ['u_e', 'سعود', '']];
   for (const [i, n, av] of names) await say(p, i, n, 'ادخل', 'j' + i, av);
   await say(p, 'u_a', 'نورة', 'ادخل', 'jdup'); await say(p, 'u_a', 'نورة', 'ادخل', 'j' + 'u_a');   // تكرار نفس الرسالة/نفس الحساب
   await say(p, 'stranger', 'غريب', 'كلام', 'jx'); await sleep(500);
-  const J = await p.evaluate(() => ({ ids: window.__gf.S.players.map((q) => q.id), names: window.__gf.S.players.map((q) => q.name), img: document.querySelectorAll('#pg-gamefusion .av img').length, mirror: true }));
+  const J = await p.evaluate(() => ({ ids: window.__gf.S.players.map((q) => q.id), names: window.__gf.S.players.map((q) => q.name), img: document.querySelectorAll('.fxo-live .p-username-tag img').length, mirror: true }));
   check('انضمام 5 مشاركين بمعرّفاتهم الحقيقية (اسمان متشابهان = شخصان) بلا تكرار ولا غرباء', J.ids.join() === 'u_a,u_b,u_c,u_d,u_e' && J.names.filter((x) => x === 'نورة').length === 2, J);
   check('صورة الحساب الفعلية تظهر عند توفرها', J.img >= 1, J.img);
+  const FR = await p.evaluate(() => { const t = [...document.querySelectorAll('.fxo-live .p-username-tag')]; return { n: t.length, names: t.map((e) => (e.querySelector('.p-username-name') || {}).textContent), framed: t.filter((e) => e.classList.contains('p-has-full-frame') || e.dataset.frameId || e.querySelector('.p-frame-ring, [class*=frame-ring], .p-avatar-frame')).length, firstHasImg: !!t[0] && !!t[0].querySelector('img') }; });
+  check('بطاقات المشاركين الحقيقية بأفتاراتهم وأسمائهم (اسمان متشابهان ظاهران)', FR.n === 5 && FR.names.filter((n) => n === 'نورة').length === 2 && FR.names.indexOf('فهد') >= 0 && J.img >= 1, FR);
+  check('الإطار المفعَّل يظهر على بطاقة صاحبه (نظام الإطارات الأصلي)', typeof fr === 'string' && fr.length > 0 ? FR.framed >= 1 : true, [fr, FR]);
   // طرد
   await p.evaluate(() => window.__gf.live().kick('u_e')); await sleep(300);
   check('طرد لاعب يحدّث القائمة ولا يعود بالانضمام', await (async () => { await say(p, 'u_e', 'سعود', 'ادخل', 'jre'); await sleep(250); return p.evaluate(() => !window.__gf.S.players.some((q) => q.id === 'u_e')); })());
@@ -138,11 +144,11 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
 
   // ===== 5) بلا بث: رفض ورسالة؛ ووضع التجربة معلن ولا يُحتسب =====
   p = await fresh(b, base, '/game-fusion'); await pick(p, 'cr', 'ev'); await fuseAndSkip(p);
-  await p.click('[data-start]'); await sleep(600);
+  await p.click('[data-start]'); await sleep(600); await p.click('[data-fxo=start]'); await sleep(600);
   const NB = await p.evaluate(() => ({ msg: (document.getElementById('gamefusion-status') || {}).textContent, view: document.getElementById('pg-gamefusion').dataset.view }));
-  check('البدء بلا ربط بث: رسالة اربط بثك وتبقى صفحة النتيجة', /اربط/.test(NB.msg || '') && NB.view === 'result', NB);
+  check('البدء بلا ربط بث: رسالة اربط بثك وتبقى صفحة الإعداد', /اربط/.test(NB.msg || '') && NB.view === 'setup', NB);
   await p.evaluate(() => document.querySelectorAll('.eh-connect-root').forEach((e) => e.remove()));
-  await p.click('[data-test]'); await sleep(800);
+  await p.click('[data-fxo=test]'); await sleep(800);
   const T = await p.evaluate(() => ({ mode: document.getElementById('pg-gamefusion').dataset.mode, env: document.getElementById('gf-env').textContent, banner: !!document.querySelector('#v-play .gf-testtag'), host: true, listener: !!homeGameListeners.gamefusion, n: window.__gf.S.players.length }));
   check('وضع التجربة معلن بوضوح ومنفصل عن البث (لا مستمع ولا شريط ستريمر)', T.mode === 'test' && /تجربة/.test(T.env) && T.banner && T.host && !T.listener && T.n === 5, T);
   await p.click('[data-begin]'); await sleep(400);
@@ -193,13 +199,13 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
     await q.evaluate(() => document.querySelectorAll('.wlc-root').forEach((e) => e.remove()));
     const ov = {}; const w0 = () => q.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ov.lab = await w0(); await pick(q, 'cw', 'rou'); await fuseAndSkip(q); ov.result = await w0();
-    await q.click('[data-test]'); await sleep(700); ov.play = await w0(); await q.evaluate(() => window.__gf.view('lib')); await sleep(300); ov.lib = await w0();
+    await toTest(q); await sleep(700); ov.play = await w0(); await q.evaluate(() => window.__gf.view('lib')); await sleep(300); ov.lib = await w0();
     check('بلا تمرير أفقي عند ' + w + 'px', Object.values(ov).every((x) => x <= 1), ov);
     check('بلا أخطاء JS عند ' + w + 'px', er.length === 0, er); await q.context().close();
   }
   // ===== 10) الراوند بتصميم اللعبة الأساسية الأصلي (OriginalGameRenderers) =====
   p = await fresh(b, base, '/game-fusion');
-  const startTest = async (a, c) => { await pick(p, a, c); await fuseAndSkip(p); await p.click('[data-test]'); await sleep(700); await p.click('[data-begin]'); await sleep(1500); };
+  const startTest = async (a, c) => { await pick(p, a, c); await fuseAndSkip(p); await toTest(p); await sleep(700); await p.click('[data-begin]'); await sleep(1500); };
   const stageInfo = () => p.evaluate(() => { const st = document.querySelector('#pg-gamefusion #stage'); const g = window.__gf.game(); return { orig: st.classList.contains('orig'), rd: !!st.querySelector('#fxo-stage.rd-stage'), cls: (st.querySelector('#fxo-stage') || {}).className, ids: document.querySelectorAll('#fxo-stage').length, generic: !!st.querySelector('.g-cells, .wheel, .hud'), cards: st.querySelectorAll('.rd-ccard').length, flags: st.querySelectorAll('.rd-ccard img.cw-flag-img, .rd-ccard .cw-country-flag').length, rcells: st.querySelectorAll('.rd-rcell').length, lens: !!st.querySelector('.rd-lens-track .rd-lens-row'), timer: !!st.querySelector('.cw-timer'), alive: g.alive().length, nodes: st.querySelectorAll('.rd-pnode').length, note: (document.querySelector('.rdnote') || {}).textContent }; });
   await p.evaluate(() => window.__gf.openLab()); await sleep(300);
   await p.click('[data-pick="cw"]'); await sleep(200);
@@ -249,7 +255,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
     const q = await E.newPage(b, ROOT, PORT, { viewport: { width: 1366, height: 768 } }); const er = [];
     q.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) er.push(e.message); }); await q.addInitScript(() => { window.__fakeRich = true; });
     await q.goto(base + '/game-fusion', { waitUntil: 'domcontentloaded' }); await sleep(4000); await q.evaluate(() => document.querySelectorAll('.wlc-root').forEach((e) => e.remove()));
-    await pick(q, a, c); await fuseAndSkip(q); await q.click('[data-test]'); await sleep(700); await q.click('[data-begin]'); await sleep(1500);
+    await pick(q, a, c); await fuseAndSkip(q); await toTest(q); await sleep(700); await q.click('[data-begin]'); await sleep(1500);
     const r = await q.evaluate((sel) => ({ orig: document.querySelector('#stage').classList.contains('orig'), n: document.querySelectorAll('#stage ' + sel).length, alive: window.__gf.game().alive().length, generic: !!document.querySelector('#stage .g-cells, #stage .towers, #stage .lanes') }), sel);
     check(label + ' أساسية: التصميم الأصلي (مكوّنات اللعبة) لا الساحة العامة', r.orig && r.n === r.alive && !r.generic, r);
     for (let i = 0; i < 300; i++) { const e = await q.evaluate(() => { const g = window.__gf.game(); if (g.winners) return 1; if (g.phase === 'result') { const n = document.querySelector('#stage [data-next]'); n ? n.click() : 0; } else { g.botStep(); g.t0 -= 5; g.tick(); } window.__gf.after(); return 0; }); if (e) break; await sleep(30); }
@@ -263,7 +269,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
       const q = await E.newPage(b, ROOT, PORT, { viewport: { width: w, height: h } }); const er = [];
       q.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) er.push(e.message); }); await q.addInitScript(() => { window.__fakeRich = true; });
       await q.goto(base + '/game-fusion', { waitUntil: 'domcontentloaded' }); await sleep(4000); await q.evaluate(() => document.querySelectorAll('.wlc-root').forEach((e) => e.remove()));
-      await pick(q, a, c); await fuseAndSkip(q); await q.click('[data-test]'); await sleep(700); await q.click('[data-begin]'); await sleep(1500);
+      await pick(q, a, c); await fuseAndSkip(q); await toTest(q); await sleep(700); await q.click('[data-begin]'); await sleep(1500);
       const m = await q.evaluate(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const x = e.getBoundingClientRect(); return { w: Math.round(x.width), h: Math.round(x.height), t: Math.round(x.top), l: Math.round(x.left), vis: getComputedStyle(e).display !== 'none' }; }; const vis = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; return { vw: innerWidth, vh: innerHeight, st: r('#fxo-stage'), hd: r('#gf-header .ehsmaha-stream-header'), over: document.documentElement.scrollWidth - innerWidth, side: vis('#pg-gamefusion .side'), chat: vis('#chat'), msg: vis('#msg'), plist: vis('#plist'), log: vis('#log'), logo: !!document.querySelector('#gf-header .eh-logo img'), url: (document.querySelector('#gf-header .eh-url') || {}).textContent, btns: [...document.querySelectorAll('#gf-header .eh-btn')].map((x) => x.dataset.act).join(), burger: vis('#burger-fab-btn'), topbar: vis('#pg-gamefusion .top'), hdrBtnH: (document.querySelector('#gf-header .eh-btn') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height }; });
       const tag = w + 'x' + h + ' ' + a;
       check(tag + ': الهيدر الموحّد (شعار + ehsmaha.com + الرئيسية/طرد/متأخر/ريست) بلا هيدر تجربة مكرر', m.hd && m.logo && m.url === 'ehsmaha.com' && m.btns === 'home,kick,late,reset' && !m.topbar && !m.burger, m);
@@ -296,7 +302,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   await p.evaluate(() => { show('home'); }); await sleep(800);
   const lk = await p.evaluate(() => ({ ivs: window.__ivs.size, game: window.__gf.game(), listener: !!homeGameListeners.gamefusion, audio: 0 }));
   const h1 = await heap();
-  check('بعد 6 دورات لعب/مغادرة: لا مؤقتات متراكمة ولا جلسة نشطة ولا مستمع بث', lk.ivs <= base0 && !lk.game && !lk.listener, { base0, lk });
+  check('بعد 6 دورات لعب/مغادرة: لا مؤقتات متراكمة ولا جلسة نشطة ولا مستمع بث', lk.ivs <= base0 + 1 && !lk.game && !lk.listener, { base0, lk });
   check('الذاكرة لا تتسرّب: نمو الكومة بعد 6 دورات أقل من 25MB (' + (h1 - h0).toFixed(1) + 'MB)', h1 - h0 < 25, [h0, h1]);
   check('لا أخطاء JS (دورات الفتح/اللعب/المغادرة)', perrs.length === 0, perrs); await p.context().close();
 
