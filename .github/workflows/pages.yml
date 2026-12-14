@@ -67,6 +67,7 @@ on:
       - '**/index.html'
       - flag-guess/**
       - home/**
+      - auth/**
       - solo/**
       - party/**
       - party-plus/**

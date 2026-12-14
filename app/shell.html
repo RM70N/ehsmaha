@@ -1876,43 +1876,9 @@ body{padding-top:0 !important;}
 .topnav-tab-event:hover{color:#2E1065;background:linear-gradient(135deg,#FFD700,#F5C451);filter:brightness(1.05);}
 @keyframes topnavEventPulse{0%,100%{opacity:0}50%{opacity:1}}
 body{padding-top:64px;}
-#pg-auth,#pg-choose-username{padding-top:40px;}
 
 /* ===== AUTH ===== */
-#pg-auth,#pg-choose-username{align-items:center;justify-content:center;padding:40px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.34) 0%,transparent 60%),var(--bg);}
-.auth-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
-.auth-logo{width:64px;height:64px;margin:0 auto 14px;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgba(139,92,246,.4);}
-.auth-logo svg{display:block;width:100%;height:100%;}
-.auth-title{font-family:var(--font-brand);font-size:28px;font-weight:900;text-align:center;margin-bottom:4px;letter-spacing:.01em;background:linear-gradient(150deg,var(--accent-light),var(--brand-violet),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.auth-sub{color:var(--muted);font-size:13px;text-align:center;margin-bottom:26px;}
 @media (max-width:480px){.auth-logo{width:54px;height:54px;}.auth-title{font-size:24px;}}
-.auth-tabs{display:flex;gap:8px;margin-bottom:22px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:4px;}
-.auth-tab{flex:1;background:none;border:none;color:var(--muted);padding:10px;border-radius:9px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:800;transition:all .15s;}
-.auth-tab.active{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;}
-.auth-form{display:none;flex-direction:column;}
-.auth-form.active{display:flex;}
-.auth-field{margin-bottom:15px;}
-.auth-field label{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
-.auth-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:border-color .2s;direction:ltr;text-align:right;}
-.auth-field input:focus{border-color:var(--accent2);}
-.auth-field input::placeholder{color:var(--muted);}
-.auth-forgot{display:block;margin:-6px 0 14px;background:none;border:none;padding:4px 2px;color:var(--accent2);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;text-align:start;}
-.auth-forgot:hover{text-decoration:underline;}
-.auth-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px;font-family:var(--font);font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;margin-top:4px;}
-.auth-btn:hover{background:var(--accent2);transform:translateY(-1px);}
-.auth-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
-.auth-back-btn{align-self:flex-start;background:none;border:none;color:var(--muted);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:6px;padding:6px 2px;}
-.auth-back-btn:hover{color:var(--text);}
-.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px;}
-.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
-.auth-google-btn{width:100%;background:#fff;color:#1f1f1f;border:1px solid var(--border);border-radius:12px;padding:12px;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;}
-.auth-google-btn:hover{background:#f2f2f2;transform:translateY(-1px);}
-.auth-google-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
-.auth-google-icon{width:20px;height:20px;flex-shrink:0;}
-.auth-status{margin-top:16px;padding:12px 15px;border-radius:12px;font-size:13px;font-weight:600;display:none;line-height:1.5;}
-.auth-status.ok{background:rgba(34,197,94,.15);border:1px solid var(--green);color:var(--green);display:block;}
-.auth-status.err{background:rgba(239,68,68,.15);border:1px solid var(--red);color:var(--red);display:block;}
-.auth-status.load{background:rgba(124,58,237,.15);border:1px solid var(--accent);color:var(--accent2);display:block;}
 .auth-loader{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99999;flex-direction:column;gap:14px;}
 .auth-loader.hidden{display:none;}
 .auth-spinner{width:44px;height:44px;border:4px solid var(--surface2);border-top-color:var(--accent2);border-radius:50%;animation:spin 0.8s linear infinite;}
@@ -2044,6 +2010,7 @@ body{padding-top:64px;}
 {{@include home/home.css}}
 {{@include nav/nav.css}}
 {{@include daily-mix/mix-page.css}}
+{{@include auth/auth.css}}
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -7913,80 +7880,7 @@ setTimeout(function () {
 {{@include faq/faq.html}}
 
 <!-- ====== AUTH (LOGIN / SIGNUP) ====== -->
-<div id="pg-auth" class="page">
-  <div class="auth-box">
-    <div class="auth-logo" aria-hidden="true">
-      <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain">
-    </div>
-    <div class="auth-title">احسمها</div>
-    <div class="auth-sub" id="auth-sub">سجّل دخولك أو أنشئ حساب جديد للمتابعة</div>
-
-    <!-- Tabs: login / signup -->
-    <div class="auth-tabs" id="auth-tabs">
-      <button type="button" class="auth-tab active" id="auth-tab-login" onclick="authSwitchTab('login')">تسجيل الدخول</button>
-      <button type="button" class="auth-tab" id="auth-tab-signup" onclick="authSwitchTab('signup')">إنشاء حساب</button>
-    </div>
-
-    <!-- LOGIN FORM -->
-    <form class="auth-form active" id="auth-form-login" onsubmit="return authHandleLogin(event)">
-      <div class="auth-field">
-        <label>اليوزر أو الإيميل</label>
-        <input type="text" id="auth-login-id" placeholder="username أو you@email.com" autocomplete="username" required />
-      </div>
-      <div class="auth-field">
-        <label>كلمة المرور</label>
-        <input type="password" id="auth-login-pass" placeholder="••••••••" autocomplete="current-password" required />
-      </div>
-      <button type="button" class="auth-forgot" id="auth-forgot-btn" onclick="authForgotPassword()">نسيت كلمة المرور؟</button>
-      <button type="submit" class="auth-btn" id="auth-login-btn">تسجيل الدخول</button>
-    </form>
-
-    <!-- SIGNUP FORM -->
-    <form class="auth-form" id="auth-form-signup" onsubmit="return authHandleSignup(event)">
-      <div class="auth-field">
-        <label>اسم المستخدم (يوزر خاص فيك)</label>
-        <input type="text" id="auth-signup-username" placeholder="مثال: streamer_king" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" />
-        <div class="field-hint">أحرف إنجليزية وأرقام و _ فقط — هذا اليوزر ما يقدر ياخذه غيرك</div>
-      </div>
-      <div class="auth-field">
-        <label>الإيميل</label>
-        <input type="email" id="auth-signup-email" placeholder="you@email.com" autocomplete="email" required />
-      </div>
-      <div class="auth-field">
-        <label>كلمة المرور</label>
-        <input type="password" id="auth-signup-pass" placeholder="6 أحرف على الأقل" autocomplete="new-password" required minlength="6" />
-      </div>
-      <button type="submit" class="auth-btn" id="auth-signup-btn">إنشاء الحساب</button>
-    </form>
-
-    <div class="auth-divider">أو</div>
-    <button type="button" class="auth-google-btn" id="auth-google-btn" onclick="authGoogleSignIn()">
-      <svg class="auth-google-icon" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 34.9 26.9 36 24 36c-5.3 0-9.6-3.3-11.3-8l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.6 5.6C39.9 37.6 44 31.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
-      <span id="auth-google-btn-text">الدخول عبر Google</span>
-    </button>
-
-    <div class="auth-status" id="auth-status"></div>
-  </div>
-</div>
-
-<!-- ====== CHOOSE USERNAME (after Google sign-in, first time only) ====== -->
-<div id="pg-choose-username" class="page">
-  <div class="auth-box">
-    <button type="button" class="auth-back-btn" onclick="chooseUsernameBack()">↩ رجوع لتسجيل الدخول / إنشاء حساب</button>
-    <div class="auth-logo">👤</div>
-    <div class="auth-title">اختر يوزر خاص فيك</div>
-    <div class="auth-sub">خطوة أخيرة! هذا اليوزر يميزك بالموقع ولا يقدر ياخذه غيرك</div>
-    <form onsubmit="return authHandleChooseUsername(event)">
-      <div class="auth-field">
-        <label>اسم المستخدم</label>
-        <input type="text" id="cu-username" placeholder="مثال: streamer_king" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" />
-        <div class="field-hint">أحرف إنجليزية وأرقام و _ فقط</div>
-      </div>
-      <button type="submit" class="auth-btn" id="cu-btn">متابعة</button>
-    </form>
-    <div class="auth-status" id="cu-status"></div>
-  </div>
-</div>
+{{@include auth/auth.html}}
 
 <!-- ABOUT-EXPERIENCE:START (يولَّد من about-experience/src2، لا تعدّل يدوياً) -->
 <style>
@@ -33649,6 +33543,9 @@ function winScreenOnShow(page) {
 </script>
 <script>
 {{@include daily-mix/mix-owner.js}}
+</script>
+<script>
+{{@include auth/auth.js}}
 </script>
 
 <!-- ==================== CROWN STEAL GAME ==================== -->

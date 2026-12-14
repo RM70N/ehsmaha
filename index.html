@@ -2051,43 +2051,9 @@ body{padding-top:0 !important;}
 .topnav-tab-event:hover{color:#2E1065;background:linear-gradient(135deg,#FFD700,#F5C451);filter:brightness(1.05);}
 @keyframes topnavEventPulse{0%,100%{opacity:0}50%{opacity:1}}
 body{padding-top:64px;}
-#pg-auth,#pg-choose-username{padding-top:40px;}
 
 /* ===== AUTH ===== */
-#pg-auth,#pg-choose-username{align-items:center;justify-content:center;padding:40px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.34) 0%,transparent 60%),var(--bg);}
-.auth-box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 28px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
-.auth-logo{width:64px;height:64px;margin:0 auto 14px;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgba(139,92,246,.4);}
-.auth-logo svg{display:block;width:100%;height:100%;}
-.auth-title{font-family:var(--font-brand);font-size:28px;font-weight:900;text-align:center;margin-bottom:4px;letter-spacing:.01em;background:linear-gradient(150deg,var(--accent-light),var(--brand-violet),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.auth-sub{color:var(--muted);font-size:13px;text-align:center;margin-bottom:26px;}
 @media (max-width:480px){.auth-logo{width:54px;height:54px;}.auth-title{font-size:24px;}}
-.auth-tabs{display:flex;gap:8px;margin-bottom:22px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:4px;}
-.auth-tab{flex:1;background:none;border:none;color:var(--muted);padding:10px;border-radius:9px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:800;transition:all .15s;}
-.auth-tab.active{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;}
-.auth-form{display:none;flex-direction:column;}
-.auth-form.active{display:flex;}
-.auth-field{margin-bottom:15px;}
-.auth-field label{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
-.auth-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:border-color .2s;direction:ltr;text-align:right;}
-.auth-field input:focus{border-color:var(--accent2);}
-.auth-field input::placeholder{color:var(--muted);}
-.auth-forgot{display:block;margin:-6px 0 14px;background:none;border:none;padding:4px 2px;color:var(--accent2);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;text-align:start;}
-.auth-forgot:hover{text-decoration:underline;}
-.auth-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px;font-family:var(--font);font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;margin-top:4px;}
-.auth-btn:hover{background:var(--accent2);transform:translateY(-1px);}
-.auth-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
-.auth-back-btn{align-self:flex-start;background:none;border:none;color:var(--muted);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:6px;padding:6px 2px;}
-.auth-back-btn:hover{color:var(--text);}
-.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px;}
-.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
-.auth-google-btn{width:100%;background:#fff;color:#1f1f1f;border:1px solid var(--border);border-radius:12px;padding:12px;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;}
-.auth-google-btn:hover{background:#f2f2f2;transform:translateY(-1px);}
-.auth-google-btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
-.auth-google-icon{width:20px;height:20px;flex-shrink:0;}
-.auth-status{margin-top:16px;padding:12px 15px;border-radius:12px;font-size:13px;font-weight:600;display:none;line-height:1.5;}
-.auth-status.ok{background:rgba(34,197,94,.15);border:1px solid var(--green);color:var(--green);display:block;}
-.auth-status.err{background:rgba(239,68,68,.15);border:1px solid var(--red);color:var(--red);display:block;}
-.auth-status.load{background:rgba(124,58,237,.15);border:1px solid var(--accent);color:var(--accent2);display:block;}
 .auth-loader{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99999;flex-direction:column;gap:14px;}
 .auth-loader.hidden{display:none;}
 .auth-spinner{width:44px;height:44px;border:4px solid var(--surface2);border-top-color:var(--accent2);border-radius:50%;animation:spin 0.8s linear infinite;}
@@ -4059,6 +4025,301 @@ body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-
 #pg-dailymix .mxs-btns button:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){#pg-dailymix .mxl-p.in{animation:none}}
 
+:is(#pg-auth,#pg-choose-username) *,:is(#pg-auth,#pg-choose-username) *::before,:is(#pg-auth,#pg-choose-username) *::after{box-sizing:border-box;margin:0;padding:0}
+:is(#pg-auth,#pg-choose-username){--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.13);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9D8FC0;--ac:#7C3AED;--ac2:#A78BFF;--gold:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);--disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif}
+:is(#pg-auth,#pg-choose-username) button,:is(#pg-auth,#pg-choose-username) input{font:inherit;color:inherit}
+:is(#pg-auth,#pg-choose-username) button{cursor:pointer;background:none;border:0}
+:is(#pg-auth,#pg-choose-username) button:disabled{cursor:not-allowed}
+:is(#pg-auth,#pg-choose-username) svg{display:block}
+:is(#pg-auth,#pg-choose-username) [hidden]{display:none!important}
+:is(#pg-auth,#pg-choose-username) :focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+:is(#pg-auth,#pg-choose-username) .ea-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:is(#pg-auth,#pg-choose-username) .ea-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ===== الصفحة ===== */
+#pg-auth,#pg-choose-username{display:none}
+#pg-auth.active,#pg-choose-username.active{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "side";min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+:is(#pg-auth,#pg-choose-username) .ea-head{grid-area:head;display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+:is(#pg-auth,#pg-choose-username) .ea-brand{display:flex;align-items:center;gap:10px;font:800 20px var(--disp)}
+:is(#pg-auth,#pg-choose-username) .ea-brand img{width:40px;height:40px;animation:eaa-logoIn .6s var(--ease) both}
+:is(#pg-auth,#pg-choose-username) .ea-side{grid-area:side;width:100%;max-width:460px;margin-inline:auto;padding:10px 16px 28px;min-width:0}
+:is(#pg-auth,#pg-choose-username) .ea-stage{grid-area:stage;position:relative;height:var(--stage-h,190px);min-width:0;overflow:hidden;contain:strict}
+:is(#pg-auth,#pg-choose-username) .ea-scene{position:absolute;inset:0;direction:ltr;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
+:is(#pg-auth,#pg-choose-username) .ea-scene.on{visibility:visible;opacity:1;transition:opacity .35s}
+:is(#pg-auth,#pg-choose-username) .ea-box{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2);transform:scale(var(--k,1));transition:transform .2s}
+:is(#pg-auth,#pg-choose-username) .ea-box>*{position:absolute}
+
+/* العناوين */
+:is(#pg-auth,#pg-choose-username) .ea-titles{display:grid;margin-bottom:12px}
+:is(#pg-auth,#pg-choose-username) .ea-title{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+:is(#pg-auth,#pg-choose-username) .ea-title.on{visibility:visible;opacity:1;transition:none}
+:is(#pg-auth,#pg-choose-username) .ea-title h1{font:800 clamp(26px,7vw,34px)/1.45 var(--disp);text-wrap:balance}
+:is(#pg-auth,#pg-choose-username) .ea-title p{color:var(--mut);font-size:15px;max-width:40ch}
+:is(#pg-auth,#pg-choose-username) .ea-title.on h1{animation:eaa-mask .7s var(--ease) both}
+:is(#pg-auth,#pg-choose-username) .ea-title.on p{animation:eaa-rise .6s .1s var(--ease) both}
+
+/* التبويب */
+:is(#pg-auth,#pg-choose-username) .ea-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:14px}
+:is(#pg-auth,#pg-choose-username) .ea-tabs button{min-height:46px;font-weight:800;color:var(--mut);transition:color .2s}
+:is(#pg-auth,#pg-choose-username) .ea-tabs button:hover{color:var(--tx)}
+:is(#pg-auth,#pg-choose-username) .ea-tabs button[aria-selected=true]{color:var(--tx)}
+:is(#pg-auth,#pg-choose-username) .ea-tabs i{position:absolute;bottom:-1px;right:0;width:50%;height:3px;background:var(--ac2);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);transition:transform .45s var(--ease)}
+#pg-auth[data-tab=signup] .ea-tabs i{transform:translateX(-100%)}
+
+/* الحقول */
+:is(#pg-auth,#pg-choose-username) .ea-forms{display:grid}
+:is(#pg-auth,#pg-choose-username) .ea-form{grid-area:1/1;min-width:0;visibility:hidden;opacity:0;transform:translateX(-22px);transition:opacity .2s,transform .3s var(--ease),visibility 0s .3s,height 0s .2s;height:0;overflow:hidden}
+:is(#pg-auth,#pg-choose-username) .ea-form[data-tab=signup]{transform:translateX(22px)}
+:is(#pg-auth,#pg-choose-username) .ea-form.on{visibility:visible;opacity:1;transform:none;height:auto;overflow:visible;transition:opacity .4s .1s,transform .45s .08s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .ea-form.on>*{animation:eaa-rise .45s var(--ease) backwards}
+:is(#pg-auth,#pg-choose-username) .ea-form.on>*:nth-child(2){animation-delay:.05s}:is(#pg-auth,#pg-choose-username) .ea-form.on>*:nth-child(3){animation-delay:.1s}:is(#pg-auth,#pg-choose-username) .ea-form.on>*:nth-child(4){animation-delay:.14s}
+:is(#pg-auth,#pg-choose-username) .ea-field{margin-bottom:12px}
+:is(#pg-auth,#pg-choose-username) .ea-field label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+:is(#pg-auth,#pg-choose-username) .ea-inp{position:relative;display:flex;align-items:center;gap:10px;height:54px;padding-inline:14px;background:var(--s2);border:1.5px solid var(--line);border-radius:14px;transition:border-color .22s var(--ease),box-shadow .22s var(--ease),background-color .22s}
+:is(#pg-auth,#pg-choose-username) .ea-inp:hover{border-color:rgba(167,139,255,.34)}
+:is(#pg-auth,#pg-choose-username) .ea-inp:focus-within{border-color:var(--ac2);box-shadow:0 0 0 4px rgba(124,58,237,.24);background:var(--s1)}
+:is(#pg-auth,#pg-choose-username) .ea-inp>.ea-ic{color:var(--mut);transition:color .2s,transform .25s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .ea-inp:focus-within>.ea-ic{color:var(--ac2);transform:translateY(-2px) rotate(-6deg)}
+:is(#pg-auth,#pg-choose-username) .ea-inp input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font-size:16px;direction:ltr;text-align:left}
+:is(#pg-auth,#pg-choose-username) .ea-inp input::placeholder{color:#7d709f}
+:is(#pg-auth,#pg-choose-username) .ea-inp input:placeholder-shown{direction:rtl;text-align:right}
+:is(#pg-auth,#pg-choose-username) .ea-inp input:disabled{opacity:.55;cursor:not-allowed}
+:is(#pg-auth,#pg-choose-username) .ea-inp input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #1a1030 inset;-webkit-text-fill-color:#EDE9FF;caret-color:#EDE9FF}
+:is(#pg-auth,#pg-choose-username) .ea-mark{width:20px;height:20px;flex:none;display:none}
+:is(#pg-auth,#pg-choose-username) .ea-field.ok .ea-inp{border-color:rgba(52,211,153,.65)}:is(#pg-auth,#pg-choose-username) .ea-field.ok .ea-mark.y{display:block;color:var(--ok)}
+:is(#pg-auth,#pg-choose-username) .ea-field.bad .ea-inp{border-color:var(--bad)}:is(#pg-auth,#pg-choose-username) .ea-field.bad .ea-mark.n{display:block;color:var(--bad)}
+:is(#pg-auth,#pg-choose-username) .ea-msg{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--mut);margin-top:5px;min-height:20px}
+:is(#pg-auth,#pg-choose-username) .ea-field.bad .ea-msg{color:var(--bad);animation:eaa-rise .25s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .ea-field.ok .ea-msg{color:var(--ok)}
+:is(#pg-auth,#pg-choose-username) .ea-meter{display:flex;gap:4px;margin-top:8px}
+:is(#pg-auth,#pg-choose-username) .ea-meter i{flex:1;height:4px;background:var(--s3);transform:skewX(-24deg);transition:background-color .2s}
+:is(#pg-auth,#pg-choose-username) .ea-meter i.f{background:var(--ac2)}:is(#pg-auth,#pg-choose-username) .ea-meter.done i{background:var(--ok)}
+:is(#pg-auth,#pg-choose-username) .ea-forgot{display:inline-flex;align-items:center;min-height:36px;margin:-6px 0 8px;font-weight:700;font-size:14px;color:var(--tx2)}
+:is(#pg-auth,#pg-choose-username) .ea-forgot:hover{color:var(--tx);text-decoration:underline;text-underline-offset:4px}
+
+/* الأزرار */
+:is(#pg-auth,#pg-choose-username) .ea-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:14px;font-weight:800;font-size:17px;transition:transform .12s var(--ease),background-color .18s,box-shadow .2s,border-color .2s,opacity .2s}
+:is(#pg-auth,#pg-choose-username) .ea-btn:active:not(:disabled){transform:scale(.975)}
+:is(#pg-auth,#pg-choose-username) .ea-btn:disabled{opacity:.6}
+:is(#pg-auth,#pg-choose-username) .ea-btn.busy{opacity:1;cursor:progress}
+:is(#pg-auth,#pg-choose-username) .ea-primary{background:var(--ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -3px 0 rgba(27,11,58,.38)}
+:is(#pg-auth,#pg-choose-username) .ea-primary:hover:not(:disabled){background:#6d28d9;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(27,11,58,.38),0 10px 24px -12px var(--ac)}
+:is(#pg-auth,#pg-choose-username) .ea-primary>.ea-ic{transition:transform .22s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .ea-primary:hover:not(:disabled)>.ea-ic{transform:translateX(-5px)}
+:is(#pg-auth,#pg-choose-username) .ea-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.32) 50%,transparent 60%);transform:translateX(110%);pointer-events:none}
+:is(#pg-auth,#pg-choose-username) .ea-primary.ready::after{animation:eaa-sweep .9s var(--ease) 1}
+:is(#pg-auth,#pg-choose-username) .ea-btn .ea-load{display:none;gap:4px}
+:is(#pg-auth,#pg-choose-username) .ea-btn.busy .ea-load{display:flex}
+:is(#pg-auth,#pg-choose-username) .ea-btn.busy>.ea-ic,:is(#pg-auth,#pg-choose-username) .ea-btn.busy>.ea-g{display:none}
+:is(#pg-auth,#pg-choose-username) .ea-load i{width:8px;height:8px;background:currentColor;animation:eaa-tile .72s var(--ease) infinite}
+:is(#pg-auth,#pg-choose-username) .ea-load i:nth-child(2){animation-delay:.12s}:is(#pg-auth,#pg-choose-username) .ea-load i:nth-child(3){animation-delay:.24s}
+:is(#pg-auth,#pg-choose-username) .ea-or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:12px 0}
+:is(#pg-auth,#pg-choose-username) .ea-or::before,:is(#pg-auth,#pg-choose-username) .ea-or::after{content:"";flex:1;height:1px;background:var(--line)}
+:is(#pg-auth,#pg-choose-username) .ea-google{background:var(--tx);color:#1b0b3a}
+:is(#pg-auth,#pg-choose-username) .ea-google:hover:not(:disabled){background:#fff;box-shadow:0 10px 24px -14px #fff}
+:is(#pg-auth,#pg-choose-username) .ea-g{width:22px;height:22px}
+:is(#pg-auth,#pg-choose-username) .ea-status{display:none;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--s2);border-inline-start:4px solid var(--ac2);font-size:14px}
+:is(#pg-auth,#pg-choose-username) .ea-status.load,:is(#pg-auth,#pg-choose-username) .ea-status.ok,:is(#pg-auth,#pg-choose-username) .ea-status.err{display:flex;animation:eaa-rise .25s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .ea-status.ok{border-color:var(--ok)}:is(#pg-auth,#pg-choose-username) .ea-status.ok .ea-ic{color:var(--ok)}
+:is(#pg-auth,#pg-choose-username) .ea-status.err{border-color:var(--bad)}:is(#pg-auth,#pg-choose-username) .ea-status.err .ea-ic{color:var(--bad)}
+:is(#pg-auth,#pg-choose-username) .ea-status.load .ea-ic{color:var(--ac2);animation:eaa-turn .9s var(--ease) infinite}
+:is(#pg-auth,#pg-choose-username) .ea-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:8px;font-weight:700;font-size:14px;color:var(--mut)}
+:is(#pg-auth,#pg-choose-username) .ea-back:hover{color:var(--tx)}
+:is(#pg-auth,#pg-choose-username) .ea-rules{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;font-size:13px;color:var(--mut);margin:8px 0 14px}
+:is(#pg-auth,#pg-choose-username) .ea-rules li{display:flex;align-items:center;gap:6px}
+:is(#pg-auth,#pg-choose-username) .ea-rules li::before{content:"";width:8px;height:8px;border:1.5px solid currentColor;transform:rotate(45deg);transition:background-color .2s}
+:is(#pg-auth,#pg-choose-username) .ea-rules li.y{color:var(--ok)}:is(#pg-auth,#pg-choose-username) .ea-rules li.y::before{background:var(--ok);border-color:var(--ok)}
+:is(#pg-auth,#pg-choose-username) .ea-rules li.n{color:var(--bad)}:is(#pg-auth,#pg-choose-username) .ea-rules li.n::before{border-radius:50%}
+
+/* ===== عناصر المشاهد المشتركة ===== */
+:is(#pg-auth,#pg-choose-username) .ea-card{border-radius:14px;overflow:hidden;background:var(--s1);border:1px solid rgba(196,176,255,.22);box-shadow:0 22px 36px -18px #000}
+:is(#pg-auth,#pg-choose-username) .ea-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+:is(#pg-auth,#pg-choose-username) .ea-card b{display:flex;align-items:center;gap:8px;direction:rtl;padding:7px 10px;font-size:14px}
+:is(#pg-auth,#pg-choose-username) .ea-card b::before{content:"";width:8px;height:8px;background:var(--ac2);transform:rotate(45deg)}
+:is(#pg-auth,#pg-choose-username) .ea-chip{direction:rtl;white-space:nowrap;background:var(--s3);border-radius:12px 12px 4px 12px;padding:6px 14px;font-weight:800;font-size:14px}
+:is(#pg-auth,#pg-choose-username) .ea-tiles{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+:is(#pg-auth,#pg-choose-username) .ea-tiles i{display:block;background:var(--ac);border-radius:3px}
+:is(#pg-auth,#pg-choose-username) .enter{animation:eaa-enter .75s var(--d,0s) var(--ease) backwards}
+
+/* ---- مشهد الدخول: الساحة ---- */
+:is(#pg-auth,#pg-choose-username) .s-login .ea-box{--w:720px;--h:640px}
+:is(#pg-auth,#pg-choose-username) .floor{left:0;top:0;width:720px;height:640px}
+:is(#pg-auth,#pg-choose-username) .floor .cell{fill:var(--s3);transition:fill .3s}
+:is(#pg-auth,#pg-choose-username) .floor .cell.lit{fill:var(--ac)}
+:is(#pg-auth,#pg-choose-username) .floor .cell.win{fill:var(--gold)}
+:is(#pg-auth,#pg-choose-username) .c-tug{left:232px;top:52px;width:256px}
+:is(#pg-auth,#pg-choose-username) .c-color{left:26px;top:164px;width:200px}
+:is(#pg-auth,#pg-choose-username) .c-bomb{left:494px;top:172px;width:200px}
+:is(#pg-auth,#pg-choose-username) .c-tug,:is(#pg-auth,#pg-choose-username) .c-color,:is(#pg-auth,#pg-choose-username) .c-bomb{transition:transform .35s var(--ease),border-color .35s}
+:is(#pg-auth,#pg-choose-username) .ea-card.hit{border-color:var(--ac2);transform:translateY(-12px);box-shadow:0 0 0 3px rgba(167,139,255,.35),0 26px 36px -18px #000}
+:is(#pg-auth,#pg-choose-username) .pl{width:54px;text-align:center}
+:is(#pg-auth,#pg-choose-username) .pl svg{width:54px;height:66px;animation:eaa-bob 4s ease-in-out infinite}
+:is(#pg-auth,#pg-choose-username) .pl span{display:block;direction:rtl;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+:is(#pg-auth,#pg-choose-username) .pl.say svg{animation:eaa-hop .5s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .packet{left:0;top:0;width:16px;height:16px;margin:-8px;background:var(--tx);border-radius:3px;opacity:0;z-index:3}
+:is(#pg-auth,#pg-choose-username) .route{left:0;top:0;width:720px;height:640px;fill:none;stroke:var(--ac2);stroke-width:2;stroke-dasharray:3 8;opacity:.55}
+:is(#pg-auth,#pg-choose-username) .say{left:0;top:0;z-index:2;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .35s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .say.on{opacity:1;transform:none}
+:is(#pg-auth,#pg-choose-username) .result{left:0;top:0;z-index:4;direction:rtl;background:var(--tx);color:#1b0b3a;border-radius:10px;padding:6px 14px;font:800 15px var(--disp);white-space:nowrap;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .35s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .result.on{opacity:1;transform:none}
+:is(#pg-auth,#pg-choose-username) .demo-tag{left:20px;bottom:12px;direction:rtl;font-size:12px;color:var(--mut)}
+
+/* ---- مشهد التسجيل: بطاقة اللاعب الجديد ---- */
+:is(#pg-auth,#pg-choose-username) .s-signup .ea-box{--w:720px;--h:640px}
+:is(#pg-auth,#pg-choose-username) .links-svg{left:0;top:0;width:720px;height:640px;fill:none;stroke:var(--ac2);stroke-width:2;opacity:.5}
+:is(#pg-auth,#pg-choose-username) .links-svg path{stroke-dasharray:1;stroke-dashoffset:0}
+:is(#pg-auth,#pg-choose-username) .on .links-svg path{animation:eaa-draw .9s .35s var(--ease) both}
+:is(#pg-auth,#pg-choose-username) .pod{width:172px}
+:is(#pg-auth,#pg-choose-username) .pod .ea-card{width:142px;margin:0 auto -14px;position:relative}
+:is(#pg-auth,#pg-choose-username) .pod svg{width:172px;height:66px}
+:is(#pg-auth,#pg-choose-username) .p1{left:26px;top:70px;--fx:120px;--fy:90px}:is(#pg-auth,#pg-choose-username) .p2{left:522px;top:44px;--fx:-120px;--fy:110px}
+:is(#pg-auth,#pg-choose-username) .p3{left:14px;top:390px;--fx:130px;--fy:-90px}:is(#pg-auth,#pg-choose-username) .p4{left:534px;top:420px;--fx:-130px;--fy:-100px}
+:is(#pg-auth,#pg-choose-username) .on .pod{animation:eaa-enter .85s var(--d) var(--ease) backwards}
+:is(#pg-auth,#pg-choose-username) .newp{left:234px;top:150px;width:252px;height:366px}
+:is(#pg-auth,#pg-choose-username) .plate{position:absolute;inset:0;clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px);background:var(--ac);transition:background-color .5s}
+:is(#pg-auth,#pg-choose-username) .plate::before{content:"";position:absolute;inset:2px;background:var(--s1);clip-path:inherit}
+:is(#pg-auth,#pg-choose-username) .newp-in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 18px}
+:is(#pg-auth,#pg-choose-username) .newp-in>img{width:46px;height:46px}
+:is(#pg-auth,#pg-choose-username) .ava{width:112px;height:124px;margin:14px 0 10px}
+:is(#pg-auth,#pg-choose-username) .uname{width:100%;text-align:center;direction:ltr;font:800 22px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#pg-auth,#pg-choose-username) .uname.ph{font-size:17px;color:var(--mut);direction:rtl}
+:is(#pg-auth,#pg-choose-username) .sub{font-size:13px;color:var(--mut);direction:rtl}
+:is(#pg-auth,#pg-choose-username) .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;margin-top:auto;direction:rtl}
+:is(#pg-auth,#pg-choose-username) .prog span{font-size:11px;font-weight:700;color:var(--mut);text-align:center;transition:color .25s}
+:is(#pg-auth,#pg-choose-username) .prog span::before{content:"";display:block;height:8px;margin-bottom:5px;background:var(--s3);transform:skewX(-24deg);transition:background-color .3s}
+:is(#pg-auth,#pg-choose-username) .prog span.f{color:var(--tx)}:is(#pg-auth,#pg-choose-username) .prog span.f::before{background:var(--ac2)}
+:is(#pg-auth,#pg-choose-username) .crown{left:332px;top:104px;width:56px;height:44px;color:var(--s3);transition:color .5s,transform .6s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .br{width:40px;height:40px;border:4px solid var(--ac2);opacity:.35;transition:transform .7s var(--ease),opacity .4s,border-color .4s}
+:is(#pg-auth,#pg-choose-username) .br.a{left:206px;top:122px;border-width:4px 0 0 4px;transform:translate(-20px,-20px)}
+:is(#pg-auth,#pg-choose-username) .br.b{left:474px;top:122px;border-width:4px 4px 0 0;transform:translate(20px,-20px)}
+:is(#pg-auth,#pg-choose-username) .br.c{left:206px;top:504px;border-width:0 0 4px 4px;transform:translate(-20px,20px)}
+:is(#pg-auth,#pg-choose-username) .br.d{left:474px;top:504px;border-width:0 4px 4px 0;transform:translate(20px,20px)}
+:is(#pg-auth,#pg-choose-username) .sq{width:22px;height:22px;background:var(--ac);border-radius:4px}
+:is(#pg-auth,#pg-choose-username) .q1{left:174px;top:292px;--fx:-90px;--fy:-60px}:is(#pg-auth,#pg-choose-username) .q2{left:200px;top:318px;--fx:-60px;--fy:80px}:is(#pg-auth,#pg-choose-username) .q3{left:512px;top:292px;--fx:70px;--fy:-90px}:is(#pg-auth,#pg-choose-username) .q4{left:538px;top:318px;--fx:100px;--fy:50px}
+:is(#pg-auth,#pg-choose-username) .on .sq{animation:eaa-enter .8s var(--d) var(--ease) backwards}
+:is(#pg-auth,#pg-choose-username) .complete .plate{background:var(--ac2)}
+:is(#pg-auth,#pg-choose-username) .complete .br{opacity:1;transform:none}
+:is(#pg-auth,#pg-choose-username) .complete .crown{color:var(--gold);transform:translateY(-10px)}
+
+/* ---- مشهد اليوزر: الهوية ---- */
+:is(#pg-auth,#pg-choose-username) .s-id .ea-box{--w:640px;--h:640px}
+:is(#pg-auth,#pg-choose-username) .wing{left:160px;top:80px;width:320px;height:460px;clip-path:polygon(40px 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%,0 40px);transition:transform .5s var(--ease),background-color .4s}
+:is(#pg-auth,#pg-choose-username) .w1{background:var(--s3);transform:rotate(calc(-14deg * (1 - var(--p,0)) - 3deg)) translateX(calc(-46px * (1 - var(--p,0)) - 12px))}
+:is(#pg-auth,#pg-choose-username) .w2{background:var(--s2);transform:rotate(calc(14deg * (1 - var(--p,0)) + 3deg)) translateX(calc(46px * (1 - var(--p,0)) + 12px))}
+:is(#pg-auth,#pg-choose-username) .on .w1,:is(#pg-auth,#pg-choose-username) .on .w2{animation:eaa-fade .8s var(--ease) backwards}
+:is(#pg-auth,#pg-choose-username) .idc{left:160px;top:80px;width:320px;height:460px;--edge:rgba(196,176,255,.28)}
+:is(#pg-auth,#pg-choose-username) .idc .plate{background:var(--edge);clip-path:polygon(40px 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%,0 40px)}
+:is(#pg-auth,#pg-choose-username) .idc-in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:24px 24px 26px;text-align:center}
+:is(#pg-auth,#pg-choose-username) .idc-top{display:flex;align-items:center;justify-content:space-between;width:100%;direction:rtl;font:800 15px var(--disp);color:var(--tx2)}
+:is(#pg-auth,#pg-choose-username) .idc-top img{width:48px;height:48px}
+:is(#pg-auth,#pg-choose-username) .idc .ava{width:160px;height:176px;margin:22px 0 16px}
+:is(#pg-auth,#pg-choose-username) .idc .uname{font-size:32px;line-height:1.5}
+:is(#pg-auth,#pg-choose-username) .idc .uname.ph{font-size:24px;color:var(--tx2)}
+:is(#pg-auth,#pg-choose-username) .ribbon{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;width:100%;margin-top:auto;direction:ltr}
+:is(#pg-auth,#pg-choose-username) .ribbon i{height:14px;background:var(--s3);transform:skewX(-20deg);transition:background-color .2s,transform .25s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .ribbon i:nth-child(-n+3):not(.f){background:#4a3580}
+:is(#pg-auth,#pg-choose-username) .ribbon i.f{background:var(--ac2);transform:skewX(-20deg) scaleY(1.3)}
+:is(#pg-auth,#pg-choose-username) .idc-cap{display:flex;justify-content:space-between;width:100%;direction:rtl;margin-top:10px;font-size:12px;color:var(--mut)}
+:is(#pg-auth,#pg-choose-username) .trace{left:160px;top:80px;width:320px;height:460px;fill:none;stroke-width:4;stroke:var(--ok);stroke-dasharray:1;stroke-dashoffset:1;opacity:0;z-index:2}
+:is(#pg-auth,#pg-choose-username) .bit{width:18px;height:18px;background:var(--ac2);border-radius:3px;transition:transform .7s var(--d) var(--ease),background-color .4s,opacity .4s;opacity:.4;z-index:3}
+:is(#pg-auth,#pg-choose-username) .b1{left:80px;top:110px;--tx:66px;--ty:-44px}:is(#pg-auth,#pg-choose-username) .b2{left:540px;top:140px;--tx:-74px;--ty:-74px}:is(#pg-auth,#pg-choose-username) .b3{left:66px;top:470px;--tx:80px;--ty:56px}:is(#pg-auth,#pg-choose-username) .b4{left:550px;top:440px;--tx:-84px;--ty:86px}
+:is(#pg-auth,#pg-choose-username) .done-mark{left:290px;top:560px;width:60px;height:60px;z-index:4;opacity:0;transform:scale(.4) rotate(45deg);transition:opacity .25s .45s,transform .5s .45s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .idc[data-s=valid],:is(#pg-auth,#pg-choose-username) .idc[data-s=checking]{--edge:var(--ac2)}
+:is(#pg-auth,#pg-choose-username) .idc[data-s=ok]{--edge:var(--ok)}:is(#pg-auth,#pg-choose-username) .idc[data-s=bad]{--edge:var(--bad)}
+:is(#pg-auth,#pg-choose-username) .idc[data-s=bad] .ribbon i.f{background:var(--bad)}
+:is(#pg-auth,#pg-choose-username) .idc[data-s=ok] .ribbon i.f{background:var(--ok)}
+:is(#pg-auth,#pg-choose-username) .idc[data-s=checking] .ribbon i.f{animation:eaa-tile .7s var(--ease) infinite}
+:is(#pg-auth,#pg-choose-username) .complete .trace{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .7s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .complete .bit{transform:translate(var(--tx),var(--ty)) rotate(90deg);background:var(--ok);opacity:1}
+:is(#pg-auth,#pg-choose-username) .complete .done-mark{opacity:1;transform:none}
+:is(#pg-auth,#pg-choose-username) .complete .idc .uname{animation:eaa-pop .6s .25s var(--ease)}
+:is(#pg-auth,#pg-choose-username) .leaving{animation:eaa-leave .3s var(--ease) both}
+
+/* ===== الجوال: تكوين مختصر ===== */
+:is(#pg-auth,#pg-choose-username) .compact.s-login .ea-box{--w:390px;--h:190px}
+:is(#pg-auth,#pg-choose-username) .compact .floor{left:15px;top:-175px;transform:scale(.62);width:720px;height:640px;opacity:.9}
+:is(#pg-auth,#pg-choose-username) .compact .c-tug{left:122px;top:14px;width:146px}
+:is(#pg-auth,#pg-choose-username) .compact .c-color{left:10px;top:52px;width:112px}
+:is(#pg-auth,#pg-choose-username) .compact .c-bomb{left:268px;top:52px;width:112px}
+:is(#pg-auth,#pg-choose-username) .compact .ea-card b{font-size:12px;padding:4px 8px}
+:is(#pg-auth,#pg-choose-username) .compact .pl,:is(#pg-auth,#pg-choose-username) .compact .route,:is(#pg-auth,#pg-choose-username) .compact .demo-tag{display:none}
+:is(#pg-auth,#pg-choose-username) .compact .say{font-size:12px;padding:3px 10px}
+:is(#pg-auth,#pg-choose-username) .compact .result{font-size:12px;padding:3px 10px}
+:is(#pg-auth,#pg-choose-username) .compact.s-signup .ea-box{--w:390px;--h:190px}
+:is(#pg-auth,#pg-choose-username) .compact .links-svg,:is(#pg-auth,#pg-choose-username) .compact .br,:is(#pg-auth,#pg-choose-username) .compact .sq,:is(#pg-auth,#pg-choose-username) .compact .pod svg,:is(#pg-auth,#pg-choose-username) .compact .pod b{display:none}
+:is(#pg-auth,#pg-choose-username) .compact .pod{width:78px}:is(#pg-auth,#pg-choose-username) .compact .pod .ea-card{width:78px;margin:0;border-radius:10px}
+:is(#pg-auth,#pg-choose-username) .compact .p1{left:6px;top:28px}:is(#pg-auth,#pg-choose-username) .compact .p2{left:306px;top:18px}:is(#pg-auth,#pg-choose-username) .compact .p3{left:6px;top:110px}:is(#pg-auth,#pg-choose-username) .compact .p4{left:306px;top:120px}
+:is(#pg-auth,#pg-choose-username) .compact .newp{left:96px;top:24px;width:198px;height:152px}
+:is(#pg-auth,#pg-choose-username) .compact .newp .plate{clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+:is(#pg-auth,#pg-choose-username) .compact .newp-in{padding:12px}
+:is(#pg-auth,#pg-choose-username) .compact .newp-in>img,:is(#pg-auth,#pg-choose-username) .compact .newp .ava,:is(#pg-auth,#pg-choose-username) .compact .newp .sub{display:none}
+:is(#pg-auth,#pg-choose-username) .compact .newp .uname{margin:auto 0;font-size:19px}:is(#pg-auth,#pg-choose-username) .compact .newp .uname.ph{font-size:15px}
+:is(#pg-auth,#pg-choose-username) .compact .crown{left:176px;top:4px;width:38px;height:30px}
+:is(#pg-auth,#pg-choose-username) .compact.s-id .ea-box{--w:390px;--h:200px}
+:is(#pg-auth,#pg-choose-username) .compact .idc{left:25px;top:12px;width:340px;height:176px}
+:is(#pg-auth,#pg-choose-username) .compact .wing{left:25px;top:12px;width:340px;height:176px}
+:is(#pg-auth,#pg-choose-username) .compact .w1{transform:rotate(calc(-7deg * (1 - var(--p,0)) - 1deg))}:is(#pg-auth,#pg-choose-username) .compact .w2{transform:rotate(calc(7deg * (1 - var(--p,0)) + 1deg))}
+:is(#pg-auth,#pg-choose-username) .compact .idc .plate{clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+:is(#pg-auth,#pg-choose-username) .compact .idc-in{display:grid;grid-template-columns:74px minmax(0,1fr);grid-template-rows:30px 1fr auto auto;column-gap:12px;padding:14px 18px;direction:ltr}
+:is(#pg-auth,#pg-choose-username) .compact .idc-top{grid-column:1/-1}:is(#pg-auth,#pg-choose-username) .compact .idc-top img{width:30px;height:30px}
+:is(#pg-auth,#pg-choose-username) .compact .idc .ava{width:74px;height:82px;margin:0;align-self:center}
+:is(#pg-auth,#pg-choose-username) .compact .idc .uname{align-self:center;font-size:23px}:is(#pg-auth,#pg-choose-username) .compact .idc .uname.ph{font-size:18px}
+:is(#pg-auth,#pg-choose-username) .compact .ribbon{grid-column:1/-1}:is(#pg-auth,#pg-choose-username) .compact .idc-cap{grid-column:1/-1;margin-top:5px}
+:is(#pg-auth,#pg-choose-username) .compact .trace{left:25px;top:12px;width:340px;height:176px}
+:is(#pg-auth,#pg-choose-username) .compact .bit{display:none}
+:is(#pg-auth,#pg-choose-username) .compact .done-mark{left:173px;top:162px;width:44px;height:44px}
+
+/* ===== لوحة حالات المعاينة (ليست جزءاً من التصميم) ===== */
+:is(#pg-auth,#pg-choose-username) .pv{margin-top:18px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--mut)}
+:is(#pg-auth,#pg-choose-username) .pv summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700}
+:is(#pg-auth,#pg-choose-username) .pv div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+:is(#pg-auth,#pg-choose-username) .pv button{min-height:34px;padding:0 12px;border-radius:9px;background:var(--s2);font-weight:700;color:var(--tx2)}
+:is(#pg-auth,#pg-choose-username) .pv button:hover{background:var(--s3)}
+:is(#pg-auth,#pg-choose-username) .pv p{width:100%}
+
+/* ===== الأجهزة اللوحية ===== */
+@media (min-width:600px){#pg-auth.active,#pg-choose-username.active{--stage-h:320px}:is(#pg-auth,#pg-choose-username) .ea-head{padding:18px 28px 0}:is(#pg-auth,#pg-choose-username) .ea-side{padding-top:18px}}
+@media (min-width:600px) and (max-height:760px){#pg-auth.active,#pg-choose-username.active{--stage-h:230px}}
+/* ===== مساحة واحدة: النموذج يمين والمشهد يسار ===== */
+@media (min-width:900px), (orientation:landscape) and (min-width:560px){
+#pg-auth.active,#pg-choose-username.active{grid-template-columns:minmax(0,1fr) clamp(300px,37vw,620px);grid-template-rows:auto 1fr;grid-template-areas:"stage head" "stage side";direction:ltr}
+:is(#pg-auth,#pg-choose-username) .ea-head,:is(#pg-auth,#pg-choose-username) .ea-side{direction:rtl}
+:is(#pg-auth,#pg-choose-username) .ea-head{padding:clamp(12px,2.4vh,28px) clamp(18px,3vw,56px) 0}
+:is(#pg-auth,#pg-choose-username) .ea-side{max-width:520px;align-self:center;padding:clamp(8px,1.6vh,24px) clamp(18px,3vw,56px) 24px}
+:is(#pg-auth,#pg-choose-username) .ea-stage{height:100vh;height:100dvh;position:sticky;top:0;background:var(--s1);clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 38%,calc(100% - 22px) calc(38% + 22px),calc(100% - 22px) calc(62% - 22px),100% 62%,100% calc(100% - 44px),calc(100% - 44px) 100%,0 100%)}
+:is(#pg-auth,#pg-choose-username) .ea-stage::after{content:"";position:absolute;right:6px;top:calc(38% + 30px);bottom:calc(38% + 30px);width:3px;background:var(--ac2)}
+}
+@media (min-width:1024px){:is(#pg-auth,#pg-choose-username) .ea-title h1{font-size:clamp(32px,2.6vw,50px)}:is(#pg-auth,#pg-choose-username) .ea-title p{font-size:16px}}
+@media (min-width:1921px){:is(#pg-auth,#pg-choose-username) .ea-side{max-width:620px;zoom:1.2}:is(#pg-auth,#pg-choose-username) .ea-head{zoom:1.2}#pg-auth.active,#pg-choose-username.active{grid-template-columns:minmax(0,1fr) 760px}}
+/* شاشات قصيرة: ضغط المسافات حتى تبقى الأزرار ظاهرة */
+@media (min-width:900px) and (max-height:860px){
+:is(#pg-auth,#pg-choose-username) .ea-titles{margin-bottom:6px}:is(#pg-auth,#pg-choose-username) .ea-title h1{font-size:32px}:is(#pg-auth,#pg-choose-username) .ea-title p{font-size:14px}
+:is(#pg-auth,#pg-choose-username) .ea-tabs{margin-bottom:8px}:is(#pg-auth,#pg-choose-username) .ea-tabs button{min-height:40px}
+:is(#pg-auth,#pg-choose-username) .ea-field{margin-bottom:6px}:is(#pg-auth,#pg-choose-username) .ea-field label{font-size:14px;margin-bottom:2px}:is(#pg-auth,#pg-choose-username) .ea-inp{height:52px}
+:is(#pg-auth,#pg-choose-username) .ea-msg{margin-top:2px;min-height:18px;font-size:12px}:is(#pg-auth,#pg-choose-username) .ea-meter{margin-top:4px}
+:is(#pg-auth,#pg-choose-username) .ea-btn{height:52px}:is(#pg-auth,#pg-choose-username) .ea-or{margin:8px 0}:is(#pg-auth,#pg-choose-username) .pv{margin-top:8px}
+}
+@media (max-height:500px) and (orientation:landscape){:is(#pg-auth,#pg-choose-username) .ea-title h1{font-size:24px}:is(#pg-auth,#pg-choose-username) .ea-title p{font-size:13px}}
+:is(#pg-auth,#pg-choose-username) .ea-inp input{scroll-margin-bottom:110px}
+@media (max-width:374px){:is(#pg-auth,#pg-choose-username) .ea-side{padding-inline:12px}#pg-auth.active,#pg-choose-username.active{--stage-h:150px}:is(#pg-auth,#pg-choose-username) .ea-title p{font-size:14px}}
+@media (max-width:899px) and (orientation:portrait) and (max-height:600px){#pg-auth.active,#pg-choose-username.active{--stage-h:140px}}
+
+@keyframes eaa-mask{from{clip-path:inset(0 0 100% 0);transform:translateY(14px)}to{clip-path:inset(-10% 0 -10% 0);transform:none}}
+@keyframes eaa-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes eaa-logoIn{from{opacity:0;transform:scale(.7) rotate(-18deg)}}
+@keyframes eaa-enter{from{opacity:0;transform:translate(var(--fx,0),var(--fy,44px))}}
+@keyframes eaa-fade{from{opacity:0}}
+@keyframes eaa-draw{from{stroke-dashoffset:1}}
+@keyframes eaa-sweep{to{transform:translateX(-110%)}}
+@keyframes eaa-tile{40%{transform:translateY(-5px)}}
+@keyframes eaa-turn{to{transform:rotate(360deg)}}
+@keyframes eaa-bob{50%{transform:translateY(-5px)}}
+@keyframes eaa-hop{40%{transform:translateY(-14px)}}
+@keyframes eaa-pop{50%{transform:scale(1.14)}}
+@keyframes eaa-leave{to{opacity:0;transform:translateY(-16px)}}
+:is(#pg-auth,#pg-choose-username) .ea-paused *{animation-play-state:paused!important}
+:is(#pg-auth,#pg-choose-username) .lite .pl svg{animation:none}
+@media (prefers-reduced-motion:reduce){:is(#pg-auth,#pg-choose-username) *,:is(#pg-auth,#pg-choose-username) *::before,:is(#pg-auth,#pg-choose-username) *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 
 /* ===== OWNER PANEL ===== */
 /* كتلة الأزرار السفلية اليمنى (مالك/مشرف/فعاليات/فئات) — صف فليكس بدل
@@ -10412,80 +10673,119 @@ setTimeout(function () {
 </div>
 
 <!-- ====== AUTH (LOGIN / SIGNUP) ====== -->
-<div id="pg-auth" class="page">
-  <div class="auth-box">
-    <div class="auth-logo" aria-hidden="true">
-      <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain">
-    </div>
-    <div class="auth-title">احسمها</div>
-    <div class="auth-sub" id="auth-sub">سجّل دخولك أو أنشئ حساب جديد للمتابعة</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="au-i-user" viewBox="0 0 24 24"><path d="M12 3l5 3v5l-5 3-5-3V6zM4 21c1.5-3.5 4.500-4.500 8-4.500s6.500 1 8 4.500"/></symbol>
+<symbol id="au-i-mail" viewBox="0 0 24 24"><path d="M3 8l3-3h15v11l-3 3H3zM3 8l9 6 9-7"/></symbol>
+<symbol id="au-i-lock" viewBox="0 0 24 24"><path d="M5 11h14v7l-3 3H5zM8 11V7a4 4 0 018 0v4M12 15v2"/></symbol>
+<symbol id="au-i-go" viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></symbol>
+<symbol id="au-i-back" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+<symbol id="au-i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+<symbol id="au-i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+<symbol id="au-i-load" viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9"/></symbol>
+<symbol id="au-s-av" viewBox="0 0 100 110"><path d="M50 2l46 26v54l-46 26L4 82V28z" fill="#2a1c4c"/><path d="M20 92c2-20 14-28 30-28s28 8 30 28L50 108z" fill="#7C3AED"/><circle cx="50" cy="44" r="19" fill="#A78BFF"/><path d="M27 46v-6a23 23 0 0146 0v6" fill="none" stroke="#EDE9FF" stroke-width="5"/><path d="M22 40h10v18H22zM68 40h10v18H68z" fill="#EDE9FF"/></symbol>
+<symbol id="au-s-pl" viewBox="0 0 54 66"><ellipse cx="27" cy="60" rx="22" ry="5" fill="#000" opacity=".4"/><path d="M13 58V38c0-8 6-12 14-12s14 4 14 12v20z" fill="#2a1c4c"/><path d="M13 45h28v4H13z" fill="#A78BFF"/><circle cx="27" cy="16" r="11" fill="#7C3AED"/><path d="M14 17v-3a13 13 0 0126 0v3" fill="none" stroke="#C4B0FF" stroke-width="3"/><path d="M11 13h6v10h-6zM37 13h6v10h-6z" fill="#C4B0FF"/></symbol>
+<symbol id="au-s-pod" viewBox="0 0 172 66"><path d="M86 4l80 26-80 26L6 30z" fill="#2a1c4c"/><path d="M6 30l80 26v9L6 39z" fill="#1a1030"/><path d="M166 30L86 56v9l80-26z" fill="#4c2a99"/><path d="M6 30l80 26 80-26" fill="none" stroke="#A78BFF" stroke-width="1.500"/></symbol>
+</svg>
 
-    <!-- Tabs: login / signup -->
-    <div class="auth-tabs" id="auth-tabs">
-      <button type="button" class="auth-tab active" id="auth-tab-login" onclick="authSwitchTab('login')">تسجيل الدخول</button>
-      <button type="button" class="auth-tab" id="auth-tab-signup" onclick="authSwitchTab('signup')">إنشاء حساب</button>
-    </div>
-
-    <!-- LOGIN FORM -->
-    <form class="auth-form active" id="auth-form-login" onsubmit="return authHandleLogin(event)">
-      <div class="auth-field">
-        <label>اليوزر أو الإيميل</label>
-        <input type="text" id="auth-login-id" placeholder="username أو you@email.com" autocomplete="username" required />
-      </div>
-      <div class="auth-field">
-        <label>كلمة المرور</label>
-        <input type="password" id="auth-login-pass" placeholder="••••••••" autocomplete="current-password" required />
-      </div>
-      <button type="button" class="auth-forgot" id="auth-forgot-btn" onclick="authForgotPassword()">نسيت كلمة المرور؟</button>
-      <button type="submit" class="auth-btn" id="auth-login-btn">تسجيل الدخول</button>
-    </form>
-
-    <!-- SIGNUP FORM -->
-    <form class="auth-form" id="auth-form-signup" onsubmit="return authHandleSignup(event)">
-      <div class="auth-field">
-        <label>اسم المستخدم (يوزر خاص فيك)</label>
-        <input type="text" id="auth-signup-username" placeholder="مثال: streamer_king" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" />
-        <div class="field-hint">أحرف إنجليزية وأرقام و _ فقط — هذا اليوزر ما يقدر ياخذه غيرك</div>
-      </div>
-      <div class="auth-field">
-        <label>الإيميل</label>
-        <input type="email" id="auth-signup-email" placeholder="you@email.com" autocomplete="email" required />
-      </div>
-      <div class="auth-field">
-        <label>كلمة المرور</label>
-        <input type="password" id="auth-signup-pass" placeholder="6 أحرف على الأقل" autocomplete="new-password" required minlength="6" />
-      </div>
-      <button type="submit" class="auth-btn" id="auth-signup-btn">إنشاء الحساب</button>
-    </form>
-
-    <div class="auth-divider">أو</div>
-    <button type="button" class="auth-google-btn" id="auth-google-btn" onclick="authGoogleSignIn()">
-      <svg class="auth-google-icon" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 34.9 26.9 36 24 36c-5.3 0-9.6-3.3-11.3-8l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.6 5.6C39.9 37.6 44 31.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
-      <span id="auth-google-btn-text">الدخول عبر Google</span>
-    </button>
-
-    <div class="auth-status" id="auth-status"></div>
+<div id="pg-auth" class="page" data-tab="login">
+ <header class="ea-head"><div class="ea-brand"><img src="/assets/branding/icon-96.png" alt="" width="40" height="40">احسمها</div></header>
+ <main class="ea-side">
+  <div class="ea-titles">
+   <div class="ea-title on" data-tab="login"><h1>رجعت؟ التحدي ينتظرك.</h1><p>كل بث له تحدٍّ، وكل متابع له دور.</p></div>
+   <div class="ea-title" data-tab="signup"><h1>من هنا يبدأ تحدّيك.</h1><p>أنشئ حسابك، وادخل عالم احسمها كلاعب أو ستريمر.</p></div>
   </div>
+  <div class="ea-tabs" id="auth-tabs" role="tablist">
+   <button type="button" role="tab" id="auth-tab-login" onclick="authSwitchTab('login')" aria-selected="true" aria-controls="auth-form-login">تسجيل الدخول</button>
+   <button type="button" role="tab" id="auth-tab-signup" onclick="authSwitchTab('signup')" aria-selected="false" aria-controls="auth-form-signup">إنشاء حساب</button><i></i>
+  </div>
+  <div class="ea-forms">
+   <form class="ea-form on" id="auth-form-login" data-tab="login" role="tabpanel" novalidate onsubmit="return authHandleLogin(event)">
+    <div class="ea-field"><label for="auth-login-id">اليوزر أو الإيميل</label>
+     <div class="ea-inp"><svg class="ea-ic"><use href="#au-i-user"/></svg><input type="text" id="auth-login-id" name="username" placeholder="username أو you@email.com" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" required><svg class="ea-ic ea-mark n"><use href="#au-i-x"/></svg></div>
+     <div class="ea-msg" id="m-login-id"></div></div>
+    <div class="ea-field"><label for="auth-login-pass">كلمة المرور</label>
+     <div class="ea-inp"><svg class="ea-ic"><use href="#au-i-lock"/></svg><input type="password" id="auth-login-pass" name="password" placeholder="••••••••" autocomplete="current-password" enterkeyhint="go" required><svg class="ea-ic ea-mark n"><use href="#au-i-x"/></svg></div>
+     <div class="ea-msg" id="m-login-pass"></div></div>
+    <button type="button" class="ea-forgot" id="auth-forgot-btn" onclick="authForgotPassword()">نسيت كلمة المرور؟</button>
+    <button type="submit" class="ea-btn ea-primary" id="auth-login-btn"><span class="ea-load"><i></i><i></i><i></i></span><span class="t">تسجيل الدخول</span><svg class="ea-ic"><use href="#au-i-go"/></svg></button>
+   </form>
+   <form class="ea-form" id="auth-form-signup" data-tab="signup" role="tabpanel" novalidate onsubmit="return authHandleSignup(event)">
+    <div class="ea-field"><label for="auth-signup-username">اسم المستخدم (يوزر خاص فيك)</label>
+     <div class="ea-inp"><svg class="ea-ic"><use href="#au-i-user"/></svg><input type="text" id="auth-signup-username" name="username" placeholder="مثال: streamer_king" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="next" required aria-describedby="m-su-user"><svg class="ea-ic ea-mark y"><use href="#au-i-ok"/></svg><svg class="ea-ic ea-mark n"><use href="#au-i-x"/></svg></div>
+     <div class="ea-msg" id="m-su-user">من 3 إلى 20: أحرف إنجليزية وأرقام و _ — وما ياخذه غيرك</div></div>
+    <div class="ea-field"><label for="auth-signup-email">الإيميل</label>
+     <div class="ea-inp"><svg class="ea-ic"><use href="#au-i-mail"/></svg><input type="email" id="auth-signup-email" name="email" placeholder="you@email.com" autocomplete="email" enterkeyhint="next" required><svg class="ea-ic ea-mark y"><use href="#au-i-ok"/></svg><svg class="ea-ic ea-mark n"><use href="#au-i-x"/></svg></div>
+     <div class="ea-msg" id="m-su-email"></div></div>
+    <div class="ea-field"><label for="auth-signup-pass">كلمة المرور</label>
+     <div class="ea-inp"><svg class="ea-ic"><use href="#au-i-lock"/></svg><input type="password" id="auth-signup-pass" name="new-password" placeholder="6 أحرف على الأقل" autocomplete="new-password" minlength="6" enterkeyhint="go" required aria-describedby="m-su-pass"><svg class="ea-ic ea-mark y"><use href="#au-i-ok"/></svg><svg class="ea-ic ea-mark n"><use href="#au-i-x"/></svg></div>
+     <div class="ea-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+     <div class="ea-msg" id="m-su-pass">6 أحرف على الأقل</div></div>
+    <button type="submit" class="ea-btn ea-primary" id="auth-signup-btn"><span class="ea-load"><i></i><i></i><i></i></span><span class="t">إنشاء الحساب</span><svg class="ea-ic"><use href="#au-i-go"/></svg></button>
+   </form>
+  </div>
+  <div class="ea-or">أو</div>
+  <button type="button" class="ea-btn ea-google" id="auth-google-btn" onclick="authGoogleSignIn()"><span class="ea-load"><i></i><i></i><i></i></span><svg class="ea-g" aria-hidden="true" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 34.9 26.9 36 24 36c-5.3 0-9.6-3.3-11.3-8l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.6 5.6C39.9 37.6 44 31.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg><span class="t" id="auth-google-btn-text">الدخول عبر Google</span></button>
+  <div class="ea-status" id="auth-status" role="status" aria-live="polite"></div>
+  
+ </main>
+ <div class="ea-stage" aria-hidden="true">
+  <div class="ea-scene s-login on"><div class="ea-box">
+   <svg class="floor enter" viewBox="0 0 720 640"></svg>
+   <svg class="route" viewBox="0 0 720 640"><path/></svg>
+   <div class="ea-card c-tug enter" style="--d:.12s"><img data-img="tug" alt=""><b>شد الحبل</b></div>
+   <div class="ea-card c-color enter" style="--d:.24s;--fx:-60px"><img data-img="colorrush" alt=""><b>ركز باللون</b></div>
+   <div class="ea-card c-bomb enter" style="--d:.34s;--fx:60px"><img data-img="bomb" alt=""><b>القنبلة المتحركة</b></div>
+   <div class="pl enter" style="left:92px;top:398px;--d:.4s"><svg><use href="#au-s-pl"/></svg><span>لاعب 1</span></div>
+   <div class="pl enter" style="left:190px;top:478px;--d:.47s"><svg><use href="#au-s-pl"/></svg><span>لاعب 2</span></div>
+   <div class="pl enter" style="left:332px;top:520px;--d:.54s"><svg><use href="#au-s-pl"/></svg><span>لاعب 3</span></div>
+   <div class="pl enter" style="left:478px;top:478px;--d:.61s"><svg><use href="#au-s-pl"/></svg><span>لاعب 4</span></div>
+   <div class="pl enter" style="left:576px;top:398px;--d:.68s"><svg><use href="#au-s-pl"/></svg><span>لاعب 5</span></div>
+   <div class="ea-chip say"></div><div class="packet"></div><div class="result"></div>
+   <span class="demo-tag">مشهد توضيحي، مو جولة حقيقية</span>
+  </div></div>
+  <div class="ea-scene s-signup"><div class="ea-box">
+   <svg class="links-svg" viewBox="0 0 720 640"><path pathLength="1" d="M112 200V245H234"/><path pathLength="1" d="M608 172V232H486"/><path pathLength="1" d="M100 398V360H234"/><path pathLength="1" d="M620 428V380H486"/></svg>
+   <div class="pod p1" style="--d:.1s"><div class="ea-card"><img data-img="tug" alt=""><b>شد الحبل</b></div><svg><use href="#au-s-pod"/></svg></div>
+   <div class="pod p2" style="--d:.18s"><div class="ea-card"><img data-img="almeezan" alt=""><b>الميزان</b></div><svg><use href="#au-s-pod"/></svg></div>
+   <div class="pod p3" style="--d:.26s"><div class="ea-card"><img data-img="colorrush" alt=""><b>ركز باللون</b></div><svg><use href="#au-s-pod"/></svg></div>
+   <div class="pod p4" style="--d:.34s"><div class="ea-card"><img data-img="findball" alt=""><b>اعثر على الكورة</b></div><svg><use href="#au-s-pod"/></svg></div>
+   <i class="sq q1" style="--d:.3s"></i><i class="sq q2" style="--d:.38s"></i><i class="sq q3" style="--d:.46s"></i><i class="sq q4" style="--d:.54s"></i>
+   <i class="br a"></i><i class="br b"></i><i class="br c"></i><i class="br d"></i>
+   <div class="newp enter"><div class="plate"></div><div class="newp-in"><img src="/assets/branding/icon-96.png" alt=""><svg class="ava"><use href="#au-s-av"/></svg><div class="uname ph" id="ea-su-name">لاعب جديد</div><div class="sub">عضو جديد في احسمها</div><div class="prog"><span>اليوزر</span><span>الإيميل</span><span>المرور</span></div></div></div>
+   <svg class="crown" viewBox="0 0 56 44" fill="currentColor"><path d="M4 40L2 8l15 12L28 2l11 18L54 8l-2 32z"/></svg>
+  </div></div>
+ </div>
 </div>
 
-<!-- ====== CHOOSE USERNAME (after Google sign-in, first time only) ====== -->
 <div id="pg-choose-username" class="page">
-  <div class="auth-box">
-    <button type="button" class="auth-back-btn" onclick="chooseUsernameBack()">↩ رجوع لتسجيل الدخول / إنشاء حساب</button>
-    <div class="auth-logo">👤</div>
-    <div class="auth-title">اختر يوزر خاص فيك</div>
-    <div class="auth-sub">خطوة أخيرة! هذا اليوزر يميزك بالموقع ولا يقدر ياخذه غيرك</div>
-    <form onsubmit="return authHandleChooseUsername(event)">
-      <div class="auth-field">
-        <label>اسم المستخدم</label>
-        <input type="text" id="cu-username" placeholder="مثال: streamer_king" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" />
-        <div class="field-hint">أحرف إنجليزية وأرقام و _ فقط</div>
-      </div>
-      <button type="submit" class="auth-btn" id="cu-btn">متابعة</button>
-    </form>
-    <div class="auth-status" id="cu-status"></div>
-  </div>
+ <header class="ea-head"><div class="ea-brand"><img src="/assets/branding/icon-96.png" alt="" width="40" height="40">احسمها</div></header>
+ <main class="ea-side">
+  <button type="button" class="ea-back" id="ea-back" onclick="chooseUsernameBack()"><svg class="ea-ic"><use href="#au-i-back"/></svg>رجوع لتسجيل الدخول / إنشاء حساب</button>
+  <div class="ea-titles"><div class="ea-title on"><h1>اختر يوزر خاص فيك</h1><p>خطوة أخيرة قبل دخولك عالم احسمها. اختر الاسم اللي بيميز هويتك داخل المنصة.</p></div></div>
+  <form class="ea-form on" id="cu-form" novalidate onsubmit="return authHandleChooseUsername(event)">
+   <div class="ea-field" style="margin:0"><label for="cu-username">اسم المستخدم</label>
+    <div class="ea-inp"><svg class="ea-ic"><use href="#au-i-user"/></svg><input type="text" id="cu-username" name="username" placeholder="مثال: streamer_king" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" enterkeyhint="go" required aria-describedby="m-cu"><svg class="ea-ic ea-mark y"><use href="#au-i-ok"/></svg><svg class="ea-ic ea-mark n"><use href="#au-i-x"/></svg></div>
+    <div class="ea-msg" id="m-cu" aria-live="polite">هذا اليوزر يميزك وما يقدر ياخذه غيرك</div></div>
+   <ul class="ea-rules"><li id="r-len">من 3 إلى 20 حرف</li><li id="r-chr">إنجليزي وأرقام و _</li><li id="r-sp">بدون مسافات</li></ul>
+   <button type="submit" class="ea-btn ea-primary" id="cu-btn"><span class="ea-load"><i></i><i></i><i></i></span><span class="t">متابعة</span><svg class="ea-ic"><use href="#au-i-go"/></svg></button>
+  </form>
+  <div class="ea-status" id="cu-status" role="status" aria-live="polite"></div>
+  
+ </main>
+ <div class="ea-stage" aria-hidden="true">
+  <div class="ea-scene s-id on"><div class="ea-box">
+   <i class="wing w1"></i><i class="wing w2"></i>
+   <div class="idc enter" data-s="empty"><div class="plate"></div><div class="idc-in"><div class="idc-top"><span>هوية احسمها</span><img src="/assets/branding/icon-96.png" alt=""></div><svg class="ava"><use href="#au-s-av"/></svg><div class="uname ph" id="ea-id-name">هويتك الجديدة</div><div class="ribbon"></div><div class="idc-cap"><span id="ea-id-state">بانتظار اليوزر</span><span id="ea-id-count" dir="ltr">0 / 20</span></div></div></div>
+   <svg class="trace" viewBox="0 0 320 460" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d=""/></svg>
+   <i class="bit b1" style="--d:.05s"></i><i class="bit b2" style="--d:.1s"></i><i class="bit b3" style="--d:.15s"></i><i class="bit b4" style="--d:.2s"></i>
+   <svg class="done-mark" viewBox="0 0 60 60"><path d="M30 1l29 29-29 29L1 30z" fill="#34D399"/><path d="M17 31l9 9 17-19" fill="none" stroke="#0b0518" stroke-width="6"/></svg>
+  </div></div>
+ </div>
 </div>
+
+
+
+
 
 <!-- ABOUT-EXPERIENCE:START (يولَّد من about-experience/src2، لا تعدّل يدوياً) -->
 <style>
@@ -56319,6 +56619,185 @@ window.EHS_MIX_CONFIG = {"epochDay":20801,"frozen":[["almeezan","battery","bomb"
       sec('سجل التشكيلات (آخر ' + AR(hist.length) + ' يوماً)', '<ul>' + hist.reverse().map(function (h) { return '<li><b>' + h.date + '</b>: ' + h.games.map(function (i) { return esc(t.meta(i).name); }).join(' · ') + '</li>'; }).join('') + '</ul>') +
       sec('صحة النظام', '<ul>' + health + '</ul>');
   };
+})();
+
+</script>
+<script>
+/* صفحات الدخول وإنشاء الحساب واختيار اليوزر (التصميم الجديد). كل منطق الحسابات أصلي في authHandleLogin / authHandleSignup / authGoogleSignIn / authHandleChooseUsername؛
+   هنا طبقة العرض فقط: حالات الحقول، المشاهد المتحركة، أيقونات الرسائل. بلا أي اتصال أو تخزين من هذا الملف. */
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+if ((navigator.deviceMemory || 8) <= 2) document.body.classList.add('lite');
+const auth = $('#pg-auth'), cu = $('#pg-choose-username');
+if (!auth || !cu) return;
+let tab = 'login';
+
+/* الصور (كسولة) */
+function loadArt() {
+  if (window.EHS_AUTH_ART) return paintArt();
+  const sc = document.createElement('script'); sc.src = '/auth/auth-art.js'; sc.async = true; sc.onload = paintArt; document.head.appendChild(sc);
+}
+function paintArt() { $$('#pg-auth [data-img]').forEach(i => { const v = window.EHS_AUTH_ART && window.EHS_AUTH_ART[i.dataset.img]; if (v) i.src = v; }); }
+
+/* ---------- رسائل الحالة (النصوص من نظام الحسابات الأصلي) ---------- */
+let wrapping = false;
+function decorate(el) {
+  if (wrapping) return; wrapping = true;
+  const kind = ['ok', 'err', 'load'].find(k => el.classList.contains(k)) || '';
+  if (!el.classList.contains('ea-status')) el.classList.add('ea-status');
+  if (kind && !el.querySelector('.ea-ic')) {
+    const t = el.textContent; el.innerHTML = `<svg class="ea-ic"><use href="#au-i-${kind === 'ok' ? 'ok' : kind === 'err' ? 'x' : 'load'}"/></svg><span></span>`; el.lastChild.textContent = t;
+  }
+  $$('#pg-auth .ea-btn, #pg-choose-username .ea-btn').forEach(b => b.classList.toggle('busy', kind === 'load' && b.disabled));
+  wrapping = false;
+}
+['auth-status', 'cu-status'].forEach(id => { const el = document.getElementById(id); if (el) { new MutationObserver(() => decorate(el)).observe(el, { attributes: true, attributeFilter: ['class'], childList: true }); decorate(el); } });
+/* أزرار تُعطَّل أثناء المعالجة: نُظهر نقاط التحميل */
+$$('#pg-auth .ea-btn, #pg-choose-username .ea-btn').forEach(b => new MutationObserver(() => { const st = b.closest('.ea-side').querySelector('.ea-status'); b.classList.toggle('busy', b.disabled && !!st && st.classList.contains('load')); }).observe(b, { attributes: true, attributeFilter: ['disabled'] }));
+
+function field(input, kind, msg) {
+  const f = input.closest('.ea-field'), m = f.querySelector('.ea-msg');
+  if (m.dataset.base === undefined) m.dataset.base = m.textContent;
+  f.classList.toggle('ok', kind === 'ok'); f.classList.toggle('bad', kind === 'bad');
+  m.textContent = msg ?? m.dataset.base;
+  input.setAttribute('aria-invalid', kind === 'bad');
+}
+
+/* ---------- التبويب (نغلّف authSwitchTab الأصلية) ---------- */
+function syncTab(next) {
+  tab = next; auth.dataset.tab = next;
+  $$('#pg-auth .ea-title, #pg-auth .ea-form').forEach(e => e.classList.toggle('on', e.dataset.tab === next));
+  $('#auth-tab-login').setAttribute('aria-selected', next === 'login'); $('#auth-tab-signup').setAttribute('aria-selected', next === 'signup');
+  $('.s-login').classList.toggle('on', next === 'login'); $('.s-signup').classList.toggle('on', next === 'signup');
+  fit(); arena(next === 'login' && auth.classList.contains('active'));
+}
+function wrapAuthFns() {
+  const o = window.authSwitchTab;
+  if (typeof o === 'function' && !o.__ea) { const w = function (t) { const r = o.apply(this, arguments); try { syncTab(t); } catch (e) { console.error(e); } return r; }; w.__ea = true; window.authSwitchTab = w; }
+}
+$('#auth-tabs').addEventListener('keydown', e => { if (!/Arrow(Left|Right)/.test(e.key)) return; const n = tab === 'login' ? 'signup' : 'login'; window.authSwitchTab(n); $('#auth-tab-' + n).focus(); });
+
+/* ---------- إنشاء الحساب: حالة الحقول والمعاينة (محلي فقط؛ التوفر ينفحص عند الإنشاء بنظام الحسابات الأصلي) ---------- */
+const RE = /^[a-zA-Z0-9_]{3,20}$/;
+function userError(v) {
+  if (/\s/.test(v)) return 'بدون مسافات — استخدم _ بدلها';
+  if (/[^a-zA-Z0-9_]/.test(v)) return 'أحرف إنجليزية وأرقام و _ فقط';
+  if (v.length < 3) return `باقي ${3 - v.length === 1 ? 'حرف' : 'حرفين'} — الحد الأدنى 3`;
+  return v.length > 20 ? 'الحد الأعلى 20 حرف' : '';
+}
+const su = $('#auth-signup-username'), se = $('#auth-signup-email'), sp = $('#auth-signup-pass');
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+let wasComplete = false;
+function signupState() {
+  const u = su.value, m = se.value.trim(), p = sp.value, ok = [RE.test(u), emailOk(m), p.length >= 6];
+  const soft = e => e !== document.activeElement;
+  if (!u) field(su, ''); else if (ok[0]) field(su, 'ok', 'الصيغة صحيحة — التوفر ينفحص عند الإنشاء'); else { const short = /^[a-zA-Z0-9_]{1,2}$/.test(u) && !soft(su); field(su, short ? '' : 'bad', userError(u)); }
+  if (!m) field(se, ''); else field(se, ok[1] ? 'ok' : soft(se) ? 'bad' : '', ok[1] || !soft(se) ? undefined : 'اكتب إيميل صحيح مثل you@email.com');
+  if (!p) field(sp, ''); else field(sp, ok[2] ? 'ok' : soft(sp) ? 'bad' : '', ok[2] ? 'تمام' : `${p.length} من 6 أحرف`);
+  $$('#pg-auth .ea-meter i').forEach((b, i) => b.classList.toggle('f', i < p.length)); $('#pg-auth .ea-meter').classList.toggle('done', ok[2]);
+  const name = $('#ea-su-name'); name.textContent = u || 'لاعب جديد'; name.classList.toggle('ph', !u);
+  $$('#pg-auth .prog span').forEach((s, i) => s.classList.toggle('f', ok[i]));
+  const all = ok.every(Boolean); $('#pg-auth .s-signup').classList.toggle('complete', all);
+  if (all && !wasComplete) { const b = $('#auth-signup-btn'); b.classList.remove('ready'); void b.offsetWidth; b.classList.add('ready'); }
+  wasComplete = all;
+}
+[su, se, sp].forEach(i => { i.addEventListener('input', signupState); i.addEventListener('blur', () => i.value && signupState()); });
+[$('#auth-login-id'), $('#auth-login-pass')].forEach(i => i.addEventListener('input', () => field(i)));
+
+/* ---------- اختيار اليوزر ---------- */
+const inp = $('#cu-username'), card = $('#pg-choose-username .idc'), scene = $('#pg-choose-username .s-id');
+$('#pg-choose-username .ribbon').innerHTML = '<i></i>'.repeat(20);
+function idState(s, label, msg) { card.dataset.s = s; $('#ea-id-state').textContent = label; field(inp, s === 'ok' ? 'ok' : s === 'bad' ? 'bad' : '', msg); scene.classList.toggle('complete', s === 'ok'); }
+function onUser() {
+  const v = inp.value, name = $('#ea-id-name'), bad = userError(v);
+  name.textContent = v || 'هويتك الجديدة'; name.classList.toggle('ph', !v);
+  $('#ea-id-count').textContent = `${v.length} / 20`;
+  $$('#pg-choose-username .ribbon i').forEach((c, i) => c.classList.toggle('f', i < v.length));
+  scene.style.setProperty('--p', Math.min(v.length / 8, 1));
+  const rule = (id, y, n) => { $(id).className = !v ? '' : y ? 'y' : n ? 'n' : ''; };
+  rule('#r-len', v.length >= 3 && v.length <= 20, false); rule('#r-chr', /^[a-zA-Z0-9_\s]+$/.test(v), /[^a-zA-Z0-9_\s]/.test(v)); rule('#r-sp', !/\s/.test(v), /\s/.test(v));
+  if (!v) return idState('empty', 'بانتظار اليوزر');
+  if (/^[a-zA-Z0-9_]{1,2}$/.test(v)) return idState('empty', 'اليوزر قصير', bad);
+  if (bad) return idState('bad', 'صيغة غير مقبولة', bad);
+  idState('valid', 'الصيغة صحيحة', 'الصيغة صحيحة — التوفر ينفحص عند المتابعة');
+}
+inp.addEventListener('input', onUser);
+
+/* ---------- ساحة الدخول ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const floor = $('.floor');
+const poly = (pts, fill, extra = '') => `<path d="M${pts.join('L')}Z" fill="${fill}" ${extra}/>`;
+const slab = (cy, w, h, d, top) => poly([[360 - w, cy], [360, cy + h], [360, cy + h + d], [360 - w, cy + d]], '#120a24') +
+  poly([[360 + w, cy], [360, cy + h], [360, cy + h + d], [360 + w, cy + d]], '#241550') +
+  poly([[360, cy - h], [360 + w, cy], [360, cy + h], [360 - w, cy]], top, 'stroke="rgba(196,176,255,.35)" stroke-width="1.5"');
+let cells = '';
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+  const x = 360 + (c - r) * 48, y = 334 + (c + r) * 24;
+  cells += `<path class="cell" d="M${x} ${y + 4}l40 20-40 20-40-20z"/>`;
+}
+floor.innerHTML = slab(462, 340, 148, 22, '#160d2c') + slab(440, 278, 130, 20, '#1a1030') + slab(428, 218, 109, 16, '#120a24') + cells;
+const tiles = $$('.floor .cell'), say = $('.say'), dot = $('.packet'), res = $('.result'), route = $('.route path'), players = $$('.pl');
+const rounds = [
+  { card: '.c-tug', who: 1, msg: 'أحمر', out: 'انضم لفريق الأحمر', cell: 9 },
+  { card: '.c-color', who: 0, msg: 'أصفر', out: 'ثبت على الأصفر', cell: 6 },
+  { card: '.c-bomb', who: 4, msg: '3', out: 'مرّرها للاعب 3', cell: 12 }
+];
+let step = 0, loop = 0, anim = null;
+function round() {
+  const scene = $('.s-login'), small = scene.classList.contains('compact');
+  const r = rounds[step++ % 3], el = scene.querySelector(r.card), pl = players[r.who];
+  const x = el.offsetLeft + el.offsetWidth / 2, y = el.offsetTop + el.offsetHeight - 6;
+  const sx = small ? (r.who === 4 ? 340 : 50) : pl.offsetLeft + 27, sy = small ? 172 : pl.offsetTop - 14;
+  say.textContent = r.msg; say.style.left = sx - 28 + 'px'; say.style.top = sy - (small ? 14 : 30) + 'px';
+  say.classList.add('on'); pl.classList.add('say'); res.classList.remove('on');
+  const path = `M${sx} ${sy - 20}Q${(sx + x) / 2} ${Math.min(sy, y) - 70} ${x} ${y}`;
+  route.setAttribute('d', path);
+  dot.style.offsetPath = `path('${path}')`; dot.style.margin = '0';
+  anim = dot.animate([{ offsetDistance: '0%', opacity: 1 }, { offsetDistance: '100%', opacity: 1 }], { duration: 750, delay: 350, easing: 'cubic-bezier(.22,.8,.24,1)' });
+  anim.onfinish = () => {
+    el.classList.add('hit'); tiles[r.cell].classList.add(step % 3 === 0 ? 'win' : 'lit');
+    res.textContent = r.out; res.classList.add('on');
+    res.style.left = Math.max(4, x - res.offsetWidth / 2) + 'px'; res.style.top = el.offsetTop - (small ? 8 : 40) + 'px';
+  };
+  loop = setTimeout(() => {
+    el.classList.remove('hit'); say.classList.remove('on'); res.classList.remove('on'); pl.classList.remove('say');
+    if (step % 3 === 0) tiles.forEach(t => t.classList.remove('lit', 'win'));
+    loop = setTimeout(round, 500);
+  }, 2600);
+}
+function arena(on) {
+  clearTimeout(loop); loop = 0; anim?.cancel();
+  [say, res].forEach(e => e.classList.remove('on')); $$('.ea-card.hit').forEach(e => e.classList.remove('hit'));
+  if (on && !document.hidden && !still.matches) loop = setTimeout(round, 900);
+  else if (on && still.matches) { tiles[9].classList.add('lit'); tiles[6].classList.add('lit'); }
+}
+document.addEventListener('visibilitychange', () => {
+  document.body.classList.toggle('ea-paused', document.hidden);
+  arena(!document.hidden && auth.classList.contains('active') && tab === 'login');
+});
+
+/* ---------- ملاءمة المشاهد ---------- */
+function fit() {
+  $$('.page.active .ea-scene').forEach(s => {
+    const W = s.clientWidth, H = s.clientHeight, small = H < 380 || W < 420;
+    s.classList.toggle('compact', small);
+    const box = s.firstElementChild;
+    box.style.setProperty('--k', Math.min(W / box.offsetWidth, H / box.offsetHeight, 1.6) * (small ? 1 : .96));
+  });
+  const t = $('.compact .trace path') , p = $('.trace path');
+  const c = !!t; const w = c ? 340 : 320, h = c ? 176 : 460, n = c ? 24 : 40;
+  p.ownerSVGElement.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  p.setAttribute('d', `M${n} 0H${w}V${h - n}L${w - n} ${h}H0V${n}Z`);
+}
+let raf; addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
+
+
+/* تنشيط/إيقاف الساحة مع ظهور الصفحة (لا حركة في الخلفية) */
+function onPage() { if (auth.classList.contains('active') || cu.classList.contains('active')) { loadArt(); wrapAuthFns(); fit(); arena(auth.classList.contains('active') && tab === 'login'); if (cu.classList.contains('active')) onUser(); } else arena(false); }
+[auth, cu].forEach(p => new MutationObserver(onPage).observe(p, { attributes: true, attributeFilter: ['class'] }));
+window.addEventListener('load', () => { wrapAuthFns(); onPage(); });
 })();
 
 </script>
