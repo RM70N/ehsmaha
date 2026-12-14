@@ -1,0 +1,43 @@
+/* الراوند بتصميم اللعبة الأساسية: حاوية المحوّل + النافذة الوظيفية المؤقتة (بمكوّنات اللعبة الأصلية) + لافتة الأساسية */
+#pg-gamefusion .stage.orig{background:none;border:0;padding:0;min-height:0;overflow:visible}
+#pg-gamefusion .stage.orig .bgart{display:none}
+#pg-gamefusion .fxo-host{position:relative;width:100%}
+#pg-gamefusion .fxo-nodes{position:absolute;inset:0}
+#pg-gamefusion .fxo-pick{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(7,3,18,.82);backdrop-filter:blur(3px);border-radius:inherit;padding:3cqw;animation:rdWinRise .35s both}
+#pg-gamefusion .fxo-pick-box{width:100%;max-height:100%;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:2cqw;align-items:center}
+#pg-gamefusion .fxo-pick-t{font-size:4.4cqw;font-weight:900;color:#F2C66D;line-height:1.35}
+#pg-gamefusion .fxo-pick-s{font-size:3cqw;color:#C9B7E8}
+#pg-gamefusion .fxo-pick-b{width:100%;font-size:3cqw;color:#EDE9FF}
+#pg-gamefusion .fxo-pick-b .rd-roster-grid,#pg-gamefusion .fxo-pick-b .rd-cgrid{max-height:none}
+#pg-gamefusion .fxo-pick-b .ch{display:flex;flex-direction:column;gap:2cqw;align-items:center}
+#pg-gamefusion .padwrap{position:relative}
+#pg-gamefusion .pad.a{position:relative}
+#pg-gamefusion .rdnote{position:absolute;inset-inline:0;bottom:calc(100% + 6px);text-align:center;color:#ff3b3b;font:800 14px/1.35 var(--disp);text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
+#pg-gamefusion[data-view=lab] .bench{padding-top:22px}
+#pg-gamefusion main{width:100%;box-sizing:border-box}
+#pg-gamefusion .stage.orig{min-width:0}
+
+/* ===== وضع اللعب: الراوند الأصلي بالشاشة الكاملة (الهيدر الموحّد + الراوند فقط) ===== */
+#pg-gamefusion:not([data-view=play]) .gf-header{display:none}
+#pg-gamefusion[data-view=play]{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;align-items:stretch;padding:0}
+#pg-gamefusion[data-view=play] .top,#pg-gamefusion[data-view=play] #dock{display:none}
+#pg-gamefusion .gf-header{flex:none;width:100%}
+#pg-gamefusion[data-view=play] main{flex:1;min-height:0;width:100%;max-width:none;padding:0;margin:0}
+#pg-gamefusion[data-view=play] #v-play{height:100%}
+#pg-gamefusion[data-view=play] .play{display:block;height:100%;gap:0}
+#pg-gamefusion[data-view=play] .stage{height:100%;min-height:0;border:0;border-radius:0}
+#pg-gamefusion[data-view=play] .stage:not(.orig){overflow:auto;padding:16px}
+#pg-gamefusion .stage.orig{padding:0;overflow:hidden}
+#pg-gamefusion .stage.orig .fxo-host{height:100%;display:flex;align-items:center;justify-content:center}
+#pg-gamefusion .fxo-host #fxo-stage.fxo-cw{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0}
+#pg-gamefusion .fxo-host #fxo-stage.fxo-rou{height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0}
+body:has(#pg-gamefusion.active[data-view=play]) #burger-fab-btn,body:has(#pg-gamefusion.active[data-view=play]) #auth-user-chip{display:none!important}
+#pg-gamefusion .gf-tools-btn{position:fixed;left:12px;bottom:12px;z-index:40;opacity:.55;font-size:12px;padding:6px 10px;border-radius:8px;background:#1a1030;color:#C4B0FF;border:1px dashed rgba(196,176,255,.4)}
+#pg-gamefusion .gf-tools-btn:hover{opacity:1}
+#pg-gamefusion .gf-testtag{position:fixed;left:12px;bottom:46px;z-index:40;font-size:11px;color:#FFC53D;opacity:.7;margin:0}
+#pg-gamefusion .gf-tools{width:min(92vw,520px);max-height:86dvh;overflow:auto}
+/* قلة المشاركين: تكبير بطاقات الدول بنفس نسب التصميم الأصلي (سلّم ثانٍ فوق سلالم الأصل) */
+@media (min-width:1024px){
+ #fxo-stage.fxo-cw .rd-cgrid:not(:has(.rd-ccard:nth-child(13))){--cwc-min:17cqw;--cwc-gap:1.6cqw;--cwc-chip:7.6cqw;--cwc-chipfs:4.6cqw;--cwc-flag:4.9cqw;--cwc-name:2.5cqw;--cwc-pad:1.5cqw;--cwc-cgap:.8cqw;--cwc-rad:2.1cqw}
+ #fxo-stage.fxo-cw .rd-cgrid:not(:has(.rd-ccard:nth-child(13))) .rd-cnum{min-width:5.6cqw;height:5.6cqw;font-size:max(20px,3.4cqw)}
+}

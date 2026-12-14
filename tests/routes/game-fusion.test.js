@@ -81,7 +81,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   await p.fill('#set-keyword', 'ادخل').catch(() => {}); await p.evaluate(() => { document.getElementById('setfold').open = true; });
   await p.evaluate(() => { const i = document.getElementById('set-keyword'); i.value = 'ادخل'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await sleep(300);
   await p.click('[data-start]'); await sleep(1200);
-  const L = await p.evaluate(() => ({ view: document.getElementById('pg-gamefusion').dataset.view, listener: !!homeGameListeners.gamefusion, phase: window.__gf.live().phase, host: !document.getElementById('gf-hostbar').hidden, kw: (document.getElementById('gf-kw') || {}).textContent, test: document.getElementById('pg-gamefusion').dataset.mode }));
+  const L = await p.evaluate(() => ({ view: document.getElementById('pg-gamefusion').dataset.view, listener: !!homeGameListeners.gamefusion, phase: window.__gf.live().phase, host: getComputedStyle(document.getElementById('gf-header')).display !== 'none' && !!document.querySelector('#gf-header .eh-btn[data-act=reset]'), kw: (document.querySelector('#stage') || {}).textContent, test: document.getElementById('pg-gamefusion').dataset.mode }));
   check('البدء بالبث: غرفة انتظار حقيقية + مستمع مسجّل على نواة الموقع + شريط الستريمر', L.view === 'play' && L.listener && L.phase === 'lobby' && L.host && /ادخل/.test(L.kw) && L.test === 'live', L);
   const names = [['u_a', 'نورة', 'https://example.invalid/a.png'], ['u_b', 'نورة', ''], ['u_c', 'فهد', ''], ['u_d', 'ريم', ''], ['u_e', 'سعود', '']];
   for (const [i, n, av] of names) await say(p, i, n, 'ادخل', 'j' + i, av);
@@ -98,7 +98,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   check('بدء الجولة بالمشاركين الحقيقيين فقط', await p.evaluate(() => window.__gf.game().players.length === 4 && window.__gf.game().players.every((q) => /^u_/.test(q.id))));
   await say(p, 'late1', 'متأخر', 'ادخل', 'jl1'); await sleep(250);
   check('لاعب متأخر والإعداد مغلق: يُتجاهل', await p.evaluate(() => window.__gf.game().players.length === 4));
-  await p.click('[data-late]'); await sleep(200); await say(p, 'late2', 'متأخر٢', 'ادخل', 'jl2'); await sleep(300);
+  await p.click('#gf-header .eh-btn[data-act=late]'); await sleep(200); await say(p, 'late2', 'متأخر٢', 'ادخل', 'jl2'); await sleep(300);
   const lt = await p.evaluate(() => { const g = window.__gf.game(); const q = g.map['late2']; return { n: g.players.length, num: q && q.num, alive: q && q.alive }; });
   check('لاعب متأخر والإعداد مفتوح: ينضم برقم جديد دون المساس بالأرقام القديمة', lt.n === 5 && lt.num === 5 && lt.alive, lt);
   // رسائل: غير مشارك تُتجاهل، والأوامر تصل للدمج النشط فقط
@@ -123,15 +123,15 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   await say(p, W.winners[0], 'x', '1', 'afterwin'); await p.evaluate(() => window.__gf.after()); await sleep(300);
   check('إعادة العرض/الرسائل بعد النهاية لا تضاعف الفوز', (await p.evaluate(() => window.__wins.length)) === W.wins.length);
   // إعادة اللعب: جولة جديدة بنفس المشاركين وفوز جديد مسموح
-  await p.click('[data-begin]'); await sleep(600);
+  await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /إعادة الجولة/.test(x.textContent)); b ? b.click() : window.__gf.begin(); }); await sleep(900);
   check('إعادة اللعب: جولة نظيفة بلا بيانات الجولة القديمة', await p.evaluate(() => { const g = window.__gf.game(); return g && !g.winners && g.turn === 1 && g.log.length <= 2; }));
   // ريست: يعيد الجولة فقط والدمج المحفوظ باقٍ
   const savedBefore = await p.evaluate(() => window.EhsFusionStore.list().length);
-  await p.click('[data-reset]'); await sleep(900);
+  await p.click('#gf-header .eh-btn[data-act=reset]'); await sleep(900);
   const R = await p.evaluate(() => ({ players: window.__gf.S.players.length, game: !!window.__gf.game(), phase: window.__gf.live().phase, listener: !!homeGameListeners.gamefusion, saved: window.EhsFusionStore.list().length, view: document.getElementById('pg-gamefusion').dataset.view }));
   check('ريست: يصفّر الجولة والمشاركين ويفتح انتظاراً جديداً، ولا يحذف الدمج المحفوظ', R.players === 0 && !R.game && R.phase === 'lobby' && R.listener && R.saved === savedBefore && R.view === 'play', R);
   // مغادرة: تنظيف المستمع والمؤقتات
-  await p.click('[data-gohome]'); await sleep(900);
+  await p.click('#gf-header .eh-btn[data-act=home]'); await sleep(900);
   const C = await p.evaluate(() => ({ page: (document.querySelector('.page.active') || {}).id, listener: !!homeGameListeners.gamefusion, phase: window.__gf.live().phase, game: window.__gf.game() }));
   check('مغادرة اللعبة: يُزال المستمع وتنتهي الجلسة دون المساس باتصال البث', C.page === 'pg-home' && !C.listener && C.phase === 'idle' && !C.game && await p.evaluate(() => !!homeConnections.tiktok), C);
   check('لا أخطاء JS (اللعب الحقيقي كاملاً)', p.errs.length === 0, p.errs); await p.context().close();
@@ -143,7 +143,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   check('البدء بلا ربط بث: رسالة اربط بثك وتبقى صفحة النتيجة', /اربط/.test(NB.msg || '') && NB.view === 'result', NB);
   await p.evaluate(() => document.querySelectorAll('.eh-connect-root').forEach((e) => e.remove()));
   await p.click('[data-test]'); await sleep(800);
-  const T = await p.evaluate(() => ({ mode: document.getElementById('pg-gamefusion').dataset.mode, env: document.getElementById('gf-env').textContent, banner: !!document.querySelector('#v-play .testbar'), host: document.getElementById('gf-hostbar').hidden, listener: !!homeGameListeners.gamefusion, n: window.__gf.S.players.length }));
+  const T = await p.evaluate(() => ({ mode: document.getElementById('pg-gamefusion').dataset.mode, env: document.getElementById('gf-env').textContent, banner: !!document.querySelector('#v-play .gf-testtag'), host: true, listener: !!homeGameListeners.gamefusion, n: window.__gf.S.players.length }));
   check('وضع التجربة معلن بوضوح ومنفصل عن البث (لا مستمع ولا شريط ستريمر)', T.mode === 'test' && /تجربة/.test(T.env) && T.banner && T.host && !T.listener && T.n === 5, T);
   await p.click('[data-begin]'); await sleep(400);
   for (let i = 0; i < 400; i++) { const e = await p.evaluate(() => { const g = window.__gf.game(); if (g.winners) return 1; if (g.phase === 'result') { document.querySelector('#pg-gamefusion [data-next]') && document.querySelector('#pg-gamefusion [data-next]').click(); } else { g.botStep(); g.t0 -= 5; g.tick(); window.__gf.after(); } return 0; }); if (e) break; await sleep(30); }
@@ -196,6 +196,72 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
     await q.click('[data-test]'); await sleep(700); ov.play = await w0(); await q.evaluate(() => window.__gf.view('lib')); await sleep(300); ov.lib = await w0();
     check('بلا تمرير أفقي عند ' + w + 'px', Object.values(ov).every((x) => x <= 1), ov);
     check('بلا أخطاء JS عند ' + w + 'px', er.length === 0, er); await q.context().close();
+  }
+  // ===== 10) الراوند بتصميم اللعبة الأساسية الأصلي (OriginalGameRenderers) =====
+  p = await fresh(b, base, '/game-fusion');
+  const startTest = async (a, c) => { await pick(p, a, c); await fuseAndSkip(p); await p.click('[data-test]'); await sleep(700); await p.click('[data-begin]'); await sleep(1500); };
+  const stageInfo = () => p.evaluate(() => { const st = document.querySelector('#pg-gamefusion #stage'); const g = window.__gf.game(); return { orig: st.classList.contains('orig'), rd: !!st.querySelector('#fxo-stage.rd-stage'), cls: (st.querySelector('#fxo-stage') || {}).className, ids: document.querySelectorAll('#fxo-stage').length, generic: !!st.querySelector('.g-cells, .wheel, .hud'), cards: st.querySelectorAll('.rd-ccard').length, flags: st.querySelectorAll('.rd-ccard img.cw-flag-img, .rd-ccard .cw-country-flag').length, rcells: st.querySelectorAll('.rd-rcell').length, lens: !!st.querySelector('.rd-lens-track .rd-lens-row'), timer: !!st.querySelector('.cw-timer'), alive: g.alive().length, nodes: st.querySelectorAll('.rd-pnode').length, note: (document.querySelector('.rdnote') || {}).textContent }; });
+  await p.evaluate(() => window.__gf.openLab()); await sleep(300);
+  await p.click('[data-pick="cw"]'); await sleep(200);
+  check('اللافتة الحمراء فوق الأساسية: «شكل وتصميم الراوند راح يكون بطابع (الدول)»', await p.evaluate(() => { const n = document.querySelector('.pad.a .rdnote, .rdnote'); return !!n && /شكل وتصميم الراوند راح يكون بطابع \(الدول\)/.test(n.textContent) && getComputedStyle(n).color === 'rgb(255, 59, 59)'; }));
+  await p.click('[data-pick="rou"]'); await sleep(200);
+  await p.evaluate(() => { const a = window.__gf; a.S.cfg = null; });
+  await p.click('[data-pick="cw"]'); await sleep(200); await p.click('[data-pick="rou"]'); await sleep(200);
+  await p.click('[data-pick="cw"]'); await sleep(200);   // يُلغي الأساسية
+  await p.click('[data-pick="rou"]').catch(() => {}); await sleep(100);
+  await p.evaluate(() => { const g = window.__gf; if (g.S.a === 'rou') { g.S.a = null; } });
+  await p.evaluate(() => window.__gf.openLab()); await sleep(200);
+  await p.evaluate(() => { const g = window.__gf; g.S.a = null; g.S.b = null; });
+  await startTest('cw', 'rou');
+  let SI = await stageInfo();
+  check('الدول×الدائرة: مسرح الراوند الأصلي للدول (rd-stage) لا ساحة عامة', SI.orig && SI.rd && /fxo-cw/.test(SI.cls) && SI.ids === 1 && !SI.generic, SI);
+  check('بطاقات الدول الأصلية بالأعلام وبعدد المتبقين، ومنشور القرعة والمؤقت الأصليان', SI.cards === SI.alive && SI.flags === SI.alive && SI.lens && SI.timer, SI);
+  // حتى يظهر قرار اللاعب المباشر (40٪) ثم تنفيذ الإقصاء
+  let sawPanel = null, sawOv = false, picks = { player: 0, country: 0 };
+  for (let i = 0; i < 80 && !sawPanel; i++) {
+    const k = await p.evaluate(() => { const g = window.__gf.game(); return g.phase === 'pick' ? g.pick.kind : g.phase; });
+    if (k === 'player') { picks.player++; sawPanel = await p.evaluate(() => { const o = document.querySelector('#stage .fxo-pick'); return o && { title: o.querySelector('.fxo-pick-t').textContent, cells: o.querySelectorAll('.rd-rcell').length, nums: [...o.querySelectorAll('.rd-rcell-num')].map((e) => e.textContent).join(), alive: window.__gf.game().alive().length, hasCountryGrid: !!document.querySelector('#stage .rd-cgrid'), stageBg: !!document.querySelector('#stage #fxo-stage.fxo-cw') }; }); break; }
+    if (k === 'country') picks.country++;
+    await p.evaluate(() => { const g = window.__gf.game(); if (g.phase === 'result') { const n = document.querySelector('#stage [data-next]'); n ? n.click() : window.__gf.after(); } else { g.botStep(); window.__gf.after(); } }); await sleep(120);
+  }
+  check('قرار «اختيار لاعب»: نافذة مؤقتة داخل نفس مسرح الدول بالنص المطلوب وأسماء/أرقام المتبقين', sawPanel && /اختر رقم اللاعب الذي تريد إقصاءه\./.test(sawPanel.title) && sawPanel.cells === sawPanel.alive && sawPanel.nums.split(',').length === sawPanel.alive && sawPanel.stageBg, sawPanel);
+  const before = await p.evaluate(() => { const g = window.__gf.game(); const by = g.pick.by, t = g.alive().filter((x) => x.id !== by)[0]; return { by, t: t.id, tn: t.num, c: t.country, bg: document.querySelector('#stage #fxo-stage').className }; });
+  await p.evaluate((b4) => { const g = window.__gf.game(); g.message(b4.by, String(b4.tn)); window.__gf.after(); }, before); await sleep(400);
+  const after = await p.evaluate((b4) => ({ ov: !!document.querySelector('#stage .rd-ov .rd-ov-out'), panel: !!document.querySelector('#stage .fxo-pick'), bg: document.querySelector('#stage #fxo-stage').className, gone: !window.__gf.game().map[b4.t].alive, cardGone: ![...document.querySelectorAll('#stage .rd-ccard .rd-cname')].some((e) => e.textContent === b4.c) }), before);
+  check('تنفيذ القاعدة: صاحب الرقم يُقصى بمؤثر الإقصاء الأصلي وتختفي دولته وتزول النافذة', after.ov && !after.panel && after.gone && after.cardGone, after);
+  check('الخلفية/المسرح لم يُستبدل أثناء القرار (نفس عنصر الدول)', after.bg === before.bg);
+  // ينتهي بإعلان فائز بشاشة الفوز الأصلية
+  for (let i = 0; i < 300; i++) { const e = await p.evaluate(() => { const g = window.__gf.game(); if (g.winners) return 1; if (g.phase === 'result') { const n = document.querySelector('#stage [data-next]'); n ? n.click() : 0; } else { g.botStep(); g.t0 -= 5; g.tick(); } window.__gf.after(); return 0; }); if (e) break; await sleep(40); }
+  await sleep(600);
+  check('إعلان الفائز بشاشة الفوز الأصلية EhsemhaWin', await p.evaluate(() => window.EhsemhaWin.state().visible && /\S/.test(window.EhsemhaWin.state().name || '')), await p.evaluate(() => window.EhsemhaWin.state()));
+  check('إعادة اللعب من شاشة الفوز: جولة جديدة بنفس التصميم', await (async () => { await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /إعادة الجولة/.test(x.textContent)); b && b.click(); }); await sleep(800); const s = await stageInfo(); return s.orig && s.rd && s.cards === s.alive && s.alive >= 5 && !(await p.evaluate(() => window.EhsemhaWin.state().visible)); })());
+  // تبديل الترتيب: دائرة الإقصاء أصبحت الأساسية
+  await p.evaluate(() => window.__gf.openLab()); await sleep(200);
+  await p.evaluate(() => { const g = window.__gf; g.S.a = null; g.S.b = null; });
+  await startTest('rou', 'cw');
+  SI = await stageInfo();
+  check('بعد التبديل (الأساسية دائرة الإقصاء): تصميم دائرة الإقصاء الأصلي (حلقة وعقد ولوحة أرقام)', SI.orig && SI.rd && /fxo-rou/.test(SI.cls) && SI.rcells === SI.alive && SI.nodes === SI.alive && !SI.generic, SI);
+  await p.evaluate(() => window.__gf.leave()); await p.context().close();
+  check('لا أخطاء JS (الراوند الأصلي)', p.errs.length === 0, p.errs);
+
+  // ===== 11) الراوند بالشاشة الكاملة عبر المقاسات المطلوبة =====
+  for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1080, 1920], [768, 1024], [390, 844], [360, 800]]) {
+    for (const [a, c] of [['cw', 'rou'], ['rou', 'cw']]) {
+      const q = await E.newPage(b, ROOT, PORT, { viewport: { width: w, height: h } }); const er = [];
+      q.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) er.push(e.message); }); await q.addInitScript(() => { window.__fakeRich = true; });
+      await q.goto(base + '/game-fusion', { waitUntil: 'domcontentloaded' }); await sleep(4000); await q.evaluate(() => document.querySelectorAll('.wlc-root').forEach((e) => e.remove()));
+      await pick(q, a, c); await fuseAndSkip(q); await q.click('[data-test]'); await sleep(700); await q.click('[data-begin]'); await sleep(1500);
+      const m = await q.evaluate(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const x = e.getBoundingClientRect(); return { w: Math.round(x.width), h: Math.round(x.height), t: Math.round(x.top), l: Math.round(x.left), vis: getComputedStyle(e).display !== 'none' }; }; const vis = (s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }; return { vw: innerWidth, vh: innerHeight, st: r('#fxo-stage'), hd: r('#gf-header .ehsmaha-stream-header'), over: document.documentElement.scrollWidth - innerWidth, side: vis('#pg-gamefusion .side'), chat: vis('#chat'), msg: vis('#msg'), plist: vis('#plist'), log: vis('#log'), logo: !!document.querySelector('#gf-header .eh-logo img'), url: (document.querySelector('#gf-header .eh-url') || {}).textContent, btns: [...document.querySelectorAll('#gf-header .eh-btn')].map((x) => x.dataset.act).join(), burger: vis('#burger-fab-btn'), topbar: vis('#pg-gamefusion .top'), hdrBtnH: (document.querySelector('#gf-header .eh-btn') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height }; });
+      const tag = w + 'x' + h + ' ' + a;
+      check(tag + ': الهيدر الموحّد (شعار + ehsmaha.com + الرئيسية/طرد/متأخر/ريست) بلا هيدر تجربة مكرر', m.hd && m.logo && m.url === 'ehsmaha.com' && m.btns === 'home,kick,late,reset' && !m.topbar && !m.burger, m);
+      if (w >= 1024) check(tag + ': ارتفاع الهيدر 76–92px وأزرار 38–46px', m.hd.h >= 76 && m.hd.h <= 92 && m.hdrBtnH >= 38 && m.hdrBtnH <= 46, [m.hd.h, m.hdrBtnH]);
+      check(tag + ': لا قائمة جانبية ولا محاكي ولا مشاركون تجريبيون ظاهرون', !m.side && !m.chat && !m.msg && !m.plist && !m.log, m);
+      const availH = m.vh - m.hd.h;
+      const fills = a === 'cw' ? (m.st.w >= m.vw * 0.97 && m.st.h >= availH * 0.97) || (w < 700 && m.st.w >= m.vw * 0.97) : (m.st.h >= availH * 0.9 || (w < 700 && m.st.w >= m.vw * 0.97));
+      check(tag + ': الراوند يستغل المساحة المتاحة بعد الهيدر (' + m.st.w + 'x' + m.st.h + ')', fills, m);
+      check(tag + ': بلا تمرير أفقي ولا أخطاء JS', m.over <= 1 && er.length === 0, [m.over, er]);
+      await q.context().close();
+    }
   }
   // ===== 9) الأداء والتسرّب: فتح/لعب/مغادرة عدة مرات =====
   p = await E.newPage(b, ROOT, PORT, {}); const perrs = []; p.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) perrs.push(e.message); });

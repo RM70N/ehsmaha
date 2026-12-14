@@ -134,7 +134,7 @@
   var D = null;
   function ensure() {
     if (booted) return booted.then(function () { var d = buildData(window.Fusion); D.games.length = 0; d.games.forEach(function (g) { D.games.push(g); }); D.skipped = d.skipped; if (api) api.refresh(); return api; });
-    booted = Promise.resolve().then(function () { return window.Fusion ? 0 : load('engine.js'); }).then(function () { return window.Kits ? 0 : load('worlds.js'); }).then(function () { return window.EHS_FUSION_ART ? 0 : load('fusion-art.js'); }).then(function () { return window.EhsFusionBoot ? 0 : load('fusion.js'); }).then(function () {
+    booted = Promise.resolve().then(function () { return window.Fusion ? 0 : load('engine.js'); }).then(function () { return window.Kits ? 0 : load('worlds.js'); }).then(function () { return window.EhsFusionRenderers ? 0 : load('renderers.js'); }).then(function () { return window.EHS_FUSION_ART ? 0 : load('fusion-art.js'); }).then(function () { return window.EhsFusionBoot ? 0 : load('fusion.js'); }).then(function () {
       D = buildData(window.Fusion); api = window.EhsFusionBoot(D); window.EhsFusion.api = api; window.EhsFusion.data = D; return api;
     }).catch(function (e) { booted = null; console.error('[fusion]', e); toast('تعذّر تحميل دمج الألعاب، حاول مرة ثانية'); throw e; });
     return booted;

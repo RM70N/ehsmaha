@@ -155,7 +155,8 @@ function slot(side) {
   var inner = id
     ? '<img class="pcover" src="' + cover(id) + '" alt=""><canvas data-pad="' + side + '" aria-hidden="true"></canvas><div class="plabel"><small>' + role + '</small><b>' + esc(names[id]) + '</b><em>' + esc(side === 'a' ? F.A[id].world : F.T[id].gives) + '</em></div><button class="x" data-clear="' + side + '" aria-label="إلغاء ' + esc(names[id]) + '">✕</button>'
     : '<div class="fan" aria-hidden="true">' + SAMPLES[side].map(function (s) { return '<img src="' + cover(s) + '" alt="">'; }).join('') + '</div><canvas data-pad="' + side + '" aria-hidden="true"></canvas><div class="plabel empty">' + SIGIL[side] + '<b>' + role + '</b><em>' + (waiting ? (side === 'a' ? 'اختر من المكتبة' : 'بانتظار اختيارك') : side === 'a' ? 'العالم والهدف' : 'الميكانيكية الجديدة') + '</em></div>';
-  return '<div class="pad ' + side + (id ? ' full' : '') + (waiting ? ' wait' : '') + '" style="--c:' + (id ? col(id) : side === 'a' ? '#FFC53D' : '#A78BFF') + '"><div class="pin">' + inner + '</div></div>';
+  var note = side === 'a' && id ? '<div class="rdnote" role="note">شكل وتصميم الراوند راح يكون بطابع (' + esc(names[id]) + ')</div>' : '';
+  return '<div class="pad ' + side + (id ? ' full' : '') + (waiting ? ' wait' : '') + '" style="--c:' + (id ? col(id) : side === 'a' ? '#FFC53D' : '#A78BFF') + '"><div class="pin">' + inner + '</div>' + note + '</div>';
 }
 function cfgNow() { return S.a && S.b && F.compose(S.a, S.b, names, S.cfg && S.cfg.base === S.a && S.cfg.add === S.b ? S.cfg.settings : null); }
 function ratio(cfg) { return '<div class="ratio">' + cfg.events.filter(function (e) { return e.pct; }).map(function (e) { return '<div style="flex:' + e.pct + '"><b>' + e.pct + '٪</b> ' + esc(e.label) + '</div>'; }).join('') + '</div>'; }
@@ -422,8 +423,8 @@ var av = function (p) { var m = S.byId[p.id], u = m && m.avatar; return '<span c
 var loop = 0, auto = false, ui = {}, live = null, idc = 0;
 S.byId = {}; S.mode = 'live';
 function stopLoop() { clearInterval(loop); loop = 0; }
-function setMode(m) { S.mode = m; root.dataset.mode = m; var e = $('#gf-env'); e.textContent = m === 'test' ? 'وضع تجربة: مشاركون ورسائل تجريبية ولا تُحتسب نتائجه' : ''; e.className = 'env' + (m === 'test' ? ' test' : ''); $('#gf-hostbar').hidden = m !== 'live' || !(live && live.phase !== 'idle'); }
-function showPlay() { view('play'); buildPlay(); renderPlay(); $('#gf-hostbar').hidden = !(S.mode === 'live' && live && live.phase !== 'idle'); }
+function setMode(m) { S.mode = m; root.dataset.mode = m; var e = $('#gf-env'); e.textContent = m === 'test' ? 'وضع تجربة: مشاركون ورسائل تجريبية ولا تُحتسب نتائجه' : ''; e.className = 'env' + (m === 'test' ? ' test' : ''); }
+function showPlay() { view('play'); buildPlay(); renderPlay(); syncHeader(); }
 /* ربط البث: كل شيء عبر نواة ألعاب الستريمر المشتركة (لا نظام مستقل) */
 function liveCtl() {
   if (live) return live;
@@ -432,7 +433,7 @@ function liveCtl() {
     onSetup: function () {},
     onOpen: function () { setMode('live'); S.players = []; S.byId = {}; S.game = null; ui = { who: '' }; showPlay(); },
     onJoin: liveJoin, onLeave: liveLeave, onMessage: liveMsg,
-    onReset: function () { stopLoop(); S.game = null; S.players = []; S.byId = {}; $('#gf-hostbar').hidden = true; } });
+    onReset: function () { stopLoop(); S.game = null; S.players = []; S.byId = {}; } });
   live.goSetup = function () { try { window.show('gamefusion'); } catch (e) {} startLobby(); };   // يُستأنف بعد الربط السريع
   live.canLate = function () { return !!(S.mode === 'live' && S.cfg && S.cfg.settings.late && S.game && !S.game.winners); };
   return live;
@@ -470,13 +471,27 @@ function addPlayer(name) {
 }
 function buildPlay() {
   var d3 = F.A[S.cfg.base].d3 || is3d(G[S.cfg.base]), test = S.mode === 'test';
-  var sim = test ? '<div class="box"><b>محاكي الشات</b><div class="row" style="margin:8px 0"><select id="who" aria-label="المرسل" style="flex:1"></select></div><form id="chat" class="row"><input type="text" id="msg" placeholder="اكتب الرسالة" autocomplete="off" style="flex:1" aria-label="رسالة الشات"><button class="btn sm">أرسل</button></form><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-bot>رد تجريبي</button><button class="btn sm ghost" data-auto aria-pressed="false">لعب تلقائي</button></div></div>' : '';
-  var add = test ? '<form id="addp" class="row" style="margin:8px 0"><input type="text" id="pname" placeholder="اسم مشارك تجريبي" style="flex:1" aria-label="اسم المشارك"><button class="btn sm ghost">أضف</button></form>' : '';
-  var note = test ? '<p class="testbar">وضع تجربة معلن: المشاركون والرسائل تجريبيون وليسوا من بث حقيقي، ولا تُحتسب نتائجهم في الفوزات.</p>'
-    : '<div class="livebar"><span class="cn">اكتبوا في الشات <b id="gf-kw"></b> للانضمام</span><span><b id="gf-cnt">0</b> مشارك</span><span id="gf-late"></span></div>';
-  $('#v-play').innerHTML = '<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>' + esc(S.cfg.name) + '</h2><div class="row"><button class="btn sm ghost" data-rules>القواعد</button><button class="btn sm ghost" data-home>دمجاتي</button></div></div>' + note + '<div class="play" style="--a:' + col(S.cfg.base) + ';--b:' + col(S.cfg.add) + '"><div class="stage' + (d3 ? ' d3' : '') + '" id="stage"></div><div class="side">' + sim + '<div class="box"><b>المشاركون <span id="count"></span></b>' + add + '<div class="plist" id="plist"></div></div><div class="box"><b>سجل الجولة</b><div class="log" id="log" aria-live="polite"></div></div></div></div>';
-  ui = { who: '' };
+  var sim = '<div class="box"><b>محاكي الشات</b><div class="row" style="margin:8px 0"><select id="who" aria-label="المرسل" style="flex:1"></select></div><form id="chat" class="row"><input type="text" id="msg" placeholder="اكتب الرسالة" autocomplete="off" style="flex:1" aria-label="رسالة الشات"><button class="btn sm">أرسل</button></form><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-bot>رد تجريبي</button><button class="btn sm ghost" data-auto aria-pressed="false">لعب تلقائي</button></div></div>';
+  var add = '<form id="addp" class="row" style="margin:8px 0"><input type="text" id="pname" placeholder="اسم مشارك تجريبي" style="flex:1" aria-label="اسم المشارك"><button class="btn sm ghost">أضف</button></form>';
+  /* الراوند بالشاشة الكاملة: لا عمود جانبي. أدوات الاختبار (محاكي الشات/المشاركون/السجل) في نافذة منفصلة تُفتح وتُغلق، وتوجد في وضع التجربة فقط */
+  $('#v-play').innerHTML = '<div class="play" style="--a:' + col(S.cfg.base) + ';--b:' + col(S.cfg.add) + '"><div class="stage' + (d3 ? ' d3' : '') + '" id="stage"></div></div>' +
+    (test ? '<button class="gf-tools-btn" data-tools aria-label="أدوات الاختبار">أدوات الاختبار</button><p class="gf-testtag">وضع تجربة: لا تُحتسب النتائج</p>' : '') +
+    '<dialog id="gf-tools" class="gf-tools"><div class="row" style="justify-content:space-between"><h2>أدوات الاختبار</h2><button class="btn sm ghost" data-tools-close>إغلاق</button></div><p class="note">محاكاة معلنة للاختبار فقط، لا تُحتسب نتائجها.</p>' + (test ? sim : '') + '<div class="box"><b>المشاركون <span id="count"></span></b>' + (test ? add : '') + '<div class="plist" id="plist"></div></div><div class="box"><b>سجل الجولة</b><div class="log" id="log" aria-live="polite"></div></div></dialog>';
+  ui = { who: '' }; syncHeader();
 }
+/* الهيدر الموحّد الحقيقي لألعاب الستريمر (ehsmaha-stream-header): الأزرار تعمل مع حالة اللعبة المدمجة نفسها */
+var hdr = null;
+function mountHeader() {
+  if (hdr || !window.EhsmahaStreamerHeader) return;
+  var liveOn = function () { return S.mode === 'live' && live && live.phase !== 'idle'; };
+  hdr = window.EhsmahaStreamerHeader.mount($('#gf-header'), { actions: {
+    home: function () { leave(); try { window.show('home'); } catch (e) {} },
+    kick: function () { if (liveOn()) live.askKick(); else toast('الطرد متاح مع البث المباشر؛ في التجربة احذف المشارك من أدوات الاختبار'); },
+    late: function () { S.cfg.settings.late = !S.cfg.settings.late; toast(S.cfg.settings.late ? 'استقبال اللاعبين المتأخرين مفتوح' : 'استقبال اللاعبين المتأخرين مغلق'); syncHeader(); renderPlay(); },
+    reset: function () { if (liveOn()) live.askReset(); else if (S.cfg) startLobby(true); }
+  } });
+}
+function syncHeader() { if (!hdr) return; hdr.setLate({ on: !!(S.cfg && S.cfg.settings.late), count: 0 }); hdr.setDisabled('kick', !(S.mode === 'live' && live && live.phase !== 'idle') && S.mode !== 'test'); }
 function begin() {
   if (S.players.length < 2) return toast('لازم مشاركين اثنين على الأقل');
   stopLoop();
@@ -490,7 +505,7 @@ function recordResult(g) {
   if (users.length) live.win(users);
   live.phase = 'lobby';
 }
-function leave() { stopLoop(); if (cine) cine.finish(true); endLive(); S.game = null; if (ac) try { ac.suspend(); } catch (e) {} }
+function leave() { var s0 = $('#stage'); if (s0 && s0._r) { s0._r.unmount(); s0._r = null; s0._g = null; } stopLoop(); if (cine) cine.finish(true); endLive(); S.game = null; if (ac) try { ac.suspend(); } catch (e) {} }
 function advanceTurn() { var g = S.game; ui.cine = false; ui.drawn = null; g.next(); SFX.turn(); ui.shown = g.phase; renderPlay(); }
 function step() {
   var g = S.game; if (!g || g.winners) return;
@@ -499,7 +514,7 @@ function step() {
     if (g.phase === 'trial' && g.trial.hostAct && auto && g.x.elapsed() > 5) { if (g.state.host === 'sniper') g.host(1 + Math.floor(Math.random() * 16)); else if (g.state.host === 'open') g.host(1); else if (g.state.host === 'choose') g.host(Object.keys(g.state.v)[0]); after(); }
     if (g.tick()) return after();
     var bar = $('.timer i'); if (bar) bar.style.transform = 'scaleX(' + Math.max(0, 1 - g.x.elapsed() / g.secs) + ')';
-    liveChallenge();
+    liveChallenge(); var st0 = $('#stage'); if (st0 && st0._r && st0._r.tick) st0._r.tick(g);
   } else if ((auto || S.mode === 'live') && g.phase === 'result' && (ui.rt = (ui.rt || 0) + 1) > (auto ? 7 : 24)) { ui.rt = 0; advanceTurn(); }   /* مباشر: الدور التالي تلقائياً بعد ٦ ثوانٍ (والزر يدوياً متاح) */
 }
 /* يُستدعى بعد أي فعل */
@@ -569,6 +584,30 @@ function promptText(g) {
   if (g.phase === 'pick') { var n = g.map[g.pick.by].name, k = g.pick.kind; return ['القرار عند ' + n, { country: 'اختر دولة برقمها أو اسمها', player: 'اختر لاعباً برقمه', card: 'اختر رقماً لتكشفه', box: 'اختر صندوقاً ١ أو ٢ أو ٣', bomb: 'القنبلة معك! مرّرها برقم لاعب', risk: 'اكتب ١ للمخاطرة أو ٢ للانسحاب' }[k], '']; }
   return ['نتيجة الدور', g.log[0] || '', g.note];
 }
+/* ── الراوند بتصميم اللعبة الأساسية الأصلي: محرك الدمج مصدر الحالة، والمحوّل يقرأها ويعرضها (OriginalGameRenderers) ── */
+function fxPanel(g) {
+  var H = window.EhsFusionRenderers.helpers;
+  if (g.phase === 'trial') return { title: g.trial.title, sub: g.trial.cmd + (g.state.q ? ' — ' + g.state.q : ''), html: '<div class="ch" id="ch"></div>' };
+  if (g.phase !== 'pick') return null;
+  var k = g.pick.kind, by = g.map[g.pick.by], sub = 'القرار عند ' + by.name + ' · ' + { country: 'رقم الدولة أو اسمها', player: 'اكتب رقم اللاعب في الشات', card: 'اكتب رقم البطاقة', box: 'اكتب ١ أو ٢ أو ٣', bomb: 'اكتب رقم لاعب لتمرير القنبلة', risk: 'اكتب ١ للمخاطرة أو ٢ للانسحاب' }[k];
+  var cells = function (list) { return '<div class="rd-roster-grid">' + list.map(function (x) { return '<div class="rd-rcell"><div class="rd-rcell-num">' + x[0] + '</div><div class="rd-rcell-name">' + esc(x[1]) + '</div></div>'; }).join('') + '</div>'; };
+  if (k === 'player' || k === 'bomb') return { title: k === 'bomb' ? 'مرّر القنبلة: اختر رقم اللاعب.' : 'اختر رقم اللاعب الذي تريد إقصاءه.', sub: sub, html: '<div class="rd-roster-grid">' + H.rosterCells(g, { user: userOf }, true) + '</div>' };
+  if (k === 'country') return { title: 'اختر الدولة التي تريد إقصاءها.', sub: sub, html: '<div class="rd-cgrid">' + H.countryCards(g, { user: userOf }) + '</div>' };
+  if (k === 'card') return { title: 'اختر رقم البطاقة.', sub: sub, html: cells(g.alive().slice().sort(function (a, b) { return a.slot - b.slot; }).map(function (p) { return [p.slot, 'بطاقة مقلوبة']; })) };
+  if (k === 'box') return { title: 'اختر صندوقاً.', sub: sub, html: cells([[1, 'صندوق'], [2, 'صندوق'], [3, 'صندوق']]) };
+  return { title: 'خاطر أو لا؟', sub: sub, html: cells([[1, 'خاطر'], [2, 'انسحب']]) };
+}
+var userOf = function (id) { var m = S.byId[id], p = S.game && S.game.map[id]; return { nickname: (p && p.name) || (m && m.name) || '', uniqueId: id, avatar: (m && m.avatar) || '' }; };
+function origRender(st, g, R) {
+  if (st._r !== R || st._g !== g) {
+    if (st._r) st._r.unmount();
+    st.classList.add('orig'); st.innerHTML = '<div class="fxo-host"></div>'; st._r = R; st._g = g;
+    st._ctx = { esc: esc, user: userOf, panel: fxPanel, nextBtn: function (gg) { return gg.phase === 'result' && !gg.winners ? 1 : 0; }, again: function () { begin(); }, lobby: function () { stopLoop(); S.game = null; if (live && S.mode === 'live' && live.phase !== 'idle') live.phase = 'lobby'; renderPlay(); } };
+    R.mount($('.fxo-host', st), g, st._ctx);
+  }
+  R.update(g, st._ctx);
+  if (g.phase === 'trial' && g.state.draw && !ui.drawn && $('#ch', st)) pad($('#ch', st), g.state.secret);
+}
 function renderPlay() {
   var st = $('#stage'); if (!st) return; var g = S.game;
   var roster = g ? g.players : S.players.map(function (p, i) { return { id: p.id, name: p.name, num: i + 1, alive: true }; });
@@ -579,6 +618,9 @@ function renderPlay() {
   $('#plist').innerHTML = roster.map(function (p) { return '<div class="' + (p.alive ? '' : 'out') + '">' + av(p) + p.num + ' · ' + esc(p.name) + (isTest(p) ? ' <span class="note">تجريبي</span>' : '') + (g || S.mode !== 'test' ? '' : '<button data-rm="' + p.id + '" aria-label="حذف ' + esc(p.name) + '">حذف</button>') + '</div>'; }).join('');
   $('#log').innerHTML = g ? g.log.slice(0, 30).map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') : '';
   var bg = '<img class="bgart" src="' + cover(S.cfg.base) + '" alt="">';
+  var R = window.EhsFusionRenderers && window.EhsFusionRenderers.get(S.cfg.base);
+  if (g && R) { origRender(st, g, R); return; }
+  if (st._r) { st._r.unmount(); st._r = null; st._g = null; st.classList.remove('orig'); }
   if (!g) { st.innerHTML = bg + '<div class="prompt" style="padding-top:60px"><h2>الانضمام مفتوح</h2><p>اكتبوا «' + esc(S.cfg.settings.keyword) + '» · ' + S.players.length + ' من ' + S.cfg.settings.maxPlayers + '</p></div><div class="g-cells">' + roster.map(function (p) { return '<div class="cell">' + pname(g, p, isTest(p) ? 'تجريبي' : '') + '</div>'; }).join('') + '</div><p style="text-align:center;margin-top:20px"><button class="btn gold" data-begin>ابدأ الجولة</button></p>'; return; }
   var t = promptText(g), direct = g.pick && g.pick.added && g.pick.kind === 'player' && g.cfg.add === 'rou' && (g.phase === 'pick' || g.phase === 'result');
   var keep = g.phase === 'trial' && g.state.draw && ui.drawn && $('.pad', st);
@@ -608,6 +650,7 @@ listen('click', function (e) {
   if ('lab' in d) openLab(); else if (d.use) openLab(d.use); else if ('home' in d) { renderLibrary(); view('lib'); } else if ('gohome' in d) { leave(); try { window.show('home'); } catch (e0) {} }
   else if ('kick' in d) { if (live && live.phase !== 'idle') live.askKick(); } else if ('reset' in d) { if (S.mode === 'live' && live && live.phase !== 'idle') live.askReset(); else if (S.cfg) startLobby(true); }
   else if ('late' in d) { S.cfg.settings.late = !S.cfg.settings.late; b.setAttribute('aria-pressed', S.cfg.settings.late); toast(S.cfg.settings.late ? 'استقبال اللاعبين المتأخرين مفتوح' : 'استقبال اللاعبين المتأخرين مغلق'); renderPlay(); }
+  else if ('tools' in d) { var td = $('#gf-tools'); if (td && !td.open) td.showModal(); } else if ('tools-close' in d || d.toolsClose !== undefined) { var td2 = $('#gf-tools'); if (td2 && td2.open) td2.close(); }
   else if ('test' in d) { if (S.cfg) startLobby(true); }
   else if (d.run) loadSaved(d.run, true); else if (d.edit) loadSaved(d.edit, false);
   else if (d.del) { var f = Store.get(d.del); if (f && confirm('تحذف «' + f.name + '»؟ الألعاب الأساسية ما تتأثر.')) { Store.remove(d.del); if (S.editing === d.del) S.editing = null; renderLibrary(); } }
@@ -652,6 +695,7 @@ listen('keydown', function (e) { if (e.key === 'Escape' && cine) cine.finish(tru
 muteBtn();
 $('#filters').innerHTML = FILTERS.map(function (f) { return '<button data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('');
 D.games.forEach(function (g) { img(g.id); });
+mountHeader();
 renderLibrary();
 /* مغادرة الصفحة (أي تنقل في الموقع) تُنظّف المؤقتات والصوت وتُنهي جلسة البث دون المساس بالاتصال المشترك */
 new MutationObserver(function () { if (!root.classList.contains('active') && (S.game || loop || live && live.phase !== 'idle' || cine)) leave(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
