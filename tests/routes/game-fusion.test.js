@@ -218,7 +218,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   check('بطاقات الدول الأصلية بالأعلام وبعدد المتبقين، ومنشور القرعة والمؤقت الأصليان', SI.cards === SI.alive && SI.flags === SI.alive && SI.lens && SI.timer, SI);
   // حتى يظهر قرار اللاعب المباشر (40٪) ثم تنفيذ الإقصاء
   let sawPanel = null, sawOv = false, picks = { player: 0, country: 0 };
-  for (let i = 0; i < 80 && !sawPanel; i++) {
+  for (let i = 0; i < 300 && !sawPanel; i++) {
     const k = await p.evaluate(() => { const g = window.__gf.game(); return g.phase === 'pick' ? g.pick.kind : g.phase; });
     if (k === 'player') { picks.player++; sawPanel = await p.evaluate(() => { const o = document.querySelector('#stage .fxo-pick'); return o && { title: o.querySelector('.fxo-pick-t').textContent, cells: o.querySelectorAll('.rd-rcell').length, nums: [...o.querySelectorAll('.rd-rcell-num')].map((e) => e.textContent).join(), alive: window.__gf.game().alive().length, hasCountryGrid: !!document.querySelector('#stage .rd-cgrid'), stageBg: !!document.querySelector('#stage #fxo-stage.fxo-cw') }; }); break; }
     if (k === 'country') picks.country++;
@@ -244,9 +244,22 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   await p.evaluate(() => window.__gf.leave()); await p.context().close();
   check('لا أخطاء JS (الراوند الأصلي)', p.errs.length === 0, p.errs);
 
+  // ===== 10ب) محوّلات الكرسي المتحرك وسباق الشات =====
+  for (const [a, c, sel, label] of [['chairs', 'cw', '.chairs-avatar-slot', 'الكرسي المتحرك'], ['cr', 'ev', '.cr-lane .cr-car', 'سباق الشات']]) {
+    const q = await E.newPage(b, ROOT, PORT, { viewport: { width: 1366, height: 768 } }); const er = [];
+    q.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) er.push(e.message); }); await q.addInitScript(() => { window.__fakeRich = true; });
+    await q.goto(base + '/game-fusion', { waitUntil: 'domcontentloaded' }); await sleep(4000); await q.evaluate(() => document.querySelectorAll('.wlc-root').forEach((e) => e.remove()));
+    await pick(q, a, c); await fuseAndSkip(q); await q.click('[data-test]'); await sleep(700); await q.click('[data-begin]'); await sleep(1500);
+    const r = await q.evaluate((sel) => ({ orig: document.querySelector('#stage').classList.contains('orig'), n: document.querySelectorAll('#stage ' + sel).length, alive: window.__gf.game().alive().length, generic: !!document.querySelector('#stage .g-cells, #stage .towers, #stage .lanes') }), sel);
+    check(label + ' أساسية: التصميم الأصلي (مكوّنات اللعبة) لا الساحة العامة', r.orig && r.n === r.alive && !r.generic, r);
+    for (let i = 0; i < 300; i++) { const e = await q.evaluate(() => { const g = window.__gf.game(); if (g.winners) return 1; if (g.phase === 'result') { const n = document.querySelector('#stage [data-next]'); n ? n.click() : 0; } else { g.botStep(); g.t0 -= 5; g.tick(); } window.__gf.after(); return 0; }); if (e) break; await sleep(30); }
+    await sleep(600);
+    check(label + ': ينتهي بإعلان الفائز بشاشة الفوز الأصلية', await q.evaluate(() => window.EhsemhaWin.state().visible), await q.evaluate(() => window.EhsemhaWin.state()));
+    check(label + ': لا أخطاء JS', er.length === 0, er); await q.context().close();
+  }
   // ===== 11) الراوند بالشاشة الكاملة عبر المقاسات المطلوبة =====
   for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1080, 1920], [768, 1024], [390, 844], [360, 800]]) {
-    for (const [a, c] of [['cw', 'rou'], ['rou', 'cw']]) {
+    for (const [a, c] of [['cw', 'rou'], ['rou', 'cw'], ['chairs', 'cw'], ['cr', 'ev']]) {
       const q = await E.newPage(b, ROOT, PORT, { viewport: { width: w, height: h } }); const er = [];
       q.on('pageerror', (e) => { if (!/no webgl/.test(e.message)) er.push(e.message); }); await q.addInitScript(() => { window.__fakeRich = true; });
       await q.goto(base + '/game-fusion', { waitUntil: 'domcontentloaded' }); await sleep(4000); await q.evaluate(() => document.querySelectorAll('.wlc-root').forEach((e) => e.remove()));
@@ -257,7 +270,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
       if (w >= 1024) check(tag + ': ارتفاع الهيدر 76–92px وأزرار 38–46px', m.hd.h >= 76 && m.hd.h <= 92 && m.hdrBtnH >= 38 && m.hdrBtnH <= 46, [m.hd.h, m.hdrBtnH]);
       check(tag + ': لا قائمة جانبية ولا محاكي ولا مشاركون تجريبيون ظاهرون', !m.side && !m.chat && !m.msg && !m.plist && !m.log, m);
       const availH = m.vh - m.hd.h;
-      const fills = a === 'cw' ? (m.st.w >= m.vw * 0.97 && m.st.h >= availH * 0.97) || (w < 700 && m.st.w >= m.vw * 0.97) : (m.st.h >= availH * 0.9 || (w < 700 && m.st.w >= m.vw * 0.97));
+      const fills = a === 'cr' ? (m.st.w >= m.vw * 0.97 && m.st.h >= availH * 0.97) : a === 'cw' ? (m.st.w >= m.vw * 0.97 && m.st.h >= availH * 0.97) || (w < 700 && m.st.w >= m.vw * 0.97) : (m.st.h >= availH * 0.9 || (w < 700 && m.st.w >= m.vw * 0.97));
       check(tag + ': الراوند يستغل المساحة المتاحة بعد الهيدر (' + m.st.w + 'x' + m.st.h + ')', fills, m);
       check(tag + ': بلا تمرير أفقي ولا أخطاء JS', m.over <= 1 && er.length === 0, [m.over, er]);
       await q.context().close();

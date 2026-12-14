@@ -26,7 +26,7 @@
   /* ───────── نافذة الاختيار المؤقتة: عنصر وظيفي بنفس مكوّنات اللعبة الأصلية (ليست تصميماً جديداً للراوند) ───────── */
   function pickPanel(g, ctx) {
     var p = ctx.panel(g); if (!p) return '';
-    return '<div class="fxo-pick" role="dialog" aria-live="polite"><div class="fxo-pick-box"><div class="fxo-pick-t">' + esc(p.title) + '</div>' + (p.sub ? '<div class="fxo-pick-s">' + esc(p.sub) + '</div>' : '') + '<div class="fxo-pick-b fxo-live">' + p.html + '</div></div></div>';
+    return '<div class="fxo-pick' + (g.phase === 'trial' ? ' fxo-trial' : '') + '" role="dialog" aria-live="polite"><div class="fxo-pick-box"><div class="fxo-pick-t">' + esc(p.title) + '</div>' + (p.sub ? '<div class="fxo-pick-s">' + esc(p.sub) + '</div>' : '') + '<div class="fxo-pick-b fxo-live">' + p.html + '</div></div></div>';
   }
   /* قائمة اللاعبين المتبقين بأرقامهم بمكوّن «خلية القائمة» الأصلي rd-rcell */
   function rosterCells(g, ctx, onlyAlive) {
@@ -147,6 +147,62 @@
     unmount: function () { hideWin(); }
   };
 
+  function panelSync(self, g, ctx, need) {
+    var ov = self.q('ov'), key = need ? g.turn + ':' + g.phase + ':' + (g.pick ? g.pick.kind : g.trial && g.trial.id) : '';
+    if (key !== ov.dataset.k) { ov.dataset.k = key; ov.innerHTML = need ? pickPanel(g, ctx) : ''; }
+  }
+
+  /* ═════════════ الكرسي المتحرك (chairs): حلقة أسماء اللاعبين حول الكراسي المخفية بنفس مكوّنات اللعبة الأصلية ═════════════ */
+  var chairs = {
+    id: 'chairs', title: 'الكرسي المتحرك',
+    mount: function (host, g, ctx) {
+      host.innerHTML = '<div class="rd-stage fxo-chairs" id="fxo-stage"><div class="rd-l1"></div><div class="rd-l2"></div><div class="rd-l3"></div><div class="rd-inner">' +
+        '<div class="rd-head"><div class="rd-head-side"><span class="rd-num-gold" data-r="remain">0</span><span class="rd-head-lbl">متبقّون</span></div><div class="rd-head-side"><span class="rd-head-lbl">الجولة</span><span class="rd-num-pink" data-r="round">1</span></div></div>' +
+        '<div class="rd-circle"><div class="chairs-circle-wrap show" data-r="wrap"><div class="chairs-circle" data-r="circle"></div><div class="rd-chairs-hidden"><span>الكراسي<br>مخفيّة</span></div></div></div>' +
+        '<div class="rd-foot"><div class="rd-hint" data-r="hint"></div><div class="rd-cta" data-r="cta"></div></div></div><div data-r="ov"></div></div>';
+      this.q = function (k) { return host.querySelector('[data-r=' + k + ']'); }; this.outs = new Outs(); this.sig = '';
+    },
+    update: function (g, ctx) {
+      var q = this.q, al = g.alive(), n = al.length, by = g.phase === 'pick' ? g.pick.by : null;
+      q('remain').textContent = n; q('round').textContent = Math.max(1, g.turn);
+      var sig = al.map(function (p) { return p.id; }).join('|') + '#' + (by || '');
+      if (sig !== this.sig) { this.sig = sig; q('circle').innerHTML = al.map(function (p, i) { var a = 2 * Math.PI * i / n - Math.PI / 2, u = ctx.user(p.id); return '<div class="chairs-avatar-slot" style="left:' + (50 + 41 * Math.cos(a)).toFixed(2) + '%;top:' + (50 + 44 * Math.sin(a)).toFixed(2) + '%"><div class="chairs-username-tag' + (p.id === by ? ' claimed' : '') + (p.shield ? ' immune' : '') + '"><span class="rd-chip" style="background:' + grad(i) + '">' + chip(u || p.name) + '</span><span>' + p.num + ' · ' + esc(p.name) + '</span></div></div>'; }).join(''); }
+      q('hint').textContent = g.phase === 'pick' ? 'الدور على ' + g.map[by].name + ' — يسحب كرسي لاعب' : g.phase === 'trial' ? g.trial.title + ' — ' + g.trial.cmd : g.phase === 'result' ? (g.log[0] || '') : '';
+      var cta = q('cta'), nb = ctx.nextBtn(g); if (cta.dataset.n !== String(nb)) { cta.dataset.n = String(nb); cta.innerHTML = nb ? '<button class="rd-btn" data-next>الدور التالي</button>' : ''; }
+      var who = by && g.map[by] ? g.map[by].name : '';
+      this.outs.fire(g, ctx, 'fxo-stage', who ? 'بواسطة ' + who : '', 'chairs_elim');
+      panelSync(this, g, ctx, g.phase === 'trial' || (g.phase === 'pick' && g.pick.kind !== 'player'));
+      if (g.winners && g.phase === 'end') winner(g, ctx, 'chairs-winner', function () { return 'آخر من بقي على كرسيه'; }); else if (ctx.shown) { ctx.shown = null; hideWin(); }
+    },
+    tick: function () {}, unmount: function () { hideWin(); }
+  };
+
+  /* ═════════════ سباق الشات (cr): مضمار السيارات الأصلي (مسارات cr-lane وسيارات الإيموجي والعلم 🏁) ═════════════ */
+  var CARS = ['🚗', '🚕', '🚙', '🏎️', '🚓', '🚑', '🚒', '🛻', '🚌', '🚐', '🚜', '🏍️'];
+  var cr = {
+    id: 'cr', title: 'سباق الشات',
+    mount: function (host, g, ctx) {
+      host.innerHTML = '<div class="fxo-page fxo-cr" id="fxo-stage"><div class="game-title-header"><div class="gth-icon">🏎️</div><div class="gth-name">سباق الشات</div><div class="gth-desc">كل رسالة بالشات خطوة، وكل هدية دفعة أكبر! أول سيارة توصل خط النهاية تفوز.</div></div><div class="status-strip active" data-r="strip"></div><div class="cr-track-wrap" data-r="track"></div><div class="rd-cta" data-r="cta"></div><div data-r="ov" class="fxo-ovwrap"></div></div>';
+      this.q = function (k) { return host.querySelector('[data-r=' + k + ']'); }; this.outs = new Outs(); this.sig = '';
+    },
+    update: function (g, ctx) {
+      var q = this.q, T = Math.max(1, g.cfg.settings.target || 10), sig = g.players.map(function (p) { return p.id; }).join('|');
+      if (sig !== this.sig) { this.sig = sig; q('track').innerHTML = g.players.map(function (p, i) { return '<div class="cr-lane" data-id="' + esc(p.id) + '"><div class="cr-lane-track"></div><div class="cr-car"><span class="cr-car-name">' + p.num + ' · ' + esc(p.name) + '</span><span class="cr-car-emoji">' + CARS[i % CARS.length] + '</span></div></div>'; }).join(''); }
+      q('track').style.setProperty('--n', g.players.length);
+      var lanes = q('track').children, wi = (g.winners || []).map(function (w) { return w.id; });
+      g.players.forEach(function (p, i) {
+        var lane = lanes[i]; if (!lane) return; var car = lane.querySelector('.cr-car'), usable = Math.max(40, lane.clientWidth - 70), pct = Math.min(1, p.score / T);
+        car.style.right = (6 + usable * pct) + 'px'; lane.classList.toggle('winner', wi.indexOf(p.id) >= 0); lane.style.opacity = p.alive ? '' : '.35';
+      });
+      q('strip').className = 'status-strip ' + (g.winners ? 'finished' : 'active');
+      q('strip').textContent = g.winners ? '🏆 انتهى السباق!' : g.phase === 'trial' ? '🏎️ ' + g.trial.title + ' — ' + g.trial.cmd : g.phase === 'result' ? (g.log[0] || '') : '🏎️ السباق شغال — اكتبوا بالشات عشان تتحرك سياراتكم!';
+      var cta = q('cta'), nb = ctx.nextBtn(g); if (cta.dataset.n !== String(nb)) { cta.dataset.n = String(nb); cta.innerHTML = nb ? '<button class="rd-btn" data-next>الدور التالي</button>' : ''; }
+      panelSync(this, g, ctx, g.phase === 'trial' || g.phase === 'pick');
+      if (g.winners && g.phase === 'end') winner(g, ctx, 'cr-winner', function (w) { return 'أول سيارة تعبر خط النهاية'; }); else if (ctx.shown) { ctx.shown = null; hideWin(); }
+    },
+    tick: function () {}, unmount: function () { hideWin(); }
+  };
+
   window.EhsFusionRenderers = {
     register: function (id, r) { REG[id] = r; },
     get: function (id) { return REG[id] || null; },
@@ -154,5 +210,5 @@
     title: function (id) { return REG[id] ? REG[id].title : null; },
     helpers: { esc: esc, flagOf: flagOf, rosterCells: rosterCells, countryCards: countryCards, grad: grad, chip: chip }
   };
-  window.EhsFusionRenderers.register('cw', cw); window.EhsFusionRenderers.register('rou', rou);
+  window.EhsFusionRenderers.register('cw', cw); window.EhsFusionRenderers.register('rou', rou); window.EhsFusionRenderers.register('chairs', chairs); window.EhsFusionRenderers.register('cr', cr);
 })();

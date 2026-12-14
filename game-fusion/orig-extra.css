@@ -41,3 +41,22 @@ body:has(#pg-gamefusion.active[data-view=play]) #burger-fab-btn,body:has(#pg-gam
  #fxo-stage.fxo-cw .rd-cgrid:not(:has(.rd-ccard:nth-child(13))){--cwc-min:17cqw;--cwc-gap:1.6cqw;--cwc-chip:7.6cqw;--cwc-chipfs:4.6cqw;--cwc-flag:4.9cqw;--cwc-name:2.5cqw;--cwc-pad:1.5cqw;--cwc-cgap:.8cqw;--cwc-rad:2.1cqw}
  #fxo-stage.fxo-cw .rd-cgrid:not(:has(.rd-ccard:nth-child(13))) .rd-cnum{min-width:5.6cqw;height:5.6cqw;font-size:max(20px,3.4cqw)}
 }
+#pg-gamefusion .fxo-host #fxo-stage.fxo-chairs{height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0}
+/* صفحات الألعاب بتخطيط «عمودي بالصفحة» (سباق الشات…): تملأ الشاشة بنفس مكوّنات اللعبة الأصلية */
+#pg-gamefusion .fxo-page{position:relative;width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2dvh,24px);padding:clamp(10px,2dvh,28px) clamp(10px,3vw,48px);background:radial-gradient(ellipse at 50% 0,rgba(124,58,237,.16),transparent 60%),var(--bg)}
+#pg-gamefusion .fxo-page .game-title-header{width:min(100%,1200px)}
+#pg-gamefusion .fxo-cr .cr-track-wrap{width:100%;max-width:min(1500px,96%);margin:0;flex:1;justify-content:center;max-height:100%}
+#pg-gamefusion .fxo-cr .cr-lane{height:clamp(48px,min(11dvh,calc(70dvh / var(--n,8))),120px)}
+#pg-gamefusion .fxo-cr .cr-car-emoji{font-size:clamp(28px,5dvh,56px)}
+#pg-gamefusion .fxo-cr .cr-car-name{font-size:clamp(12px,2dvh,22px)}
+#pg-gamefusion .fxo-cr .cr-lane::after{font-size:clamp(24px,4dvh,44px)}
+#pg-gamefusion .fxo-ovwrap{position:absolute;inset:0;pointer-events:none}
+#pg-gamefusion .fxo-ovwrap .fxo-pick{pointer-events:auto}
+/* تحدي اللعبة المضافة: شريط سفلي لا يحجب ساحة اللعبة الأصلية */
+#pg-gamefusion .fxo-pick.fxo-trial{background:none;backdrop-filter:none;align-items:flex-end;padding:0;pointer-events:none}
+#pg-gamefusion .fxo-pick.fxo-trial .fxo-pick-box{pointer-events:auto;width:min(100%,1100px);background:rgba(13,6,32,.94);border:1px solid rgba(232,160,200,.35);border-bottom:0;border-radius:18px 18px 0 0;padding:clamp(8px,1.6dvh,20px) clamp(12px,3vw,40px);gap:clamp(4px,1dvh,12px)}
+#pg-gamefusion .fxo-page .fxo-pick-t{font-size:clamp(18px,3.6dvh,40px)}
+#pg-gamefusion .fxo-page .fxo-pick-s,#pg-gamefusion .fxo-page .fxo-pick-b{font-size:clamp(14px,2.4dvh,26px)}
+#pg-gamefusion .fxo-pick.fxo-trial .fxo-pick-box{max-height:34dvh;overflow:auto}
+#pg-gamefusion .fxo-trial .fxo-pick-b .ch{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.4dvh,16px)}
+#pg-gamefusion .fxo-trial .fxo-pick-b .ch>div{min-width:min(280px,40%)}
