@@ -29,4 +29,5 @@ STATIC.forEach((f) => {
   fs.mkdirSync(path.dirname(path.join(dest, f)), { recursive: true });
   fs.cpSync(from, path.join(dest, f), { recursive: true });
 });
+fs.writeFileSync(path.join(dest, 'version.json'), JSON.stringify({ v: process.env.GITHUB_SHA || String(Date.now()) }));   // معرّف النسخة المنشورة لفحص التحديث التلقائي
 console.log('نُسخ ' + n + ' مدخل مسار إلى ' + dest);
