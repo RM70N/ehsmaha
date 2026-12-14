@@ -626,7 +626,7 @@ function renderPlay() {
   $('#log').innerHTML = g ? g.log.slice(0, 30).map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') : '';
   var bg = '<img class="bgart" src="' + cover(S.cfg.base) + '" alt="">';
   var R = window.EhsFusionRenderers && window.EhsFusionRenderers.get(S.cfg.base);
-  if (g && R) { origRender(st, g, R); return; }
+  if (g && R) { if (window.EhsFusionRenderers.lobby) window.EhsFusionRenderers.lobby.hide(); origRender(st, g, R); return; }
   if (st._r) { st._r.unmount(); st._r = null; st._g = null; st.classList.remove('orig'); }
   var RRl = window.EhsFusionRenderers; if (g && RRl) RRl.lobby.hide();
   if (!g && RRl && RRl.lobby.supports(S.cfg.base)) {
