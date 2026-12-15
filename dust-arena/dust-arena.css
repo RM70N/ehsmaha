@@ -1,0 +1,21 @@
+/* ميدان الغبار — صفحة الإعداد + صفحة اللعب (الإطار) — كل القواعد محصورة بمعرّفي الصفحتين */
+#pg-setup-dustarena{align-items:center;justify-content:flex-start;padding:28px 18px 48px;background:radial-gradient(ellipse at 50% -10%,rgba(224,137,58,.2) 0%,transparent 55%),radial-gradient(ellipse at 90% 10%,rgba(124,58,237,.16) 0%,transparent 50%),var(--bg)}
+#pg-dustarena.active{position:fixed !important;inset:0;z-index:2147483000;background:#0b0518;padding:0 !important;margin:0 !important;display:block;overflow:hidden}
+#pg-dustarena iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0518}
+#pg-setup-dustarena .dsa-box{width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#pg-setup-dustarena .dsa-hero{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:16/8.2;border:1px solid rgba(224,137,58,.42);background:#2a1208;box-shadow:0 30px 70px -34px rgba(224,137,58,.5)}
+#pg-setup-dustarena .dsa-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#pg-setup-dustarena .dsa-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,6,24,.92) 0%,rgba(11,6,24,0) 55%);pointer-events:none}
+#pg-setup-dustarena .dsa-hero-txt{position:absolute;inset-inline:0;bottom:0;z-index:2;padding:18px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pg-setup-dustarena .dsa-name{font:900 clamp(28px,6vw,46px)/1.05 Cairo,Tajawal,sans-serif;color:#fff;text-shadow:0 6px 30px rgba(224,137,58,.7)}
+#pg-setup-dustarena .dsa-name em{font-style:normal;color:#F5C542}
+#pg-setup-dustarena .dsa-name small{display:block;font:800 12px Tajawal,sans-serif;letter-spacing:.32em;color:#F5D77A;margin-top:4px}
+#pg-setup-dustarena .dsa-pills{display:flex;gap:8px;flex-wrap:wrap}
+#pg-setup-dustarena .dsa-pill{padding:5px 13px;border-radius:999px;font:800 12.5px Tajawal,sans-serif;background:rgba(245,197,66,.14);color:#F5D77A;border:1px solid rgba(245,197,66,.38)}
+#pg-setup-dustarena .dsa-pill.v{background:rgba(124,58,237,.2);color:#C4B0FF;border-color:rgba(167,139,255,.35)}
+#pg-setup-dustarena .dsa-rule{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:rgba(224,137,58,.1);border:1px solid rgba(224,137,58,.32);color:#F3E2CF;font:700 14.5px/1.7 Tajawal,sans-serif}
+#pg-setup-dustarena .dsa-rule b{color:#fff}
+#pg-setup-dustarena .dsa-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pg-setup-dustarena .dsa-mode{padding:10px 12px;border-radius:14px;background:rgba(19,10,37,.72);border:1px solid rgba(167,139,255,.2);font:700 13px/1.55 Tajawal,sans-serif;color:#C9BCEB}
+#pg-setup-dustarena .dsa-mode b{display:block;color:#fff;font-size:14px}
+@media (max-width:520px){#pg-setup-dustarena .dsa-modes{grid-template-columns:1fr}}

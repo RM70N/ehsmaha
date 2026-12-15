@@ -29,6 +29,8 @@ const ROOT_FILES = [
   'harf-alnajat3d.html',
   'color-rush3d.html',
   'color-rush3d-cover.webp',
+  'dust-arena3d.html',
+  'dust-arena3d-cover.webp',
   'space-odyssey.html',
   'space-odyssey-integration.js',
   'findball3d.html',

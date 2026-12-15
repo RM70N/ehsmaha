@@ -15,12 +15,12 @@ async function open(b, base, route) {
   let p = await open(b, base); await p.evaluate(() => show('home')); await sleep(1500);
   const c = await p.evaluate(() => {
     const t = EhsMix.today(), reg = [...document.querySelectorAll('#pg-home .hlob-registry .gcard[data-tag]')].map((x) => x.dataset.tag);
-    return { games: t.games, uniq: new Set(t.games).size, hasSelf: t.games.includes('dailymix') || t.engine.cycle(0).order.includes('dailymix'), reg: reg.length, cycleTotal: t.status.total, inWall: !!document.querySelector('#eh-wall [data-tag=dailymix]'), cats: [...document.querySelectorAll('#home-lib-filters button')].map((x) => x.textContent.trim().replace(/\s+/g, ' ')), cover: document.querySelectorAll('#eh-wall [data-tag=dailymix] .mxc .q').length, coverIds: [...document.querySelectorAll('#eh-wall [data-tag=dailymix] .mxc .q b')].map((x) => x.textContent.trim()), gameNames: t.games.map((g) => t.meta(g).name), synced: t.synced, regIds: reg };
+    return { games: t.games, uniq: new Set(t.games).size, hasSelf: t.games.includes('dailymix') || t.engine.cycle(0).order.includes('dailymix'), reg: reg.length, cycleTotal: t.status.total, newlyDiscovered: t.registry.filter((g) => (EHS_MIX_CONFIG.frozen[0] || []).indexOf(g.id) < 0 && g.runnable).length, inWall: !!document.querySelector('#eh-wall [data-tag=dailymix]'), cats: [...document.querySelectorAll('#home-lib-filters button')].map((x) => x.textContent.trim().replace(/\s+/g, ' ')), cover: document.querySelectorAll('#eh-wall [data-tag=dailymix] .mxc .q').length, coverIds: [...document.querySelectorAll('#eh-wall [data-tag=dailymix] .mxc .q b')].map((x) => x.textContent.trim()), gameNames: t.games.map((g) => t.meta(g).name), synced: t.synced, regIds: reg };
   });
   check('الكرت داخل مكتبة الستريمر وبنفس نظام السجل', c.inWall && c.reg >= 45 && c.regIds.includes('dailymix'), c);
   check('تصنيف «تجربة متعددة الألعاب» موجود بدون تغيير التصنيفات الأخرى', c.cats.some((x) => /تجربة متعددة الألعاب/.test(x)) && ['شات جماعي', 'فرق', 'حظ وإقصاء', 'تخمين', 'ثلاثية الأبعاد'].every((n) => c.cats.some((x) => x.includes(n))), c.cats);
   check('تشكيلة اليوم: 4 ألعاب مختلفة', c.games.length === 4 && c.uniq === 4, c.games);
-  check('احسمها لا تدخل محرك التوزيع (لا في اليوم ولا في الدورة)', !c.hasSelf && c.cycleTotal === c.reg - 2 && !c.regIds.slice().sort().includes('zzz'), c);   // السجل = 44 لعبة + احسمها + دمج الألعاب (الاثنتان خارج التوزيع)
+  check('احسمها لا تدخل محرك التوزيع (لا في اليوم ولا في الدورة)', !c.hasSelf && c.cycleTotal === c.reg - 2 - c.newlyDiscovered && !c.regIds.slice().sort().includes('zzz'), c);   // السجل = 44 لعبة + احسمها + دمج الألعاب (الاثنتان خارج التوزيع)
   check('غلاف الكرت = الألعاب الأربع الفعلية لليوم', JSON.stringify([...c.coverIds].sort()) === JSON.stringify([...c.gameNames].sort()), c.coverIds);
   check('الوقت من ترويسة الخادم (متزامن)', c.synced === true);
   // البحث والمفضلة والتصنيف
