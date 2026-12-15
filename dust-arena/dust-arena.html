@@ -1,0 +1,44 @@
+<div id="pg-setup-dustarena" class="page">
+  <div class="setup-box dsa-box">
+    <button class="back-btn" onclick="show('home')">← رجوع</button>
+    <div class="dsa-hero" id="dsa-hero" role="img" aria-label="مدينة الغرب القديم وشخصيتان كاوبوي تتواجهان أمام رقم المواجهة">
+      <div class="dsa-hero-txt">
+        <div class="dsa-name">ميدان <em>الغبار</em><small>DUST ARENA</small></div>
+        <div class="dsa-pills"><span class="dsa-pill">سرعة وتركيز · مواجهات</span><span class="dsa-pill v">ثلاثية الأبعاد</span></div>
+      </div>
+    </div>
+    <div class="setup-title">إعداد لعبة ميدان الغبار</div>
+    <div class="setup-sub">واجه منافسك في مدينة الغرب القديم، ركّز على الرقم، وكن الأسرع للوصول إلى لقب بطل ميدان الغبار.</div>
+    <div class="dsa-rule"><span aria-hidden="true">🎯</span><div>في كل مواجهة يظهر رقم من <b>١ إلى ١٠٠</b>؛ أول متنافس يكتبه في الشات يتأهل، ويخرج منافسه بأسلوب سينمائي. تستمر المواجهات حتى يبقى <b>بطل ميدان الغبار</b>.</div></div>
+    <div class="api-section">
+      <div class="api-section-title">أوضاع اللعب (تضبطها داخل اللعبة)</div>
+      <div class="dsa-modes">
+        <div class="dsa-mode"><b>بطولة</b>تصفيات ثم أدوار إقصائية حتى النهائي وتتويج البطل.</div>
+        <div class="dsa-mode"><b>مواجهة فردية</b>مواجهة واحدة بين لاعبين من المشاركين.</div>
+        <div class="dsa-mode"><b>الأجواء</b>غروب، صباح وغيرها لمدينة الغرب القديم.</div>
+        <div class="dsa-mode"><b>مدة الإجابة</b>من ٥ إلى ٣٠ ثانية، وعدد المشاركين حتى ٥٠٠.</div>
+      </div>
+    </div>
+    <div class="api-section">
+      <div class="api-section-title">طريقة التشغيل</div>
+      <div class="api-steps">
+        <div class="api-step"><div class="api-step-num">1</div><span>اضغط ابدأ اللعبة وانتظر تحميل المدينة ثلاثية الأبعاد</span></div>
+        <div class="api-step"><div class="api-step-num">2</div><span>اضبط الإعدادات داخل اللعبة ثم افتح باب الانضمام ليكتب المتابعون الكلمة المفتاحية</span></div>
+        <div class="api-step"><div class="api-step-num">3</div><span>ابدأ البطولة: ركّز على الرقم وانتظر الأسرع في الشات</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="dustarena-kw">كلمة مفتاحية للانضمام</label>
+      <input type="text" id="dustarena-kw" placeholder="مثال: احسم" value="احسم" maxlength="24" />
+      <div class="field-hint">المتابعون يكتبونها في الشات للانضمام — يمكنك تغييرها لاحقاً من إعدادات اللعبة</div>
+    </div>
+    <div class="api-section">
+      <div class="field-hint" style="margin-bottom:0;font-size:13px;">اربط بثك مرة وحدة من الصفحة الرئيسية (زر «ابدأ بثاً سريعاً») — الألعاب كلها تستخدم نفس الاتصال.</div>
+    </div>
+    <button class="btn-primary" id="btn-dustarena-launch" onclick="launchDustArena()">ابدأ اللعبة</button>
+    <div class="status-msg" id="dustarena-status"></div>
+  </div>
+</div>
+<div id="pg-dustarena" class="page">
+  <iframe id="dustarena-frame" title="لعبة ميدان الغبار" allow="autoplay; fullscreen"></iframe>
+</div>

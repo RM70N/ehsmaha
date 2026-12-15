@@ -430,4 +430,7 @@
 @media(prefers-reduced-motion:reduce){#pg-home .eh *,#pg-home .eh *::before,#pg-home .eh *::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}#pg-home .eh .rv{opacity:1;transform:none}}
 /* الصفحة الرئيسية الجديدة لها شريطها وقائمتها (زر القائمة يفتح درج الموقع الحقيقي): نخفي مجموعة الزر/الحساب العلوية للموقع هنا فقط حتى لا تتكرر */
 body.hlob-home #top-right-cluster{display:none!important}
-
+/* ميدان الغبار: عمق بصري خفيف عند التمرير على لقطة اللعبة الحقيقية (بلا محرك 3D في الكرت) */
+#pg-home .eh [data-tag=dustarena] .art>img{transition:transform 1.6s var(--ease)}
+#pg-home .eh .live[data-tag=dustarena] .art>img,#pg-home .eh [data-tag=dustarena]:is(:hover,:focus-within) .art>img{transform:scale(1.09) translate(-1.6%,-1%)}
+@media (prefers-reduced-motion:reduce){#pg-home .eh [data-tag=dustarena] .art>img{transition:none;transform:none!important}}

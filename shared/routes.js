@@ -69,6 +69,7 @@
     G('harfnajat', '/letter-survival', 'حرف النجاة', 'goSetupHarfNajat', 'setup-harfnajat'),
     G('spaceodyssey', '/space-odyssey', 'رحلة الفضاء', 'goSetupSpaceOdyssey', 'spaceodyssey'),
     G('colorrush', '/color-rush', 'ركز باللون', 'goSetupColorRush', 'setup-colorrush'),
+    G('dustarena', '/dust-arena', 'ميدان الغبار', 'goSetupDustArena', 'setup-dustarena'),
     // ===== ألعاب فردية =====
     G('callcenter', '/callcenter', 'انصب علي', 'goCallCenter', 'callcenter', 'solo'),
     G('dontlisten', '/dont-listen', 'لا تسمع كلامي', 'goDontListen', 'dontlisten', 'solo'),

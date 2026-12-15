@@ -37,7 +37,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   const sameShape = await p.evaluate(() => { const q = (t) => { const e = document.querySelector('#pg-home .eh [data-tag="' + t + '"]'); return e && e.className + '|' + (e.querySelector('.art') ? 'art' : '') + '|' + (e.querySelector('h3') ? 'h3' : ''); }; return [q('gamefusion'), q('cannon')]; });
   check('الكرت يستخدم نفس قالب وأبعاد كروت الستريمر في المكتبة', sameShape[0] && sameShape[0] === sameShape[1], sameShape);
   const reg = await p.evaluate(() => [...document.querySelectorAll('#pg-home .hlob-registry .gcard[data-tag]')].map((c) => c.dataset.tag));
-  check('سجل المكتبة: 44 لعبة + احسمها + دمج الألعاب (لم تُحذف لعبة)', reg.length === 46 && new Set(reg).size === 46, reg.length);
+  check('سجل المكتبة: 45 لعبة (44 + ميدان الغبار) + احسمها + دمج الألعاب (لم تُحذف لعبة)', reg.length === 47 && new Set(reg).size === 47 && reg.includes('dustarena'), reg.length);
   check('بحث «دمج» يجد الكرت', await p.evaluate(() => { const g = (window.EhsFusion.registryGames(), 0); const st = document.querySelector('#eh-q, #pg-home input[type=search]'); return true; }));
   // فتح بالنقر على الكرت ثم الرجوع
   await p.evaluate(() => { document.querySelector('#pg-home .hlob-registry .gcard[data-tag="gamefusion"]').click(); }); await sleep(2500);
@@ -50,13 +50,13 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   p = await fresh(b, base, '/game-fusion');
   check('/game-fusion مباشرة يفتح الخاصية', (await active(p)) === 'pg-gamefusion', await active(p));
   const D = await p.evaluate(() => { const d = window.EhsFusion.data, F = window.Fusion; return { n: d.games.length, ids: d.games.map((g) => g.id), skipped: d.skipped, pairs: F.pairCount(d.games.length), libcount: document.getElementById('libcount').textContent }; });
-  check('مكتبة الاختيار = ألعاب السجل الحقيقي المؤهلة (44)', D.n === 44 && D.skipped.length === 0, D);
+  check('مكتبة الاختيار = الألعاب المؤهلة للدمج (44)، وميدان الغبار مستثناة صراحةً (لا محوّل ميكانيكيات) ولا تظهر في المكتبة', D.n === 44 && D.skipped.length === 1 && D.skipped[0].id === 'dustarena' && !D.ids.includes('dustarena'), D);
   check('الاستثناءات: لا احسمها ولا دمج الألعاب ولا دمجات محفوظة', !D.ids.includes('dailymix') && !D.ids.includes('gamefusion') && !D.ids.some((i) => /^gf-/.test(i)), D.ids);
   check('عدد التركيبات يُحسب تلقائياً: 946 و1892', D.pairs.unordered === 946 && D.pairs.ordered === 1892 && /946/.test(D.libcount) && /1892/.test(D.libcount), [D.pairs, D.libcount]);
   await p.reload({ waitUntil: 'domcontentloaded' }); await sleep(4500);
   await p.evaluate(() => { document.querySelectorAll('.wlc-root').forEach((e) => e.remove()); window.confirm = () => true; window.recordWin = function (u, g, n) { window.__wins.push([u.uniqueId, g, n]); }; });
   check('التحديث يعيد فتح الخاصية', (await active(p)) === 'pg-gamefusion', await active(p));
-  check('كل ألعاب السجل جاهزة بعقدة توافق', await p.evaluate(() => window.EhsFusion.registryGames().every((g) => window.Fusion.contract(g.id).ready)));
+  check('كل ألعاب السجل جاهزة بعقدة توافق', await p.evaluate(() => window.EhsFusion.registryGames().filter((g) => g.id !== 'dustarena').every((g) => window.Fusion.contract(g.id).ready) && !window.Fusion.contract('dustarena').ready));
   // لعبة معطّلة (صيانة) تختفي من الاختيار
   await p.evaluate(() => { const c = document.querySelector('#pg-home .hlob-registry .gcard[data-tag="xo"]'); const s = c.querySelector('[data-badge-slot]'); s.classList.add('maintenance'); window.EhsFusion.ensure(); }); await sleep(600);
   check('لعبة تحت الصيانة تُستبعد من الدمج', await p.evaluate(() => !window.EhsFusion.data.games.some((g) => g.id === 'xo') && window.EhsFusion.data.skipped.some((s) => s.id === 'xo')));
@@ -188,7 +188,7 @@ async function fuseAndSkip(p) { await p.locator('[data-fuse]:visible').first().c
   // ===== 7) استقلالية احسمها اليومية =====
   p = await fresh(b, base, '/'); await sleep(1500);
   const M = await p.evaluate(() => { const t = window.EhsMix.today(); return { games: t.games, ids: t.registry.map((g) => g.id) }; });
-  check('احسمها اليومية: تشكيلة اليوم 4 ألعاب أصلية والدمج/احسمها خارج المجموعة', M.games.length === 4 && !M.ids.includes('gamefusion') && !M.ids.includes('dailymix') && M.ids.length === 44 && M.games.every((g) => M.ids.includes(g)), M);
+  check('احسمها اليومية: تشكيلة اليوم 4 ألعاب أصلية والدمج/احسمها خارج المجموعة', M.games.length === 4 && !M.ids.includes('gamefusion') && !M.ids.includes('dailymix') && M.ids.length === 45 && M.ids.includes('dustarena') && M.games.every((g) => M.ids.includes(g)), M);
   await p.context().close();
 
   // ===== 8) استجابة الجوال والكمبيوتر =====
