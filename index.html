@@ -67267,33 +67267,11 @@ function autoUpdateCanReloadNow() {
   return true;
 }
 
-/* التحديث التلقائي: لا يُعاد تحميل الصفحة إلا عند نزول نسخة جديدة فعلاً.
-   المقارنة بمعرّف النسخة المنشورة (version.json الذي يكتبه النشر)، لا بترويسات ETag/Last-Modified
-   لأن شبكة التوزيع تُرجع قيماً مختلفة بين خوادمها فكانت تسبب ريفرش مفاجئاً بلا تحديث.
-   ولا يُنفَّذ إلا بعد رؤية المعرّف الجديد نفسه في فحصين متتاليين. أي فشل شبكة أو غياب الملف = لا شيء. */
-let autoUpdatePendingValue = null;
-async function autoUpdateCheck() {
-  try {
-    const res = await fetch('/version.json?_ac=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
-    const j = await res.json();
-    const marker = j && j.v ? String(j.v) : '';
-    if (!marker) return;
-    if (autoUpdateLastCheckValue === null) { autoUpdateLastCheckValue = marker; return; } // أول فحص يثبّت خط الأساس
-    if (marker === autoUpdateLastCheckValue) { autoUpdatePendingValue = null; autoUpdateAvailable = false; return; }
-    if (autoUpdatePendingValue === marker) { autoUpdateAvailable = true; autoUpdateTryReloadNow(); }
-    else autoUpdatePendingValue = marker;
-  } catch (err) { /* best-effort */ }
-}
-
-function autoUpdateTryReloadNow() {
-  if (!autoUpdateAvailable) return;
-  if (!autoUpdateCanReloadNow()) return; // راوند/إعداد/أي شاشة لعبة — نأجّل ونعيد المحاولة بالفحص الجاي
-  location.reload();
-}
-
-setInterval(autoUpdateCheck, AUTO_UPDATE_CHECK_MS);
-autoUpdateCheck(); // فحص أول عند تحميل الصفحة يثبّت خط الأساس فوراً
+/* لا ريفرش تلقائي أبداً (قرار المالك): الصفحة لا تُعاد بسبب نزول تحديث ولا بسبب أي فحص دوري.
+   الريفرش الوحيد المسموح هو أمر «تحديث الصفحة» الصريح من لوحة المالك (FORCE RELOAD أدناه) بشروطه.
+   أُبقيت الدوال التالية خاملة لأن بقية الكود قد يستدعي autoUpdateCanReloadNow(). */
+async function autoUpdateCheck() { /* معطّل عمداً: لا فحص نسخة ولا إعادة تحميل */ }
+function autoUpdateTryReloadNow() { /* معطّل عمداً */ }
 
 // ==================== FORCE RELOAD (زر "تحديث الصفحة" اليدوي من لوحة المالك) ====================
 // المالك يكتب forceReloadAt جديد بـsiteUpdates/current (ownerForceReloadAll) —
@@ -67304,26 +67282,38 @@ autoUpdateCheck(); // فحص أول عند تحميل الصفحة يثبّت خ
 // sessionStorage يمنع نفس التاب من تكرار الريفرش لنفس الأمر بعد ما ينفّذه.
 let forceReloadListenerStarted = false;
 let forceReloadPendingMs = 0;
+let forceReloadPendingSince = 0;
+const FORCE_RELOAD_TTL_MS = 10 * 60 * 1000; // الأمر صالح 10 دقائق فقط من وصوله لهذه الصفحة؛ بعدها يسقط ولا يُنفَّذ لاحقاً
+const FORCE_RELOAD_BASE_KEY = 'forceReloadBaseMs';
 
+/* الأمر لا يُنفَّذ إلا إذا ضغطه المالك أثناء بقاء هذه الصفحة مفتوحة:
+   أول لقطة من الخادم (ليست من الكاش) تُثبَّت كخط أساس فقط، وما سبقها من أوامر قديمة لا يُعاد تنفيذه أبداً
+   (كان فتح تاب/جلسة جديدة بعد أي ضغطة سابقة يسبب ريفرش مفاجئاً). */
 function forceReloadBoot() {
   if (!window.__fb || forceReloadListenerStarted) return;
   forceReloadListenerStarted = true;
   const fbRef = window.__fb;
-  const lastHandledMs = parseInt(sessionStorage.getItem('forceReloadHandledMs') || '0', 10);
   fbRef.onSnapshot(fbRef.doc(fbRef.db, 'siteUpdates', 'current'), (snap) => {
-    if (!snap.exists()) return;
-    const data = snap.data();
+    if (snap.metadata && snap.metadata.fromCache) return;
+    const data = snap.exists() ? snap.data() : {};
     const ms = data.forceReloadAt && data.forceReloadAt.toMillis ? data.forceReloadAt.toMillis() : 0;
-    if (!ms || ms <= lastHandledMs) return;
-    forceReloadPendingMs = ms;
+    let base = null;
+    try { base = sessionStorage.getItem(FORCE_RELOAD_BASE_KEY); } catch (e) {}
+    if (base === null) { try { sessionStorage.setItem(FORCE_RELOAD_BASE_KEY, String(ms)); } catch (e) {} return; }
+    if (!ms || ms <= parseInt(base, 10)) return;
+    if (ms < Date.now() - FORCE_RELOAD_TTL_MS) { try { sessionStorage.setItem(FORCE_RELOAD_BASE_KEY, String(ms)); } catch (e) {} return; } // أمر قديم الطابع: لا يُنفَّذ أبداً
+    forceReloadPendingMs = ms; forceReloadPendingSince = Date.now();
     forceReloadTry();
   }, (err) => { /* best-effort */ });
 }
 
 function forceReloadTry() {
   if (!forceReloadPendingMs) return;
-  if (!autoUpdateCanReloadNow()) return; // راوند/إعداد/أي شاشة لعبة — نأجّل ونعيد المحاولة بالفحص الجاي
-  sessionStorage.setItem('forceReloadHandledMs', String(forceReloadPendingMs));
+  if (Date.now() - forceReloadPendingSince > FORCE_RELOAD_TTL_MS) { forceReloadPendingMs = 0; return; } // أمر منتهي الصلاحية: يُلغى
+  if (!autoUpdateCanReloadNow()) return; // راوند/إعداد/أي شاشة لعبة — نأجّل ونعيد المحاولة
+  try { if (typeof homeHasActiveConnection === 'function' && homeHasActiveConnection()) return; } catch (e) {} // ستريمر مربوط ببث: لا نقطعه أبداً
+  try { sessionStorage.setItem(FORCE_RELOAD_BASE_KEY, String(forceReloadPendingMs)); } catch (e) {}
+  forceReloadPendingMs = 0;
   location.reload();
 }
 
