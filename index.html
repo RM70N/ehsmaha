@@ -67283,7 +67283,7 @@ function autoUpdateTryReloadNow() { /* معطّل عمداً */ }
 let forceReloadListenerStarted = false;
 let forceReloadPendingMs = 0;
 let forceReloadPendingSince = 0;
-const FORCE_RELOAD_TTL_MS = 10 * 60 * 1000; // الأمر صالح 10 دقائق فقط من وصوله لهذه الصفحة؛ بعدها يسقط ولا يُنفَّذ لاحقاً
+const FORCE_RELOAD_TTL_MS = 90 * 60 * 1000; // الأمر صالح 90 دقيقة فقط (ينتظر نهاية الراوند) من وصوله لهذه الصفحة؛ بعدها يسقط ولا يُنفَّذ لاحقاً
 const FORCE_RELOAD_BASE_KEY = 'forceReloadBaseMs';
 
 /* الأمر لا يُنفَّذ إلا إذا ضغطه المالك أثناء بقاء هذه الصفحة مفتوحة:
@@ -67311,7 +67311,6 @@ function forceReloadTry() {
   if (!forceReloadPendingMs) return;
   if (Date.now() - forceReloadPendingSince > FORCE_RELOAD_TTL_MS) { forceReloadPendingMs = 0; return; } // أمر منتهي الصلاحية: يُلغى
   if (!autoUpdateCanReloadNow()) return; // راوند/إعداد/أي شاشة لعبة — نأجّل ونعيد المحاولة
-  try { if (typeof homeHasActiveConnection === 'function' && homeHasActiveConnection()) return; } catch (e) {} // ستريمر مربوط ببث: لا نقطعه أبداً
   try { sessionStorage.setItem(FORCE_RELOAD_BASE_KEY, String(forceReloadPendingMs)); } catch (e) {}
   forceReloadPendingMs = 0;
   location.reload();
