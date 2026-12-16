@@ -80,7 +80,13 @@ const active = (p) => p.evaluate(() => (document.querySelector('.page.active') |
   await say(p, 'u6', 'خالد', 'دخول', 'j6', AV); await sleep(400);
   check('عدد فردي (5): يمكن بدء البطولة', await F.evaluate(() => __DA.G.players.size === 5));
   // ===== دورة البطولة كاملة =====
-  await F.evaluate(() => __DA.API.start());
+  { // ضغطة حقيقية بالماوس على «ابدأ البطولة» (كان كرت البطل الشفاف يغطي الزر فلا يستجيب)
+    const fb = await (await p.$('#dustarena-frame')).boundingBox(), r = await F.evaluate(() => { const b = document.getElementById('l-start').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, dis: document.getElementById('l-start').disabled }; });
+    const top = await F.evaluate(([x, y]) => (document.elementFromPoint(x, y) || {}).id, [r.x, r.y]);
+    check('زر «ابدأ البطولة» ظاهر وغير معطّل وفوقه لا شيء يغطيه', !r.dis && top === 'l-start', { top, dis: r.dis });
+    await p.mouse.click(fb.x + r.x, fb.y + r.y); await sleep(800);
+    check('الضغط الحقيقي على «ابدأ البطولة» يبدأ الراوند', await F.evaluate(() => __DA.G.phase === 'round'), await F.evaluate(() => __DA.G.phase));
+  }
   let champ = null, num = 0, wrongSeen = 0, matches = 0; const seenNums = [];
   const t0 = Date.now();
   while (Date.now() - t0 < 180000) {

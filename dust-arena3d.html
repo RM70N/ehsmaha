@@ -386,6 +386,7 @@ button{font-family:inherit;cursor:pointer}
 #coin p{margin:14px 0 0;font:900 clamp(18px,3.4vmin,30px) var(--body);color:var(--cream);text-shadow:0 2px 6px #000;background:rgba(20,10,5,.7);padding:6px 20px;border-radius:12px}
 #champ{position:absolute;inset:0;z-index:15;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(52px,9vh,84px) 12px clamp(10px,3vh,26px);opacity:0;transition:opacity .8s}
 #champ.on{opacity:1}
+#champ:not(.on) .champ-card,#champ:not(.on) .champ-card *{pointer-events:none!important}
 #champ h2{margin:0;font:400 clamp(34px,8vmin,90px)/1 var(--disp);color:var(--cream);text-align:center;text-shadow:0 .05em 0 #20120a,0 0 .5em rgba(232,184,117,.7);-webkit-text-stroke:.02em #20120a;paint-order:stroke fill;animation:glow 2.4s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 .05em 0 #20120a,0 0 .9em rgba(255,214,130,.95)}}
 .champ-card{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(94vw,560px);width:100%}
