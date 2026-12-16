@@ -44,19 +44,15 @@ const press = (p, ms) => p.evaluate((ms) => window.__fakeFs.emit('siteUpdates/cu
   await press(p, Date.now() - 3 * 86400000 + 1000); await sleep(800);      // قيمة أقدم لكن أكبر رقمياً: تبقى مرفوضة
   await p.evaluate(() => forceReloadTry()); await sleep(1500);
   check('ضغطة قديمة للمالك قبل فتح الصفحة: لا ريفرش (حتى لو تكررت اللقطة)', p.nav === o, p.nav - o);
-  // ===== 4) الضغطة بعد الفتح + ستريمر مربوط ببث = لا قطع =====
-  await p.evaluate(() => { homeConnections.tiktok = { ws: {}, username: 's' }; homeConnState.tiktok = { state: 'connected' }; });
-  await press(p, Date.now()); await sleep(800);
-  await p.evaluate(() => forceReloadTry()); await sleep(1500);
-  check('أمر المالك أثناء بث مربوط: لا ريفرش (يُؤجَّل)', p.nav === o, p.nav - o);
   // ===== 5) شاشة لعبة/إعداد = لا ريفرش =====
-  await p.evaluate(() => { delete homeConnections.tiktok; homeConnState.tiktok = { state: 'disconnected' }; show('setup-cr'); });
+  await p.evaluate(() => { show('setup-cr'); });
+  await press(p, Date.now()); await sleep(800);
   await p.evaluate(() => forceReloadTry()); await sleep(1500);
   check('أمر المالك وهو بشاشة إعداد لعبة: لا ريفرش', p.nav === o, p.nav - o);
   // ===== 6) انتهاء صلاحية الأمر =====
-  await p.evaluate(() => { forceReloadPendingSince = Date.now() - 11 * 60 * 1000; show('home'); });
+  await p.evaluate(() => { forceReloadPendingSince = Date.now() - 100 * 60 * 1000; show('home'); });
   await p.evaluate(() => forceReloadTry()); await sleep(1500);
-  check('أمر منتهي الصلاحية (>10 دقائق) يسقط ولا يُنفَّذ لاحقاً', p.nav === o && (await p.evaluate(() => forceReloadPendingMs)) === 0, p.nav - o);
+  check('أمر منتهي الصلاحية (>90 دقيقة) يسقط ولا يُنفَّذ لاحقاً', p.nav === o && (await p.evaluate(() => forceReloadPendingMs)) === 0, p.nav - o);
   await p.evaluate(() => forceReloadTry()); await sleep(800);
   check('بقاؤه ساقطاً بعد عودة الشروط', p.nav === o);
   // ===== 7) أمر صريح حديث + صفحة آمنة + بلا بث = ريفرش واحد فقط =====
@@ -69,6 +65,16 @@ const press = (p, ms) => p.evaluate((ms) => window.__fakeFs.emit('siteUpdates/cu
   await press(p, CMD); await sleep(1500);       // نفس الأمر بعد إعادة التحميل: لا تكرار
   check('نفس الأمر لا يُنفَّذ مرتين (حلقة ريفرش)', p.nav === o2, p.nav - o2);
   check('لا أخطاء JS', p.errs.length === 0, p.errs);
+  await p.context().close();
+  // ===== 7b) الأمر يُؤجَّل أثناء اللعب ثم يُنفَّذ بعد خروج اللاعب من الراوند =====
+  p = await fresh(b, '/', () => {});
+  await p.evaluate(() => { homeConnections.tiktok = { ws: {}, username: 's' }; homeConnState.tiktok = { state: 'connected' }; show('setup-cr'); });
+  await press(p, 1); await sleep(500);
+  const oq = p.nav; await press(p, Date.now()); await sleep(1500);
+  await p.evaluate(() => forceReloadTry()); await sleep(1500);
+  check('أثناء اللعب: الأمر مؤجَّل (لا ريفرش)', p.nav === oq && (await p.evaluate(() => forceReloadPendingMs)) > 0, p.nav - oq);
+  await p.evaluate(() => { show('home'); forceReloadTry(); }); await sleep(500); await p.waitForLoadState('load'); await sleep(3000);
+  check('بعد انتهاء الراوند/الخروج منه: ينفَّذ الريفرش مرة واحدة', p.nav === oq + 1, p.nav - oq);
   await p.context().close();
   // ===== 8) فتح لعبة وبقاء 3 دقائق خاملاً مع بث مربوط: لا ريفرش =====
   p = await fresh(b, '/', () => {});

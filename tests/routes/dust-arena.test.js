@@ -58,7 +58,7 @@ const active = (p) => p.evaluate(() => (document.querySelector('.page.active') |
   check('الكلمة المفتاحية من صفحة الموقع وصلت لإعدادات اللعبة', await F.evaluate(() => __DA.G.set.keyword === 'دخول' && document.getElementById('s-kw').value === 'دخول'));
   check('أدوات الاختبار والمحاكي مخفية في الإنتاج', await F.evaluate(() => getComputedStyle(document.getElementById('tp-t')).display === 'none' && __DA.G.testMode === false));
   check('الهيدر الموحّد: الرئيسية/طرد لاعب/لاعب متأخر/ريست + شعار احسمها', await F.evaluate(() => { const h = document.getElementById('hdr'); const t = h.innerText; return /الرئيسية/.test(t) && /طرد لاعب/.test(t) && /لاعب متأخر/.test(t) && /ريست/.test(t) && /ehsmaha\.com/.test(t); }));
-  check('شاشة الإعداد: كل الخيارات تعمل (وضع/أجواء/مدة/عدد/مؤثرات)', await F.evaluate(() => { const s = __DA.G.set; document.querySelector('#s-mode button[data-v=single]').click(); const a = s.mode === 'single'; document.querySelector('#s-mode button[data-v=tournament]').click(); const b = s.mode === 'tournament'; const el = document.getElementById('s-sec'); el.value = 7; el.dispatchEvent(new Event('input')); const c = s.answerSec === 7; const m = document.getElementById('s-max'); m.value = 40; m.dispatchEvent(new Event('input')); const d = s.maxPlayers === 40; document.getElementById('s-sfx').click(); const e = s.sfx === false; document.getElementById('s-sfx').click(); return a && b && c && d && e; }));
+  check('شاشة الإعداد: كل الخيارات تعمل (وضع/أجواء/مدة/عدد/مؤثرات)', await F.evaluate(() => { const s = __DA.G.set; document.querySelector('#s-mode button[data-v=single]').click(); const a = s.mode === 'single'; document.querySelector('#s-mode button[data-v=tournament]').click(); const b = s.mode === 'tournament'; const el = document.getElementById('s-sec'); el.value = 7; el.dispatchEvent(new Event('input')); const c = s.answerSec === 7; const m = document.getElementById('s-max'); m.value = 40; m.dispatchEvent(new Event('input')); const d = s.maxPlayers === 20; m.value = 12; m.dispatchEvent(new Event('input')); const d2 = s.maxPlayers === 12; m.value = 20; m.dispatchEvent(new Event('input')); document.getElementById('s-sfx').click(); const e = s.sfx === false; document.getElementById('s-sfx').click(); return a && b && c && d && d2 && e; }));
   // ===== الانتظار والمشاركون الحقيقيون =====
   await F.evaluate(() => { __DA.API.openLobby(); __DA.G.speed = 8; });
   await sleep(1200);
@@ -80,7 +80,13 @@ const active = (p) => p.evaluate(() => (document.querySelector('.page.active') |
   await say(p, 'u6', 'خالد', 'دخول', 'j6', AV); await sleep(400);
   check('عدد فردي (5): يمكن بدء البطولة', await F.evaluate(() => __DA.G.players.size === 5));
   // ===== دورة البطولة كاملة =====
-  await F.evaluate(() => __DA.API.start());
+  { // ضغطة حقيقية بالماوس على «ابدأ البطولة» (كان كرت البطل الشفاف يغطي الزر فلا يستجيب)
+    const fb = await (await p.$('#dustarena-frame')).boundingBox(), r = await F.evaluate(() => { const b = document.getElementById('l-start').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, dis: document.getElementById('l-start').disabled }; });
+    const top = await F.evaluate(([x, y]) => (document.elementFromPoint(x, y) || {}).id, [r.x, r.y]);
+    check('زر «ابدأ البطولة» ظاهر وغير معطّل وفوقه لا شيء يغطيه', !r.dis && top === 'l-start', { top, dis: r.dis });
+    await p.mouse.click(fb.x + r.x, fb.y + r.y); await sleep(800);
+    check('الضغط الحقيقي على «ابدأ البطولة» يبدأ الراوند', await F.evaluate(() => __DA.G.phase === 'round'), await F.evaluate(() => __DA.G.phase));
+  }
   let champ = null, num = 0, wrongSeen = 0, matches = 0; const seenNums = [];
   const t0 = Date.now();
   while (Date.now() - t0 < 180000) {

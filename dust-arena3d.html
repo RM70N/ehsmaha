@@ -386,6 +386,7 @@ button{font-family:inherit;cursor:pointer}
 #coin p{margin:14px 0 0;font:900 clamp(18px,3.4vmin,30px) var(--body);color:var(--cream);text-shadow:0 2px 6px #000;background:rgba(20,10,5,.7);padding:6px 20px;border-radius:12px}
 #champ{position:absolute;inset:0;z-index:15;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(52px,9vh,84px) 12px clamp(10px,3vh,26px);opacity:0;transition:opacity .8s}
 #champ.on{opacity:1}
+#champ:not(.on) .champ-card,#champ:not(.on) .champ-card *{pointer-events:none!important}
 #champ h2{margin:0;font:400 clamp(34px,8vmin,90px)/1 var(--disp);color:var(--cream);text-align:center;text-shadow:0 .05em 0 #20120a,0 0 .5em rgba(232,184,117,.7);-webkit-text-stroke:.02em #20120a;paint-order:stroke fill;animation:glow 2.4s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 .05em 0 #20120a,0 0 .9em rgba(255,214,130,.95)}}
 .champ-card{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(94vw,560px);width:100%}
@@ -448,7 +449,7 @@ button{font-family:inherit;cursor:pointer}
       <h2>لوحة تجهيز المنافسة</h2>
       <div class="field"><label>الكلمة المفتاحية <span>يكتبها المشاركون للانضمام</span></label><input type="text" id="s-kw" maxlength="24" autocomplete="off"></div>
       <div class="grid2">
-        <div class="field"><label>عدد المشاركين <span>الحد الأعلى</span></label><input type="number" id="s-max" min="2" max="500"></div>
+        <div class="field"><label>عدد المشاركين <span>الحد الأعلى</span></label><input type="number" id="s-max" min="2" max="20"></div>
         <div class="field"><label>مدة الإجابة <span id="s-sec-o">12 ث</span></label><input type="range" id="s-sec" min="5" max="30" step="1"></div>
       </div>
       <div class="field"><label>وضع اللعب</label><div class="seg" id="s-mode"><button data-v="tournament">بطولة</button><button data-v="single">مواجهة فردية</button></div></div>
@@ -464,7 +465,7 @@ button{font-family:inherit;cursor:pointer}
 
   <div id="lobby" class="hide">
     <div class="kw-plate"><div class="lbl">اكتب في الشات للانضمام</div><div class="kw" id="l-kw">احسم</div></div>
-    <div class="lob-row"><div class="count-pill"><i>المشاركون</i> <span id="l-n">0</span> / <span id="l-max">16</span></div><button class="btn gold" id="l-start" disabled>ابدأ البطولة</button><button class="btn ghost" id="l-set">الإعدادات</button></div>
+    <div class="lob-row"><div class="count-pill"><i>المشاركون</i> <span id="l-n">0</span> / <span id="l-max">20</span></div><button class="btn gold" id="l-start" disabled>ابدأ البطولة</button><button class="btn ghost" id="l-set">الإعدادات</button></div>
     <div id="roster"></div>
   </div>
 
@@ -1978,9 +1979,9 @@ function confirmDlg(title, msg, okTxt, fn) { dialog(`<h3>${title}</h3><p>${msg}<
 
 /* ============ DUST ARENA — game logic ============ */
 const LS_KEY = 'ehsmaha.dustarena.settings.v1';
-const DEF = { keyword: 'احسم', maxPlayers: 16, answerSec: 12, atmosphere: 'sunset', sfx: true, fx: true, mode: 'tournament' };
+const DEF = { keyword: 'احسم', maxPlayers: 20, answerSec: 12, atmosphere: 'sunset', sfx: true, fx: true, mode: 'tournament' };
 const Store = {
-  load() { try { if (window.EhsmahaStorage && EhsmahaStorage.get) { const v = EhsmahaStorage.get('dustarena'); if (v) return Object.assign({}, DEF, v); } const s = localStorage.getItem(LS_KEY); return Object.assign({}, DEF, s ? JSON.parse(s) : {}); } catch (e) { return Object.assign({}, DEF); } },
+  load() { const fix = (o) => { o.maxPlayers = Math.max(2, Math.min(20, (+o.maxPlayers === 16 ? 20 : +o.maxPlayers) || 20)); return o; }; try { if (window.EhsmahaStorage && EhsmahaStorage.get) { const v = EhsmahaStorage.get('dustarena'); if (v) return fix(Object.assign({}, DEF, v)); } const s = localStorage.getItem(LS_KEY); return fix(Object.assign({}, DEF, s ? JSON.parse(s) : {})); } catch (e) { return Object.assign({}, DEF); } },
   save(o) { try { if (window.EhsmahaStorage && EhsmahaStorage.set) EhsmahaStorage.set('dustarena', o); localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch (e) { } },
 };
 const CANCEL = { cancelled: true };
@@ -2306,7 +2307,7 @@ function bindSettings() {
   const seg = (id, key) => { const el = $(id); [...el.children].forEach(b => { b.classList.toggle('on', b.dataset.v === s[key]); b.onclick = () => { s[key] = b.dataset.v; [...el.children].forEach(x => x.classList.toggle('on', x === b)); Store.save(s); if (key === 'atmosphere') Atmo.set(s.atmosphere); }; }); };
   seg('s-mode', 'mode'); seg('s-atmo', 'atmosphere');
   const tg = (id, key) => { const el = $(id); el.classList.toggle('on', !!s[key]); el.onclick = () => { s[key] = !s[key]; el.classList.toggle('on', s[key]); Store.save(s); applyFlags(); }; }; tg('s-sfx', 'sfx'); tg('s-fx', 'fx');
-  $('s-kw').oninput = e => { s.keyword = e.target.value.trim() || DEF.keyword; Store.save(s); }; $('s-max').oninput = e => { s.maxPlayers = clamp(parseInt(e.target.value) || 16, 2, 500); Store.save(s); };
+  $('s-kw').oninput = e => { s.keyword = e.target.value.trim() || DEF.keyword; Store.save(s); }; $('s-max').oninput = e => { s.maxPlayers = clamp(parseInt(e.target.value) || 20, 2, 20); Store.save(s); };
   $('s-sec').oninput = e => { s.answerSec = +e.target.value; $('s-sec-o').textContent = fmtN(s.answerSec) + ' ث'; Store.save(s); };
   applyFlags();
 }
@@ -2356,7 +2357,7 @@ function bindTest() {
 const API = {
   receiveEvent, join: u => joinPlayer(u), removePlayer: uid => kickPlayer(uid),
   forceWin(uid) { const m = G.match; if (m && m.open) { const P = G.players.get(String(uid)); if (P === m.a || P === m.b) resolveAnswer(m, 'won', P); } },
-  setHooks(h) { Object.assign(G.hooks, h || {}); }, configure(o) { Object.assign(G.set, o || {}); Store.save(G.set); bindSettings(); if (G.phase === 'lobby') { $('l-kw').textContent = G.set.keyword; $('l-max').textContent = fmtN(G.set.maxPlayers); } },
+  setHooks(h) { Object.assign(G.hooks, h || {}); }, configure(o) { Object.assign(G.set, o || {}); G.set.maxPlayers = Math.max(2, Math.min(20, +G.set.maxPlayers || 20)); Store.save(G.set); bindSettings(); if (G.phase === 'lobby') { $('l-kw').textContent = G.set.keyword; $('l-max').textContent = fmtN(G.set.maxPlayers); } },
   setLinkStatus(on, txt) { G.link = { on: !!on, txt: txt || (on ? 'متصل بالبث' : 'غير متصل') }; UI.link(); },
   start: startTournament, reset: fullReset, replay, openLobby: () => enterLobby(), goSetup: enterSetup,
   getState() {
