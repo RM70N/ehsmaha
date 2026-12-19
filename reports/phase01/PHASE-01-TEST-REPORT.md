@@ -21,7 +21,7 @@
 | `game-fusion` | 210/210 |
 | `tests/bridge/visibility-center.test.js` (مركز الظهور الرقمي) | 8/8 |
 | `tests/bridge/ops-room.test.js` | 35/36 (الفاشل واحد وموجود قبل التعديل أيضاً: أخطاء `getIdToken`/`forEach` من fake الـharness؛ قبل: 31/32) |
-| `tiktok-relay` | 135/135 (كان فيه فشلان بسبب قراءة `index.html` المجزّأ؛ أُصلح بقراءة المصدر المفرود) |
+| `tiktok-relay` | 141/141 (كان فيه فشلان بسبب قراءة `index.html` المجزّأ؛ أُصلحا، وأُضيفت 6 اختبارات محاكاة تحمّل/استعادة) |
 | `tiktok-server` | 158/158 |
 | `desktop` (`node --test test/*.test.js`) | 38/38؛ manifest التطبيق يضم الأجزاء الأربعين |
 | `tests/perf/adaptive-engine.test.js` (محرك جودة 3D) | 9/9 |
