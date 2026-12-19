@@ -2,187 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="/kick-chat-adapter.js?v=1"></script>
-<script>
-/*
- * سجل مسارات احسمها — مصدر واحد لكل صفحة ولعبة.
- * يُستخدم في: shared/router.js (داخل الموقع)، وtools/build-routes.js (يولّد <المسار>/index.html لكل مسار).
- *
- * الحقول:
- *   key     المفتاح الداخلي (لا يتغيّر: مثل countrywar يبقى cw كما هو بالبيانات المخزّنة)
- *   path    الرابط النهائي  /country
- *   name    الاسم الظاهر
- *   kind    page | game
- *   open    اسم الدالة العامة التي تفتح الصفحة/اللعبة (نفس ما يستدعيه الكرت أو الزر الحالي)
- *   page    مفتاح صفحة show() لصفحة الدخول (لمزامنة الرابط عند التنقل داخل الموقع)
- *   legacy  روابط قديمة تفتح نفس الوجهة
- *   section solo | streamer | party | site
- */
-(function (root) {
-  var G = function (key, path, name, open, page, section, legacy) { return { key: key, path: path, name: name, kind: 'game', open: open, page: page, section: section || 'streamer', legacy: legacy || [] }; };
-  var P = function (key, path, name, open, page, legacy) { return { key: key, path: path, name: name, kind: 'page', open: open, page: page, section: 'site', legacy: legacy || [] }; };
-  var ROUTES = [
-    // ===== صفحات الموقع =====
-    P('profile', '/profile', 'بروفايل اللاعب', 'profileOpen', 'profile'),
-    P('leaderboard', '/leaderboard', 'لوحة الفائزين', 'leaderboardOpen', 'leaderboard'),
-    P('levels', '/levels', 'المستوى', 'levelsOpen', 'levels'),
-    P('frames', '/frames', 'الإطارات', 'framesOpen', 'frames'),
-    P('faq', '/faq', 'الأسئلة الشائعة', null, 'faq'),
-    Object.assign(P('solo-home', '/solo', 'ألعاب فردية', null, 'solo-home'), { assets: ['solo-art.js'] }),
-    Object.assign(P('party-home', '/party', 'ألعاب الجماعة', null, 'party-home'), { assets: ['party-art.js'] }),
-    P('ahsemha-home', '/ahsemha', 'أحسمها (الأسئلة)', null, 'ahsemha-home'),
-    P('contest-top20', '/top20', 'مسابقة التوب 20', null, 'contest-top20'),
-    P('wordle', '/wordle', 'وردل', null, 'wordle-mode-select'),
-    P('bridge', '/destiny-bridge', 'جسر المصير', null, 'bridge-setup'),
-    // ===== ألعاب الستريمر =====
-    G('cw', '/country', 'الدول', 'goSetupCountryWar', 'setup-countrywar', 'streamer', ['/games/harb-al-duwal']),
-    G('main', '/find-word', 'اوجد الكلمة', 'goSetup', 'setup'),
-    G('guessword', '/guess-topic', 'خمّن الموضوع', 'goSetupGuessWord', 'setup-guessword'),
-    G('cannon', '/cannon', 'المدفع البشري', 'goSetupCannon', 'setup-cannon'),
-    G('cr', '/chat-race', 'سباق الشات', 'goSetupCr', 'setup-cr'),
-    G('ev', '/elimination-vote', 'التصويت بالإقصاء', 'goSetupEv', 'setup-ev'),
-    G('sniper', '/sniper', 'القناص', 'goSetupSniper', 'setup-sniper'),
-    G('battery', '/charged-button', 'الزر المشحون', 'goSetupBattery', 'setup-battery'),
-    G('rou', '/elimination-wheel', 'دائرة الإقصاء', 'goSetupRoulette', 'setup-roulette'),
-    G('tmr', '/timer', 'لعبة التوقيت', 'goSetupTimer', 'setup-timer'),
-    G('bomb', '/bomb', 'القنبلة المتحركة', 'goSetupBomb', 'setup-bomb'),
-    G('ll', '/last-letter', 'آخر حرف', 'goSetupLastLetter', 'setup-lastletter'),
-    G('wai', '/who-am-i', 'من أنا؟', 'goSetupWhoAmI', 'setup-whoami'),
-    G('rw', '/reverse-word', 'عكس الكلمة', 'goSetupReverseWord', 'setup-reverseword'),
-    G('pgs', '/price-guess', 'تخمين السعر', 'goSetupPriceGuess', 'setup-priceguess'),
-    G('cs', '/crown-steal', 'سرقة التاج', 'goSetupCrownSteal', 'setup-crownsteal'),
-    G('lsc', '/letter-scramble', 'ترتيب الحروف', 'goSetupLetterScramble', 'setup-letterscramble'),
-    G('box', '/random-box', 'الصندوق العشوائي', 'goSetupBox', 'setup-box'),
-    G('chairs', '/chairs', 'الكرسي المتحرك', 'goSetupChairs', 'setup-chairs'),
-    G('findball', '/findball', 'اعثر على الكورة', 'goSetupFindball', 'findball'),
-    G('wr', '/word-race', 'سباق الكلمات السريع', 'goSetupWordRace', 'setup-wordrace'),
-    G('draw', '/draw', 'خمن الرسمة', 'goSetupDraw', 'setup-draw'),
-    G('tug', '/tug', 'شد الحبل', 'goSetupTug', 'setup-tug'),
-    G('rlgl', '/red-light', 'الضوء الأخضر · الضوء الأحمر', 'goSetupRlgl', 'setup-rlgl'),
-    G('maze', '/maze', 'المتاهة', 'goSetupMz', 'setup-maze'),
-    G('tt10', '/top10', 'توب 10', 'goSetupTT10', 'setup-tt10'),
-    G('glz', '/glass-bridge', 'الطريق الزجاجي', 'goSetupGlz', 'setup-glz'),
-    G('volcanic-lands', '/volcanic-lands', 'الأراضي البركانية', 'goSetupVolcanicLands', 'setup-volcanic-lands'),
-    G('hz', '/who-in-box', 'مين بالصندوق؟', 'goSetupHz', 'setup-hz'),
-    G('ig', '/guess-image', 'خمن الصورة', 'goSetupIG', 'setup-ig'),
-    G('roulette3d', '/dark-room', 'الغرفة المظلمة', 'goSetupRoulette3d', 'setup-roulette3d'),
-    G('xo', '/xo', 'إكس أو', 'goSetupXo', 'setup-xo'),
-    G('ek', '/lie-to-me', 'اكذب عليّ', 'goSetupEk', 'setup-ek'),
-    G('almeezan', '/scales', 'الميزان', 'goSetupAlmeezan', 'setup-almeezan'),
-    G('wesh', '/whats-changed', 'وش تغيّر؟', 'goSetupWesh', 'setup-wesh'),
-    G('hq', '/solve-before-me', 'حلّها قبلي', 'goSetupHq', 'setup-hq'),
-    G('latatayeh', '/dont-topple', 'لا تطيّحه', 'goSetupLatatayeh', 'setup-latatayeh'),
-    G('harfnajat', '/letter-survival', 'حرف النجاة', 'goSetupHarfNajat', 'setup-harfnajat'),
-    G('spaceodyssey', '/space-odyssey', 'رحلة الفضاء', 'goSetupSpaceOdyssey', 'spaceodyssey'),
-    G('colorrush', '/color-rush', 'ركز باللون', 'goSetupColorRush', 'setup-colorrush'),
-    G('dustarena', '/dust-arena', 'ميدان الغبار', 'goSetupDustArena', 'setup-dustarena'),
-    // ===== ألعاب فردية =====
-    G('callcenter', '/callcenter', 'انصب علي', 'goCallCenter', 'callcenter', 'solo'),
-    G('dontlisten', '/dont-listen', 'لا تسمع كلامي', 'goDontListen', 'dontlisten', 'solo'),
-    G('oneletter', '/one-letter', 'تحدي الحرف الواحد', 'goSetupOneLetter', 'setup-oneletter', 'solo'),
-    G('guesscountry', '/guess-country', 'توقع الدولة', 'goSetupGuessCountry', 'setup-guesscountry', 'solo'),
-    G('timersolo', '/solo-timer', 'لعبة التوقيت (فردي)', 'goSetupTimerSolo', 'setup-timersolo', 'solo'),
-    G('memorybuttons', '/memory-buttons', 'حفظ الأزرار', 'goSetupMemoryButtons', 'setup-memorybuttons', 'solo'),
-    G('gwsolo', '/solo-guess-topic', 'خمّن الموضوع (فردي)', 'goSetupGwSolo', 'setup-gwsolo', 'solo'),
-    G('findballsolo', '/solo-findball', 'اعثر على الكورة (فردي)', 'goSetupFindballSolo', 'setup-findballsolo', 'solo'),
-    // ===== ألعاب الجماعة =====
-    G('describechar', '/describe-character', 'وصف الشخصية', 'goSetupDescribeChar', 'setup-describechar', 'party'),
-    G('countrywarparty', '/country-party', 'الدول (جماعي)', 'goSetupPCW', 'setup-countrywarparty', 'party'),
-    G('fastans', '/fast-answer', 'أسرع جواب', 'goSetupFastAns', 'setup-fastans', 'party'),
-    G('pdraw', '/party-draw', 'خمن الرسمة (جماعي)', 'goSetupPDraw', 'setup-pdraw', 'party'),
-    G('ptop10', '/party-top10', 'توب 10 (جماعي)', 'goSetupPTop10', 'setup-ptop10', 'party'),
-    Object.assign(G('flagguess', '/flag-guess', 'خمن الدولة', 'goSetupFlagGuess', 'setup-flagguess'), { assets: ['flags.json'] }),   // assets: ملفات تُنشر بجانب مدخل المسار (بيانات الأعلام)
-    G('lastcard', '/last-card', 'البطاقة الأخيرة', 'goSetupLastCard', 'setup-lastcard'),
-    G('spot', '/put-streamer-on-spot', 'ورّط الستريمر', 'goSetupSpot', 'setup-spot'),
-    G('notwin', '/no-twin-answers', 'إجابة بلا توأم', 'goSetupNoTwin', 'setup-notwin'),
-    G('dailymix', '/daily-mix', 'احسمها', 'goDailyMix', 'dailymix'),
-    G('gamefusion', '/game-fusion', 'دمج الألعاب', 'goGameFusion', 'gamefusion')
-  ];
-  // أنظمة مستقلة أصلاً بملفاتها (لا تُنقل ولا تُولَّد لها مداخل): /jam3atna/ /lia/ /ops/ /subathon/ …
-  var EXTERNAL = [
-    { path: '/jam3atna/', name: 'جمعاتنا' },
-    { path: '/lia/', name: 'LIA' }, { path: '/ops/', name: 'العمليات' }, { path: '/subathon/', name: 'ساباثون' }, { path: '/windows-app/', name: 'تطبيق ويندوز' }, { path: '/about-experience/', name: 'من نحن' }
-  ];
-  var api = { ROUTES: ROUTES, EXTERNAL: EXTERNAL };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EHS_ROUTES = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-/*
- * موجّه احسمها: يربط الروابط المباشرة (/profile، /country …) بالتطبيق الحالي دون إعادة كتابته.
- *  - يقرأ shared/routes.js (EHS_ROUTES) ويفتح الوجهة بنفس الدالة التي يستدعيها الكرت/الزر اليوم.
- *  - لا يتجاوز الدخول: غير المسجّل يبقى بالمسار المعتاد (الهبوط/الدخول) ثم تُفتح وجهته بعد تسجيل الدخول.
- *  - يزامن شريط العنوان مع التنقل داخل الموقع (pushState) فيعمل التحديث والرجوع والتقدّم.
- *  - روابط غير معروفة (مثل روابط الإحالة /name-2024) لا يمسّها.
- */
-(function () {
-  'use strict';
-  var API = window.EHS_ROUTES || { ROUTES: [] };
-  var byPath = {}, byKey = {}, byPage = {};
-  function norm(p) {
-    p = String(p || '/').split('?')[0].split('#')[0].replace(/\/index\.html$/i, '/');
-    if (p.length > 1) p = p.replace(/\/+$/, '');
-    return p || '/';
-  }
-  API.ROUTES.forEach(function (r) {
-    byKey[r.key] = r; byPath[norm(r.path)] = r;
-    (r.legacy || []).forEach(function (l) { byPath[norm(l)] = r; });
-    if (r.page && !byPage[r.page]) byPage[r.page] = r;
-  });
-  var pending = null, navigating = false;
-
-  function signedIn() { try { return typeof currentUser !== 'undefined' && !!currentUser && typeof currentUsername !== 'undefined' && !!currentUsername; } catch (e) { return false; } }
-  function title(r) { try { document.title = r.name + ' | احسمها'; } catch (e) {} }
-  function openRoute(r) {
-    if (!r) return false;
-    if (!signedIn()) { pending = r; return false; }          // لا نتجاوز الدخول: تُفتح بعد تسجيل الدخول
-    navigating = true;
-    try {
-      var f = r.open && window[r.open];
-      if (typeof f === 'function') f(); else if (r.page && typeof window.show === 'function') window.show(r.page);
-      title(r);
-      // فتح برمجي من داخل التطبيق (غير مطابق للرابط الحالي): نضيف سجلاً ليعمل التحديث/الرجوع. الاسم القديم لنفس الوجهة لا يُستبدل.
-      if (byPath[norm(location.pathname)] !== r) { try { history.pushState({ ehs: r.page }, '', r.path + location.search + location.hash); } catch (e2) {} }
-    } catch (e) { try { console.error('[router]', r.key, e); } catch (x) {} }
-    finally { navigating = false; }
-    return true;
-  }
-  function fromLocation() {
-    var r = byPath[norm(location.pathname)];
-    if (!r) { try { var q = new URLSearchParams(location.search).get('r'); if (q && byKey[q]) r = byKey[q]; } catch (e) {} }
-    return r || null;
-  }
-  // مزامنة العنوان بعد كل show() (عند وجود وجهة معلّقة لا نلمس العنوان حتى تُفتح)
-  function sync(page) {
-    if (pending || navigating) return;
-    var target = page === 'home' ? '/' : (byPage[page] ? norm(byPage[page].path) : null);
-    if (!target || norm(location.pathname) === target) return;
-    try { history.pushState({ ehs: page }, '', target + location.search + location.hash); } catch (e) {}
-    if (byPage[page]) title(byPage[page]);
-  }
-  function wrapShow() {
-    if (typeof window.show !== 'function' || window.show.__ehsRouter) return;
-    var orig = window.show;
-    window.show = function (page) { var out = orig.apply(this, arguments); try { sync(page); } catch (e) {} return out; };
-    window.show.__ehsRouter = true;
-  }
-  function onPop() {
-    var r = fromLocation();
-    if (r) { openRoute(r); return; }
-    if (norm(location.pathname) === '/' && signedIn() && typeof window.show === 'function') { navigating = true; try { window.show('home'); } finally { navigating = false; } }
-  }
-  window.EhsRouter = {
-    routes: API.ROUTES, resolve: function (p) { return byPath[norm(p)] || null; }, pathFor: function (key) { return byKey[key] ? byKey[key].path : null; },
-    open: function (key) { return openRoute(byKey[key]); },
-    afterAuth: function () { if (!pending) return; var r = pending; pending = null; setTimeout(function () { openRoute(r); }, 0); },
-    _state: function () { return { pending: pending && pending.key, navigating: navigating }; }
-  };
-  pending = fromLocation();
-  if (pending && norm(location.pathname) === '/') { try { history.replaceState(null, '', pending.path + location.hash); } catch (e) {} }  // ?r=key → رابط نظيف
-  document.addEventListener('DOMContentLoaded', wrapShow);
-  window.addEventListener('load', wrapShow);
-  window.addEventListener('popstate', onPop);
-})();
-
-</script>
+<script src="/assets/chunks/s-81541c2f42.js"></script>
 <script>
 /* EHSMAHA Game Core — طبقة تشغيل مشتركة صغيرة (وحدات نقية قابلة للاختبار بـNode ومتصفح).
  *
@@ -461,635 +281,30 @@
 <script>if(/[?&]opslab=1/.test(location.search))document.write('<script src="/ops/ops-lab-boot.js"><\/script>');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>احسمها | ehsmaha</title>
-<meta name="description" content="احسمها — منصة عربية فيها +60 لعبة تفاعلية تربطها ببث تيك توك وتويتش وكيك ويوتيوب. سجّل مجاناً وخلّ متابعينك يلعبون معك مباشرة من الشات.">
-<meta name="keywords" content="احسمها, ehsmaha, ehsmaha.com, منصة احسمها, موقع احسمها, تطبيق احسمها, احسمها ستريمر, احسمها العاب, ألعاب تفاعلية للستريمرز, ألعاب بث تفاعلي, ألعاب ستريمر, ألعاب ستريمرز عرب, ألعاب تيك توك, ألعاب تيك توك لايف, ألعاب بث مباشر, ألعاب بث تيك توك, ألعاب تفاعلية للمتابعين, ألعاب تفاعلية عربية, ألعاب تويتش عربي, ألعاب تويتش لايف, ألعاب كيك بث, ألعاب يوتيوب لايف, ألعاب جمعات, ألعاب شات جماعي, ألعاب حظ واقصاء, لعبة سباق الشات, لعبة شد الحبل, لعبة القناص, لعبة الروليت, لعبة حرب الدول, لعبة اوجد الكلمة, لعبة خمن الرسمة, لعبة من انا, لعبة اعثر على الكورة, ألعاب للمتابعين بالشات, كيف اسوي العاب لبثي, ربط لعبة بتيك توك, ألعاب بث مباشر بدون تطبيق, منصة العاب ستريمرز خليجية, العاب تفاعلية سعودية, العاب ستريمر سعودي, العاب ستريمر خليجي, العاب تيك توك سعودي, العاب تيك توك خليجي">
+<title>احسمها | ألعاب بث تفاعلية مع المتابعين وألعاب جمعات</title>
+<meta name="description" content="خلّ متابعينك يتسابقون برسائل الشات أو يخمّنون الدولة من علمها. ألعاب بث في احسمها، وتحديات فردية وألعاب جمعات بدون بث.">
 <meta name="author" content="احسمها">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://ehsmaha.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="احسمها">
-<meta property="og:title" content="احسمها | ألعاب تفاعلية للستريمرز">
-<meta property="og:description" content="منصة عربية لتشغيل ألعاب تفاعلية مباشرة أثناء البث على تيك توك وتويتش وكيك ويوتيوب — يشارك المتابعون من الشات مباشرة.">
+<meta property="og:title" content="احسمها | ألعاب بث تفاعلية مع المتابعين وألعاب جمعات">
+<meta property="og:description" content="خلّ متابعينك يتسابقون برسائل الشات أو يخمّنون الدولة من علمها. ألعاب بث في احسمها، وتحديات فردية وألعاب جمعات بدون بث.">
 <meta property="og:url" content="https://ehsmaha.com/">
 <meta property="og:locale" content="ar_AR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="احسمها | ألعاب تفاعلية للستريمرز">
-<meta name="twitter:description" content="منصة عربية لتشغيل ألعاب تفاعلية مباشرة أثناء البث على تيك توك وتويتش وكيك ويوتيوب.">
 <meta property="og:image" content="https://ehsmaha.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="احسمها — منصة ألعاب البث التفاعلية للستريمرز">
+<meta property="og:image:alt" content="احسمها — ألعاب تفاعلية عربية">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="احسمها | ألعاب بث تفاعلية مع المتابعين وألعاب جمعات">
+<meta name="twitter:description" content="خلّ متابعينك يتسابقون برسائل الشات أو يخمّنون الدولة من علمها. ألعاب بث في احسمها، وتحديات فردية وألعاب جمعات بدون بث.">
 <meta name="twitter:image" content="https://ehsmaha.com/og-image.png">
-<meta name="twitter:image:alt" content="احسمها — منصة ألعاب البث التفاعلية للستريمرز">
+<meta name="twitter:image:alt" content="احسمها — ألعاب تفاعلية عربية">
 <meta name="theme-color" content="#0d0620">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "احسمها",
-  "alternateName": "Ehsmaha",
-  "url": "https://ehsmaha.com/",
-  "description": "منصة عربية لتشغيل ألعاب تفاعلية مباشرة أثناء البث على تيك توك وتويتش وكيك ويوتيوب."
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "احسمها",
-  "alternateName": "Ehsmaha",
-  "url": "https://ehsmaha.com/",
-  "logo": "https://ehsmaha.com/og-image.png",
-  "description": "منصة عربية مجانية لألعاب البث التفاعلية للستريمرز ومتابعيهم على تيك توك وتويتش وكيك ويوتيوب، مع +60 لعبة تفاعلية.",
-  "sameAs": [
-    "https://www.tiktok.com/@ehsmaha7",
-    "https://www.instagram.com/ehsmaha7"
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "ايش هي منصة احسمها؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "احسمها منصة ويب عربية مجانية تتيح للستريمرز والمستخدمين لعب +60 لعبة تفاعلية، منها ألعاب تُدار مباشرة من شات البث على تيك توك وتويتش وكيك ويوتيوب، وألعاب فردية وجماعية لا تحتاج بثاً."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "كيف اربط تيك توك بلعبة على احسمها؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "اكتب اسم المستخدم الخاص بك على تيك توك داخل احسمها ويبدأ الربط خلال ثوانٍ بدون مفتاح API أو أي برنامج، ثم يشارك متابعوك من الشات مباشرة. وعلى تويتش وكيك ويوتيوب يتم الربط عبر رابط البث."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "هل احسمها مجانية؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "نعم، التسجيل واللعب على احسمها مجاني بالكامل. يكفي إنشاء حساب مجاني بالبريد الإلكتروني أو حساب جوجل للبدء."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "هل احتاج مفتاح API عشان اربط بثي؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "لا، لا تحتاج أي مفتاح API ولا تحميل أي تطبيق. الربط يتم باسم المستخدم على تيك توك أو برابط البث على تويتش وكيك ويوتيوب."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "كم عدد الألعاب المتوفرة على احسمها؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "تضم احسمها +60 لعبة تفاعلية موزعة بين ألعاب الشات الجماعي، وألعاب الحظ والإقصاء، وألعاب التخمين، وألعاب الفرق، إضافة إلى ألعاب فردية وألعاب جمعات."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "هل تقدر تلعب احسمها بدون بث مباشر؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "نعم، إلى جانب ألعاب الستريمر توجد ألعاب فردية تلعبها لحالك، وألعاب جمعات على نفس الجهاز مع الأصدقاء والعائلة، وكلها لا تحتاج بثاً على الإطلاق."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "ايش الفرق بين ألعاب الستريمر وألعاب الجمعات على احسمها؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "ألعاب الستريمر تُربط ببثك المباشر ويشارك فيها متابعوك من الشات، أما ألعاب الجمعات فتُلعب على نفس الجهاز بين الأصدقاء والعائلة بدون أي بث."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "كيف اسجل ستريمري في فعالية على احسمها؟",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "من قسم الفعاليات في احسمها يمكنك الانضمام لفعالية مثل \"أفضل ستريمر\"، وتُحتسب نتيجتك تلقائياً بناءً على نشاطك ومدة بثك الفعلي، مع ظهورك في لوحة الفائزين."
-      }
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-[
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "سباق الشات | احسمها",
-    "alternateName": "سباق الشات",
-    "description": "لعبة سباق تفاعلية يتسابق فيها متابعوك من شات البث المباشر على تيك توك — كل تفاعل يدفع سيارة المتابع للأمام حتى يفوز الأسرع.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/sabaq-al-chat",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "الزر المشحون | احسمها",
-    "alternateName": "الزر المشحون",
-    "description": "لعبة تفاعل سريع: يكتب المتابعون \"اشحن\" في الشات لشحن البطارية، ومن يكمل الشحن في اللحظة المناسبة يفوز.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-zir-al-mashhoun",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "الروليت | احسمها",
-    "alternateName": "الروليت",
-    "description": "عجلة روليت تختار اسماً عشوائياً من متابعيك المشاركين في الشات — أداة مثالية للسحب أو الإقصاء العشوائي أثناء البث.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-roulette",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "آخر حرف | احسمها",
-    "alternateName": "آخر حرف",
-    "description": "لعبة سلسلة كلمات: كل متابع يكتب كلمة تبدأ بآخر حرف من الكلمة السابقة، وتستمر السلسلة حتى ينكسر أحدهم.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/akher-harf",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "سرقة التاج | احسمها",
-    "alternateName": "سرقة التاج",
-    "description": "من يحمل التاج يجب أن يصمد 5 ثوانٍ دون أن يسرقه غيره من الشات — لعبة صمود وسرعة تفاعل ممتعة للبث المباشر.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/sariqat-al-taj",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "ترتيب الحروف | احسمها",
-    "alternateName": "ترتيب الحروف",
-    "description": "تظهر حروف مبعثرة ويتسابق المتابعون في الشات لترتيبها وتكوين الكلمة الصحيحة قبل غيرهم.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/tarteeb-al-huroof",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "سباق الكلمات السريع | احسمها",
-    "alternateName": "سباق الكلمات السريع",
-    "description": "تحدي كتابة سريعة: تظهر كلمة ويتسابق المتابعون على كتابتها بأسرع وقت في شات البث.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/sibaq-al-kalimat",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "شد الحبل | احسمها",
-    "alternateName": "شد الحبل",
-    "description": "ينقسم متابعوك إلى فريقين ويشدّون الحبل بتفاعلهم في الشات — الفريق الأكثر تفاعلاً يجرّ الحبل ويفوز.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/shad-al-habl",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "القناص | احسمها",
-    "alternateName": "القناص",
-    "description": "شبكة أرقام يختبئ فيها المتابعون، ويطلق القناص قنبلة نيوك على المربعات — من يُصَب يخرج، ومن يصمد يفوز.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-qannas",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "القنبلة المتحركة | احسمها",
-    "alternateName": "القنبلة المتحركة",
-    "description": "قنبلة ثلاثية الأبعاد تتنقل بين المتابعين بكتابة رقم اللاعب في الشات — من تنفجر عنده يخرج من اللعبة حتى يبقى فائز واحد.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-qunbula-al-mutaharrika",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "الدول | احسمها",
-    "alternateName": "حرب الدول",
-    "description": "يختار كل متابع دولة، وتُقصى الدول عشوائياً جولة بعد جولة حتى تبقى دولة واحدة فائزة — لعبة حظ وإثارة للبث.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/harb-al-duwal",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "الصندوق العشوائي | احسمها",
-    "alternateName": "الصندوق العشوائي",
-    "description": "صناديق تخفي إما حصانة أو إقصاء — يختار المتابعون صناديقهم ويكشف الحظ من يستمر ومن يخرج.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-sandooq-al-ashwai",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "الكرسي المتحرك | احسمها",
-    "alternateName": "الكرسي المتحرك",
-    "description": "نسخة من الكراسي الموسيقية: يحجز المتابعون أرقام كراسيهم من الشات، ومن يبقى بلا كرسي يخرج.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-kursi-al-mutaharrik",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "اعثر على الكورة | احسمها",
-    "alternateName": "اعثر على الكورة",
-    "description": "لعبة الأكواب الثلاثة: تختبئ الكرة تحت أحد الأكواب ويخمّن المتابعون مكانها من الشات.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/aithur-ala-al-kora",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "الضوء الأخضر الضوء الأحمر | احسمها",
-    "alternateName": "الضوء الأخضر الضوء الأحمر",
-    "description": "لعبة خط النهاية: يتقدم المتابعون عند الضوء الأخضر ويتوقفون عند الأحمر — من يتحرك في الوقت الخطأ يُقصى.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-daw-al-akhdar-al-ahmar",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "اوجد الكلمة | احسمها",
-    "alternateName": "اوجد الكلمة",
-    "description": "لعبة تخمين الكلمة السرية عبر الحروف الملونة التي تدل على قربك من الحل — نسخة عربية ممتعة للبث واللعب الفردي.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/awjad-al-kalima",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "خمّن الموضوع | احسمها",
-    "alternateName": "خمّن الموضوع",
-    "description": "تظهر تلميحات تدريجية عن كلمة أو موضوع سري، ويتسابق المتابعون على تخمينه من الشات.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/khammen-al-mawdoo",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "لعبة التوقيت | احسمها",
-    "alternateName": "لعبة التوقيت",
-    "description": "تحدي دقة: أوقف المؤشر في الثانية الصحيحة بالضبط — كلما اقتربت من الهدف زادت نقاطك.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-tawqeet",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "من أنا؟ | احسمها",
-    "alternateName": "من أنا؟",
-    "description": "شخصية سرية يحاول المتابعون تخمينها من التلميحات — لعبة أذكياء ممتعة للبث المباشر.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/man-ana",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "عكس الكلمة | احسمها",
-    "alternateName": "عكس الكلمة",
-    "description": "تظهر كلمة ويجب على المتابعين كتابتها معكوسة بأسرع وقت — تحدي سرعة وذكاء في الشات.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/aks-al-kalima",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "تخمين السعر | احسمها",
-    "alternateName": "تخمين السعر",
-    "description": "يظهر منتج ويخمّن المتابعون سعره من الشات — الأقرب للسعر الحقيقي يفوز.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/takhmeen-al-siir",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "خمّن الرسمة | احسمها",
-    "alternateName": "خمّن الرسمة",
-    "description": "لعبة رسم وتخمين على طريقة Skribbl بالعربي: يرسم أحدهم ويخمّن الباقون من الشات أو من غرفة اللعب.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/khammen-al-rasma",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "التصويت بالإقصاء | احسمها",
-    "alternateName": "التصويت بالإقصاء",
-    "description": "يصوّت المتابعون من الشات، ومن يحصل على أقل الأصوات يخرج من اللعبة جولة بعد جولة حتى يبقى فائز.",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web-based",
-    "url": "https://ehsmaha.com/games/al-tasweet-bil-iqsa",
-    "inLanguage": "ar",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "SAR"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "احسمها",
-      "url": "https://ehsmaha.com/"
-    }
-  }
-]
-</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://ehsmaha.com/#website", "name": "احسمها", "alternateName": "EHSMAHA", "url": "https://ehsmaha.com/", "inLanguage": "ar", "publisher": {"@id": "https://ehsmaha.com/#organization"}}, {"@type": "Organization", "@id": "https://ehsmaha.com/#organization", "name": "احسمها", "alternateName": "EHSMAHA", "url": "https://ehsmaha.com/", "logo": "https://ehsmaha.com/assets/branding/ehsmaha-logo.png", "sameAs": ["https://www.tiktok.com/@ehsmaha7", "https://www.instagram.com/ehsmaha7"]}]}</script>
+<script type="application/ld+json" id="ehs-ld">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://ehsmaha.com/#webpage", "url": "https://ehsmaha.com/", "name": "احسمها | ألعاب بث تفاعلية مع المتابعين وألعاب جمعات", "description": "خلّ متابعينك يتسابقون برسائل الشات أو يخمّنون الدولة من علمها. ألعاب بث في احسمها، وتحديات فردية وألعاب جمعات بدون بث.", "inLanguage": "ar", "isPartOf": {"@id": "https://ehsmaha.com/#website"}}</script>
+<noscript><style>#pg-landing{display:block!important}#auth-loader{display:none!important}.rv{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/branding/icon-16.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/branding/icon-32.png?v=2">
@@ -11485,7 +10700,7 @@ if (location.hostname === 'streamgame1.netlify.app') {
     <p class="static-landing-tag">منصة ألعاب البث التفاعلية للستريمرز ومتابعيهم</p>
     <p>
       <strong>احسمها (ehsmaha.com)</strong> هي منصة ويب عربية مجانية تتيح للستريمرز والمستخدمين
-      لعب +60 لعبة تفاعلية، منها ألعاب تُدار مباشرة من شات البث على تيك توك وتويتش وكيك
+      ألعاباً تفاعلية، منها ألعاب تُدار مباشرة من شات البث على تيك توك وتويتش وكيك
       ويوتيوب بحيث يشارك المتابعون من الشات مباشرة، وألعاب فردية وجماعية لا تحتاج بثاً
       على الإطلاق. تضم احسمها أيضاً لوحة فائزين ونظام نقاط ومكافآت لكل ستريمر، والربط يتم باسم
       المستخدم فقط بدون مفتاح API وبدون تحميل أي تطبيق.
@@ -11522,68 +10737,76 @@ if (location.hostname === 'streamgame1.netlify.app') {
     <button type="button" class="faq-back-btn" onclick="show('home')">↩ رجوع للصفحة الرئيسية</button>
     <h1 class="faq-page-title">مركز المساعدة — احسمها</h1>
     <section class="seox-section" aria-label="ألعاب احسمها">
-      <h2>ألعاب احسمها — +60 لعبة تفاعلية</h2>
+      <h2>ألعاب يلعبها المتابعون</h2>
       <p>تصفّح ألعاب احسمها التفاعلية للستريمرز ومتابعيهم على تيك توك وتويتش وكيك ويوتيوب — ألعاب شات جماعي، وألعاب حظ وإقصاء، وألعاب تخمين، وألعاب فرق:</p>
       <ul class="seox-games">
-      <li><a href="/games/sabaq-al-chat">سباق الشات</a></li>
-      <li><a href="/games/al-zir-al-mashhoun">الزر المشحون</a></li>
-      <li><a href="/games/al-roulette">دائرة الإقصاء</a></li>
-      <li><a href="/games/akher-harf">آخر حرف</a></li>
-      <li><a href="/games/sariqat-al-taj">سرقة التاج</a></li>
-      <li><a href="/games/tarteeb-al-huroof">ترتيب الحروف</a></li>
-      <li><a href="/games/sibaq-al-kalimat">سباق الكلمات السريع</a></li>
-      <li><a href="/games/shad-al-habl">شد الحبل</a></li>
-      <li><a href="/games/al-qannas">القناص</a></li>
-      <li><a href="/games/al-qunbula-al-mutaharrika">القنبلة المتحركة</a></li>
-      <li><a href="/games/harb-al-duwal">الدول</a></li>
-      <li><a href="/games/al-sandooq-al-ashwai">الصندوق العشوائي</a></li>
-      <li><a href="/games/al-kursi-al-mutaharrik">الكرسي المتحرك</a></li>
-      <li><a href="/games/aithur-ala-al-kora">اعثر على الكورة</a></li>
-      <li><a href="/games/al-daw-al-akhdar-al-ahmar">الضوء الأخضر الضوء الأحمر</a></li>
-      <li><a href="/games/awjad-al-kalima">اوجد الكلمة</a></li>
-      <li><a href="/games/khammen-al-mawdoo">خمّن الموضوع</a></li>
-      <li><a href="/games/al-tawqeet">لعبة التوقيت</a></li>
-      <li><a href="/games/man-ana">من أنا؟</a></li>
-      <li><a href="/games/aks-al-kalima">عكس الكلمة</a></li>
-      <li><a href="/games/takhmeen-al-siir">تخمين السعر</a></li>
-      <li><a href="/games/khammen-al-rasma">خمّن الرسمة</a></li>
-      <li><a href="/games/al-tasweet-bil-iqsa">التصويت بالإقصاء</a></li>
+      <li><a href="/chat-race/">سباق الشات</a></li>
+      <li><a href="/charged-button/">الزر المشحون</a></li>
+      <li><a href="/elimination-wheel/">دائرة الإقصاء</a></li>
+      <li><a href="/last-letter/">آخر حرف</a></li>
+      <li><a href="/crown-steal/">سرقة التاج</a></li>
+      <li><a href="/letter-scramble/">ترتيب الحروف</a></li>
+      <li><a href="/word-race/">سباق الكلمات السريع</a></li>
+      <li><a href="/tug/">شد الحبل</a></li>
+      <li><a href="/sniper/">القناص</a></li>
+      <li><a href="/bomb/">القنبلة المتحركة</a></li>
+      <li><a href="/country/">الدول</a></li>
+      <li><a href="/random-box/">الصندوق العشوائي</a></li>
+      <li><a href="/chairs/">الكرسي المتحرك</a></li>
+      <li><a href="/findball/">اعثر على الكورة</a></li>
+      <li><a href="/red-light/">الضوء الأخضر الضوء الأحمر</a></li>
+      <li><a href="/find-word/">اوجد الكلمة</a></li>
+      <li><a href="/guess-topic/">خمّن الموضوع</a></li>
+      <li><a href="/timer/">لعبة التوقيت</a></li>
+      <li><a href="/who-am-i/">من أنا؟</a></li>
+      <li><a href="/reverse-word/">عكس الكلمة</a></li>
+      <li><a href="/price-guess/">تخمين السعر</a></li>
+      <li><a href="/draw/">خمّن الرسمة</a></li>
+      <li><a href="/elimination-vote/">التصويت بالإقصاء</a></li>
       </ul>
     </section>
 
     <section class="seox-section" aria-label="أسئلة شائعة عن احسمها">
       <h2>أسئلة شائعة عن احسمها</h2>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">ايش هي منصة احسمها؟</h3>
-        <p class="seox-faq-a">احسمها منصة ويب عربية مجانية تتيح للستريمرز والمستخدمين لعب +60 لعبة تفاعلية، منها ألعاب تُدار مباشرة من شات البث على تيك توك وتويتش وكيك ويوتيوب، وألعاب فردية وجماعية لا تحتاج بثاً.</p>
+        <h3 class="seox-faq-q">كيف أربط بثي بأحسمها؟</h3>
+        <p class="seox-faq-a">سجّل دخولك، ومن الصفحة الرئيسية اضغط «ابدأ بثاً سريعاً»، اختر تيك توك أو تويتش أو كيك أو يوتيوب، اكتب يوزرك ثم اضغط «ابدأ الربط» وأنت على البث. في كيك ويوتيوب تقدر تلصق رابط البث إذا ما ضبط اليوزر.</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">كيف اربط تيك توك بلعبة على احسمها؟</h3>
-        <p class="seox-faq-a">اكتب اسم المستخدم الخاص بك على تيك توك داخل احسمها ويبدأ الربط خلال ثوانٍ بدون مفتاح API أو أي برنامج، ثم يشارك متابعوك من الشات مباشرة. وعلى تويتش وكيك ويوتيوب يتم الربط عبر رابط البث.</p>
+        <h3 class="seox-faq-q">هل أحتاج مفتاح API للربط؟</h3>
+        <p class="seox-faq-a">لا. خطوات الربط الحالية من «ابدأ بثاً سريعاً» تطلب اليوزر فقط (أو رابط البث)، بدون مفتاح API.</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">هل احسمها مجانية؟</h3>
-        <p class="seox-faq-a">نعم، التسجيل واللعب على احسمها مجاني بالكامل. يكفي إنشاء حساب مجاني بالبريد الإلكتروني أو حساب جوجل للبدء.</p>
+        <h3 class="seox-faq-q">كيف يدخل المتابع اللعبة من الشات؟</h3>
+        <p class="seox-faq-a">يعتمد على اللعبة: كثير منها يطلب كلمة انضمام يحددها الستريمر، يكتبها المتابع مرة واحدة ثم يلعب. وبعضها يقبل الإجابة مباشرة مثل خمن الرسمة وتوب 10.</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">هل احتاج مفتاح API عشان اربط بثي؟</h3>
-        <p class="seox-faq-a">لا، لا تحتاج أي مفتاح API ولا تحميل أي تطبيق. الربط يتم باسم المستخدم على تيك توك أو برابط البث على تويتش وكيك ويوتيوب.</p>
+        <h3 class="seox-faq-q">لماذا لا تظهر مشاركات الشات؟</h3>
+        <p class="seox-faq-a">تأكد أن بثك شغال، وأن حالة الربط متصلة، وأن اليوزر مكتوب صح، وأن المتابع كتب كلمة الانضمام المطابقة قبل إغلاق الانضمام أو وصول الحد الأقصى. إذا استمرت المشكلة أعد الربط من «ابدأ بثاً سريعاً».</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">كم عدد الألعاب المتوفرة على احسمها؟</h3>
-        <p class="seox-faq-a">تضم احسمها +60 لعبة تفاعلية موزعة بين ألعاب الشات الجماعي، وألعاب الحظ والإقصاء، وألعاب التخمين، وألعاب الفرق، إضافة إلى ألعاب فردية وألعاب جمعات.</p>
+        <h3 class="seox-faq-q">هل أقدر ألعب بدون بث؟</h3>
+        <p class="seox-faq-a">نعم. قسم الألعاب الفردية تلعبه لحالك، وقسم ألعاب الجمعات تلعبونه على جهاز واحد، وكلاهما بدون بث.</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">هل تقدر تلعب احسمها بدون بث مباشر؟</h3>
-        <p class="seox-faq-a">نعم، إلى جانب ألعاب الستريمر توجد ألعاب فردية تلعبها لحالك، وألعاب جمعات على نفس الجهاز مع الأصدقاء والعائلة، وكلها لا تحتاج بثاً على الإطلاق.</p>
+        <h3 class="seox-faq-q">وش الفرق بين ألعاب البث وألعاب الجمعات في احسمها؟</h3>
+        <p class="seox-faq-a">ألعاب البث تربطها ببثك ويشارك فيها متابعوك بالكتابة في الشات. ألعاب الجمعات يلعبها الحاضرون على شاشة واحدة بأسمائهم بدون بث. مثال: «الدول» في البث يدخلها المتابع بكلمة من الشات، و«الدول (جمعات)» تكتب فيها أسماء من 2 إلى 20 لاعباً.</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">ايش الفرق بين ألعاب الستريمر وألعاب الجمعات على احسمها؟</h3>
-        <p class="seox-faq-a">ألعاب الستريمر تُربط ببثك المباشر ويشارك فيها متابعوك من الشات، أما ألعاب الجمعات فتُلعب على نفس الجهاز بين الأصدقاء والعائلة بدون أي بث.</p>
+        <h3 class="seox-faq-q">وش الفرق بين خمن الدولة وتوقع الدولة؟</h3>
+        <p class="seox-faq-a">«خمن الدولة» لعبة أعلام يتنافس فيها متابعو البث. «توقع الدولة» تحدٍّ فردي تشوف فيه اسم عملة وتخمن دولة تستخدمها خلال 30 ثانية.</p>
       </div>
       <div class="seox-faq-item">
-        <h3 class="seox-faq-q">كيف اسجل ستريمري في فعالية على احسمها؟</h3>
-        <p class="seox-faq-a">من قسم الفعاليات في احسمها يمكنك الانضمام لفعالية مثل &quot;أفضل ستريمر&quot;، وتُحتسب نتيجتك تلقائياً بناءً على نشاطك ومدة بثك الفعلي، مع ظهورك في لوحة الفائزين.</p>
+        <h3 class="seox-faq-q">كيف تُحسب النقاط؟</h3>
+        <p class="seox-faq-a">كل مرة تفوز فيها بجولة تُسجَّل لك فوزة في «لوحة الفائزين» عند الستريمر اللي تلعب عنده. وأحياناً تضاعف الفعاليات الفوزات لفترة مؤقتة.</p>
+      </div>
+      <div class="seox-faq-item">
+        <h3 class="seox-faq-q">وش أسوي لو انقطع الاتصال أثناء البث؟</h3>
+        <p class="seox-faq-a">يحاول الموقع يعيد الاتصال تلقائياً وتظهر حالة الربط «إعادة الاتصال». لو بقيت غير متصلة اضغط «ابدأ بثاً سريعاً» وأعد الربط. وفي ميدان الغبار تُستعاد قائمة المشاركين لو حدّثت الصفحة أو انقطع الاتصال (خلال 30 دقيقة)، وتبدأ البطولة من جديد.</p>
+      </div>
+      <div class="seox-faq-item">
+        <h3 class="seox-faq-q">كيف أسجل ستريمري في فعالية على احسمها؟</h3>
+        <p class="seox-faq-a">من قسم الفعاليات انضم لفعالية مثل «أفضل ستريمر»، وتُحتسب نتيجتك حسب نشاطك ومدة بثك، مع ظهورك في لوحة الفائزين.</p>
       </div>
     </section>
   </div>
@@ -12024,8 +11247,8 @@ if (location.hostname === 'streamgame1.netlify.app') {
   <div class="lp-wrap lp-hero-grid">
     <div class="lp-hero-copy">
       <span class="lp-chip">منصة عربية مجانية بالكامل</span>
-      <h1 id="landing-hero-title" class="lp-h1"><span>من نحن</span> <span class="lp-dash">—</span> <em>احسمها</em></h1>
-      <p class="lp-lead">احسمها منصة عربية تحوّل شات البث المباشر إلى ملعب حقيقي — يربط الستريمر حسابه خلال ثوانٍ، ويشارك متابعوه في اللحظة نفسها من الشات.</p>
+      <h1 id="landing-hero-title" class="lp-h1" style="white-space:normal"><span>ألعاب تفاعلية</span> <em>لبثّك وجمعتك</em></h1>
+      <p class="lp-lead">احسمها (EHSMAHA) منصة ألعاب عربية تتيح للستريمر تشغيل ألعاب يشارك فيها المتابعون من شات البث. وتضم أيضاً ألعاباً فردية وتحديات جماعية تنلعب من دون بث مباشر.</p>
       <div class="lp-hero-actions">
         <a class="lp-cta" href="javascript:void(0)" onclick="landingCtaClick()">ابدأ اللعب مجاناً</a>
       </div>
@@ -12295,6 +11518,7 @@ if (location.hostname === 'streamgame1.netlify.app') {
     <a class="lp-cta lp-cta--sm" href="javascript:void(0)" onclick="landingCtaClick()">ابدأ اللعب مجاناً</a>
     <p class="lp-copy">© 2026 احسمها. جميع الحقوق محفوظة.</p>
   </div>
+  <nav class="lp-wrap" aria-label="أدلة احسمها" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding-bottom:18px;color:#c9bdea"><a style="color:inherit" href="/streamer-games/">ألعاب يلعبها المتابعون في شات البث</a><a style="color:inherit" href="/solo/">ألعاب فردية</a><a style="color:inherit" href="/party/">ألعاب الجمعات</a><a style="color:inherit" href="/faq/">مركز المساعدة</a></nav>
 </footer>
 </div>
 
@@ -12312,7 +11536,7 @@ function landingCtaClick(){
   var ROOT = null, booted = false;
   var ORIGIN = '*';
   var MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var FAQ_ORIGINAL = [["ايش هي منصة احسمها؟", "احسمها منصة ويب عربية مجانية تتيح للستريمرز والمستخدمين لعب +60 لعبة تفاعلية، منها ألعاب تُدار مباشرة من شات البث، وألعاب فردية وجماعية لا تحتاج بثاً."], ["كيف اربط تيك توك بلعبة على احسمها؟", "اكتب اسم المستخدم على تيك توك داخل احسمها ويبدأ الربط خلال ثوانٍ بدون مفتاح API أو أي برنامج، ثم يشارك متابعوك من الشات مباشرة. وعلى تويتش وكيك ويوتيوب يتم الربط عبر رابط البث."], ["هل احسمها مجانية؟", "نعم، التسجيل واللعب مجاني بالكامل عبر البريد الإلكتروني أو حساب جوجل."], ["هل احتاج مفتاح API عشان اربط بثي؟", "لا، لا تحتاج أي مفتاح API ولا تحميل أي تطبيق."], ["كم عدد الألعاب المتوفرة على احسمها؟", "+60 لعبة موزعة بين ألعاب الشات الجماعي، والحظ والإقصاء، والتخمين، والفرق، إضافة لألعاب فردية وجمعات."], ["هل تقدر تلعب احسمها بدون بث مباشر؟", "نعم، توجد ألعاب فردية تلعبها لحالك، وألعاب جمعات على نفس الجهاز، بدون أي بث."], ["ايش الفرق بين ألعاب الستريمر وألعاب الجمعات؟", "ألعاب الستريمر تُربط ببثك ويشارك متابعوك من الشات، وألعاب الجمعات تُلعب على نفس الجهاز بين الأصدقاء بدون بث."], ["كيف اسجل ستريمري في فعالية على احسمها؟", "من قسم الفعاليات انضم لفعالية مثل \"أفضل ستريمر\"، وتُحتسب نتيجتك تلقائياً حسب نشاطك ومدة بثك، مع ظهورك بلوحة الفائزين."], ["ايش نظام المستويات ولوحة المتصدرين؟", "كل لاعب وستريمر يرتقي بمستواه حسب نشاطه على المنصة، ويظهر ترتيبه بلوحة المتصدرين العامة."], ["هل احسمها تعمل على الجوال؟", "نعم، الموقع متجاوب بالكامل ويعمل من متصفح الجوال مباشرة بدون تحميل أي تطبيق."], ["هل بياناتي آمنة على احسمها؟", "التسجيل عبر البريد الإلكتروني أو حساب جوجل بشكل آمن، ولا تحتاج مشاركة أي بيانات حساسة لربط بثك."], ["هل احتاج خبرة تقنية لاستخدام احسمها؟", "لا، الربط والتشغيل بسيطان بالكامل ولا يحتاجان أي خبرة تقنية أو برمجية."]];
+  var FAQ_ORIGINAL = [["ايش هي منصة احسمها؟", "احسمها منصة ويب عربية مجانية تتيح للستريمرز والمستخدمين ألعاباً تفاعلية، منها ألعاب تُدار مباشرة من شات البث، وألعاب فردية وجماعية لا تحتاج بثاً."], ["كيف اربط تيك توك بلعبة على احسمها؟", "من الصفحة الرئيسية اضغط «ابدأ بثاً سريعاً»، اختر تيك توك، اكتب يوزرك بدون @ ثم «ابدأ الربط» وأنت على البث، بدون مفتاح API. تويتش وكيك ويوتيوب من نفس النافذة باليوزر، وفي كيك ويوتيوب تقدر تلصق رابط البث إذا ما ضبط."], ["هل احسمها مجانية؟", "نعم، التسجيل واللعب مجاني بالكامل عبر البريد الإلكتروني أو حساب جوجل."], ["هل احتاج مفتاح API عشان اربط بثي؟", "لا، لا تحتاج أي مفتاح API ولا تحميل أي تطبيق."], ["ايش أنواع الألعاب في احسمها؟", "ألعاب موزعة بين ألعاب الشات الجماعي، والحظ والإقصاء، والتخمين، والفرق، إضافة لألعاب فردية وجمعات."], ["هل تقدر تلعب احسمها بدون بث مباشر؟", "نعم، توجد ألعاب فردية تلعبها لحالك، وألعاب جمعات على نفس الجهاز، بدون أي بث."], ["ايش الفرق بين ألعاب الستريمر وألعاب الجمعات؟", "ألعاب الستريمر تُربط ببثك ويشارك متابعوك من الشات، وألعاب الجمعات تُلعب على نفس الجهاز بين الأصدقاء بدون بث."], ["كيف اسجل ستريمري في فعالية على احسمها؟", "من قسم الفعاليات انضم لفعالية مثل \"أفضل ستريمر\"، وتُحتسب نتيجتك تلقائياً حسب نشاطك ومدة بثك، مع ظهورك بلوحة الفائزين."], ["ايش نظام المستويات ولوحة المتصدرين؟", "كل لاعب وستريمر يرتقي بمستواه حسب نشاطه على المنصة، ويظهر ترتيبه بلوحة المتصدرين العامة."], ["هل احسمها تعمل على الجوال؟", "نعم، الموقع متجاوب بالكامل ويعمل من متصفح الجوال مباشرة بدون تحميل أي تطبيق."], ["هل بياناتي آمنة على احسمها؟", "التسجيل عبر البريد الإلكتروني أو حساب جوجل بشكل آمن، ولا تحتاج مشاركة أي بيانات حساسة لربط بثك."], ["هل احتاج خبرة تقنية لاستخدام احسمها؟", "لا، الربط والتشغيل بسيطان بالكامل ولا يحتاجان أي خبرة تقنية أو برمجية."]];
   var FAQ_NEW = [["المعاينات", "هل المعاينات اللي فوق بث حقيقي؟", "لا. المعاينات جولات توضيحية بلاعبين وأسماء وهميين، مكتوبة مسبقاً وتشتغل داخل الصفحة فقط. ما تتصل بأي بث ولا حساب ولا تسجّل أي شيء."], ["المعاينات", "هل المعاينات تشتغل دايماً؟", "تشتغل تلقائياً وبدون صوت، وتتوقف لوحدها لما تبعد عن الشاشة أو تغيّر التبويبة، وترجع لما ترجع لها. وإذا جهازك مضبوط على تقليل الحركة تظهر لقطات ثابتة."], ["المعاينات", "هل المعاينة تسجّل نقاط أو فوز؟", "لا. المعاينة للعرض فقط، ولا تغيّر مستواك ولا ترتيبك ولا أي إعداد عندك."], ["الربط والبث", "ايش المنصات المدعومة؟", "تيك توك وتويتش وكيك ويوتيوب، وكلها مدعومة مباشرة لألعاب شات البث."], ["الربط والبث", "كم يستغرق الربط؟", "ثوانٍ فقط. تربط حسابك من المسار الموجود في احسمها وتبدأ بدون مفتاح API ولا تطبيق."], ["عام", "هل لازم أكون ستريمر عشان أجرب احسمها؟", "لا. التسجيل واللعب مجانيان، وفيه ألعاب فردية وجمعات تلعبها بدون بث. الستريمر يحتاج حسابه مربوط فقط عشان ألعاب الشات."], ["عام", "وين يودّيني زر ابدأ اللعب مجاناً؟", "إذا ما سجلت دخول يفتح لك صفحة التسجيل. وإذا كنت مسجل يودّيك لصفحتك الرئيسية، وإذا سجلت بدون اسم مستخدم يكمل معك اختيار الاسم."]];
   var ORIGINAL_CATS = ['عام','الربط والبث','عام','الربط والبث','الألعاب','الألعاب','الألعاب','عام','عام','عام','عام','الربط والبث'];
   var CATS = ['الكل','عام','الربط والبث','الألعاب','المعاينات'];
@@ -12678,8 +11902,8 @@ function landingCtaClick(){
 <section class="sec rv" id="eh-faq" aria-labelledby="eh-faq-h"><div class="wrap faq">
   <div class="sec-head"><h2 id="eh-faq-h">الأسئلة الشائعة</h2></div>
   <div>
-      <details><summary>ايش هي منصة احسمها؟</summary><p>منصة ويب عربية مجانية فيها +60 لعبة تفاعلية، منها ألعاب تُدار من شات البث على تيك توك وتويتش وكيك ويوتيوب، وألعاب فردية وجماعية ما تحتاج بث.</p></details>
-      <details><summary>كيف أربط تيك توك؟</summary><p>اكتب اسم المستخدم داخل احسمها ويبدأ الربط خلال ثوانٍ بدون مفتاح API أو برنامج. تويتش وكيك ويوتيوب عن طريق رابط البث.</p></details>
+      <details><summary>ايش هي منصة احسمها؟</summary><p>منصة ويب عربية فيها ألعاب تفاعلية، منها ألعاب تُدار من شات البث على تيك توك وتويتش وكيك ويوتيوب، وألعاب فردية وجماعية ما تحتاج بث.</p></details>
+      <details><summary>كيف أربط تيك توك؟</summary><p>اضغط «ابدأ بثاً سريعاً»، اختر المنصة واكتب يوزرك ثم «ابدأ الربط»، بدون مفتاح API. في كيك ويوتيوب تقدر تلصق رابط البث إذا ما ضبط اليوزر.</p></details>
       <details><summary>هل احسمها مجانية؟</summary><p>نعم، التسجيل واللعب مجاني بالكامل، ويكفي حساب بالبريد أو قوقل.</p></details>
       <details><summary>أقدر ألعب بدون بث؟</summary><p>نعم، الألعاب الفردية وألعاب الجمعات ما تحتاج بث.</p></details></div>
       <button type="button" class="btn btn-gh btn-sm" onclick="show('faq')">كل الأسئلة</button>
@@ -30127,7 +29351,7 @@ var xoParticipants = new Map();                // uniqueId -> user (لاعبو �
       note();
       if (champDone || !u || u.uniqueId == null || isSim(u.uniqueId)) return;
       champDone = true; clearSnap();
-      try { recordWin(siteUser(u), NAME); } catch (e) { console.error('[' + TAG + ']', e); }
+      try { recordWin(siteUser(u), NAME); } catch (e) { console.error('[' + TAG + ']', e); try { window.EhsHealth && window.EhsHealth.error('result_save_failed', TAG + ': ' + (e && e.message || e)); } catch (x) {} }
     }
   };
   function onReady(g) {
@@ -30153,6 +29377,7 @@ var xoParticipants = new Map();                // uniqueId -> user (لاعبو �
       if (g !== gen || ready || !active) return;
       setStatus('err', 'تعذّر تجهيز اللعبة ثلاثية الأبعاد على هذا الجهاز — تأكد أن المتصفح يدعم WebGL ثم أعد المحاولة');
       try { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل لعبة ميدان الغبار'); } catch (e) {}
+      try { window.EhsHealth && window.EhsHealth.critical('game_init_failed', TAG + ': لم تصبح اللعبة جاهزة خلال ' + (READY_TIMEOUT_MS / 1000) + 'ث'); } catch (e) {}
     }, READY_TIMEOUT_MS);
   }
   function launch() {

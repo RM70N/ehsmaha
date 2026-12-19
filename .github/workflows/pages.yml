@@ -83,6 +83,11 @@ on:
       - tools/split.js
       - tools/build-routes.js
       - tools/assemble-routes.js
+      - tools/seo-pages.js
+      - robots.txt
+      - sitemap.xml
+      - llms.txt
+      - og-image.png
       - desktop/scripts/site-manifest.js
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -109,6 +114,7 @@ jobs:
         run: |
           node tools/split.js check
           node tools/build-routes.js --check
+          node tools/check-seo.js
 
       - name: Assemble site
         run: |

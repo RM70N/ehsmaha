@@ -22,7 +22,34 @@
   var pending = null, navigating = false;
 
   function signedIn() { try { return typeof currentUser !== 'undefined' && !!currentUser && typeof currentUsername !== 'undefined' && !!currentUsername; } catch (e) { return false; } }
-  function title(r) { try { document.title = r.name + ' | احسمها'; } catch (e) {} }
+  // بيانات البحث والمشاركة للوجهة المعروضة (من shared/seo.js). r=null تعني الرئيسية، r=false صفحة غير معروفة.
+  function meta(r) {
+    var SEO = window.EHS_SEO; if (!SEO || !document.head) return;
+    var path = r ? r.path : '/', m = r === false ? { index: false } : SEO.meta(r ? r.key : 'home', path);
+    var p = r === false ? null : SEO.PAGES[r ? r.key : 'home'];
+    var title = m.title || (r ? r.name + ' | احسمها' : 'احسمها'), desc = m.desc || (r ? r.name + ' في احسمها.' : '');
+    var img = (p && p.img) || ['/og-image.png', 1200, 630, 'احسمها — ألعاب تفاعلية عربية'];
+    function tag(sel, el, attrs, val) {
+      var n = document.head.querySelector(sel);
+      if (val == null) { if (n) n.remove(); return; }
+      if (!n) { n = document.createElement(el); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); document.head.appendChild(n); }
+      if (el === 'script') n.textContent = val; else n.setAttribute(el === 'link' ? 'href' : 'content', val);
+    }
+    function by(a, k, v) { var o = {}; o[a] = k; tag('meta[' + a + '="' + k + '"]', 'meta', o, v); }
+    try {
+      document.title = title;
+      by('name', 'description', desc); by('name', 'robots', m.index ? 'index, follow' : 'noindex, follow');
+      by('property', 'og:title', title); by('property', 'og:description', desc); by('property', 'og:url', m.url);
+      by('property', 'og:image', SEO.SITE + img[0]); by('property', 'og:image:width', String(img[1])); by('property', 'og:image:height', String(img[2])); by('property', 'og:image:alt', img[3]);
+      by('name', 'twitter:title', title); by('name', 'twitter:description', desc); by('name', 'twitter:image', SEO.SITE + img[0]); by('name', 'twitter:image:alt', img[3]);
+      tag('link[rel="canonical"]', 'link', { rel: 'canonical' }, m.url);
+      tag('#ehs-ld', 'script', { type: 'application/ld+json', id: 'ehs-ld' }, m.index ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', '@id': m.url + '#webpage', url: m.url, name: title, description: desc, inLanguage: 'ar', isPartOf: { '@id': SEO.SITE + '/#website' } }) : null);
+    } catch (e) {}
+  }
+  function metaNow() {
+    var r = fromLocation();
+    meta(r || (norm(location.pathname) === '/' ? null : false));
+  }
   function openRoute(r) {
     if (!r) return false;
     if (!signedIn()) { pending = r; return false; }          // لا نتجاوز الدخول: تُفتح بعد تسجيل الدخول
@@ -30,7 +57,7 @@
     try {
       var f = r.open && window[r.open];
       if (typeof f === 'function') f(); else if (r.page && typeof window.show === 'function') window.show(r.page);
-      title(r);
+      meta(r);
       // فتح برمجي من داخل التطبيق (غير مطابق للرابط الحالي): نضيف سجلاً ليعمل التحديث/الرجوع. الاسم القديم لنفس الوجهة لا يُستبدل.
       if (byPath[norm(location.pathname)] !== r) { try { history.pushState({ ehs: r.page }, '', r.path + location.search + location.hash); } catch (e2) {} }
     } catch (e) { try { console.error('[router]', r.key, e); } catch (x) {} }
@@ -46,9 +73,10 @@
   function sync(page) {
     if (pending || navigating) return;
     var target = page === 'home' ? '/' : (byPage[page] ? norm(byPage[page].path) : null);
-    if (!target || norm(location.pathname) === target) return;
+    if (!target) return;
+    meta(page === 'home' ? null : byPage[page]);
+    if (norm(location.pathname) === target) return;
     try { history.pushState({ ehs: page }, '', target + location.search + location.hash); } catch (e) {}
-    if (byPage[page]) title(byPage[page]);
   }
   function wrapShow() {
     if (typeof window.show !== 'function' || window.show.__ehsRouter) return;
@@ -57,6 +85,7 @@
     window.show.__ehsRouter = true;
   }
   function onPop() {
+    metaNow();
     var r = fromLocation();
     if (r) { openRoute(r); return; }
     if (norm(location.pathname) === '/' && signedIn() && typeof window.show === 'function') { navigating = true; try { window.show('home'); } finally { navigating = false; } }
@@ -69,7 +98,7 @@
   };
   pending = fromLocation();
   if (pending && norm(location.pathname) === '/') { try { history.replaceState(null, '', pending.path + location.hash); } catch (e) {} }  // ?r=key → رابط نظيف
-  document.addEventListener('DOMContentLoaded', wrapShow);
+  document.addEventListener('DOMContentLoaded', function () { wrapShow(); metaNow(); });
   window.addEventListener('load', wrapShow);
   window.addEventListener('popstate', onPop);
 })();

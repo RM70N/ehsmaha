@@ -273,7 +273,7 @@ test('الحماية التلقائية: السبام ما ينحسب بروم �
 
 // ---------------- جهة الموقع (index.html) ----------------
 test('الموقع: ديسكورد منصة بـ"ابدأ بثاً سريعاً" ويقبل ID الروم أو رابطه', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const html = require('../../tests/lib/index-source')();
   assert.match(html, /discord: \{ icon: '💬', color: '#5865F2', label: 'ديسكورد' \}/);
   assert.match(html, /PLATFORM_PREFIX_RE = \/\^\(tiktok\|twitch\|kick\|youtube\|discord\):\//);
   assert.match(html, /data-platform="discord" onclick="homeQcPickPlatform\('discord'\)"/);

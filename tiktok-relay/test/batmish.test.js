@@ -13,13 +13,15 @@ import { MemoryStore } from '../src/batmish/store.js';
 import { BatmishAccess } from '../src/batmish/access.js';
 import { createBatmishHandler, RateLimiter } from '../src/batmish/http.js';
 import { LegacyBridgeServer } from '../src/legacyBridge.js';
+import { createRequire as __cr } from 'node:module';
+const __readIndexInline = () => __cr(import.meta.url)('../../tests/lib/index-source')();   // index.html مجزّأ (assets/chunks): نقرأه مفروداً
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OWNER = 'malshaifan1@gmail.com';
 
 // ----------------------------------------------------------------------------------- تطابق الكتالوج مع الموقع
 function siteSchema() {
-  const s = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const s = __readIndexInline();
   const i = s.indexOf('const MOD_SETTINGS_SCHEMA = {');
   let d = 0, end = -1;
   for (let k = i + 'const MOD_SETTINGS_SCHEMA = '.length; k < s.length; k++) {
@@ -47,7 +49,7 @@ test('كتالوج BATMISH يغطي كل حقل إعدادات متقدمة مو
 });
 
 test('كل حقل في الكتالوج مقروء فعلاً في index.html عبر modGetSetting (لا إعدادات شكلية)', () => {
-  const s = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const s = __readIndexInline();
   const missing = [];
   for (const [tag, g] of Object.entries(GAMES)) {
     if (tag === SITE_TAG) continue;

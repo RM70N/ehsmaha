@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /*
+ * الصفحات المفهرسة (shared/seo.js) تُولَّد كصفحات تعريف خفيفة (tools/seo-pages.js)، والمسجّل دخوله يفتح التطبيق منها مباشرة.
+ * يولّد أيضاً sitemap.xml وrobots.txt.
  * يولّد مدخل كل رابط: <المسار>/index.html (صفحة صغيرة جداً) من سجل shared/routes.js.
  * المدخل لا ينسخ التطبيق: يجلب /index.html (الموجود والمخزّن مؤقتاً بالمتصفح) ويشغّله، ويبقى الرابط كما هو،
  * ثم shared/router.js يفتح الوجهة المطلوبة. أي إصلاح بالميزة يُنفَّذ مرة واحدة فقط داخل مجلدها.
@@ -12,6 +14,8 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const { ROUTES } = require(path.join(ROOT, 'shared', 'routes.js'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const { publicPage, compat, noindex, GUIDE } = require('./seo-pages.js')(esc);
+const SEO = require(path.join(ROOT, 'shared', 'seo.js'));
 
 function entry(r, canonical) {
   return `<!DOCTYPE html>
@@ -44,17 +48,33 @@ function entry(r, canonical) {
 }
 function targets() {
   const out = [];
-  ROUTES.forEach((r) => {
-    out.push([r.path, entry(r, r.path)]);
-    (r.legacy || []).forEach((l) => out.push([l, entry(r, r.path)]));
-  });
+  const add = (r) => {
+    const indexed = !!SEO.PAGES[r.key];
+    out.push([r.path, indexed ? publicPage(r) : noindex(entry(r, r.path))]);
+    (r.legacy || []).forEach((l) => out.push([l, compat(r)]));
+  };
+  ROUTES.forEach(add);
+  out.push([GUIDE.path, publicPage(GUIDE)]);
   return out;
+}
+/* ملفات الزحف: من نفس قائمة الصفحات المفهرسة. */
+function rootFiles() {
+  const urls = ['/', GUIDE.path].concat(ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => r.path));
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map((p) => SEO.url(p)).concat([SEO.SITE + '/jam3atna/']).map((u) => '  <url><loc>' + u + '</loc><lastmod>' + SEO.UPDATED + '</lastmod></url>').join('\n') + '\n</urlset>\n';
+  /* llms.txt: تعريف مختصر وروابط الصفحات الرسمية (اختياري، ليس شرطاً للظهور ولا يضمن استشهاداً). كله من shared/seo.js فلا نص مكرر. */
+  const L = (r) => '- [' + SEO.PAGES[r.key].h1 + '](' + SEO.url(r.path) + '): ' + SEO.PAGES[r.key].d;
+  const sec = (name) => ROUTES.filter((r) => r.section === name && r.kind === 'game' && SEO.PAGES[r.key]);
+  const llms = '# احسمها | EHSMAHA\n\n> ' + SEO.PAGES.home.i + '\n\nالنطاق الرسمي: ' + SEO.SITE + '/ — آخر تحديث للمعلومات: ' + SEO.UPDATED + '\n\n## صفحات رئيسية\n' +
+    ['/', GUIDE.path, '/solo', '/party', '/faq'].map((u) => { const k = u === '/' ? 'home' : u === GUIDE.path ? 'guide' : u === '/solo' ? 'solo-home' : u === '/party' ? 'party-home' : 'faq'; return '- [' + SEO.PAGES[k].h1 + '](' + SEO.url(u) + '): ' + SEO.PAGES[k].d; }).join('\n') +
+    '\n\n## ألعاب البث (يشارك فيها المتابعون من الشات)\n' + sec('streamer').map(L).join('\n') + '\n\n## ألعاب فردية (بدون بث)\n' + sec('solo').map(L).join('\n') + '\n\n## ألعاب جمعات (جهاز واحد)\n' + sec('party').map(L).join('\n') + '\n';
+  return [['sitemap.xml', xml], ['robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SEO.SITE + '/sitemap.xml\n'], ['llms.txt', llms]];
 }
 const mode = process.argv[2];
 if (mode === '--list') { console.log(targets().map(([p]) => p.replace(/^\//, '')).join('\n')); process.exit(0); }
 let bad = 0;
-for (const [p, html] of targets()) {
-  const f = path.join(ROOT, p.replace(/^\//, ''), 'index.html');
+for (const [p, html] of targets().concat(rootFiles())) {
+  const f = p.startsWith('/') ? path.join(ROOT, p.slice(1), 'index.html') : path.join(ROOT, p);
   if (mode === '--check') { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== html) { console.error('مدخل قديم/مفقود:', p); bad++; } }
   else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); }
 }

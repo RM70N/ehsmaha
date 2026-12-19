@@ -1,0 +1,824 @@
+{
+ "base": "d8fb745",
+ "head_note": "قبل التعديل الأخير لهذا الملف",
+ "total": 204,
+ "generated": 138,
+ "files": [
+  {
+   "status": "modified",
+   "path": ".github/workflows/pages.yml"
+  },
+  {
+   "status": "modified",
+   "path": "ahsemha/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "app/shell.html"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/i-10787191c9.webp"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/i-7445ac41f5.png"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/i-8c5c8232f8.webp"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/i-dd805cbd0b.png"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-0103d24168.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-0362b625ed.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-1015d34686.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-1b7d465e88.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-207784c707.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-22902a9ffd.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-25c78d68fd.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-27fbd595f5.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-2edac852ce.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-360cef3e5c.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-4c5e894bb4.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-588d269b4b.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-5976c983f0.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-607b6ba2da.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-6c022c8625.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-6d35e3e4e3.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-6f6f2ae461.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-771b182df4.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-784481cd7a.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-7e19e5ad11.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-81541c2f42.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-832f960706.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-856adfeff7.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-880599bbb2.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-8cce157561.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-8e3df36f9e.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-8f41da92d3.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-94ea83a7f9.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-9b94707612.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-a4bd8a0245.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-b392315b35.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-c2df1239fb.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-c5c74e48f7.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-d011ace9fb.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-d27fa35fee.js"
+  },
+  {
+   "status": "added",
+   "path": "assets/chunks/s-d861267f01.js"
+  },
+  {
+   "status": "modified",
+   "path": "bomb/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "callcenter/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "cannon/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "chairs/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "charged-button/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "chat-race/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "color-rush/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "country-party/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "country/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "crown-steal/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "daily-mix/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "dark-room/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "describe-character/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "destiny-bridge/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "discord-bot/tests/discordRelay.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "discord-bot/tests/e2e/discordRelay.site.e2e.js"
+  },
+  {
+   "status": "modified",
+   "path": "dont-listen/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "dont-topple/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "draw/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "dust-arena/dust-arena.js"
+  },
+  {
+   "status": "modified",
+   "path": "dust-arena/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "elimination-vote/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "elimination-wheel/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "faq/faq.html"
+  },
+  {
+   "status": "modified",
+   "path": "faq/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "fast-answer/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "find-word/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "findball/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "flag-guess/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "frames/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "game-fusion/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/aithur-ala-al-kora/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/akher-harf/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/aks-al-kalima/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-daw-al-akhdar-al-ahmar/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-kursi-al-mutaharrik/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-qannas/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-qunbula-al-mutaharrika/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-roulette/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-sandooq-al-ashwai/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-tasweet-bil-iqsa/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-tawqeet/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/al-zir-al-mashhoun/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/awjad-al-kalima/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "games/harb-al-duwal/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/khammen-al-mawdoo/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/khammen-al-rasma/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/man-ana/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/sabaq-al-chat/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/sariqat-al-taj/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/shad-al-habl/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/sibaq-al-kalimat/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/takhmeen-al-siir/index.html"
+  },
+  {
+   "status": "added",
+   "path": "games/tarteeb-al-huroof/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "glass-bridge/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "guess-country/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "guess-image/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "guess-topic/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "home/home.html"
+  },
+  {
+   "status": "modified",
+   "path": "index.html"
+  },
+  {
+   "status": "modified",
+   "path": "jam3atna/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "kick-live-test.html"
+  },
+  {
+   "status": "modified",
+   "path": "last-card/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "last-letter/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "leaderboard/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "letter-scramble/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "letter-survival/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "levels/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "lie-to-me/index.html"
+  },
+  {
+   "status": "added",
+   "path": "llms.txt"
+  },
+  {
+   "status": "modified",
+   "path": "maze/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "memory-buttons/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "no-twin-answers/index.html"
+  },
+  {
+   "status": "added",
+   "path": "og-image.png"
+  },
+  {
+   "status": "modified",
+   "path": "one-letter/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "owner-studio/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "owner-studio/ops-room.js"
+  },
+  {
+   "status": "added",
+   "path": "owner-studio/ops-visibility.js"
+  },
+  {
+   "status": "modified",
+   "path": "party-draw/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "party-top10/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "party/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "party/party.css"
+  },
+  {
+   "status": "modified",
+   "path": "party/party.html"
+  },
+  {
+   "status": "modified",
+   "path": "price-guess/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "profile/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "put-streamer-on-spot/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "random-box/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "red-light/index.html"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-AEO.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-CHANGELOG.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-CONNECTION.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-DATABASE.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-DEPLOYMENT.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-GEO.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-INITIAL-AUDIT.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-PERFORMANCE.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-ROLLBACK.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-SEO.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/PHASE-01-TEST-REPORT.md"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/perf-after-chunks.json"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/perf-after.json"
+  },
+  {
+   "status": "added",
+   "path": "reports/phase01/perf-baseline.json"
+  },
+  {
+   "status": "modified",
+   "path": "reverse-word/index.html"
+  },
+  {
+   "status": "added",
+   "path": "robots.txt"
+  },
+  {
+   "status": "modified",
+   "path": "scales/index.html"
+  },
+  {
+   "status": "added",
+   "path": "seo/keyword-groups.csv"
+  },
+  {
+   "status": "added",
+   "path": "seo/keyword-map.csv"
+  },
+  {
+   "status": "added",
+   "path": "shared/game-core.js"
+  },
+  {
+   "status": "added",
+   "path": "shared/health-monitor.js"
+  },
+  {
+   "status": "modified",
+   "path": "shared/router.js"
+  },
+  {
+   "status": "modified",
+   "path": "shared/routes.js"
+  },
+  {
+   "status": "added",
+   "path": "shared/seo.js"
+  },
+  {
+   "status": "added",
+   "path": "sitemap.xml"
+  },
+  {
+   "status": "modified",
+   "path": "sniper/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "solo-findball/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "solo-guess-topic/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "solo-timer/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "solo/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "solo/solo.css"
+  },
+  {
+   "status": "modified",
+   "path": "solo/solo.html"
+  },
+  {
+   "status": "modified",
+   "path": "solve-before-me/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "space-odyssey/index.html"
+  },
+  {
+   "status": "added",
+   "path": "streamer-games/index.html"
+  },
+  {
+   "status": "added",
+   "path": "tests/admin-center/rules-scores.test.mjs"
+  },
+  {
+   "status": "modified",
+   "path": "tests/bridge/blhh-5k.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/bridge/c7-welcome.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/bridge/dhmx-welcome.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/bridge/ops-room.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/bridge/ops-studio-harness.js"
+  },
+  {
+   "status": "added",
+   "path": "tests/bridge/visibility-center.test.js"
+  },
+  {
+   "status": "added",
+   "path": "tests/core/game-core.test.js"
+  },
+  {
+   "status": "added",
+   "path": "tests/core/health-monitor.test.js"
+  },
+  {
+   "status": "added",
+   "path": "tests/lib/index-source.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/routes/env.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/routes/no-reload.test.js"
+  },
+  {
+   "status": "added",
+   "path": "tests/routes/phase01.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/routes/routes-smoke.test.js"
+  },
+  {
+   "status": "added",
+   "path": "tests/seo/seo.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/winners/merge.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tests/winners/rename.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tiktok-relay/test/batmish.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "tiktok-relay/test/batmishEvents.test.js"
+  },
+  {
+   "status": "modified",
+   "path": "timer/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "tools/assemble-routes.js"
+  },
+  {
+   "status": "modified",
+   "path": "tools/build-routes.js"
+  },
+  {
+   "status": "added",
+   "path": "tools/check-seo.js"
+  },
+  {
+   "status": "added",
+   "path": "tools/keep-prev-chunks.js"
+  },
+  {
+   "status": "added",
+   "path": "tools/measure-load.js"
+  },
+  {
+   "status": "added",
+   "path": "tools/seo-pages.js"
+  },
+  {
+   "status": "modified",
+   "path": "tools/split.js"
+  },
+  {
+   "status": "modified",
+   "path": "top10/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "top20/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "tug/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "volcanic-lands/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "whats-changed/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "who-am-i/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "who-in-box/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "word-race/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "wordle/index.html"
+  },
+  {
+   "status": "modified",
+   "path": "ws-diag.html"
+  },
+  {
+   "status": "modified",
+   "path": "xo/index.html"
+  }
+ ]
+}

@@ -19,14 +19,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const want = 'pg-' + r.page; let ok = await waitActive(page, want, 9000); let via = 'page';
       if (!ok && (r.key === 'findball' || r.key === 'spaceodyssey')) { ok = await page.evaluate(() => !!document.querySelector('.eh-connect-overlay[data-open="true"], #qc-overlay.visible')); via = 'connect-prompt'; }   // نفس سلوك الكرت: تحتاج ربط بث أولاً ثم تُكمل وجهتها
       const info = await page.evaluate(() => ({ path: location.pathname, title: document.title, router: !!window.EhsRouter }));
-      const pass = ok && info.path.replace(/\/$/, '') === u.replace(/\/$/, '') && info.router;
+      // الرابط القديم (/games/…) يفتح الوجهة الصحيحة ثم يُستبدل بمسارها الأساسي (توحيد الرابط مع canonical حسب حزمة SEO)؛ الأساسي يبقى كما هو
+      const expectPath = (u === r.path ? u : r.path).replace(/\/$/, '');
+      const pass = ok && info.path.replace(/\/$/, '') === expectPath && info.router;
       if (!pass) bad.push({ u, want, got: await active(page), info, errs: page._errors.slice(0, 2) });
       if (page._errors.length && via === 'page') bad.push({ u, errors: page._errors.slice(0, 2) });
       viaMap[u] = via;
       await page.context().close();
     }
   }
-  check('كل ' + ROUTES.length + ' مسار (+ القديمة) يفتح صفحته الصحيحة من رابطه المباشر بحساب اختبار، ويبقى الرابط', bad.length === 0, bad.slice(0, 40));
+  check('كل ' + ROUTES.length + ' مسار (+ القديمة) يفتح صفحته الصحيحة من رابطه المباشر بحساب اختبار، ويبقى الرابط (والقديم يتوحّد مع الأساسي)', bad.length === 0, bad.slice(0, 40));
   console.log('   عبر موجّه الاتصال:', Object.keys(viaMap).filter((k) => viaMap[k] !== 'page').join(', '));
   await b.close(); srv.close();
   const ok = results.filter(Boolean).length; console.log('\n' + ok + '/' + results.length + ' passed'); process.exit(ok === results.length ? 0 : 1);

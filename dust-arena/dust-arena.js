@@ -106,7 +106,7 @@
       note();
       if (champDone || !u || u.uniqueId == null || isSim(u.uniqueId)) return;
       champDone = true; clearSnap();
-      try { recordWin(siteUser(u), NAME); } catch (e) { console.error('[' + TAG + ']', e); }
+      try { recordWin(siteUser(u), NAME); } catch (e) { console.error('[' + TAG + ']', e); try { window.EhsHealth && window.EhsHealth.error('result_save_failed', TAG + ': ' + (e && e.message || e)); } catch (x) {} }
     }
   };
   function onReady(g) {
@@ -132,6 +132,7 @@
       if (g !== gen || ready || !active) return;
       setStatus('err', 'تعذّر تجهيز اللعبة ثلاثية الأبعاد على هذا الجهاز — تأكد أن المتصفح يدعم WebGL ثم أعد المحاولة');
       try { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل لعبة ميدان الغبار'); } catch (e) {}
+      try { window.EhsHealth && window.EhsHealth.critical('game_init_failed', TAG + ': لم تصبح اللعبة جاهزة خلال ' + (READY_TIMEOUT_MS / 1000) + 'ث'); } catch (e) {}
     }, READY_TIMEOUT_MS);
   }
   function launch() {
