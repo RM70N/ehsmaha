@@ -9,7 +9,7 @@
 - `shared/router.js`: يحدّث العنوان والوصف وcanonical وOG وJSON-LD عند التنقل الداخلي/الرجوع/العودة للرئيسية.
 - **`/streamer-games/`** صفحة دليل عامة واحدة تعرض ألعاب البث مصنّفة بأمثلة وطريقة البدء.
 - 23 رابط `/games/<slug>/` القديم (FAQ) صارت صفحات توافق خفيفة بـcanonical للوجهة الصحيحة؛ المسارات القديمة لا تدخل الخريطة.
-- `sitemap.xml` (69 رابطاً: 68 + `/jam3atna/`) و`robots.txt` (`Allow: /` + سطر Sitemap، لا قرار بخصوص GPTBot) و`og-image.png` (1200×630 حقيقية).
+- `sitemap.xml` (69 رابطاً: 68 + `/jam3atna/`) و`robots.txt` (`Allow: /` للجميع + سماح صريح لروبوتات الذكاء الاصطناعي المعروفة + سطر Sitemap — قرار المالك) و`og-image.png` (1200×630 حقيقية).
 - الصفحات الخاصة (`/profile` `/leaderboard` `/levels` `/frames`…): `noindex` بلا canonical ومستبعدة من الخريطة.
 - `pages.yml`: يشغّل `node tools/check-seo.js` كبوابة جودة قبل النشر؛ `assemble-routes.js` ينسخ ملفات الزحف/الصورة.
 

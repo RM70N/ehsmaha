@@ -59,6 +59,8 @@ function targets() {
   return out;
 }
 /* ملفات الزحف: من نفس قائمة الصفحات المفهرسة. */
+/* قرار المالك: لا نمنع أي روبوت ذكاء اصطناعي (بحث أو تدريب)؛ نص صريح بالسماح لأشهرها، و`*` يغطي البقية. */
+const AI_BOTS = ["OAI-SearchBot", "GPTBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "Google-Extended", "Applebot-Extended", "CCBot", "Bingbot", "Googlebot"];
 function rootFiles() {
   const urls = ['/', GUIDE.path].concat((SEO.GUIDE_PAGES || []).map((g) => g.path), ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => r.path));
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -70,7 +72,7 @@ function rootFiles() {
   const llms = '# احسمها | EHSMAHA\n\n> ' + SEO.PAGES.home.i + '\n\nالنطاق الرسمي: ' + SEO.SITE + '/ — آخر تحديث للمعلومات: ' + SEO.UPDATED + '\n\n## صفحات رئيسية\n' +
     ['/', GUIDE.path, '/solo', '/party', '/faq'].map((u) => { const k = u === '/' ? 'home' : u === GUIDE.path ? 'guide' : u === '/solo' ? 'solo-home' : u === '/party' ? 'party-home' : 'faq'; return '- [' + SEO.PAGES[k].h1 + '](' + SEO.url(u) + '): ' + SEO.PAGES[k].d; }).join('\n') +
     '\n' + guides + '\n\n## ألعاب البث (يشارك فيها المتابعون من الشات)\n' + sec('streamer').map(L).join('\n') + '\n\n## ألعاب فردية (بدون بث)\n' + sec('solo').map(L).join('\n') + '\n\n## ألعاب جمعات (جهاز واحد)\n' + sec('party').map(L).join('\n') + '\n';
-  return [['sitemap.xml', xml], ['robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SEO.SITE + '/sitemap.xml\n'], ['llms.txt', llms]];
+  return [['sitemap.xml', xml], ['robots.txt', 'User-agent: *\nAllow: /\n\n' + AI_BOTS.map((b) => 'User-agent: ' + b + '\nAllow: /\n').join('\n') + '\nSitemap: ' + SEO.SITE + '/sitemap.xml\n'], ['llms.txt', llms]];
 }
 const mode = process.argv[2];
 if (mode === '--list') { console.log(targets().map(([p]) => p.replace(/^\//, '')).join('\n')); process.exit(0); }

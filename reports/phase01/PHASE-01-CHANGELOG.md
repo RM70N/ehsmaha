@@ -17,6 +17,7 @@
 - `owner-studio/ops-visibility.js` + `owner-studio/index.html`: مركز الظهور الرقمي.
 ## SEO / AEO / GEO
 - حزمة SEO المرفقة (`source-changes.patch` وملفاتها): `shared/seo.js` `tools/seo-pages.js` `tools/check-seo.js` `tests/seo/seo.test.js` `robots.txt` `sitemap.xml` `og-image.png` + مداخل المسارات المولَّدة (95) + تعديلات `app/shell.html` `shared/router.js` `shared/routes.js` `tools/build-routes.js` `tools/assemble-routes.js` `faq/faq.html` `home/home.html` `.github/workflows/pages.yml` …
+- بتأكيد المالك: «سعودية ومجانية وجميع الأجهزة» (الرئيسية + llms.txt + 3 أسئلة FAQ) وسماح صريح لروبوتات الذكاء الاصطناعي بـ`robots.txt`.
 - إضافاتي: صفحتا دليل (`/guide/start/`, `/guide/connection/`) + صفحة `dustarena` بـ`shared/seo.js`، سؤالا FAQ، `llms.txt` (مولَّد في `build-routes.js`، + `check-seo.js`/`assemble-routes.js`/`pages.yml`)، `seo/keyword-map.csv` و`seo/keyword-groups.csv`.
 ## اختبارات
 - جديد: `tests/core/*` (52)، `tests/routes/phase01.test.js` (29)، `tests/bridge/visibility-center.test.js` (8)، `tests/admin-center/rules-scores.test.mjs` (7)، `tests/lib/index-source.js` (قراءة index.html مفروداً).

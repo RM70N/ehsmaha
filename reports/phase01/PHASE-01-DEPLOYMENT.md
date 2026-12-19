@@ -15,7 +15,8 @@
 
 ## قبل النشر (قائمة المالك)
 - [ ] راجع نص صفحة **ميدان الغبار** في `shared/seo.js` (كتبتُه من قواعد اللعبة).
-- [ ] أكّد: الحسابات الرسمية بـ`sameAs`، صياغة «مجانية/سعودية»، قرار `GPTBot`.
+- [x] المجانية والأصل السعودي وجميع الأجهزة وعدم منع أي ذكاء اصطناعي: أكدها المالك وطُبّقت.
+- [ ] أكّد الحسابات الرسمية بـ`sameAs` (tiktok/instagram @ehsmaha7).
 - [ ] قرار الثغرتين S1/S2 (انظر DATABASE) — لا تُنشر معالجة لهما بهذه المرحلة.
 - [ ] شغّل `node tools/split.js check && node tools/build-routes.js --check && node tools/check-seo.js`.
 - [ ] بعد أول نشر: افتح `/sitemap.xml` و`/robots.txt` و`/llms.txt`، وجرّب `/country/` و`/games/harb-al-duwal/` و`/?r=cw`.
