@@ -57,6 +57,39 @@
   }
   function onVis() { ignoreUntil = now() + 1500; last = 0; }
 
+  /* ---- عدّادات WebGL (debug فقط، بلا أي كلفة بالإنتاج) ---- */
+  var glc = { frames: 0, calls: 0, tris: 0, texLive: 0, bufLive: 0, wrapped: false, frameCalls: 0, frameTris: 0, maxCalls: 0, maxTris: 0 };
+  function installGlCounters() {
+    if (glc.wrapped) return; glc.wrapped = true;
+    [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {
+      if (!C || !C.prototype) return; var P = C.prototype;
+      function prim(mode, n) { return mode === 4 ? n / 3 : (mode === 5 || mode === 6) ? Math.max(0, n - 2) : 0; }   // TRIANGLES / STRIP / FAN
+      ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'].forEach(function (f) {
+        var o = P[f]; if (!o) return;
+        P[f] = function (mode, a, b, c) {
+          glc.frameCalls++;
+          var n = (f === 'drawArrays' || f === 'drawArraysInstanced') ? b : b, inst = (f.indexOf('Instanced') > 0) ? (f === 'drawArraysInstanced' ? c : arguments[4]) : 1;
+          glc.frameTris += prim(mode, n) * (inst > 0 ? inst : 1);
+          return o.apply(this, arguments);
+        };
+      });
+      [['createTexture', 'texLive', 1], ['deleteTexture', 'texLive', -1], ['createBuffer', 'bufLive', 1], ['deleteBuffer', 'bufLive', -1]].forEach(function (x) {
+        var o = P[x[0]]; if (!o) return; P[x[0]] = function () { glc[x[1]] += x[2]; return o.apply(this, arguments); };
+      });
+    });
+    (function frameEnd() {   // نهاية كل إطار: نقفل عدّاد الإطار الحالي
+      requestAnimationFrame(frameEnd);
+      if (glc.frameCalls > 0) { glc.frames++; glc.calls += glc.frameCalls; glc.tris += glc.frameTris; if (glc.frameCalls > glc.maxCalls) glc.maxCalls = glc.frameCalls; if (glc.frameTris > glc.maxTris) glc.maxTris = glc.frameTris; }
+      glc.frameCalls = 0; glc.frameTris = 0;
+    })();
+  }
+  function glStats() {
+    if (!glc.wrapped) return null;
+    var f = glc.frames || 1, m = null; try { if (performance.memory) m = +(performance.memory.usedJSHeapSize / 1048576).toFixed(1); } catch (e) {}
+    return { frames: glc.frames, drawCallsPerFrame: +(glc.calls / f).toFixed(1), trianglesPerFrame: Math.round(glc.tris / f), maxDrawCalls: glc.maxCalls, maxTriangles: Math.round(glc.maxTris), texturesLive: glc.texLive, buffersLive: glc.bufLive, jsHeapMB: m };
+  }
+  if (debug) installGlCounters();
+
   window.EhsAdaptive = {
     /* تفعيل المراقبة (مرة واحدة لكل صفحة) وتسجيل دالة إعادة تطبيق الدقة */
     attach: function (name, applyFn) {
@@ -86,6 +119,9 @@
       var low1 = worst.reduce(function (s, v) { return s + v; }, 0) / worst.length;
       return { level: NAMES[level], capPR: CAP[level], emaMs: +ema.toFixed(2), avgFps: avg ? +(1000 / avg).toFixed(1) : 0, low1Fps: low1 ? +(1000 / low1).toFixed(1) : 0, samples: sampleCount, changes: changes, games: Object.keys(names), rafActive: !!rafId };
     },
+    /* قياسات مستوى WebGL (تشخيص فقط: تعمل فقط مع ?perf=1 أو ehsPerfDebug): استدعاءات الرسم والمثلثات لكل إطار،
+       وأعداد الـTextures والـBuffers الحيّة (تقريب Geometries)، وذاكرة JS حين يوفّرها المتصفح. null = غير مفعّل. */
+    gl: function () { return glStats(); },
     /* للاختبار: فرض مستوى (لا يستخدمه الإنتاج) */
     _force: function (l) { setLevel(l, 'اختبار'); },
     _tune: function (o) { if (o.DROP_WINDOW) DROP_WINDOW = o.DROP_WINDOW; if (o.RISE_WINDOW) RISE_WINDOW = o.RISE_WINDOW; if (o.COOL_AFTER_RISE !== undefined) COOL_AFTER_RISE = o.COOL_AFTER_RISE; if (o.WARMUP !== undefined) ignoreUntil = now() + o.WARMUP; }
