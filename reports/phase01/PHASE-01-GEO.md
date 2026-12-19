@@ -9,7 +9,7 @@
 | النطاق | https://ehsmaha.com/ (canonical مطلق لكل صفحة) |
 | معرّفات الكيانات | `https://ehsmaha.com/#website` و`https://ehsmaha.com/#organization` (`@id` مستقرة، تربط WebSite وOrganization بكل صفحة) |
 | الشعار | `/assets/branding/ehsmaha-logo.png` (ملف فعلي) |
-| الحسابات الرسمية (`sameAs`) | tiktok.com/@ehsmaha7 و instagram.com/ehsmaha7 — موروثة من الصفحة السابقة، **تحتاج تأكيدك أنها الحسابات الرسمية** |
+| الحسابات الرسمية (`sameAs`) | tiktok.com/@ehsmaha7 و instagram.com/ehsmaha7 — **أكّدها المالك** أنها الحسابات الرسمية (@ehsmaha7) |
 | المنشأ والتسعير والأجهزة (بتأكيد المالك) | منصة **سعودية** و**مجانية** وتعمل على **جميع الأجهزة** — مكتوبة بالرئيسية وllms.txt وأسئلة FAQ الثلاثة |
 | وصف المنصة | «منصة ألعاب سعودية مجانية تتيح للستريمر تشغيل ألعاب يشارك فيها المتابعون من شات البث…» (نفس النص بالرئيسية وllms.txt) |
 
