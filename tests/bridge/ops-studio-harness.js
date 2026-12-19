@@ -8,7 +8,7 @@ async function boot(opts = {}) {
   const vp = opts.viewport ? { viewport: opts.viewport } : undefined;
   const page = await H.newPage(browser, { query: '?debug=0', context: vp });
   await page.addStyleTag({ content: '#auth-loader{display:none!important}' });
-  const perr = []; page.on('pageerror', (e) => perr.push(e.message));
+  const perr = []; page.on('pageerror', (e) => { perr.push(e.message); if (process.env.DBG) console.log('STACK', (e.stack || '').split('\n').slice(1, 4).join(' | ')); });
   await page.evaluate(() => {
     const fbx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (k === 'rtdb' ? undefined : function () { return {}; })) });
     window.__col = {}; fbx.onSnapshot = () => () => {}; fbx.collection = (db, name) => ({ name }); fbx.query = (c) => c; fbx.where = () => ({});

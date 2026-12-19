@@ -6,6 +6,12 @@
 {{@include shared/routes.js}}
 {{@include shared/router.js}}
 </script>
+<script>
+{{@include shared/game-core.js}}
+</script>
+<script>
+{{@include shared/health-monitor.js}}
+</script>
 <script>if(/[?&]opslab=1/.test(location.search))document.write('<script src="/ops/ops-lab-boot.js"><\/script>');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26707,6 +26713,19 @@ window.addEventListener('fb-ready', () => { try { gamesPinnedEnsureLoaded(); } c
 // ==================== SCORE SYSTEM ====================
 // يخزن: { [streamerUid]: { [userUid]: { nickname, wins } } }
 const SCORE_KEY = 'streamer_games_scores';
+/* تفرّد النتائج (Game Core): نفس الاستدعاء الحرفي (ستريمر+لاعب+لعبة+عدد) خلال 400ms يُعدّ تكراراً لحدث واحد فيُحجب؛
+   وإن مرّر المستدعي resultId (وسيطاً رابعاً أو user.resultId) فلا تُحتسب النتيجة نفسها مرتين مدى الجلسة. لا يمس سياسة النقاط.
+   تعطيل: localStorage['ehs_core_off']='1' أو ['ehs_dup_guard_off']='1'. */
+const ehsResultGuard = (window.EhsGameCore && window.EhsGameCore.createResultGuard) ? window.EhsGameCore.createResultGuard({ windowMs: 400 }) : null;
+function ehsResultIsDuplicate(user, gameName, count, resultId) {
+  try {
+    if (!ehsResultGuard) return false;
+    if (localStorage.getItem('ehs_core_off') === '1' || localStorage.getItem('ehs_dup_guard_off') === '1') return false;
+    const r = ehsResultGuard.check([scoreCurrentStreamer || '', user.uniqueId, gameName || '', count || 1].join('|'), resultId != null ? resultId : user.resultId);
+    if (r.dup) { try { window.EhsHealth && window.EhsHealth.warn('duplicate_result_blocked', (gameName || '') + ' ' + r.why); } catch (e) {} }
+    return r.dup;
+  } catch (e) { return false; }
+}
 let scoreCurrentStreamer = ''; // يوزر الستريمر الحالي
 let scoreFilterStreamer = null; // null = الكل
 
@@ -26865,8 +26884,9 @@ function scoreFindEntryBySid(bucket, sid) {
   return null;
 }
 
-function recordWin(user, gameName, count) {
+function recordWin(user, gameName, count, resultId) {
   if (!user || !user.uniqueId) return;
+  if (ehsResultIsDuplicate(user, gameName, count, resultId)) return;
   showDeveloperVictoryOverlayIfApplicable(user, gameName); // شاشة فوز خاصة إضافية فقط إذا الستريمر فعّلها — لا تُبدّل شاشة الفوز العادية لهذه اللعبة
   // نقطة الدخول الوحيدة لكل فعاليات "فعاليات" المرتبطة بالنقاط — أي فعالية
   // مضاعفة/تجميد/مكافأة عشوائية/جولة خفية تُطبَّق هنا فقط، بدون أي تعديل

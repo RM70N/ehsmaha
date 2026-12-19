@@ -65,7 +65,7 @@ const authEnter = (page, uid, username) => page.evaluate(async ([uid, username])
 (async () => {
   await H.serveSite();
   const browser = await H.launchBrowser();
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = require('../lib/index-source')(ROOT);
   const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
   const jsSrc = fs.readFileSync(path.join(ROOT, 'c7-welcome/c7-welcome.js'), 'utf8');
   const cssSrc = fs.readFileSync(path.join(ROOT, 'c7-welcome/c7-welcome.css'), 'utf8');

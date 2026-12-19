@@ -7,7 +7,7 @@
   const FRESH_MS = 90000; // نبضة الجلسة كل 20ث: بعد 90ث بلا نبضة = تأخر في إرسال البيانات
 
   /* ======================= غرفة العمليات ======================= */
-  const R = { sess: {}, ev: {}, inc: {}, online: null, onlineAt: 0, paused: false, conn: null, got: 0, last: 0, sel: null, filter: 'all', limit: 150, evShown: 40, err: null, ready: false };
+  const R = { sess: {}, ev: {}, inc: {}, cerr: {}, cerrErr: null, online: null, onlineAt: 0, paused: false, conn: null, got: 0, last: 0, sel: null, filter: 'all', limit: 150, evShown: 40, err: null, ready: false };
   let stops = [];
 
   function sessions() { return O.list(R.sess).map((s) => Object.assign(s, { sid: s._k })); }
@@ -47,6 +47,7 @@
       ['flag', 'الراوندات النشطة', fmt(rr.length), 'راوند قيد التشغيل'],
       ['users', 'إجمالي المشاركين', fmt(live.reduce((n, s) => n + (+s.parts || 0), 0)), 'من نبضات الجلسات'],
       ['alert', 'أخطاء آخر ساعة', fmt(errs), 'أحداث بخطورة خطأ'],
+      ['alert', 'أخطاء الواجهة (٢٤ ساعة)', R.cerrErr ? '—' : fmt(cerrList(86400e3).reduce((n, e) => n + (+e.n || 0), 0)), R.cerrErr ? 'البيانات غير متاحة: ' + R.cerrErr : 'من مراقب الأخطاء — مجمّعة بالبصمة لا بالتكرار'],
       ['bell', 'التنبيهات النشطة', fmt(alerts().length), 'مؤكدة وغير مؤكدة']
     ];
   }
@@ -54,6 +55,21 @@
   function evRow(e) {
     const nm = O.evName(e.type); const sev = e.sev === 'error' ? 'error' : e.sev === 'warn' ? 'warn' : '';
     return `<button class="ops-ev ${sev}" data-ev="${esc(e._k)}"><span class="ops-dot ${sev === 'error' ? 'bad' : sev === 'warn' ? 'warn' : 'ok'}" aria-hidden="true"></span><span><b>${esc(nm)}</b> <span class="muted small">${esc([e.streamer, e.game ? O.gameTitle(e.game) : '', O.PLAT[e.platform] || e.platform].filter(Boolean).join(' · '))}</span></span><span class="muted small num">${esc(O.clock(e.t))}</span></button>`;
+  }
+
+  /* ===== أخطاء الواجهة (مراقب الأخطاء: shared/health-monitor.js ← fsMirror/clientErrorLog) ===== */
+  const LVL = { INFO: ['معلومة', ''], WARNING: ['تحذير', 'warn'], ERROR: ['خطأ', 'bad'], CRITICAL: ['حرج', 'bad'], SECURITY: ['أمني', 'bad'] };
+  function cerrList(maxAge) { const now = Date.now(); return O.list(R.cerr).filter((e) => e && (!maxAge || now - (e.last || e.first || 0) <= maxAge)).sort((a, b) => (b.last || 0) - (a.last || 0)); }
+  function cerrPanel() {
+    if (R.cerrErr) return `<div class="panel" style="margin-top:16px"><div class="section-label">أخطاء الواجهة</div>${O.empty('alert', 'البيانات غير متاحة', R.cerrErr)}</div>`;
+    const L24 = cerrList(86400e3), L1 = cerrList(3600e3); const byLvl = {}; L24.forEach((e) => { byLvl[e.level] = (byLvl[e.level] || 0) + (+e.n || 0); });
+    const rows = L24.slice(0, 15).map((e) => { const [t, k] = LVL[e.level] || ['خطأ', 'bad'];
+      return `<div class="ops-row" style="cursor:default"><span class="ops-dot ${k || 'ok'}" aria-hidden="true"></span><span class="t"><b>${esc(e.type || '')}</b> — ${esc((e.msg || '').slice(0, 140))}<span class="muted small">${esc(t)} · ×${fmt(+e.n || 1)} · ${esc(e.game || e.page || '')} · نسخة ${esc(e.ver || '—')} · ${esc(O.date(e.last))}</span></span></div>`; }).join('');
+    return `<div class="panel" style="margin-top:16px"><div class="ops-bar"><div class="section-label grow" style="margin:0">أخطاء الواجهة <span class="badge ${L24.length ? 'warn' : ''}">${fmt(L24.length)}</span></div>
+      <span class="muted small">آخر ساعة: <b class="num">${fmt(L1.reduce((n, e) => n + (+e.n || 0), 0))}</b> · ٢٤ ساعة: <b class="num">${fmt(L24.reduce((n, e) => n + (+e.n || 0), 0))}</b> · أمنية: <b class="num">${fmt(byLvl.SECURITY || 0)}</b> · حرجة: <b class="num">${fmt(byLvl.CRITICAL || 0)}</b></span>
+      <button class="btn btn-quiet btn-sm" data-act="ops-purge">${icon('trash')}تنظيف الأقدم من ١٤ يوماً</button></div>
+      ${rows ? `<div class="stack-s">${rows}</div>` : O.empty('check', 'لا أخطاء واجهة في آخر ٢٤ ساعة', 'السجل يُكتب من متصفحات المستخدمين المسجّلين فقط، ولا يحوي رسائل الشات ولا بيانات شخصية.')}
+      <p class="ops-note" style="margin-top:12px">كل خطأ مكرر يُجمَّع في سطر واحد بعدّاد، وتُنظَّف الروابط والإيميلات والرموز قبل التسجيل. الاحتفاظ ١٤ يوماً.</p></div>`;
   }
 
   function body() {
@@ -79,7 +95,7 @@
         ${al.length ? `<div class="stack-s">${al.map((a) => `<button class="ops-row" data-al="${esc(a.k)}"><span class="ops-dot ${a.kind}" aria-hidden="true"></span><span class="t"><b>${esc(a.title)}</b><span class="muted small">${esc(a.cat)} · ${esc(a.svc)} · ${esc(O.ago(a.t))}</span></span>${icon('arrowl')}</button>`).join('')}</div>` : O.empty('check', 'لا تنبيهات نشطة', 'لا توجد مشكلة مؤكدة أو متأخرة حالياً.')}
         <p class="ops-note" style="margin-top:12px">التفريق بين الحالات: «مؤكد» = دليل مباشر (حدث فشل أو انقطاع من السيرفر)، «تأخر» = غياب نبضة فقط وقد لا يكون عطلاً.</p>
       </div>
-    </div>`;
+    </div>${cerrPanel()}`;
   }
 
   function bar() {
@@ -112,6 +128,7 @@
     stops.push(O.sub(v, 'opsSessions', (val, err) => { if (err) { R.err = 'تعذّر قراءة الجلسات: ' + (err.message || ''); paint(v); return; } R.sess = val || {}; R.last = Date.now(); if (first.s) { first.s = false; one(); } else upd(); }, { orderBy: 'last', startAt: Date.now() - 6 * 3600e3 }));
     stops.push(O.sub(v, 'opsEvents', (val, err) => { if (err) { R.err = 'تعذّر قراءة الأحداث: ' + (err.message || ''); paint(v); return; } const before = Object.keys(R.ev).length; R.ev = val || {}; R.got += Math.max(0, Object.keys(R.ev).length - before); if (first.e) { first.e = false; R.got = 0; one(); } else upd(); }, { limitLast: R.limit }));
     stops.push(O.sub(v, 'opsHealth/incidents', (val) => { R.inc = val || {}; if (first.i) { first.i = false; one(); } else upd(); }, { limitLast: 50 }));
+    stops.push(O.sub(v, 'fsMirror/clientErrorLog', (val, err) => { if (err) { R.cerrErr = (err.message || 'تعذّرت القراءة'); } else { R.cerrErr = null; R.cerr = val || {}; } upd(); }, { limitLast: 300 }));
     if (s.connected) stops.push(s.connected((c) => { R.conn = c; if (v.isConnected) paintBar(v); }));
   }
   function readOnline() {
@@ -123,6 +140,7 @@
   Studio.actions['ops-refresh'] = () => { const v = document.getElementById('view-ops'); if (v) { readOnline(); opsSubscribe(v); UI.toast('جارِ التحديث…'); } };
   Studio.actions['ops-retry'] = Studio.actions['ops-refresh'];
   Studio.actions['ops-pause'] = () => { R.paused = !R.paused; const v = document.getElementById('view-ops'); if (v) { if (!R.paused) paint(v); else { const b = $('#ops-bar', v); if (b) b.outerHTML = bar(); } } };
+  Studio.actions['ops-purge'] = () => { const eh = G('EhsHealth'); if (!eh || !eh.purgeOld) { UI.toast('مراقب الأخطاء غير متاح في هذه الصفحة'); return; } eh.purgeOld(14).then((n) => UI.toast(n ? 'نُظِّف ' + fmt(n) + ' سجل' : 'لا سجلات أقدم من ١٤ يوماً')); };
   Studio.actions['ops-more'] = () => { R.evShown += 40; const v = document.getElementById('view-ops'); if (v) paint(v); };
   Studio.actions['ops-older'] = () => { R.limit += 150; R.evShown += 40; const v = document.getElementById('view-ops'); if (v) opsSubscribe(v); };
 

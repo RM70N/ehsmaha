@@ -1,0 +1,45 @@
+{
+  "env": "Chromium بلا GPU، 390x844، وسيط 3 تشغيلات",
+  "at": "2026-12-19T20:01:39.750Z",
+  "results": {
+    "/": {
+      "loadMs": 897,
+      "bytes": 9575171,
+      "gz": 3617190,
+      "reqs": 86,
+      "lcp": 2076,
+      "cls": 0,
+      "longTaskMs": 280,
+      "longTasks": 3,
+      "dcl": 878,
+      "heapMB": 22,
+      "dom": 17262
+    },
+    "/solo": {
+      "loadMs": 19,
+      "bytes": 10596825,
+      "gz": 4378218,
+      "reqs": 88,
+      "lcp": 1076,
+      "cls": 0.2654,
+      "longTaskMs": 413,
+      "longTasks": 6,
+      "dcl": 17,
+      "heapMB": 24.8,
+      "dom": 17475
+    },
+    "/chat-race": {
+      "loadMs": 17,
+      "bytes": 9576581,
+      "gz": 3618088,
+      "reqs": 87,
+      "lcp": 896,
+      "cls": 0,
+      "longTaskMs": 336,
+      "longTasks": 4,
+      "dcl": 14,
+      "heapMB": 23.4,
+      "dom": 17264
+    }
+  }
+}
