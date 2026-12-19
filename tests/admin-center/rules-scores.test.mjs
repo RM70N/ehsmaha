@@ -19,6 +19,6 @@ await t('لاعب لا يعدّل مستند مستخدم آخر', 'no', () => u
 await t('لاعب لا يحذف مستند مستخدم', 'no', () => deleteDoc(doc(A, 'users/uA')));
 await t('xp سالب مرفوض بالشكل', 'no', () => setDoc(doc(A, 'levels/keyNew'), { key: 'keyNew', username: 'a', xp: -5, level: 1, uid: 'uA' }));
 // ---- ثغرات معروفة: تُقبل اليوم (نقاط/مستويات يكتبها العميل)
-await t('[ثغرة معروفة] أي مسجّل يعدّل لوحة فائزين ستريمر آخر', 'ok', () => setDoc(doc(B, 'leaderboards/streamerX'), { entries: { uA: { wins: 99999 } } }));
-await t('[ثغرة معروفة] أي مسجّل يرفع xp مستوى لاعب آخر (لا ربط بالـuid)', 'ok', () => updateDoc(doc(B, 'levels/keyA'), { xp: 999999 }));
+await t('[ثغرة في الوضع الافتراضي؛ تُسدّ بتفعيل scoreIntegrity] أي مسجّل يعدّل لوحة فائزين ستريمر آخر', 'ok', () => setDoc(doc(B, 'leaderboards/streamerX'), { entries: { uA: { wins: 99999 } } }));
+await t('[ثغرة في الوضع الافتراضي؛ تُسدّ بتفعيل scoreIntegrity] أي مسجّل يرفع xp مستوى لاعب آخر (لا ربط بالـuid)', 'ok', () => updateDoc(doc(B, 'levels/keyA'), { xp: 999999 }));
 out.forEach((l) => console.log(l)); console.log(pass + ' passed, ' + fail + ' failed'); await env.cleanup(); process.exit(fail ? 1 : 0);

@@ -40,3 +40,14 @@ node tests/bridge/ops-room.test.js && node tests/bridge/visibility-center.test.j
 node tools/measure-load.js _site out.json          # قياس تحميل (EHS_CACHE=1 لمحاكاة الكاش)
 ```
 اختبار القواعد: `firebase-tools` على مُحاكٍ (انظر DATABASE) — `/tmp/fbemu` ليس جزءاً من المشروع.
+
+---
+
+## خطوات تشغيل إصلاح S1/S2 (بعد موافقتك على النشر)
+
+نشر الكود والقواعد **وحدهما لا يغيّران السلوك** (المفتاح مغلق افتراضياً). بالترتيب:
+1. نشر `firestore.rules` (آمن: بلا مستند `config/scoreIntegrity` تبقى القواعد القديمة فعلياً).
+2. ضبط `FIREBASE_SERVICE_ACCOUNT` على خدمة الجسر التي يستعملها الموقع (حالياً `ehsmaha-zuao` بلا حساب خدمة) ثم نشر الجسر؛ تحقق: `POST /score/win` بلا توكن يعيد 401 وليس 503.
+3. نشر الواجهة؛ راقب «أخطاء الواجهة» في غرفة العمليات.
+4. كمالك: اكتب `config/scoreIntegrity` = `{enforce:true}` (مستند واحد). جرّب فوزاً حقيقياً وتأكد أن `leaderboards/{ستريمر}` يزيد.
+5. **تراجع فوري:** اكتب `{enforce:false}` — تعود القواعد والواجهة للسلوك القديم خلال ثوانٍ دون نشر.

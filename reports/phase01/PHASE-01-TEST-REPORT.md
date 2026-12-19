@@ -37,3 +37,11 @@
 - `discord-bot` (اختباراته تحتاج حزماً غير مثبَّتة بالبيئة؛ عدّلتُ فقط قراءتها لـ`index.html` ولم أشغّلها).
 - اختبارات تحميل/ضغط (جلسات كثيرة، ارتفاع مفاجئ، تشغيل ساعات)، فصل شبكة حقيقي، OBS/TikTok LIVE Studio/Streamlabs، أجهزة حقيقية، FPS/Draw Calls/ذاكرة لألعاب 3D، INP/CrUX ميدانياً، Rich Results Test/Schema Validator، Lighthouse/PageSpeed، تطبيق الجوال، اختبار E2E لتطبيق الكمبيوتر (`desktop/test/e2e`).
 - اختبار جلسة بث حقيقية بأي منصة.
+
+---
+
+## إضافة: اختبارات إصلاح S1/S2
+- `tests/admin-center/rules-score-integrity.test.mjs` (مُحاكي Firestore): 24/24 — الافتراضي = قديم، التفعيل يمنع كتابة اللوحات وقفزات xp ويسمح بالزيادات الطبيعية والمالك، الإغلاق يرجع القديم.
+- `rules.test.mjs` 101/101، `data-layer.test.mjs` 32/32، `rules-scores.test.mjs` 7/7 (بلا تراجع).
+- `tiktok-relay/test/scoreService.test.js` 9/9.
+- لم يُختبر: تفعيل المفتاح على الإنتاج، `/score/win` ضد Firestore حقيقي (يحتاج حساب خدمة)، حمل فعلي.

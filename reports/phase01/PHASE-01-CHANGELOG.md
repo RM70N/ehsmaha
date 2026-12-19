@@ -24,3 +24,8 @@
 - معدَّل بسبب التجزئة/SEO: `tests/winners/*` `tests/bridge/{dhmx,c7,blhh}*` `tests/routes/no-reload` `tiktok-relay/test/batmish*.js` `discord-bot/tests/*` (قراءة المصدر المفرود)، `tests/routes/routes-smoke.test.js` (الرابط القديم يتوحّد مع الأساسي)، `tests/bridge/ops-room.test.js` (9 مؤشرات + قسم أخطاء الواجهة).
 ## تقارير
 `reports/phase01/*` (هذه الملفات) و`perf-baseline.json` و`perf-after.json`.
+
+---
+
+## إضافة: سلامة النقاط (S1/S2)
+- جديد: `tiktok-relay/src/scoreService.js`، مسار `POST /score/win`، `config/scoreIntegrity` في القواعد، صندوق صادر وعلم `scoreEnforce` في الواجهة، اختباران جديدان. السلوك الافتراضي لم يتغير (المفتاح مغلق).

@@ -26134,6 +26134,9 @@ let scoreFilterStreamer = null; // null = الكل
 // بدون انتظار) — هذا يحفظ البيانات القديمة الموجودة بمتصفح كل ستريمر ويزامنها
 // لفايرستور بدل ما تبقى حبيسة بجهاز واحد بس.
 let scoreFirestoreSynced = false;
+// مفتاح سلامة النقاط (config/scoreIntegrity.enforce، يضبطه المالك): عند تفعيله لا يكتب العميل leaderboards مباشرة،
+// بل يرسل كل فوز لخدمة الجسر POST /score/win (تتحقق من الهوية وتكتب بصلاحية الخادم). الافتراضي false = السلوك القديم تماماً.
+let scoreEnforce = false;
 
 function scoreLoad() {
   try { return JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; } catch(e) { return {}; }
@@ -26154,6 +26157,7 @@ const scoreLastSyncedJson = new Map();
 
 async function scoreSyncToFirestore(db) {
   if (!fb || !currentUser) return;
+  if (typeof scoreEnforce !== 'undefined' && scoreEnforce && !(typeof isOwnerAccount === 'function' && isOwnerAccount())) return; // وضع السلامة: الكتابة للخادم فقط
   const changed = [];
   Object.keys(db).forEach(streamer => {
     let raw;
@@ -26213,6 +26217,13 @@ async function scoreFirestoreBoot() {
   if (!fb || !currentUser || scoreFirestoreSynced) return;
   scoreFirestoreSynced = true;
   try {
+    fb.onSnapshot(fb.doc(fb.db, 'config', 'scoreIntegrity'), (s) => {
+      const was = scoreEnforce;
+      scoreEnforce = !!(s && s.exists() && s.data().enforce === true);
+      if (scoreEnforce && !was) { try { scoreOutboxFlush(); } catch (e) {} }
+    }, () => {});
+  } catch (e) {}
+  try {
     const snap = await fb.getDocs(fb.collection(fb.db, 'leaderboards'));
     const remoteDb = {};
     snap.forEach(d => { remoteDb[d.id] = d.data(); });
@@ -26271,6 +26282,42 @@ function scoreApplyRemoteSnap(snap) {
   // ترسمها بأحدث بيانات أول ما تُفتح.
   const lbPage = document.getElementById('pg-leaderboard');
   if (lbPage && lbPage.classList.contains('active')) renderScorePanel(scoreFilterStreamer);
+}
+
+// ==================== سلامة النقاط: صندوق صادر لإرسال الفوز للخادم (يُستعمل فقط عند scoreEnforce) ====================
+// كل فوز يحمل resultId ثابتاً عبر إعادة المحاولات، والخادم يحتسبه مرة واحدة. الأخطاء المؤقتة (شبكة/5xx/429) تُعاد لاحقاً؛
+// الرفض النهائي (4xx غير 429) يُسقِط العنصر. السقف 200 عنصر حتى لا يتضخم التخزين.
+const SCORE_OUTBOX_KEY = 'ehs_score_outbox_v1';
+let scoreOutboxBusy = false, scoreOutboxTimer = null;
+function scoreOutboxLoad() { try { const a = JSON.parse(localStorage.getItem(SCORE_OUTBOX_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function scoreOutboxSave(a) { try { localStorage.setItem(SCORE_OUTBOX_KEY, JSON.stringify(a.slice(-200))); } catch (e) {} }
+function scoreBridgeHttpBase() {
+  try { return String(TIKTOK_BRIDGE_SERVERS[0]).replace(/^ws/, 'http').replace(/\/ws$/, ''); } catch (e) { return ''; }
+}
+function scoreSubmitWin(item) {
+  const a = scoreOutboxLoad(); a.push(item); scoreOutboxSave(a); scoreOutboxFlush();
+}
+async function scoreOutboxFlush() {
+  if (scoreOutboxBusy || !currentUser) return;
+  const base = scoreBridgeHttpBase(); if (!base) return;
+  scoreOutboxBusy = true;
+  let retryLater = false;
+  try {
+    let q = scoreOutboxLoad();
+    while (q.length) {
+      const it = q[0];
+      let status = 0;
+      try {
+        const token = await currentUser.getIdToken();
+        const r = await fetch(base + '/score/win', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(it), cache: 'no-store' });
+        status = r.status;
+      } catch (e) { status = 0; }
+      if (status >= 200 && status < 300) { q = scoreOutboxLoad().filter(x => x.resultId !== it.resultId); scoreOutboxSave(q); continue; }
+      if (status >= 400 && status < 500 && status !== 429 && status !== 408) { q = scoreOutboxLoad().filter(x => x.resultId !== it.resultId); scoreOutboxSave(q); continue; } // رفض نهائي
+      retryLater = true; break; // شبكة/5xx/429/503 (الخدمة غير مهيأة): نعيد لاحقاً
+    }
+  } finally { scoreOutboxBusy = false; }
+  if (retryLater && !scoreOutboxTimer) scoreOutboxTimer = setTimeout(() => { scoreOutboxTimer = null; scoreOutboxFlush(); }, 30000);
 }
 
 // معرّف ثابت (رقمي) لكل مستخدم شفناه بالبث: uniqueId -> sid. يخلّي الفوزات تتبع الشخص نفسه حتى لو غيّر اسم حسابه.
@@ -26341,6 +26388,11 @@ function recordWin(user, gameName, count, resultId) {
     db[streamer][uid].games[gameName] = (db[streamer][uid].games[gameName] || 0) + n;
   }
   scoreSave(db);
+  try { // وضع السلامة: الخادم يحتسب الفوز نفسه (resultId يمنع التكرار)؛ لا يعمل إلا مع scoreEnforce
+    if (typeof scoreEnforce !== 'undefined' && scoreEnforce && typeof scoreSubmitWin === 'function') {
+      scoreSubmitWin({ resultId: 'w:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), streamer: streamer === '__global__' ? '__global__' : streamer, key: uid, nickname: user.nickname || uid, game: gameName || '', n: Math.max(1, Math.min(50, Math.round(n) || 1)), sid: sid || '' });
+    }
+  } catch (e) {}
   renderScorePanel(scoreFilterStreamer);
   try { if (typeof window.__liaOnWin === 'function') window.__liaOnWin({ streamer, uid: uid, name: user.nickname || uid, game: gameName || '', base: liaBaseN, bonus: liaBonus, counted: n }); } catch (e) {}
 

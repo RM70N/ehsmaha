@@ -23,6 +23,7 @@ import { EventsService } from './batmish/events/service.js';
 import { PrefixedStore } from './batmish/store.js';
 import { BatmishAccess } from './batmish/access.js';
 import { createBatmishHandler } from './batmish/http.js';
+import { ScoreService } from './scoreService.js';
 import fs from 'node:fs';
 import nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +67,8 @@ appControl.load().then(() => log('info', 'appctl_loaded', { installs: appControl
 const appLinkHub = new AppLinkHub({ service: appControl, log });
 async function requireOwner(req) { const u = await verifyToken(bearerToken(req)); return u && String(u.email || '').toLowerCase() === OWNER_EMAIL ? u : null; }
 const desktopLinkHub = new DesktopLinkHub({ verifyToken, log });
+// احتساب الفوز الموثوق (إصلاح S1): يتطلب admin SDK؛ بدونه يردّ 503 فيبقى العميل على مساره القديم.
+const scoreService = db ? new ScoreService({ db, verifyToken, ownerEmail: OWNER_EMAIL, log }) : null;
 const desktopAuth = db ? new DesktopAuthService({
   createCustomToken: (uid) => admin.auth().createCustomToken(uid),
   resolveUid: resolveAccountUid,
@@ -207,6 +210,19 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       return send(400, { error: 'bad_request' });
     }
+  }
+
+  if (path === '/score/win') {
+    const cors = corsHeaders(req.headers.origin || '');
+    const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors }); res.end(JSON.stringify(obj)); };
+    if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+    if (!cors['Access-Control-Allow-Origin']) return send(403, { error: 'forbidden_origin' });
+    if (req.method !== 'POST') return send(405, { error: 'method_not_allowed' });
+    if (!scoreService) return send(503, { error: 'firebase_not_configured' });
+    try {
+      const r = await scoreService.applyWin(bearerToken(req), await readJsonBody(req, 2048));
+      return send(r.status, r.json);
+    } catch (e) { return send(400, { error: 'bad_request' }); }
   }
 
   if (path.startsWith('/desktop-app/admin/')) {
