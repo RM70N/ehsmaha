@@ -16,12 +16,12 @@ const exists = (u) => { const rel = u.split(/[?#]/)[0].replace(/^\//, ''); retur
 const keys = new Set(ROUTES.map((r) => r.key));
 ROUTES.forEach((r) => { if (!SEO.PAGES[r.key] === !SEO.NOINDEX.includes(r.key)) bad(r.path, 'غير مصنف: أضفه إلى PAGES أو NOINDEX في shared/seo.js'); });
 Object.entries(SEO.PAGES).forEach(([k, p]) => {
-  if (!['home', 'guide'].includes(k) && !keys.has(k)) bad(k, 'مفتاح بلا مسار');
+  if (!['home', 'guide'].concat((SEO.GUIDE_PAGES || []).map((g) => g.key)).includes(k) && !keys.has(k)) bad(k, 'مفتاح بلا مسار');
   (p.r || []).forEach((x) => { if (!SEO.PAGES[x[0]]) bad(k, 'رابط مرتبط غير موجود: ' + x[0]); });
 });
 SEO.PAGES.guide.groups.forEach((g) => g[1].forEach((k) => { if (!SEO.PAGES[k]) bad('/streamer-games', 'لعبة غير معروفة: ' + k); }));
 
-const indexed = [['/', 'index.html'], ['/streamer-games', 'streamer-games/index.html']].concat(ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => [r.path, r.path.slice(1) + '/index.html']));
+const indexed = [['/', 'index.html'], ['/streamer-games', 'streamer-games/index.html']].concat((SEO.GUIDE_PAGES || []).map((g) => [g.path, g.path.slice(1) + '/index.html']), ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => [r.path, r.path.slice(1) + '/index.html']));
 const titles = new Map(), descs = new Map();
 for (const [p, file] of indexed) {
   const raw = read(file); if (!raw) continue;

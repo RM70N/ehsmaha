@@ -55,19 +55,21 @@ function targets() {
   };
   ROUTES.forEach(add);
   out.push([GUIDE.path, publicPage(GUIDE)]);
+  (SEO.GUIDE_PAGES || []).forEach((g) => out.push([g.path, publicPage(g)]));
   return out;
 }
 /* ملفات الزحف: من نفس قائمة الصفحات المفهرسة. */
 function rootFiles() {
-  const urls = ['/', GUIDE.path].concat(ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => r.path));
+  const urls = ['/', GUIDE.path].concat((SEO.GUIDE_PAGES || []).map((g) => g.path), ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => r.path));
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((p) => SEO.url(p)).concat([SEO.SITE + '/jam3atna/']).map((u) => '  <url><loc>' + u + '</loc><lastmod>' + SEO.UPDATED + '</lastmod></url>').join('\n') + '\n</urlset>\n';
   /* llms.txt: تعريف مختصر وروابط الصفحات الرسمية (اختياري، ليس شرطاً للظهور ولا يضمن استشهاداً). كله من shared/seo.js فلا نص مكرر. */
   const L = (r) => '- [' + SEO.PAGES[r.key].h1 + '](' + SEO.url(r.path) + '): ' + SEO.PAGES[r.key].d;
   const sec = (name) => ROUTES.filter((r) => r.section === name && r.kind === 'game' && SEO.PAGES[r.key]);
+  const guides = (SEO.GUIDE_PAGES || []).map((g) => '- [' + SEO.PAGES[g.key].h1 + '](' + SEO.url(g.path) + '): ' + SEO.PAGES[g.key].d).join('\n');
   const llms = '# احسمها | EHSMAHA\n\n> ' + SEO.PAGES.home.i + '\n\nالنطاق الرسمي: ' + SEO.SITE + '/ — آخر تحديث للمعلومات: ' + SEO.UPDATED + '\n\n## صفحات رئيسية\n' +
     ['/', GUIDE.path, '/solo', '/party', '/faq'].map((u) => { const k = u === '/' ? 'home' : u === GUIDE.path ? 'guide' : u === '/solo' ? 'solo-home' : u === '/party' ? 'party-home' : 'faq'; return '- [' + SEO.PAGES[k].h1 + '](' + SEO.url(u) + '): ' + SEO.PAGES[k].d; }).join('\n') +
-    '\n\n## ألعاب البث (يشارك فيها المتابعون من الشات)\n' + sec('streamer').map(L).join('\n') + '\n\n## ألعاب فردية (بدون بث)\n' + sec('solo').map(L).join('\n') + '\n\n## ألعاب جمعات (جهاز واحد)\n' + sec('party').map(L).join('\n') + '\n';
+    '\n' + guides + '\n\n## ألعاب البث (يشارك فيها المتابعون من الشات)\n' + sec('streamer').map(L).join('\n') + '\n\n## ألعاب فردية (بدون بث)\n' + sec('solo').map(L).join('\n') + '\n\n## ألعاب جمعات (جهاز واحد)\n' + sec('party').map(L).join('\n') + '\n';
   return [['sitemap.xml', xml], ['robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SEO.SITE + '/sitemap.xml\n'], ['llms.txt', llms]];
 }
 const mode = process.argv[2];

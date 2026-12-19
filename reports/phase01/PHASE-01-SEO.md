@@ -5,7 +5,7 @@
 ## 1) ما طُبِّق
 **حزمة SEO التي سلّمتها (دُمجت كما هي بلا إعادة كتابة):** `source-changes.patch` + `shared/seo.js` + `tools/seo-pages.js` + `tools/check-seo.js` + `tests/seo/seo.test.js` + `og-image.png`. انطبق الـpatch على الفرع الحالي بلا تعارضات. ما يفعله (من الملفات نفسها):
 - **حذف `meta keywords`** من المصدر والناتج (`app/shell.html` و`index.html`: 0 اليوم، كانت 1) واستبدال العنوان/الوصف/OG/Twitter بنص جديد من مصدر واحد `shared/seo.js`؛ حذف كتل JSON-LD القديمة من الرئيسية وبناء `@graph` بمعرّفات `@id` مستقرة.
-- **صفحات تعريف ثابتة لكل مسار عام** (68 صفحة مفهرسة، مولَّدة بـ`tools/build-routes.js`): `<title>` وH1 ووصف وcanonical مطلق وOG/Twitter وBreadcrumbList وVideoGame (للألعاب) ومحتوى HTML أولي (تعريف، طريقة البدء، شرط الفوز، مثال، ألعاب قريبة) **قبل تنفيذ JavaScript**. الزائر يبقى على صفحة التعريف؛ المسجّل دخوله أو من يضغط «العب الآن» (`?go=1`) يُحمَّل له التطبيق على نفس الرابط (`document.write`) كالسابق.
+- **صفحات تعريف ثابتة لكل مسار عام** (68 صفحة مفهرسة من الحزمة + صفحتا دليل أضفتهما = 70، مولَّدة بـ`tools/build-routes.js`): `<title>` وH1 ووصف وcanonical مطلق وOG/Twitter وBreadcrumbList وVideoGame (للألعاب) ومحتوى HTML أولي (تعريف، طريقة البدء، شرط الفوز، مثال، ألعاب قريبة) **قبل تنفيذ JavaScript**. الزائر يبقى على صفحة التعريف؛ المسجّل دخوله أو من يضغط «العب الآن» (`?go=1`) يُحمَّل له التطبيق على نفس الرابط (`document.write`) كالسابق.
 - `shared/router.js`: يحدّث العنوان والوصف وcanonical وOG وJSON-LD عند التنقل الداخلي/الرجوع/العودة للرئيسية.
 - **`/streamer-games/`** صفحة دليل عامة واحدة تعرض ألعاب البث مصنّفة بأمثلة وطريقة البدء.
 - 23 رابط `/games/<slug>/` القديم (FAQ) صارت صفحات توافق خفيفة بـcanonical للوجهة الصحيحة؛ المسارات القديمة لا تدخل الخريطة.
@@ -18,12 +18,13 @@
 2. سؤالان جديدان بـ`/faq` (النقاط، الانقطاع/استعادة ميدان الغبار) بنص يطابق `SEO.FAQ` وصفحة الأسئلة المعروضة (بوابة `check-seo.js` تفرض التطابق). `UPDATED` صار `2026-12-19`.
 3. **`llms.txt`** مولَّد من نفس `shared/seo.js` (انظر GEO).
 4. `seo/keyword-map.csv` (خريطتك + صف ميدان الغبار) و`seo/keyword-groups.csv` (مجموعات الكلمات: Brand/Primary/Commercial/Informational/Transactional/Long-Tail/Regional/English، **كلها «مرشح للاختبار»: لا أحجام بحث ولا صعوبة ولا ترتيب مختلق**). ليست ضمن النشر وليست `meta keywords`.
-5. **مركز الظهور الرقمي** بلوحة المالك (`owner-studio/ops-visibility.js`): يفحص الصفحات المنشورة فعلاً (عنوان/وصف/canonical/H1/JSON-LD/OG/تكرار) ويعرض «غير متاح» لأداء البحث.
+5. **دليلان عامّان** `/guide/start/` و`/guide/connection/` (انظر AEO) — بتعديل بسيط على `tools/seo-pages.js` و`build-routes.js` و`check-seo.js` (دعم صفحات الأدلة).
+6. **مركز الظهور الرقمي** بلوحة المالك (`owner-studio/ops-visibility.js`): يفحص الصفحات المنشورة فعلاً (عنوان/وصف/canonical/H1/JSON-LD/OG/تكرار) ويعرض «غير متاح» لأداء البحث.
 
 ## 2) النتائج المقاسة
 | الفحص | النتيجة |
 |---|---|
-| `node tools/check-seo.js` | OK: 68 مفهرسة، 69 بالخريطة |
+| `node tools/check-seo.js` | OK: 70 مفهرسة، 71 بالخريطة (68/69 للحزمة + دليلان) |
 | `tests/seo/seo.test.js _site` (HTML بلا JS، التنقل الداخلي، المسجّل/الزائر، `/country` و`/games/harb-al-duwal` و`/?r=cw`، 23 رابط قديم، 404، جوال 360/1280) | **22/22** |
 | بناء ثابت: `split.js build` ثم `build-routes.js` مرتين، `status` متطابق | نعم |
 | axe-core 4.10.2 (WCAG 2/2.1/2.2 A+AA) على `/` و`/streamer-games/` و`/faq/` و`/chat-race/` و`/flag-guess/` و`/solo/` و`/party/` و`/wordle/` و`/jam3atna/` و`/dust-arena/` (جوال 390، زائر) | 0 مخالفات (الفحص الآلي يغطي جزءاً من WCAG فقط) |

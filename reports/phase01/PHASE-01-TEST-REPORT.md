@@ -5,7 +5,7 @@
 ## نجح
 | الاختبار | النتيجة |
 |---|---|
-| `split check` / `build-routes --check` (95 مدخل) / `check-seo` (68 مفهرسة، 69 خريطة) | نجح؛ بناء ثانٍ يعطي نفس الناتج |
+| `split check` / `build-routes --check` (95 مدخل) / `check-seo` (70 مفهرسة، 71 خريطة) | نجح؛ بناء ثانٍ يعطي نفس الناتج |
 | وحدات Game Core `tests/core/game-core.test.js` | 35/35 |
 | مراقب الأخطاء `tests/core/health-monitor.test.js` | 17/17 |
 | `tests/routes/phase01.test.js` (تجزئة، تفرّد النتائج، مراقب الأخطاء، حالة الاتصال، CLS، استعادة ميدان الغبار) | 29/29 |

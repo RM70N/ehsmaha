@@ -5,7 +5,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const { ROUTES } = require(path.join(ROOT, 'shared', 'routes.js'));
 const SEO = require(path.join(ROOT, 'shared', 'seo.js'));
-const byKey = {}; ROUTES.forEach((r) => { byKey[r.key] = r; });
+const byKey = {}; ROUTES.forEach((r) => { byKey[r.key] = r; }); (SEO.GUIDE_PAGES || []).forEach((r) => { byKey[r.key] = r; });
 const GUIDE = { key: 'guide', path: '/streamer-games', name: 'ألعاب شات البث', kind: 'hub' };
 const HUB = { solo: ['/solo', 'ألعاب فردية'], party: ['/party', 'ألعاب الجمعات'], streamer: [GUIDE.path, GUIDE.name] };
 
@@ -19,6 +19,10 @@ module.exports = function (esc) {
   const ld = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
 
   function body(r, p) {
+    if (r.kind === 'guidepage') {
+      return p.sections.map((x) => sec(x[0], Array.isArray(x[1]) ? '<ol>' + x[1].map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol>' : para(x[1]))).join('') +
+        (p.r && p.r.length ? sec('اقرأ أيضاً', '<ul>' + p.r.map((x) => item(x[0], x[1])).join('') + '</ul>') : '');
+    }
     if (r.key === 'guide') {
       return SEO.PAGES.guide.groups.map((g) => sec(g[0], '<ul>' + g[1].map((k) => '<li>' + link(byKey[k].path, nameOf(k)) + ' — ' + esc(SEO.PAGES[k].p) + '</li>').join('') + '</ul>')).join('') +
         sec('كيف تبدأ جولة', steps()) + sec('لغير البث', '<p>' + link('/solo', 'ألعاب تلعبها لحالك') + ' · ' + link('/party', 'ألعاب لجمعتكم') + '</p>');
@@ -39,14 +43,14 @@ module.exports = function (esc) {
     return h;
   }
   function steps() {
-    return '<ol><li>سجّل دخولك في احسمها.</li><li>من الصفحة الرئيسية اضغط «ابدأ بثاً سريعاً»، اختر منصتك واكتب يوزرك، ثم «ابدأ الربط».</li><li>افتح اللعبة وحدد إعداداتها وابدأ.</li></ol><p>' + link('/faq', 'مشاكل الربط ومشاركة المتابعين') + '</p>';
+    return '<ol><li>سجّل دخولك في احسمها.</li><li>من الصفحة الرئيسية اضغط «ابدأ بثاً سريعاً»، اختر منصتك واكتب يوزرك، ثم «ابدأ الربط».</li><li>افتح اللعبة وحدد إعداداتها وابدأ.</li></ol><p>' + link('/guide/start', 'دليل البدء الكامل') + ' · ' + link('/guide/connection', 'حل مشاكل الربط') + ' · ' + link('/faq', 'مشاكل الربط ومشاركة المتابعين') + '</p>';
   }
 
   function publicPage(r) {
     const p = SEO.PAGES[r.key], url = SEO.url(r.path), isGame = r.kind === 'game' || r.key === 'wordle' || r.key === 'bridge' || r.key === 'ahsemha-home';
     const hub = isGame && r.key !== 'wordle' ? (HUB[r.section] || HUB.streamer) : null;
     const img = p.img || ['/og-image.png', 1200, 630, 'احسمها — ألعاب تفاعلية عربية'];
-    const crumbs = [['/', 'احسمها']].concat(hub ? [hub] : [], [[r.path, p.h1]]);
+    const crumbs = [['/', 'احسمها']].concat(hub ? [hub] : (r.kind === 'guidepage' ? [[GUIDE.path, GUIDE.name]] : []), [[r.path, p.h1]]);
     const graph = [
       { '@type': isGame || r.key === 'faq' ? 'WebPage' : 'CollectionPage', '@id': url + '#webpage', url: url, name: p.t, description: p.d, inLanguage: 'ar', isPartOf: { '@id': SEO.SITE + '/#website' } },
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[1], item: SEO.url(c[0]) })) }
@@ -54,7 +58,7 @@ module.exports = function (esc) {
     if (isGame) graph.push({ '@type': 'VideoGame', name: p.h1, description: p.d, url: url, inLanguage: 'ar', gamePlatform: 'Web browser', publisher: { '@id': SEO.SITE + '/#organization' } });
     if (r.key === 'faq') graph.push({ '@type': 'FAQPage', mainEntity: SEO.FAQ.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) });
     const meta = (a, k, v) => '<meta ' + a + '="' + k + '" content="' + esc(v) + '">';
-    const hubPage = r.key === 'guide';
+    const hubPage = r.key === 'guide' || r.kind === 'guidepage';
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>

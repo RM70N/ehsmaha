@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const matches = (s, key, p) => s && s.t === SEO.PAGES[key].t && s.c === SEO.url(p) && s.d === SEO.PAGES[key].d && s.og === SEO.url(p) && s.ogt === SEO.PAGES[key].t && /^index/.test(s.robots) && (!s.ld || JSON.parse(s.ld)['@graph'] || JSON.parse(s.ld).url === SEO.url(p));
 
   // 1) كل صفحة عامة كزائر، بدون JavaScript: المحتوى والبيانات من أول HTML
-  const all = [['guide', '/streamer-games']].concat(ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => [r.key, r.path]));
+  const all = [['guide', '/streamer-games']].concat(SEO.GUIDE_PAGES.map((g) => [g.key, g.path]), ROUTES.filter((r) => SEO.PAGES[r.key]).map((r) => [r.key, r.path]));
   let p = await open('/faq/', { user: false, context: { javaScriptEnabled: false } }); let bad = [];
   for (const [k, pth] of all) {
     await p.goto(base + pth + '/');
