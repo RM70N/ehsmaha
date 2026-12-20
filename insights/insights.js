@@ -319,5 +319,5 @@
     return load(force).then(function (raw) { S.all = Core.normalizeAll(raw || {}, Date.now()); S.loading = false; mode = ''; paint(); moveThumb(true); })
       .catch(function (e) { S.loading = false; S.err = 'تعذّر تحميل الإحصائيات.'; paint(); try { window.EhsHealth && window.EhsHealth.warn('insights_load_failed', String(e && e.code || e && e.message || e).slice(0, 80)); } catch (x) {} });
   }
-  window.EhsInsights = { open: open, state: S };
+  window.EhsInsights = { open: open, state: S, fx: FX };
 })();

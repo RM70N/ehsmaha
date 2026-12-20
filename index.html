@@ -27891,6 +27891,7 @@ function sideDrawerSyncUser() {
   var nameEl = document.getElementById('drawer-username');
   var avEl = document.getElementById('drawer-avatar');
   if (nameEl) nameEl.textContent = name;
+  var lo = document.querySelector('#side-drawer .logout'); if (lo) lo.hidden = !(typeof currentUser !== 'undefined' && currentUser);   // زر الخروج للمسجّل فقط (كما في تصميم القائمة المعتمد)
   if (avEl) {
     if (typeof playerAvatarRender === 'function') playerAvatarRender(avEl, name !== '—' ? name : '');
     else avEl.textContent = name && name !== '—' ? name.charAt(0).toUpperCase() : '؟';
