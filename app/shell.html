@@ -27472,6 +27472,20 @@ async function levelsLoadAll() {
   levelsRender();
 }
 
+// تقليل القراءات: المستمع الحيّ على كامل تجميعة levels كان يبقى مفتوحاً للأبد بعد زيارة صفحة المستويات مرة واحدة
+// (كل تعديل XP لأي لاعب يُرسَل لكل من زارها). الآن يُغلق عندما تُغادر الصفحة أو تُخفى التبويبة، ويُعاد فتحه عند دخولها
+// (levelsOpen ← levelsLoadAll). الصفوف المخزّنة تبقى معروضة فلا وميض. تعطيل: localStorage['ehs_levels_keepalive']='1'.
+function levelsMaybeDetach() {
+  try {
+    if (!levelsUnsub || localStorage.getItem('ehs_levels_keepalive') === '1') return;
+    const pg = document.getElementById('pg-levels');
+    const visible = pg && pg.classList.contains('active') && !document.hidden;
+    if (visible) return;
+    levelsUnsub(); levelsUnsub = null;
+  } catch (e) {}
+}
+try { setInterval(levelsMaybeDetach, 30000); document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(levelsMaybeDetach, 20000); }); } catch (e) {}
+
 // تنظيف لمرة وحدة لسجلات قديمة انكتبت بصفر راوند (لما كانت القائمة تُبنى من
 // تجميعة users وقت تسجيل الدخول). الحذف محصور بحساب المالك (نفس ما تسمح به
 // قواعد Firestore) وبالسجلات اللي فعلاً صفر راوند وصفر XP — أي سجل فيه لعب
