@@ -103,7 +103,6 @@ if (document.readyState === 'complete') setTimeout(wireAll, 0); else window.addE
 $$('[data-ic]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)));
 $$('[data-art]').forEach(el => { if (ART[el.dataset.art]) el.innerHTML = ART[el.dataset.art]; });
 $$('[data-logo]').forEach(i => { i.src = '/assets/branding/icon-96.png'; });
-$$('.drawer-nav>*').forEach((el, i) => el.style.setProperty('--i', i + 1));
 const setSeg = () => $$('.eh-seg').forEach(segMove);
 
 /* ---------- حصر التركيز (القائمة والنوافذ) ---------- */
@@ -131,7 +130,7 @@ after('sideDrawerOpen', () => { const ov = $('side-drawer-overlay'); if (ov && o
 after('sideDrawerClose', () => trapOff($('side-drawer')));
 after('sideDrawerSyncUser', () => { /* الأفاتار والاسم يعبّئهما الموقع نفسه في drawer-avatar و drawer-username */ });
 /* تمييز الصفحة الحالية في القائمة */
-after('show', page => { $$('.drawer-item[data-page]').forEach(b => { if (b.dataset.page === page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); requestAnimationFrame(setSeg); });
+after('show', page => { $$('#side-drawer [data-page]').forEach(b => { if (b.dataset.page === page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); requestAnimationFrame(setSeg); });
 
 /* ---------- لوحة الفائزين: نفس بيانات scoreBuildRanking، رسم جديد فقط ---------- */
 let lbCeremony = false;

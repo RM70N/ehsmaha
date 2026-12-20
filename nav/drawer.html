@@ -1,31 +1,67 @@
 <div id="side-drawer-overlay" class="eh-navigation" onclick="if(event.target===this) sideDrawerClose()">
-  <aside id="side-drawer" role="dialog" aria-modal="true" aria-label="قائمة الحساب" tabindex="-1">
-    <div class="drawer-head">
-      <span class="nv-brand"><img data-logo alt=""><span><b>احسمها</b><small>القائمة</small></span></span>
-      <button type="button" class="drawer-close-btn" onclick="sideDrawerClose()" aria-label="إغلاق القائمة"><i></i><i></i><i></i></button>
+  <aside id="side-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="قائمة الحساب" tabindex="-1">
+  <div class="dh r" style="--i:0">
+    <span class="brand"><img data-logo alt="" width="40" height="40"><span><b>احسمها</b><small>القائمة</small></span></span>
+    <button type="button" class="dclose drawer-close-btn" onclick="sideDrawerClose()" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="rg" cx="12" cy="12" r="10.5"/><path d="M8 8l8 8M16 8l-8 8"/></svg></button>
+  </div>
+
+  <button type="button" class="prof r" style="--i:1" onclick="sideDrawerGoProfile()">
+    <span class="pav"><span class="frame"></span><span class="av-in" id="drawer-avatar">؟</span></span>
+    <span class="pt"><b id="drawer-username">—</b><span class="pl">عرض البروفايل<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></span>
+  </button>
+
+  <nav class="dn" aria-label="أقسام الحساب">
+    <h2 class="g r" style="--i:2">المنافسة والإنجازات</h2>
+    <div class="bento">
+      <button type="button" class="tile t-lb w2 r" style="--i:3" data-go="leaderboard" data-page="leaderboard" onclick="sideDrawerGoLeaderboard()">
+        <span class="ic"><svg viewBox="0 0 48 48"><g class="rib"><path d="M17 3h14l-4 14h-6z"/></g><circle class="mc" cx="24" cy="30" r="12"/><path class="st" d="m24 24.5 1.9 3.8 4.1.6-3 2.9.7 4.1-3.7-1.9-3.7 1.9.7-4.1-3-2.9 4.1-.6z"/></svg></span>
+        <span class="tx"><b>لوحة الفائزين</b><small>اكتشف أبطال احسمها.</small></span>
+      </button>
+      <button type="button" class="tile t-fr r" style="--i:4" data-go="frames" data-page="frames" onclick="sideDrawerGoFrames()">
+        <span class="ic"><svg viewBox="0 0 48 48"><rect class="o" x="5" y="5" width="38" height="38" rx="9"/><rect class="i" x="14" y="14" width="20" height="20" rx="5"/><path class="cr" d="M5 15V8a3 3 0 0 1 3-3h7M33 5h7a3 3 0 0 1 3 3v7M43 33v7a3 3 0 0 1-3 3h-7M15 43H8a3 3 0 0 1-3-3v-7"/></svg></span>
+        <span class="tx"><b>الإطارات</b><small>استعرض مجموعتك واختر إطارك.</small></span>
+      </button>
+      <button type="button" class="tile t-lv r" style="--i:5" data-go="levels" data-page="levels" onclick="sideDrawerGoLevels()">
+        <span class="ic"><svg viewBox="0 0 48 48"><rect class="s1" x="6" y="30" width="10" height="12" rx="2"/><rect class="s2" x="19" y="21" width="10" height="21" rx="2"/><rect class="s3" x="32" y="10" width="10" height="32" rx="2"/><path class="ar" d="M8 20 20 12l6 3 14-9m-6 0h6v6"/></svg></span>
+        <span class="tx"><b>المستوى</b><small>تابع تقدمك وإنجازاتك.</small></span>
+      </button>
+      <button type="button" class="tile t-in w2 r" style="--i:6" data-go="insights" data-page="insights" onclick="sideDrawerGoInsights()">
+        <span class="ic"><svg viewBox="0 0 48 48"><path class="ax" d="M6 6v36h36"/><rect class="b1" x="12" y="26" width="6" height="14" rx="1.5"/><rect class="b2" x="22" y="18" width="6" height="22" rx="1.5"/><rect class="b3" x="32" y="22" width="6" height="18" rx="1.5"/><path class="ln" d="M10 22l11-9 10 5 11-11"/></svg></span>
+        <span class="tx"><b>إحصائياتي كستريمر</b><small>جلساتك وجولاتك واتصالك.</small></span>
+      </button>
+      <button type="button" class="tile t-ac r" style="--i:7" data-go="achievements" data-page="achievements" onclick="sideDrawerGoAchievements()">
+        <span class="ic"><svg viewBox="0 0 48 48"><g class="bd"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path class="ck" d="m16.5 24 5.5 5.5 10-11"/></g><path class="sp" d="M40 5v6M37 8h6"/></svg></span>
+        <span class="tx"><b>الإنجازات</b><small>تقدمك وما سجّلته من إنجازات.</small></span>
+      </button>
+      <button type="button" class="tile t-pl r" style="--i:8" data-go="playlists" data-page="playlists" onclick="sideDrawerGoPlaylists()">
+        <span class="ic"><svg viewBox="0 0 48 48"><path class="lk" d="M11 13h26M11 24h26M11 35h26" opacity="0"/><path class="pa" d="M11 12v12h13v11h14"/><circle class="n1" cx="11" cy="12" r="5"/><circle class="n2" cx="24" cy="24" r="5"/><circle class="n3" cx="38" cy="35" r="5"/><circle class="dt" cx="11" cy="12" r="2.4"/></svg></span>
+        <span class="tx"><b>قوائم التشغيل</b><small>رتّب ألعابك وشغّلها بالتتابع.</small></span>
+      </button>
     </div>
-    <!-- زر البروفايل: بشكله ووظيفته الأصلية بدون أي تغيير -->
-    <button type="button" class="drawer-profile" onclick="sideDrawerGoProfile()">
-      <span class="drawer-avatar" id="drawer-avatar">؟</span>
-      <span class="drawer-profile-txt"><span class="drawer-username" id="drawer-username">—</span><span class="drawer-profile-sub">عرض البروفايل</span></span>
-      <span class="drawer-chevron" aria-hidden="true">‹</span>
+
+    <h2 class="g r" style="--i:9">المساعدة والتواصل</h2>
+    <div class="rows">
+      <button type="button" class="row t-fb r" style="--i:10" data-go="feedback" onclick="sideDrawerRunFeedback()">
+        <span class="ic"><svg viewBox="0 0 48 48"><path class="tk" d="M6 14a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v5a5 5 0 0 0 0 10v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-5a5 5 0 0 0 0-10z"/><path class="l1" d="M16 18h16"/><path class="l2" d="M16 24h12"/><path class="l3" d="M16 30h8"/></svg></span>
+        <span class="tx"><b>اقتراح أو مشكلة واجهتني</b><small>رسالتك توصل لفريق احسمها.</small></span><i class="chev" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="row t-gd r" style="--i:11" data-go="help" onclick="sideDrawerRunHelp()">
+        <span class="ic"><svg viewBox="0 0 48 48"><rect class="sc" x="6" y="8" width="36" height="28" rx="5"/><path class="cu" d="M20 17v14l4-3.5 3 6 3-1.5-3-5.5 5-.5z"/><path class="sk" d="M35 14v4M33 16h4"/><path d="M18 42h12"/></svg></span>
+        <span class="tx"><b>كيف ألعب</b><small>فردي، جمعات، وبث مباشر.</small></span><i class="chev" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <h2 class="g r" style="--i:12">المكافآت</h2>
+    <button type="button" class="key t-ky r" style="--i:13" data-go="scode" onclick="scodeOpenPanel()">
+      <span class="ic"><svg viewBox="0 0 48 48"><g class="kg"><circle cx="15" cy="24" r="9"/><circle cx="15" cy="24" r="3"/><path d="M24 24h19M36 24v7M42 24v5"/></g></svg></span>
+      <span class="tx"><b>كود سري</b><small>افتح جائزتك بالكود.</small></span>
+      <span class="stub" aria-hidden="true">KEY</span>
     </button>
-    <nav class="drawer-nav" aria-label="أقسام الحساب">
-      <h2 class="nv-group">المنافسة والإنجازات</h2>
-      <button type="button" class="drawer-item" data-page="leaderboard" onclick="sideDrawerGoLeaderboard()"><span class="drawer-ic" data-ic="cup"></span><span class="drawer-item-label"><b>لوحة الفائزين</b><small>اكتشف أبطال احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <button type="button" class="drawer-item" data-page="frames" onclick="sideDrawerGoFrames()"><span class="drawer-ic" data-ic="frame"></span><span class="drawer-item-label"><b>الإطارات</b><small>استعرض مجموعتك واختر إطارك.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <button type="button" class="drawer-item" data-page="levels" onclick="sideDrawerGoLevels()"><span class="drawer-ic" data-ic="level"></span><span class="drawer-item-label"><b>المستوى</b><small>تابع تقدمك وإنجازاتك.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <button type="button" class="drawer-item" data-page="insights" onclick="sideDrawerGoInsights()"><span class="drawer-ic" data-ic="chart"></span><span class="drawer-item-label"><b>إحصائياتي كستريمر</b><small>جلساتك وجولاتك واتصالك.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <button type="button" class="drawer-item" data-page="achievements" onclick="sideDrawerGoAchievements()"><span class="drawer-ic" data-ic="cup"></span><span class="drawer-item-label"><b>الإنجازات</b><small>تقدمك وما سجّلته من إنجازات.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <button type="button" class="drawer-item" data-page="playlists" onclick="sideDrawerGoPlaylists()"><span class="drawer-ic" data-ic="grid"></span><span class="drawer-item-label"><b>قوائم التشغيل</b><small>رتّب ألعابك وشغّلها بالتتابع.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <h2 class="nv-group">المساعدة والتواصل</h2>
-      <button type="button" class="drawer-item" onclick="sideDrawerRunFeedback()"><span class="drawer-ic" data-ic="feedback"></span><span class="drawer-item-label"><b>اقتراح أو مشكلة واجهتني</b><small>رسالتك توصل لفريق احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <button type="button" class="drawer-item" onclick="sideDrawerRunHelp()"><span class="drawer-ic" data-ic="guide"></span><span class="drawer-item-label"><b>كيف ألعب</b><small>فردي، جمعات، وبث مباشر.</small></span><span class="nv-go" data-ic="chev"></span></button>
-      <h2 class="nv-group">المكافآت</h2>
-      <button type="button" class="drawer-item nv-reward" onclick="scodeOpenPanel()"><span class="drawer-ic" data-ic="key"></span><span class="drawer-item-label"><b>كود سري</b><small>افتح جائزتك بالكود.</small></span><span class="nv-go" data-ic="chev"></span></button>
-    </nav>
-    <div class="drawer-spacer"></div>
-    <button type="button" class="drawer-logout" onclick="sideDrawerLogout()"><span data-ic="logout"></span>تسجيل خروج من الحساب</button>
-    <p class="nv-sign">احسمها، ألعاب التحدي والبث المباشر</p>
-  </aside>
+  </nav>
+
+  <div class="dfoot r" style="--i:14">
+    <button type="button" class="logout" onclick="sideDrawerLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path class="ar" d="M14 8l4 4-4 4M18 12H9"/></svg>تسجيل خروج من الحساب</button>
+    <p class="sign">احسمها، ألعاب التحدي والبث المباشر</p>
+  </div>
+</aside>
 </div>
