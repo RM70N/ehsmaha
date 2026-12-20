@@ -17041,6 +17041,10 @@ function esc(s) {
 // صفحة على حدة.
 let gamesPinnedList = [];
 let gamesPinnedLoaded = false;
+// مفضلة الضيف (قبل تسجيل الدخول): localStorage فقط كحل مؤقت، وتُدمج بحسابه عند الدخول (اتحاد بلا تكرار ثم تُمسح محلياً بعد نجاح الحفظ).
+const GAMES_GUEST_PINS_KEY = 'ehs_guest_pins';
+function gamesGuestPins() { try { const a = JSON.parse(localStorage.getItem(GAMES_GUEST_PINS_KEY)); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length < 60).slice(0, 80) : []; } catch (e) { return []; } }
+function gamesGuestPinsSave(a) { try { if (a.length) localStorage.setItem(GAMES_GUEST_PINS_KEY, JSON.stringify(a.slice(0, 80))); else localStorage.removeItem(GAMES_GUEST_PINS_KEY); } catch (e) {} }
 
 async function gamesPinnedEnsureLoaded() {
   if (gamesPinnedLoaded || !currentUser) return;
@@ -17048,6 +17052,14 @@ async function gamesPinnedEnsureLoaded() {
   try {
     const data = await authGetUserDoc(currentUser.uid);
     gamesPinnedList = (data && Array.isArray(data.pinnedGames)) ? data.pinnedGames.filter(Boolean) : [];
+    try { if (data && data.recsOff === true) localStorage.setItem('ehs_recs_off', '1'); else if (data && data.recsOff === false) localStorage.removeItem('ehs_recs_off'); } catch (e) {}
+    const guest = gamesGuestPins().filter(t => !gamesPinnedList.includes(t));
+    if (guest.length) { // دمج مفضلة الضيف بالحساب (مرة واحدة)، ولا تُمسح محلياً إلا بعد نجاح الحفظ
+      try {
+        await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), { pinnedGames: fb.arrayUnion(...guest) }, { merge: true });
+        gamesPinnedList = gamesPinnedList.concat(guest); gamesGuestPinsSave([]);
+      } catch (e) { /* تبقى محلية ونعيد المحاولة بالدخول التالي */ }
+    } else if (gamesGuestPins().length) gamesGuestPinsSave([]);
   } catch (e) { gamesPinnedList = []; }
   gamesPinButtonsSyncAll();
   if (typeof profileFavoriteGamesRefresh === 'function') profileFavoriteGamesRefresh();
@@ -17065,6 +17077,7 @@ function gamesPinButtonsInject() {
     btn.onclick = function (e) { e.stopPropagation(); gamesTogglePin(tag); };
     card.appendChild(btn);
   });
+  if (!currentUser && !gamesPinnedList.length) gamesPinnedList = gamesGuestPins();
   gamesPinButtonsSyncAll();
   gamesPinnedEnsureLoaded();
 }
@@ -17078,7 +17091,13 @@ function gamesPinButtonsSyncAll() {
 }
 
 async function gamesTogglePin(tag) {
-  if (!currentUser) { if (typeof toast === 'function') toast('⚠️ سجّل دخول أولاً عشان تثبّت لعبة'); return; }
+  if (!currentUser) { // ضيف: مفضلة محلية مؤقتة تُدمج بالحساب عند الدخول
+    const had = gamesPinnedList.includes(tag);
+    gamesPinnedList = had ? gamesPinnedList.filter(t => t !== tag) : gamesPinnedList.concat([tag]);
+    gamesGuestPinsSave(gamesPinnedList); gamesPinButtonsSyncAll();
+    if (typeof toast === 'function' && !had) toast('❤️ أُضيفت للمفضلة على هذا الجهاز — سجّل دخولك لتنتقل لحسابك');
+    return;
+  }
   const pinned = gamesPinnedList.includes(tag);
   gamesPinnedList = pinned ? gamesPinnedList.filter(t => t !== tag) : gamesPinnedList.concat([tag]);
   gamesPinButtonsSyncAll();
@@ -17095,6 +17114,51 @@ async function gamesTogglePin(tag) {
     if (typeof toast === 'function') toast('⚠️ تعذّر حفظ التثبيت، جرّب مرة ثانية');
   }
 }
+
+// ترتيب المفضلة: نقل لعبة موضعاً واحداً (dir = -1 للأعلى، +1 للأسفل) ثم حفظ المصفوفة كاملة بترتيبها (عند التراجع نرجع للأصل).
+async function gamesPinMove(tag, dir) {
+  const i = gamesPinnedList.indexOf(tag), j = i + (dir < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= gamesPinnedList.length) return false;
+  const before = gamesPinnedList.slice(), next = before.slice(); next[i] = before[j]; next[j] = before[i];
+  gamesPinnedList = next; gamesPinButtonsSyncAll();
+  if (!currentUser) { gamesGuestPinsSave(next); return true; }
+  try { await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), { pinnedGames: next }, { merge: true }); return true; }
+  catch (e) { gamesPinnedList = before; gamesPinButtonsSyncAll(); if (typeof toast === 'function') toast('⚠️ تعذّر حفظ الترتيب'); return false; }
+}
+
+// واجهة صغيرة تقرؤها مكتبة الرئيسية (home/library-plus.js): ترتيب المفضلة، آخر الألعاب الفعلية من levels/activityLog، وإيقاف التوصيات.
+let ehsLibMineDocs = [];
+let ehsLibMineAt = 0;
+const EHS_LIB_RECS_KEY = 'ehs_recs_off';
+function ehsLibMineSet(docs) { ehsLibMineDocs = (docs || []).filter(Boolean); try { window.dispatchEvent(new Event('ehs-lib-mine')); } catch (e) {} }
+window.EhsLib = {
+  pinnedOrder: () => gamesPinnedList.slice(),
+  pinMove: gamesPinMove,
+  // قراءة واحدة (مفتاح الموقع + مفتاح تيك توك إن وُجد) لمستندات levels الخاصة بالمستخدم؛ لا مستمع دائم. تُعاد بعد 10 دقائق كحد أدنى.
+  ensureMine: async function (force) {
+    if (!currentUser || !fb || typeof framesSelfKeys !== 'function') return;
+    const now = Date.now();
+    if (!force && ehsLibMineAt && now - ehsLibMineAt < 600000) return;
+    ehsLibMineAt = now;
+    try {
+      const docs = await Promise.all(framesSelfKeys().map(k => fb.getDoc(fb.doc(fb.db, 'levels', k)).then(sn => (sn && sn.exists && sn.exists()) ? (sn.data() || {}) : null).catch(() => null)));
+      ehsLibMineSet(docs);
+    } catch (e) { ehsLibMineAt = 0; }
+  },
+  loggedIn: () => !!currentUser,
+  // آخر الألعاب التي أُكمل فيها راوند فعلاً (activityLog يُكتب فقط عند احتساب راوند، لا بفتح صفحة اللعبة): [{game, at}] الأحدث أولاً بلا تكرار
+  recent: function (limit) {
+    const seen = new Set(), all = [];
+    ehsLibMineDocs.forEach(d => (Array.isArray(d.activityLog) ? d.activityLog : []).forEach(e => { if (e && typeof e.game === 'string' && Number(e.at) > 0) all.push({ game: e.game, at: Number(e.at) }); }));
+    return all.sort((a, b) => b.at - a.at).filter(e => !seen.has(e.game) && seen.add(e.game)).slice(0, limit || 8);
+  },
+  counts: () => { const c = {}; ehsLibMineDocs.forEach(d => { const g = d.gamesPlayCount || {}; Object.keys(g).forEach(k => { c[k] = (c[k] || 0) + (Number(g[k]) || 0); }); }); return c; },
+  recsOff: () => { try { return localStorage.getItem(EHS_LIB_RECS_KEY) === '1'; } catch (e) { return false; } },
+  setRecsOff: async function (v) {
+    try { v ? localStorage.setItem(EHS_LIB_RECS_KEY, '1') : localStorage.removeItem(EHS_LIB_RECS_KEY); } catch (e) {}
+    if (currentUser && fb) { try { await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), { recsOff: !!v }, { merge: true }); } catch (e) {} }
+  }
+};
 
 // معلومات لعبة بمعرّفها (اسم/أيقونة) — من نفس بطاقة .gcard[data-tag] الحقيقية
 // الموجودة بالـDOM (كل صفحات الألعاب موجودة دايماً بالصفحة، ظاهرة أو مخفية)
@@ -19083,6 +19147,7 @@ function framesApplySelfDocs() {
   // نفس مستند levels/{key} يحمل أيضاً roundsPlayed/lastGamePlayed/
   // gamesPlayCount/activityLog — صفحة البروفايل تستهلكها من نفس
   // الاشتراك الحي هذا بدل فتح استماع ثانٍ مكرر على نفس المستند.
+  try { ehsLibMineSet([siteDoc, streamDoc]); } catch (e) {}
   if (typeof profileLevelsDocRefresh === 'function') profileLevelsDocRefresh(Object.assign({}, siteDoc, streamDoc));
   if (typeof profileFramesCountRefresh === 'function') profileFramesCountRefresh();
   framesResumePendingActionIfAny(framesSelfKey);

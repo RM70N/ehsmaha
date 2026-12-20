@@ -17,7 +17,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var TAGS = {
-    iq: 'ذكاء وتركيز', words: 'أسئلة وكلمات', reflex: 'سرعة بديهة', teams: 'تعاون بين الفرق', compete: 'تحديات تنافسية', chat: 'تعمل عبر الشات'
+    iq: 'ذكاء وتركيز', words: 'أسئلة وكلمات', reflex: 'سرعة بديهة', teams: 'تعاون بين الفرق', compete: 'تحديات تنافسية'
   };
   var ALL3 = ['tiktok', 'kick', 'youtube'];
   var G = {
