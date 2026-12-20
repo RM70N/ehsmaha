@@ -1,0 +1,19 @@
+{
+  "_ملاحظة": "الإعداد الوحيد لملفات الظهور على جذر النطاق. اترك القيم فارغة إن لم تُستخدم؛ يُولَّد الملف فقط عند وجود قيمة.",
+  "aiTraining": "allow",
+  "_aiTraining": "allow = السماح لروبوتات تدريب النماذج (قرار المالك الحالي) | disallow = منعها فقط. روبوتات البحث والاستشهاد (Googlebot/Bingbot/OAI-SearchBot/PerplexityBot/Claude-SearchBot…) تبقى مسموحة دائماً في الحالتين.",
+  "google": {
+    "htmlFileName": "",
+    "_htmlFileName": "اسم ملف التحقق من Google Search Console (مثل google1234abcd.html) — يُنسخ من واجهة GSC عند اختيار طريقة «ملف HTML»",
+    "htmlFileContent": ""
+  },
+  "bing": {
+    "xmlAuthCode": "",
+    "_xmlAuthCode": "رمز <user> من ملف BingSiteAuth.xml في Bing Webmaster Tools (يُنتج الملف تلقائياً). البديل الأسهل: استيراد الموقع من Google Search Console."
+  },
+  "indexnow": {
+    "enabled": true,
+    "key": "",
+    "_key": "فارغ = مفتاح ثابت مُشتق من النطاق (32 حرفاً). المفتاح علني بطبيعته (يُنشر كملف /<المفتاح>.txt)."
+  }
+}

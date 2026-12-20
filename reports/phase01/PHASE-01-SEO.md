@@ -37,3 +37,22 @@
 - الصفحة الرئيسية بها 22 `<h1>` في DOM (صفحات التطبيق المخفية)؛ H1 الظاهر للزائر واحد. أبقيتها كما هي.
 - لم أقس Core Web Vitals ميدانياً (INP/LCP عند المئين 75)؛ فقط محاكي مخبري (انظر PERFORMANCE).
 - كل نصوص الصفحات الحالية (غير ميدان الغبار) من حزمتك ولم أراجع صحة كل ادّعاء فيها لعبةً لعبة؛ التحقق من القواعد مسؤولية مراجعتك (الحزمة نفسها تقول إنها «مأخوذة من شاشات الإعداد»).
+
+---
+
+## حزمة النشر لملفات الظهور (SEO/AEO/GEO) — جاهزة، غير منشورة
+
+| البند | الملف | الحالة |
+|---|---|---|
+| robots.txt | `tools/build-routes.js` ← `/robots.txt` | مفصول: روبوتات بحث/استشهاد (مسموحة دائماً) ≠ روبوتات تدريب (تتبع `aiTraining` في `seo/search-engines.json`، الافتراضي allow حسب قرارك) |
+| sitemap.xml | `/sitemap.xml` | 71 رابطاً من مصدر واحد (`shared/seo.js`)؛ لا حاجة لخرائط فرعية (الحد 50,000) والفحص يفشل إن لزم |
+| llms.txt | `/llms.txt` | يُولَّد من نفس المصدر، كل رابط فيه مفحوص |
+| Meta/Canonical/OG/Twitter/JSON-LD | داخل كل صفحة (`tools/seo-pages.js`) | يفحصها `check-seo.js`: عنوان/وصف/canonical فريدة، صورة المشاركة موجودة، JSON-LD صالح |
+| فحص الروابط والمعلومات | `tools/check-links.js` (جديد) | الخريطة↔الملفات، lastmod، robots، llms، IndexNow، `sameAs` الرسمية، FAQPage ↔ الأسئلة المعروضة، https فقط |
+| GitHub Actions | `.github/workflows/pages.yml` | فحص المصدر ثم فحص `_site` المجمَّع، والتأكد من وجود robots/sitemap/llms/CNAME على الجذر قبل الرفع؛ مسارات المشغِّل تشمل ملفات الإثبات والإعداد |
+| IndexNow | `tools/indexnow.js` + `.github/workflows/indexnow.yml` + مفتاح على الجذر | الـworkflow **معطّل** حتى تنشئ متغير المستودع `INDEXNOW_ENABLED=true`؛ لا أسرار |
+| إثبات الملكية | `seo/search-engines.json` + `seo/SEARCH-SETUP.md` | Google: DNS TXT (موصى به) أو ملف HTML من الإعداد؛ Bing: استيراد من GSC أو `BingSiteAuth.xml` من الإعداد. الملفات تُولَّد فقط عند تعبئتها |
+
+**ما يحتاج منك:** رموز التحقق (من حسابات Google وBing الخاصة بك) وإضافة سجل DNS؛ لا يمكنني إنشاؤها. خطوات التنفيذ كاملة في `seo/SEARCH-SETUP.md`.
+**اختبارات:** `tests/seo/search-files.test.js` 22/22 (يشمل تبديل `aiTraining` إلى disallow والتأكد أن روبوتات البحث تبقى مسموحة)، `check-links` على المصدر وعلى `_site`، واختبارات سلبية يدوية (robots يمنع Googlebot، lastmod خاطئ، مفتاح IndexNow لا يطابق) كلها تُكتشف.
+**لم يُختبر:** إرسال IndexNow الفعلي (يتطلب النطاق الحي)، وربط GSC/Bing (حساباتك).
