@@ -35,9 +35,7 @@ const M = require(path.join(ROOT, 'shared/game-meta.js'));
   check('الترتيب محفوظ بحساب المستخدم (users/u1.pinnedGames)', JSON.stringify(saved) === '["ig","tt10"]', saved);
   await p.click('#lx-fav'); await sleep(500);
 
-  // ---- آخر الألعاب (من activityLog الحقيقي فقط)
-  const rec = await p.evaluate(() => [...document.querySelectorAll('#eh-libx [aria-label="ألعابك الأخيرة"] .lx-card')].map((c) => c.dataset.tag));
-  check('ألعابك الأخيرة = ما في activityLog بلا تكرار وبالأحدث أولاً', rec.join() === 'cr,ev', rec);
+  check('لا قسم «ألعابك الأخيرة» (حُذف بطلب المالك)', !(await p.evaluate(() => document.querySelector('#eh-libx [aria-label="ألعابك الأخيرة"]'))));
   // ---- الترشيح
   const rcs = await p.evaluate(() => [...document.querySelectorAll('#eh-libx [aria-label="مقترحة لك"] .lx-card')].map((c) => [c.dataset.tag, c.querySelector('.lb span').textContent]));
   check('توجد توصيات مبنية على مفضلة/لعب فعلي مع سبب', rcs.length > 0 && rcs.every((r) => /لأنك تفضّل/.test(r[1])), rcs);

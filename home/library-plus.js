@@ -173,8 +173,6 @@
   function renderRows() {
     var showRows = !F.fav && !C.st.q && C.st.cat === 'all', html = '';
     if (!showRows) { holder.innerHTML = ''; return; }
-    var recent = L().recent(8).map(function (r) { var g = C.byTag(r.game); return g ? { g: g, at: r.at } : null; }).filter(Boolean);
-    if (recent.length) html += '<section class="lx-row" aria-label="ألعابك الأخيرة"><h3>ألعابك الأخيرة <small>الألعاب التي أُكمل فيها راوند فعلاً، لا مجرد فتح الصفحة</small></h3><div class="lx-strip">' + recent.map(function (r) { return card(r.g, ago(r.at)); }).join('') + '</div></section>';
     var off = L().recsOff();
     if (!off) {
       var rc = recs(L().recent(8));
