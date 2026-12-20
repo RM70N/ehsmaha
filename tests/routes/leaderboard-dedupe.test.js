@@ -25,7 +25,7 @@ const DB = {
   check('لا اسم مكرر بالقائمة', new Set(out.all.map(([n]) => n)).size === out.all.length, out.all);
   check('فلتر ستريمر واحد يعمل ويبقى بنفس منطق الدمج', Object.fromEntries(out.a)['فطيم'] === 500, out.a);
   check('القراءة فقط: لا تغيير بالتخزين ولا كتابة', out.unchanged && out.writes === 0, out);
-  const page = await p.evaluate(() => { show('leaderboard'); const names = [...document.querySelectorAll('#lb-podium .pd-name, #lb-list .lb-row-name')].map((e) => e.textContent); return { names, dup: names.length - new Set(names).size }; });
+  const page = await p.evaluate(() => { show('leaderboard'); const names = [...document.querySelectorAll('#lb-podium .gate .gn, #lb-list .row .rn b')].map((e) => e.textContent); return { names, dup: names.length - new Set(names).size }; });
   check('صفحة لوحة الفائزين نفسها بلا أسماء مكررة', page.dup === 0 && page.names.length >= 4, page);
   // دمج المكرر داخل الستريمر (فعلياً بالتخزين): مجموع الفوزات ثابت، لا سجل مكرر، الترتيب لا يتغيّر، وإعادة التشغيل لا تغيّر شيئاً
   const DB2 = { s1: { 'tiktok:ali_x': { nickname: 'Ali', wins: 10, games: { a: 10 } }, 'ali_x': { nickname: 'ali', wins: 5, games: { a: 2, b: 3 } }, '@ALI_X': { nickname: 'Ali', sid: 'tiktok#9', wins: 1, games: {} }, 'zed': { nickname: 'Zed', wins: 7 } }, s2: { 'tiktok:ali_x': { nickname: 'Ali', wins: 4 } } };

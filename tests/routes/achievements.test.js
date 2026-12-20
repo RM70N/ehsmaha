@@ -78,7 +78,7 @@ function install(fx) {
   await m.evaluate((fx) => { window.__fx = fx; }, fx); await m.evaluate(install, fx); await m.evaluate(() => achievementsOpen()); await sleep(2500);
   check('الجوال: لا تمرير أفقي', (await m.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
   await m.screenshot({ path: '/tmp/ach-m.png', fullPage: true }); await p.screenshot({ path: '/tmp/ach-d.png', fullPage: true });
-  check('الدرج: عنصر الإنجازات موجود', await p.evaluate(() => !!document.querySelector('.drawer-item[data-page="achievements"]')));
+  check('الدرج: عنصر الإنجازات موجود', await p.evaluate(() => !!document.querySelector('#side-drawer [data-page="achievements"]')));
   check('بلا أخطاء JavaScript', p._errors.filter((e) => !/webgl/i.test(e)).length === 0, p._errors);
   await b.close(); srv.close(); console.log(res.filter(Boolean).length + '/' + res.length + ' passed'); process.exit(res.every(Boolean) ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });

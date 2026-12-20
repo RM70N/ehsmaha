@@ -32,7 +32,7 @@ function install(o) {
   f.serverTimestamp = () => ({ __ts: true }); f.auth = f.auth || {}; f.auth.currentUser = { uid: 'u1' };
   window.__lbDb = JSON.parse(JSON.stringify(o.db));
 }
-const rows = (p) => p.evaluate(() => [...document.querySelectorAll('#lb-podium .lb-pod[data-key], #lb-list .lb-row')].map((e) => e.dataset.key));
+const rows = (p) => p.evaluate(() => [...[...document.querySelectorAll('#lb-podium .gate[data-key]')].sort((x, y) => +x.dataset.n - +y.dataset.n), ...document.querySelectorAll('#lb-list .row')].map((e) => e.dataset.key));
 const open = async (p, db, fx) => { await p.evaluate(install, { db, fx }); await p.evaluate(() => leaderboardOpen()); await sleep(1800); };
 (async () => {
   const srv = await E.serve(ROOT, PORT); const b = await E.launch(); const base = 'http://localhost:' + PORT;
@@ -47,48 +47,48 @@ const open = async (p, db, fx) => { await p.evaluate(install, { db, fx }); await
   check('تُحمَّل عند فتح لوحة الفائزين', await p.evaluate(() => !!window.EhsRank) && reqs.some((u) => /rankings\.js/.test(u)));
   let r = await rows(p);
   check('الكل: الترتيب بالنقاط المجمّعة (أحمد 60، بدر 30، جود 20، تجريبي 12، دانة 8)', r.join() === 'a,b,c,tester,d', r);
-  check('عمود الرتبة بالأرقام 4 و5 للصفين', (await p.evaluate(() => [...document.querySelectorAll('#lb-list .lb-row-rank')].map((e) => e.textContent.trim()))).join() === '4,5');
-  check('ترتيبي: «ترتيبك: ٤ من ٥» (tester)', /ترتيبك: ٤ من ٥/.test(await p.evaluate(() => document.getElementById('rk-me').textContent)), await p.evaluate(() => document.getElementById('rk-me').textContent));
+  check('عمود الرتبة بالأرقام 4 و5 للصفين', (await p.evaluate(() => [...document.querySelectorAll('#lb-list .row .rk')].map((e) => e.textContent.trim().replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632)))).join() === '4,5');
+  check('ترتيبي: «ترتيبك.*٤.*من ٥» (tester)', /ترتيبك.*٤.*من ٥/.test(await p.evaluate(() => document.getElementById('rk-me').textContent)), await p.evaluate(() => document.getElementById('rk-me').textContent));
   // أسبوعي
-  await p.click('.rk-chip[data-p="w"]'); await sleep(1500); r = await rows(p);
+  await p.click('#rk-tools [data-p="w"]'); await sleep(1500); r = await rows(p);
   check('الأسبوعي = الحالي − لقطة الأسبوع: أحمد 10، جود 20، تجريبي 12، دانة 8 (بدر 0 مُسقَط)', r.join() === 'c,tester,a,d', r);
   check('عرض وقت اللقطة الفعلي (لا ادّعاء بدء الأسبوع)', /تُحتسب النقاط منذ/.test(await p.evaluate(() => document.getElementById('rk-sub').textContent)), await p.evaluate(() => document.getElementById('rk-sub').textContent));
-  check('تحديد اللعبة غير متاح مع الفترة (لا قائمة ألعاب)', !(await p.evaluate(() => !!document.getElementById('rk-game'))));
+  check('تحديد اللعبة غير متاح مع الفترة (لا قائمة ألعاب)', await p.evaluate(() => document.getElementById('rk-game').disabled));
   // شهري
-  await p.click('.rk-chip[data-p="m"]'); await sleep(1500); r = await rows(p);
+  await p.click('#rk-tools [data-p="m"]'); await sleep(1500); r = await rows(p);
   check('الشهري: أحمد 40+0=40 (50−10)، بدر 25، جود 0 مُسقَط، تجريبي 12، دانة 8', r.join() === 'a,b,tester,d', r);
   // الأسبوع الماضي
-  await p.click('.rk-chip[data-p="wp"]'); await sleep(1500); r = await rows(p);
+  await p.click('#rk-tools [data-p="wp"]'); await sleep(1500); r = await rows(p);
   check('الأسبوع الماضي = لقطة الحالي − لقطة السابق: أحمد 10، بدر 10', r.join() === 'a,b', r);
-  await p.click('.rk-chip[data-p="mp"]'); await sleep(1500);
+  await p.click('#rk-tools [data-p="mp"]'); await sleep(1500);
   check('الشهر الماضي بلا لقطة سابقة: رسالة صادقة لا ترتيب مختلق', /لا توجد لقطة للفترة الماضية/.test(await p.evaluate(() => document.getElementById('rk-sub').textContent)) && (await rows(p)).length === 0, await p.evaluate(() => document.getElementById('rk-sub').textContent));
   // لعبة
-  await p.click('.rk-chip[data-p="all"]'); await sleep(900);
+  await p.click('#rk-tools [data-p="all"]'); await sleep(900);
   await p.selectOption('#rk-game', 'ev'); await sleep(900); r = await rows(p);
   check('تصنيف لعبة ev: أحمد 30 (20+10)، جود 20، دانة 8', r.join() === 'a,c,d', r);
   await p.selectOption('#rk-game', ''); await sleep(500);
   // بحث
   await p.fill('#rk-q', 'بدر'); await sleep(900); r = await rows(p);
   check('البحث بالاسم', r.join() === 'b', r);
-  check('الرتبة في البحث هي الرتبة الحقيقية (2) لا الترتيب داخل النتائج', await p.evaluate(() => document.querySelector('#lb-podium .lb-pod[data-key="b"] .pd-num, #lb-list .lb-row[data-key="b"] .lb-row-rank') !== null));
+  check('الرتبة في البحث هي الرتبة الحقيقية (2) لا الترتيب داخل النتائج', await p.evaluate(() => document.querySelector('#lb-podium .gate[data-key="b"] .gk, #lb-list .row[data-key="b"] .rk') !== null));
   await p.fill('#rk-q', 'zzzz'); await sleep(900);
-  check('بحث بلا نتيجة: حالة فارغة', await p.evaluate(() => !document.getElementById('lb-empty').hidden));
+  check('بحث بلا نتيجة: حالة فارغة', await p.evaluate(() => /ما فيه فائزين|لا نتائج/.test(document.getElementById('lb-list').textContent)));
   await p.fill('#rk-q', ''); await sleep(700);
   // إنشاء لقطة عند غيابها
   const pn = await E.newPage(b, ROOT, PORT, {}); await pn.goto(base + '/', { waitUntil: 'load' }); await sleep(3500);
   await open(pn, DB, { 'users/u1': { username: 'tester', usernameLower: 'tester' } });
-  await pn.click('.rk-chip[data-p="w"]'); await sleep(2500);
+  await pn.click('#rk-tools [data-p="w"]'); await sleep(2500);
   const W = await pn.evaluate(() => window.__writes);
   check('لا لقطة موجودة ⇒ تُنشأ: مستند لكل ستريمر ثم العلامة @meta أخيراً', W.length === 3 && W[2].path.endsWith('__@meta') && W.slice(0, 2).every((w) => /__s[12]$/.test(w.path)), W.map((w) => w.path));
   check('شكل مستند اللقطة (حقول محددة، wins كما في الحالي)', (() => { const x = W.find((w) => /__s1$/.test(w.path)); return x && Object.keys(x.data).sort().join() === 'kind,n,pid,streamer,takenAt,wins' && x.data.wins.a === 50 && x.data.pid === P.w; })(), W[0]);
-  check('بعد إنشاء اللقطة الأسبوعية: لا فروقات بعد ⇒ حالة فارغة (لا نقاط وهمية)', await pn.evaluate(() => !document.getElementById('lb-empty').hidden));
+  check('بعد إنشاء اللقطة الأسبوعية: لا فروقات بعد ⇒ حالة فارغة (لا نقاط وهمية)', await pn.evaluate(() => /ما فيه فائزين|لا نتائج/.test(document.getElementById('lb-list').textContent)));
   // نسبة الفوز
   const pr = await E.newPage(b, ROOT, PORT, {}); await pr.goto(base + '/', { waitUntil: 'load' }); await sleep(3500);
   await open(pr, DB, { 'users/u1': { username: 'tester' }, 'playerStats/aa': { key: 'aa', wins: 18, rounds: 20 }, 'playerStats/bb': { key: 'bb', wins: 9, rounds: 10 }, 'playerStats/cc': { key: 'cc', wins: 5, rounds: 5 }, 'playerStats/dd': { key: 'dd', wins: 50, rounds: 200 } });
-  await pr.click('.rk-chip[data-v="rate"]'); await sleep(1500);
-  const rr = await pr.evaluate(() => [...document.querySelectorAll('#rk-rate .rk-rrow')].map((e) => e.dataset.key + ':' + e.textContent.match(/(\d+|[٠-٩]+)٪/)[1]));
+  await pr.click('#rk-tools [data-v="rate"]'); await sleep(1500);
+  const rr = await pr.evaluate(() => [...[...document.querySelectorAll('#lb-podium .gate[data-key]')].sort((x, y) => +x.dataset.n - +y.dataset.n).concat([...document.querySelectorAll('#lb-list .row')])].map((e) => e.dataset.key + ':' + e.textContent.match(/(\d+|[٠-٩]+)٪/)[1]));
   check('نسبة الفوز: حد أدنى 20 جولة يُبقي aa وdd فقط (cc وbb مستبعدان)', rr.map((x) => x.split(':')[0]).join() === 'aa,dd' && /٩٠|90/.test(rr[0]) && /٢٥|25/.test(rr[1]), rr);
-  check('لوحة الفائزين المعتادة مخفية في عرض النسبة', await pr.evaluate(() => document.getElementById('lb-podium').hidden && document.getElementById('lb-list').hidden));
+  check('عرض النسبة بنفس منصة وصفوف التصميم (قيم ٪ لا نقاط)', await pr.evaluate(() => /٪/.test(document.getElementById('lb-podium').textContent) && !/نقطة/.test(document.getElementById('lb-podium').textContent)));
   // تعادل وتحميل تدريجي وإخفاء إداري
   const pg = await E.newPage(b, ROOT, PORT, {}); await pg.goto(base + '/', { waitUntil: 'load' }); await sleep(3500);
   await open(pg, BIG, { 'users/u1': { username: 'tester' }, 'config/rankings': { hidden: ['p0'], minRounds: 20 } });

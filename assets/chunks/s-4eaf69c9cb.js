@@ -17541,8 +17541,8 @@ function renderScorePanel(filterStreamer) {
   if (scope) scope.textContent = filterStreamer ? ('@' + filterStreamer) : 'كل الستريمرز';
   const allBtn = document.getElementById('lb-filter-all');
   const strBtn = document.getElementById('lb-filter-streamer');
-  if (allBtn) allBtn.classList.toggle('active', !filterStreamer);
-  if (strBtn) strBtn.classList.toggle('active', !!filterStreamer);
+  if (allBtn) { allBtn.classList.toggle('active', !filterStreamer); allBtn.setAttribute('aria-pressed', String(!filterStreamer)); }
+  if (strBtn) { strBtn.classList.toggle('active', !!filterStreamer); strBtn.setAttribute('aria-pressed', String(!!filterStreamer)); }
   let ranked = null; try { ranked = window.EhsRankHook ? window.EhsRankHook(filterStreamer) : null; } catch (e) { ranked = null; }   // مركز التصنيفات (كسول) يعيد القائمة بعد الفترة/اللعبة/البحث
   lbRenderRanking(ranked || scoreBuildRanking(filterStreamer));
 }
@@ -17553,7 +17553,14 @@ function toggleScoreBody() { /* اللوح المصغّر انحذف — لا ش
 function scoreBodyApplyInitialState() { /* اللوح المصغّر انحذف */ }
 
 
-function leaderboardOpen() {
+let lbCssReady = null;
+function lbEnsureCss() {
+  if (lbCssReady) return lbCssReady;
+  lbCssReady = new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/leaderboard/leaderboard.css'; l.onload = ok; l.onerror = ok; document.head.appendChild(l); setTimeout(ok, 2500); });
+  return lbCssReady;
+}
+async function leaderboardOpen() {
+  try { await lbEnsureCss(); } catch (e) {}
   try { rankEnsure(); } catch (e) {}
   lbSyncMergeBtn();
   renderScorePanel(scoreFilterStreamer);

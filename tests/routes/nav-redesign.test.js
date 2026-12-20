@@ -18,7 +18,7 @@ async function open(b, base, opts) {
   const s = await p.evaluate(() => ({
     preview: !!document.querySelector('.pv-top,.pv-demo,#pv-panel,.pv-toast'), drawers: document.querySelectorAll('#side-drawer').length,
     ids: (() => { const m = {}; document.querySelectorAll('[id]').forEach((e) => { m[e.id] = (m[e.id] || 0) + 1; }); return Object.keys(m).filter((k) => m[k] > 1); })(),
-    needed: ['side-drawer-overlay', 'side-drawer', 'drawer-avatar', 'drawer-username', 'burger-fab-btn', 'pg-leaderboard', 'lb-podium', 'lb-list', 'lb-empty', 'lb-scope', 'lb-filter-all', 'lb-filter-streamer', 'lb-merge-btn', 'lb-dedupe-btn', 'pg-frames', 'frm-grid', 'frm-picks', 'frm-hint', 'frm-owned-hint', 'frm-browse-all-link', 'frm-owned-empty', 'pg-levels', 'lvl-list', 'lvl-empty', 'lvl-filter-all', 'lvl-filter-players', 'lvl-filter-streamers', 'lvl-filter-viewers', 'feedback-modal-overlay', 'feedback-textarea', 'feedback-status', 'feedback-submit-btn', 'feedback-type-problem', 'feedback-type-suggestion', 'help-modal-overlay', 'scode-modal-overlay', 'scode-input', 'scode-status', 'scode-redeem-btn', 'lb-tool-ov'].filter((i) => !document.getElementById(i)),
+    needed: ['side-drawer-overlay', 'side-drawer', 'drawer-avatar', 'drawer-username', 'burger-fab-btn', 'pg-leaderboard', 'lb-podium', 'lb-list', 'lb-scope', 'lb-filter-all', 'lb-filter-streamer', 'lb-merge-btn', 'lb-dedupe-btn', 'pg-frames', 'frm-grid', 'frm-picks', 'frm-hint', 'frm-owned-hint', 'frm-browse-all-link', 'frm-owned-empty', 'pg-levels', 'lvl-list', 'lvl-empty', 'lvl-filter-all', 'lvl-filter-players', 'lvl-filter-streamers', 'lvl-filter-viewers', 'feedback-modal-overlay', 'feedback-textarea', 'feedback-status', 'feedback-submit-btn', 'feedback-type-problem', 'feedback-type-suggestion', 'help-modal-overlay', 'scode-modal-overlay', 'scode-input', 'scode-status', 'scode-redeem-btn', 'lb-tool-ov'].filter((i) => !document.getElementById(i)),
     oldCss: !!document.querySelector('.owner-modal-overlay#help-modal-overlay'),
   }));
   check('لا بقايا معاينة ولا قائمتين', !s.preview && s.drawers === 1, s);
@@ -30,7 +30,7 @@ async function open(b, base, opts) {
     names.forEach((n) => { orig[n] = window[n]; window[n] = function () { log.push(n); }; });
     sideDrawerOpen();
     const open = document.getElementById('side-drawer-overlay').classList.contains('open'), trapped = document.querySelector('.page.active').inert;
-    document.querySelectorAll('#side-drawer .drawer-profile,#side-drawer .drawer-item,#side-drawer .drawer-logout').forEach((el) => el.click());
+    document.querySelectorAll('#side-drawer .prof,#side-drawer [data-go],#side-drawer .logout').forEach((el) => el.click());
     names.forEach((n) => { window[n] = orig[n]; });
     return { log, open, trapped };
   });
@@ -39,12 +39,12 @@ async function open(b, base, opts) {
   check('Esc يغلق القائمة ويحرّر الصفحة', await p.evaluate(() => !document.getElementById('side-drawer-overlay').classList.contains('open') && !document.querySelector('.page.active').inert));
   // لوحة الفائزين: بيانات حقيقية من scoreLoad
   await p.evaluate(() => { const db = { s1: {} }; ['صقر', 'ريم', 'سلطان', 'نوف', 'فهد', 'لين'].forEach((n, i) => { db.s1['u' + i] = { nickname: n, wins: 30 - i * 4 }; }); scoreSave(db); leaderboardOpen(); }); await sleep(1500);
-  const lb = await p.evaluate(() => ({ pod: [...document.querySelectorAll('#lb-podium .lb-pod .pd-name')].map((e) => e.textContent), rows: document.querySelectorAll('#lb-list .lb-row').length, wins: [...document.querySelectorAll('#lb-podium .pd-wins b')].map((e) => e.textContent), owner: !document.querySelector('#pg-leaderboard [data-owner]').hidden, emptyHidden: document.getElementById('lb-empty').hidden }));
+  const lb = await p.evaluate(() => ({ pod: [...document.querySelectorAll('#lb-podium .gate .gn')].map((e) => e.textContent), rows: document.querySelectorAll('#lb-list .row').length, wins: [...document.querySelectorAll('#lb-podium .gate .gv')].map((e) => e.textContent), owner: !document.querySelector('#pg-leaderboard [data-owner]').hidden, emptyHidden: !/ما فيه فائزين/.test(document.getElementById('lb-list').textContent) }));
   check('الفائزون: المنصّة بالأسماء الحقيقية مرتبة والباقي صفوف', JSON.stringify(lb.pod) === JSON.stringify(['ريم', 'صقر', 'سلطان']) || lb.pod.includes('صقر'), lb);
   check('الفائزون: 3 صفوف للبقية ولا حالة فارغة', lb.rows === 3 && lb.emptyHidden, lb);
   check('أدوات الدمج مخفية لغير المالك', !lb.owner, lb);
   await p.evaluate(() => { scoreSave({}); renderScorePanel(null); }); await sleep(500);
-  check('لا فوزات: حالة «ما فيه فائزين» بدل الصفر', await p.evaluate(() => !document.getElementById('lb-empty').hidden && /ما فيه فائزين/.test(document.getElementById('lb-empty').textContent)));
+  check('لا فوزات: حالة «ما فيه فائزين» بدل الصفر', await p.evaluate(() => /ما فيه فائزين/.test(document.getElementById('lb-list').textContent)));
   // المستوى
   await p.evaluate(() => { [['a', 'صقر', 3200, 40, 'streamers'], ['b', 'ريم', 900, 22, 'players'], ['c', 'ماجد', 300, 9, 'viewers']].forEach(([k, n, xp, r, role]) => levelsUpsertRow(k, { username: n, xp, roundsPlayed: r, level: levelsProgressFromXp(xp).level, isStreamer: role === 'streamers', isRegistered: role === 'players', isViewer: role === 'viewers' })); levelsOpen(); }); await sleep(1500);
   let lv = await p.evaluate(() => ({ rows: document.querySelectorAll('#lvl-list .lvl-row').length, first: (document.querySelector('#lvl-list .lvl-name') || {}).textContent }));

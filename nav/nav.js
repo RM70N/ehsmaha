@@ -40,14 +40,6 @@ function star(level, off) {
 }
 
 const ART = {
-  trophy: `<svg viewBox="0 0 200 200"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc53d"/><stop offset="1" stop-color="#8a5a00"/></linearGradient></defs>
-    <g fill="none" stroke="#A78BFF" opacity=".35"><path d="M100 6 180 52v92l-80 46-80-46V52Z"/><path d="M100 24 164 61v74l-64 37-64-37V61Z" opacity=".6"/></g>
-    <path d="M56 50H34v18l30 30M144 50h22v18l-30 30" fill="none" stroke="url(#g1)" stroke-width="9" stroke-linejoin="bevel"/>
-    <path d="M56 40h88v46l-26 36H82L56 86Z" fill="url(#g1)"/><path d="M56 40h30l8 82H82L56 86Z" fill="#fff" opacity=".22"/><path d="M144 40h-28l-10 82h12l26-36Z" fill="#000" opacity=".2"/>
-    <path d="M91 122h18v22H91Z" fill="#b47c10"/><path d="M76 144h48l10 18H66Z" fill="url(#g1)"/><path d="M60 162h80v12H60Z" fill="#2a1c4c" stroke="#A78BFF"/>
-    <path d="m100 58 7 14 15 2-11 11 3 15-14-8-14 8 3-15-11-11 15-2Z" fill="#7a5200" opacity=".55"/></svg>`,
-  crown: `<svg viewBox="0 0 80 42"><path d="M6 36 3 8l19 13L40 2l18 19L77 8l-3 28Z" fill="#ffc53d"/><path d="M40 2 58 21 77 8l-3 28H40Z" fill="#c8890a"/><path d="M6 36h68v5H6Z" fill="#fff0bd"/><path d="m40 17 6 8-6 8-6-8Z" fill="#7C3AED"/></svg>`,
-  floor: `<svg viewBox="0 0 400 70" preserveAspectRatio="none"><g stroke="#A78BFF" fill="none" vector-effect="non-scaling-stroke"><path d="M40 8h320M20 26h360M0 52h400" opacity=".28"/><path d="M200 0 20 70M200 0 110 70M200 0v70M200 0l90 70M200 0l180 70" opacity=".16"/></g></svg>`,
   check: `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="ck" pathLength="1" d="M50 6 81 19l13 31-13 31-31 13-31-13L6 50l13-31Z"/><path class="ck ck2" pathLength="1" d="m31 52 13 13 27-29"/></svg>`
 };
 ART.vault = (() => {
@@ -134,45 +126,69 @@ after('show', page => { $$('#side-drawer [data-page]').forEach(b => { if (b.data
 /* ---------- لوحة الفائزين: نفس بيانات scoreBuildRanking، رسم جديد فقط ---------- */
 let lbCeremony = false;
 const AR = n => ['', 'الأول', 'الثاني', 'الثالث'][n] || String(n);
+/* التصميم المعتمد (leaderboard.html): مخرجات العرض فقط — الحساب والترتيب من scoreBuildRanking/مركز التصنيفات.
+   sorted = [[key, {nickname, wins, rank, val?, suffix?, sub?}]]. القيمة الافتراضية = نقاط (wins) بوحدة «نقطة»؛ نسبة الفوز تمرّر val/suffix/sub. */
+const LB_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc53d"/><stop offset="1" stop-color="#b8790a"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc53d"/></linearGradient></defs></svg>';
+const lbAr = n => Number(n).toLocaleString('ar-EG');
+const lbHue = nm => { let h = 0; for (let i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) % 360; return 255 + (h % 70) - 20; };
+const lbAv = nm => `<span class="av" style="--ah:${lbHue(nm)}"><b>${esc(nm.trim().charAt(0).toUpperCase() || '؟')}</b></span>`;
+const lbVal = v => v.val != null ? Number(v.val) || 0 : Number(v.wins) || 0;
+const lbSelf = () => { try { const f = typeof framesSelfKeys === 'function' ? framesSelfKeys() : []; return new Set((f || []).map(x => String(x).replace(/^@/, '').toLowerCase())); } catch (e) { return new Set(); } };
+const lbGate = (n, e) => {
+  const v = e && e[1], nm = v ? String(v.nickname || '') : '';
+  const crown = n === 1 ? '<svg class="crown" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 32 8 8l13 12L30 4l9 16L52 8l4 24z"/><rect x="4" y="33" width="52" height="5" rx="2" fill="#ffc53d"/></svg>' : '';
+  return `<article class="gate g${n}${v ? '' : ' vacant'}${n === 1 ? ' shine' : ''}" data-n="${n}"${v ? ` data-key="${esc(e[0])}"` : ''} aria-label="المركز ${lbAr(n)}">${crown}<div class="gav"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tk" cx="50" cy="50" r="49"/><circle class="rg" cx="50" cy="50" r="46"/></svg>${v ? lbAv(nm) : '<span class="av"><b>؟</b></span>'}</div>` +
+    `<div class="body"><i class="sheen"></i><h3 class="gn">${v ? esc(nm) : 'شاغر'}</h3><div class="gv tn">${v ? lbAr(lbVal(v)) + (v.suffix || '') : '—'}</div><div class="gu">${v ? (v.sub ? '<small>' + esc(v.sub) + '</small>' : 'نقطة') : ''}</div><div class="gk" aria-hidden="true">${lbAr(n)}</div></div></article>`;
+};
+const lbRow = (key, v, i, mine) => { const nm = String(v.nickname || ''); return `<article class="row${mine ? ' mine' : ''}" data-key="${esc(key)}" style="--i:${Math.min(i, 14)}"><span class="rk" aria-label="المركز ${lbAr(v.rank || i + 1)}">${lbAr(v.rank || i + 1)}</span><span class="rav">${lbAv(nm)}<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(196,176,255,.22)" stroke-width="1.5"/></svg></span><div class="rn"><b>${esc(nm)}${mine ? '<span class="you">أنت</span>' : ''}</b></div><div class="rv"><b class="tn">${lbAr(lbVal(v))}${v.suffix || ''}</b><span>${esc(v.sub || 'نقطة')}</span></div></article>`; };
+/* عدّاد رقمي لقيمة المنصة (rAF، يُلغى عند إعادة الاستدعاء ويتوقف إذا فُصل العنصر) */
+function lbCount(el, to, sfx, dur) {
+  cancelAnimationFrame(el._cr); const from = el._cv != null ? el._cv : 0, fmt = v => lbAr(Math.round(v)) + sfx;
+  if (!dur || from === to) { el._cv = to; el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  (function tick(now) { const p = Math.min(1, (now - t0) / dur), v = from + (to - from) * (1 - Math.pow(1 - p, 4)); el._cv = v; el.textContent = fmt(v); if (p < 1 && el.isConnected) el._cr = requestAnimationFrame(tick); else { el._cv = to; el.textContent = fmt(to); } })(t0);
+}
 window.lbRenderRanking = function (sorted) {
-  const podium = $('lb-podium'), list = $('lb-list'), empty = $('lb-empty');
-  if (!podium || !list || !empty) return;
-  podium.classList.remove('cer');
+  const stage = $('lb-podium'), list = $('lb-list');
+  if (!stage || !list) return;
+  const ceremony = lbCeremony && !calm.matches; lbCeremony = false;
   if (!sorted || !sorted.length) {
-    podium.innerHTML = list.innerHTML = '';
-    stateBox(empty, 'empty', 'ما فيه فائزين للحين', 'أول ما تنلعب جولة وينحسب فوز، يطلع صاحبه هنا.');
+    if (window.EhsRank && window.EhsRank.state.view === 'rate') { stage.innerHTML = ''; list.innerHTML = ''; return; }   // نسبة الفوز: رسالتها في #rk-rate
+    stage.innerHTML = ''; stage.classList.toggle('intro', false);
+    list.innerHTML = '<div class="empty"><b>ما فيه فائزين للحين</b><span>أول ما تنلعب جولة وينحسب فوز، يطلع صاحبه هنا.</span></div>';
     return;
   }
-  empty.hidden = true;
-  const ceremony = lbCeremony && !calm.matches; lbCeremony = false;
-  const old = new Map($$('.lb-pod[data-key]', podium).map(e => [e.dataset.key, e.querySelector('.pd-wins b').textContent]));
-  podium.innerHTML = [0, 1, 2].map(i => {
-    const e = sorted[i], v = e && e[1], nm = v ? String(v.nickname || '') : '';
-    return `<div class="lb-pod lb-pod-${i + 1}${v ? '' : ' vacant'}"${v ? ` data-key="${esc(e[0])}"` : ''}>
-      ${i === 0 ? '<span class="pd-beam"></span>' : ''}
-      <div class="pd-av">${i === 0 && v ? '<span class="pd-crown" style="background:none;width:auto;height:auto">' + ART.crown + '</span>' : ''}<span>${v ? esc(nm.trim().charAt(0).toUpperCase() || '؟') : 'شاغر'}</span></div>
-      <div class="pd-name">${v ? esc(nm) : 'المركز ' + AR(i + 1)}</div>
-      <div class="pd-wins">${v ? `<b>${ceremony ? 0 : esc(old.get(e[0]) || v.wins || 0)}</b>فوز` : '<b>&nbsp;</b>'}</div>
-      <div class="pd-block"><i class="pd-top"></i><div class="pd-face"><span class="pd-num" aria-label="المركز ${i + 1}">${i + 1}</span></div></div>
-    </div>`;
-  }).join('') + '<div class="pd-floor" aria-hidden="true">' + ART.floor + '</div>';
-  sorted.slice(0, 3).forEach((e, i) => countUp($$('.pd-wins b', podium)[i], Number(e[1].wins) || 0, ceremony ? 850 : 0));
-  if (ceremony) podium.classList.add('cer');
-  const rows = new Map($$('.lb-row', list).map(r => [r.dataset.key, r]));
+  const entry = n => sorted[n - 1], gates = $$('.gate', stage);
+  if (gates.length === 3 && !ceremony) {
+    /* تحديث في المكان: بدّل الأسماء وعُدّ القيم بدل إعادة تشغيل العرض السينمائي */
+    gates.forEach(g => {
+      const n = +g.dataset.n, e = entry(n), v = e && e[1], tmp = document.createElement('div'); tmp.innerHTML = lbGate(n, e); const ng = tmp.firstChild;
+      const gv = g.querySelector('.gv'), old = gv._cv != null ? gv._cv : 0;
+      g.className = ng.className + ' swapin';
+      if (e) g.dataset.key = e[0]; else delete g.dataset.key;
+      g.querySelector('.gav .av').outerHTML = ng.querySelector('.gav .av').outerHTML; g.querySelector('.gn').textContent = ng.querySelector('.gn').textContent; g.querySelector('.gu').innerHTML = ng.querySelector('.gu').innerHTML;
+      if (v) { gv._cv = old; lbCount(gv, lbVal(v), v.suffix || '', calm.matches ? 0 : 700); } else { gv.textContent = '—'; gv._cv = 0; }
+      setTimeout(() => g.classList.toggle('swapin', false), 600);
+    });
+  } else {
+    stage.innerHTML = LB_DEFS + '<i class="floor"></i>' + lbGate(2, entry(2)) + lbGate(1, entry(1)) + lbGate(3, entry(3));
+    stage.classList.toggle('intro', ceremony);
+    $$('.gate', stage).forEach(g => {
+      const n = +g.dataset.n, e = entry(n); if (!e) return; const gv = g.querySelector('.gv'), to = lbVal(e[1]), sfx = e[1].suffix || '';
+      if (!ceremony) { gv._cv = to; return; }
+      gv._cv = 0; gv.textContent = '٠' + sfx; setTimeout(() => lbCount(gv, to, sfx, n === 1 ? 1300 : 1000), n === 3 ? 900 : n === 2 ? 1150 : 1700);
+    });
+  }
+  const me = lbSelf(), rows = new Map($$('.row', list).map(r => [r.dataset.key, r]));
   const top = new Map([...rows].map(([k, r]) => [k, r.getBoundingClientRect().top]));
   const frag = document.createDocumentFragment();
-  if (sorted.length > 3) { const h = document.createElement('div'); h.className = 'lb-cols'; h.innerHTML = '<span>المركز</span><span>اللاعب</span><span>الفوزات</span>'; frag.append(h); }
   sorted.slice(3).forEach(([key, v], i) => {
-    const nm = String(v.nickname || '');
-    let r = rows.get(key);
-    if (!r) { r = document.createElement('div'); r.className = 'lb-row'; r.dataset.key = key; r.innerHTML = `<span class="lb-row-rank"></span><span class="lb-av">${esc(nm.trim().charAt(0).toUpperCase() || '؟')}</span><span class="lb-row-name" title="${esc(nm)}">${esc(nm)}</span><span class="lb-row-wins"><b>${Number(v.wins) || 0}</b>فوز</span>`; }
-    r.querySelector('.lb-row-rank').textContent = v.rank || (i + 4);   // الرتبة المشتركة للمتعادلين من مركز التصنيفات إن وُجدت
-    countUp(r.querySelector('b'), Number(v.wins) || 0);
-    frag.append(r);
+    const t = document.createElement('div'); t.innerHTML = lbRow(key, v, i + 4, me.has(String(key).replace(/^@/, '').toLowerCase())); frag.append(t.firstChild);   // الرتبة المشتركة للمتعادلين من مركز التصنيفات إن وُجدت
   });
+  list.classList.toggle('noenter', !ceremony && rows.size > 0);
   list.replaceChildren(frag);
   try { window.EhsRankAfter && window.EhsRankAfter(); } catch (e) {}
-  if (!calm.matches) $$('.lb-row', list).forEach(r => { const a = top.get(r.dataset.key); if (a != null) { const d = a - r.getBoundingClientRect().top; if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' }); } });
+  if (!calm.matches) $$('.row', list).forEach(r => { const a = top.get(r.dataset.key); if (a != null) { const d = a - r.getBoundingClientRect().top; if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' }); } });
 };
 window.lbSyncMergeBtn = function () {
   const owner = typeof window.isOwnerAccount === 'function' && !!window.isOwnerAccount(); // أدوات الدمج للمالك فقط (التحقق الفعلي داخل lbMergeOpen/lbDedupeOpen أيضاً)
