@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="/kick-chat-adapter.js?v=1"></script>
-<script src="/assets/chunks/s-648d8ac440.js"></script>
+<script src="/assets/chunks/s-ae65c096a1.js"></script>
 <script>
 /* EHSMAHA Game Core — طبقة تشغيل مشتركة صغيرة (وحدات نقية قابلة للاختبار بـNode ومتصفح).
  *
@@ -336,7 +336,7 @@
     update as rtdbUpdate, onValue as rtdbOnValue, off as rtdbOff, runTransaction as rtdbRunTransaction,
     serverTimestamp as rtdbServerTimestamp, push as rtdbPush, child as rtdbChild,
     onDisconnect as rtdbOnDisconnect,
-    query as rtdbQuery, limitToLast as rtdbLimitToLast, orderByChild as rtdbOrderByChild, startAt as rtdbStartAt
+    query as rtdbQuery, limitToLast as rtdbLimitToLast, orderByChild as rtdbOrderByChild, startAt as rtdbStartAt, equalTo as rtdbEqualTo
   } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
 
   const firebaseConfig = {
@@ -387,7 +387,7 @@
     // onDisconnect: الخادم نفسه يحذف عقدة الجلسة لحظة ما ينقطع اتصال الستريمر
     // (سكّر التبويب/المتصفح/انقطعت شبكته) — تنظيف مضمون ما يحتاج أي نبضة حياة.
     rtdbOnDisconnect,
-    rtdbQuery, rtdbLimitToLast, rtdbOrderByChild, rtdbStartAt
+    rtdbQuery, rtdbLimitToLast, rtdbOrderByChild, rtdbStartAt, rtdbEqualTo
   };
   // تحويل تلقائي إلى Realtime Database عند انتهاء حصة Firestore (انظر fs-failover.js)
   // استيراد ديناميكي: لو تعذّر تحميل الملف يشتغل الموقع بالسلوك القديم بدل ما ينكسر
@@ -9076,6 +9076,7 @@ if (location.hostname === 'streamgame1.netlify.app') {
       <button type="button" class="drawer-item" data-page="leaderboard" onclick="sideDrawerGoLeaderboard()"><span class="drawer-ic" data-ic="cup"></span><span class="drawer-item-label"><b>لوحة الفائزين</b><small>اكتشف أبطال احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <button type="button" class="drawer-item" data-page="frames" onclick="sideDrawerGoFrames()"><span class="drawer-ic" data-ic="frame"></span><span class="drawer-item-label"><b>الإطارات</b><small>استعرض مجموعتك واختر إطارك.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <button type="button" class="drawer-item" data-page="levels" onclick="sideDrawerGoLevels()"><span class="drawer-ic" data-ic="level"></span><span class="drawer-item-label"><b>المستوى</b><small>تابع تقدمك وإنجازاتك.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <button type="button" class="drawer-item" data-page="insights" onclick="sideDrawerGoInsights()"><span class="drawer-ic" data-ic="chart"></span><span class="drawer-item-label"><b>إحصائياتي كستريمر</b><small>جلساتك وجولاتك واتصالك.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <h2 class="nv-group">المساعدة والتواصل</h2>
       <button type="button" class="drawer-item" onclick="sideDrawerRunFeedback()"><span class="drawer-ic" data-ic="feedback"></span><span class="drawer-item-label"><b>اقتراح أو مشكلة واجهتني</b><small>رسالتك توصل لفريق احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <button type="button" class="drawer-item" onclick="sideDrawerRunHelp()"><span class="drawer-ic" data-ic="guide"></span><span class="drawer-item-label"><b>كيف ألعب</b><small>فردي، جمعات، وبث مباشر.</small></span><span class="nv-go" data-ic="chev"></span></button>
@@ -14361,7 +14362,7 @@ function landingCtaClick(){
 
 <div class="toast" id="toast"></div>
 
-<script src="/assets/chunks/s-37bc1af499.js"></script>
+<script src="/assets/chunks/s-4c20d1055f.js"></script>
 
 <style>
 /* ===== SNIPER SETUP ===== */
@@ -23263,7 +23264,7 @@ window.goSetupNoTwin = G.goSetup;
 
 </script>
 <script src="/assets/chunks/s-dcd7bf3983.js"></script>
-<script src="/assets/chunks/s-832f960706.js"></script>
+<script src="/assets/chunks/s-ea238be1a3.js"></script>
 <script>
 /*
  * محرك توزيع «احسمها» اليومي — Intelligent Daily Rotation Engine
@@ -27837,6 +27838,11 @@ function sideDrawerGoLeaderboard() {
 function sideDrawerGoLevels() {
   sideDrawerClose();
   levelsOpen();
+}
+
+function sideDrawerGoInsights() {
+  sideDrawerClose();
+  insightsOpen();
 }
 
 function sideDrawerGoFrames() {

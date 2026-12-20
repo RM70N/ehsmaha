@@ -31,12 +31,12 @@
       ]
     },
     "opsSessions": {
-      ".read": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('adminAccess').child(auth.uid).child('status').val() === 'active' && root.child('adminAccess').child(auth.uid).child('permissions').child('admin_streams_view').val() === true) || (auth != null && root.child('adminAccess').child(auth.uid).child('status').val() === 'active' && root.child('adminAccess').child(auth.uid).child('permissions').child('admin_connections_view').val() === true)",
+      ".read": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('adminAccess').child(auth.uid).child('status').val() === 'active' && root.child('adminAccess').child(auth.uid).child('permissions').child('admin_streams_view').val() === true) || (auth != null && root.child('adminAccess').child(auth.uid).child('status').val() === 'active' && root.child('adminAccess').child(auth.uid).child('permissions').child('admin_connections_view').val() === true) || (auth != null && query.orderByChild === 'uid' && query.equalTo === auth.uid)",
       "$sid": {
         ".write": "auth != null && $sid.contains(auth.uid)"
       },
       ".indexOn": [
-        "last"
+        "last", "uid"
       ]
     },
     "opsHealth": {

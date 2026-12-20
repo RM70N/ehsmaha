@@ -13,6 +13,7 @@ const I = {
   feedback: '<path d="M6 3h9l4 4v14H6Z"/><path class="mv" pathLength="1" d="M9 9h5M9 13h7M9 17h5"/>',
   guide: '<path d="M12 6.500 4 4v14l8 2.500 8-2.500V4Z"/><path d="M12 6.500v14"/><path class="mv" d="M15 9l2.500-.800M15 12.500l2.500-.800"/>',
   key: '<path d="M8 8.500 11.500 12v4L8 19.500H5L2 16v-4l3-3.500Z"/><path d="M10.500 10.500 19 2m-3 3 3.500 3.500M13.500 7.500 16 10"/>',
+  chart: '<path d="M4 20V10m6 10V4m6 16v-7M2.500 20.500h19"/>',
   back: '<path d="M4 12h16m-6-6 6 6-6 6"/>', chev: '<path d="m15 5-7 7 7 7"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>',
   check: '<path d="m4 12.500 5 5L20 6.500"/>', warn: '<path d="M9.500 3h5L22 18l-2 3H4l-2-3ZM12 9v5m0 3.200v.100"/>',
   lock: '<path d="M5 11h14v8l-2 2H7l-2-2ZM8 11V7l2.500-3h3L16 7v4M12 15v2"/>', unlock: '<path d="M5 11h14v8l-2 2H7l-2-2ZM8 11V6.500l2.500-3h3L16 6M12 15v2"/>',

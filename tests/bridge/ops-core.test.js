@@ -28,9 +28,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(100);
   const done1 = await page.evaluate(async () => Object.values(await EhsOps.store().get('opsEvents')).filter((e) => e.type === 'round_complete').length);
   check('إكمال الراوند يُسجَّل مرة واحدة حتى مع فائزين متتاليين', done1 === 1, done1);
+  await page.evaluate(() => { EhsOps.partsOf = function () { return 7; }; EhsOps._heartbeat(); EhsOps.partsOf = function () { return 9; }; EhsOps._heartbeat(); });   // مشاركون: 7 ثم 9
   await page.evaluate(() => homeUnregisterGameListener('rou')); await sleep(100);
   const e1 = await page.evaluate(async () => { const s = EhsOps.store(); const ss = await s.get('opsSessions'); const k = Object.keys(ss)[0]; return { r: ss[k].rounds['1'], ev: Object.values(await s.get('opsEvents')).map((e) => e.type) }; });
   check('نهاية الراوند: الحالة complete ووقت النهاية + حدث round_end', e1.r.state === 'complete' && !!e1.r.end && e1.ev.includes('round_end'), e1);
+  const ins = await page.evaluate(async () => { const ss = await EhsOps.store().get('opsSessions'); const x = ss[Object.keys(ss)[0]]; return { peak: x.peak, avgP: x.avgP, rparts: x.rounds['1'].parts }; });
+  check('إحصاءات مركز الستريمر: ذروة المشاركين 9 ومتوسط النبضات 8 ومشاركو الجولة (ذروتها) 9', ins.peak === 9 && ins.avgP === 8 && ins.rparts === 9, ins);
   await page.evaluate(() => EhsOps.sessionEnd('test')); await sleep(80);
   const se = await page.evaluate(async () => { const ss = await EhsOps.store().get('opsSessions'); return ss[Object.keys(ss)[0]].state; });
   check('إنهاء الجلسة يغيّر حالتها إلى ended', se === 'ended', se);

@@ -1,0 +1,54 @@
+/* مركز إحصائيات الستريمر — يستعمل رموز هوية احسمها نفسها (nav.css: --s1 --s2 --line --mut --tx --v --v2 --ok --bad --ease --disp) */
+#pg-insights .ix-hero{display:grid;gap:6px;padding:14px 0 18px}
+#pg-insights .ix-hero h1{font-family:var(--disp);font-size:clamp(26px,4vw,40px);line-height:1.25}
+#pg-insights .ix-hero p{color:var(--mut);max-width:70ch}
+#pg-insights .ix-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#pg-insights .ix-tab{min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);font-weight:700;font-size:14px;transition:background-color .18s,color .18s,transform .12s}
+#pg-insights .ix-tab:hover{color:var(--tx);background:var(--s2)}
+#pg-insights .ix-tab:active{transform:scale(.97)}
+#pg-insights .ix-tab[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+#pg-insights .ix-custom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;color:var(--mut);font-size:14px}
+#pg-insights .ix-custom[hidden]{display:none}
+#pg-insights .ix-custom input{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--tx);font:inherit}
+#pg-insights .ix-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+#pg-insights .ix-kpi{padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--line);display:grid;gap:4px;opacity:0;transform:translateY(8px);animation:ix-in .5s var(--ease) forwards;animation-delay:calc(var(--i,0) * 50ms)}
+#pg-insights .ix-kpi b{font-family:var(--disp);font-size:clamp(26px,3.6vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+#pg-insights .ix-kpi span{font-size:14px;color:var(--tx)}
+#pg-insights .ix-kpi small{font-size:12px;color:var(--mut)}
+#pg-insights .ix-kpi.na b{color:var(--mut);font-size:20px}
+#pg-insights .ix-card{padding:18px;border-radius:18px;background:var(--s1);border:1px solid var(--line);margin-bottom:16px}
+#pg-insights .ix-card h2{font-family:var(--disp);font-size:18px;margin-bottom:12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#pg-insights .ix-card h2 small{font:500 13px var(--body,inherit);color:var(--mut)}
+#pg-insights .ix-chart{display:flex;align-items:flex-end;gap:6px;height:160px;overflow-x:auto;padding-bottom:4px}
+#pg-insights .ix-bar{flex:1;min-width:26px;max-width:64px;display:grid;grid-template-rows:1fr auto auto;gap:4px;height:100%;text-align:center}
+#pg-insights .ix-bar i{align-self:end;display:block;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--v2),var(--v));height:0;transition:height .6s var(--ease)}
+#pg-insights .ix-bar em{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums}
+#pg-insights .ix-bar small{font-size:11px;color:var(--mut)}
+#pg-insights table{width:100%;border-collapse:collapse;font-size:14px}
+#pg-insights th{color:var(--mut);font-weight:600;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+#pg-insights td{padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#pg-insights .ix-pct{display:inline-block;min-width:3.2ch}
+#pg-insights .ix-prog{display:block;height:6px;border-radius:3px;background:var(--s2);margin-top:4px;overflow:hidden}
+#pg-insights .ix-prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .6s var(--ease)}
+#pg-insights .ix-sess{display:grid;gap:8px}
+#pg-insights details{border:1px solid var(--line);border-radius:14px;background:var(--s2);padding:0 14px}
+#pg-insights summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;list-style:none}
+#pg-insights summary::-webkit-details-marker{display:none}
+#pg-insights summary .st{font-size:12px;padding:2px 10px;border-radius:99px;background:rgba(237,233,255,.08);color:var(--mut);font-weight:700}
+#pg-insights summary .st.live{background:rgba(52,211,153,.18);color:var(--ok)}
+#pg-insights summary .st.lost{background:rgba(248,113,113,.15);color:var(--bad)}
+#pg-insights summary span.m{color:var(--mut);font-weight:500;font-size:13px}
+#pg-insights .ix-det{padding:4px 0 14px;display:grid;gap:10px}
+#pg-insights .ix-btn{min-height:40px;padding:0 16px;border-radius:12px;background:var(--tx);color:#1b0b3a;font-weight:700;font-size:14px;transition:transform .12s,opacity .2s}
+#pg-insights .ix-btn:active{transform:scale(.97)}
+#pg-insights .ix-btn.ghost{background:rgba(237,233,255,.08);color:var(--tx);border:1px solid var(--line)}
+#pg-insights .ix-note{font-size:13px;color:var(--mut);line-height:1.8}
+#pg-insights .ix-note ul{margin:6px 0 0;padding-inline-start:20px}
+#pg-insights .ix-load{color:var(--mut);padding:30px;text-align:center}
+@keyframes ix-in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#pg-insights .ix-kpi{animation:none;opacity:1;transform:none}#pg-insights .ix-bar i,#pg-insights .ix-prog i{transition:none}}
+@media (max-width:640px){#pg-insights table{font-size:13px}#pg-insights th:nth-child(4),#pg-insights td:nth-child(4){display:none}}
+/* مسافة علوية تحت شريط التنقل الثابت (زر القائمة وشارة الحساب) */
+#pg-insights .eh-wrap{padding-top:84px}
+#pg-insights .eh-back{margin-top:0}
+@media (max-width:640px){#pg-insights .eh-wrap{padding-top:78px}}

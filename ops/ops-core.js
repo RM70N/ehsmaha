@@ -169,8 +169,10 @@
   function partCount(tag) { try { return (O.partsOf && O.partsOf(tag)) || 0; } catch (e) { return 0; } }
   function heartbeat() {
     if (!sess || OFF || LAB) return; var s = O.store(); if (!s) return;
-    var tags = activeTags(); var parts = 0; tags.forEach(function (t) { parts += partCount(t); });
-    safe(function () { s.update('opsSessions/' + sess.sid, { last: SV, game: tags[0] || '', parts: parts, nRounds: sess.rounds, nDone: sess.done, state: 'live', plat: platforms().join(',') }); });
+    var tags = activeTags(); var parts = 0; tags.forEach(function (t) { var c = partCount(t); parts += c; var r = rounds[t]; if (r && c > (r.peak || 0)) r.peak = c; });
+    /* إحصاءات المشاركين للستريمر (مركز الإحصائيات): الذروة ومتوسط النبضات أثناء وجود لعبة نشطة. أرقام المشاركين المعروضين للعبة، لا مشاهدي البث. */
+    if (tags.length) { if (parts > (sess.peak || 0)) sess.peak = parts; sess.pSum = (sess.pSum || 0) + parts; sess.pN = (sess.pN || 0) + 1; }
+    safe(function () { s.update('opsSessions/' + sess.sid, { last: SV, game: tags[0] || '', parts: parts, nRounds: sess.rounds, nDone: sess.done, state: 'live', plat: platforms().join(','), peak: sess.peak || 0, avgP: sess.pN ? Math.round(sess.pSum / sess.pN * 10) / 10 : 0 }); });
     safe(function () { publishObserve(s, tags[0] || '', parts); });
   }
   /* لقطة المراقبة (للأدمن فقط تُقرأ): أسماء المشاركين الظاهرة للجمهور أصلاً + حالة الراوند. لا إجابات ولا بيانات خفية. */
@@ -225,7 +227,7 @@
     Object.keys(rounds).forEach(function (k) { if (rounds[k] === r) delete rounds[k]; });
     var idx = null; var s = O.store();
     var n = r.rid.split('_').pop(); idx = +n || null;
-    if (s && idx) safe(function () { s.update('opsSessions/' + sess.sid + '/rounds/' + idx, { end: SV, state: r.done ? 'complete' : 'stopped' }); });
+    if (s && idx) safe(function () { s.update('opsSessions/' + sess.sid + '/rounds/' + idx, { end: SV, state: r.done ? 'complete' : 'stopped', parts: r.peak || 0 }); });
     O.emit('round_end', { sid: sess.sid, rid: r.rid, game: tag, streamer: sess.streamer, msg: r.done ? 'complete' : (reason || 'stopped'), k: r.rid, dedupeMs: 500 });
     heartbeat();
   };

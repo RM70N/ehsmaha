@@ -13877,7 +13877,7 @@ function updateHelpFabsVisibility(page) {
 // آخر صفحة "عادية" وقف عندها المستخدم قبل ما يفتح البروفايل/لوحة الفائزين —
 // عشان زر الرجوع بهاتين الصفحتين يرجّعه لمكانه الصحيح بدل الرئيسية دايماً.
 let navLastMainPage = 'home';
-const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames'];
+const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames', 'insights'];
 
 function navGoBackFromSubPage() {
   const target = NAV_SUB_PAGES.includes(navLastMainPage) ? 'home' : (navLastMainPage || 'home');
@@ -18594,6 +18594,33 @@ function levelsOpen() {
   window.scrollTo(0, 0);
   levelsLoadAll();
 }
+
+// ==================== مركز إحصائيات الستريمر (المرحلة 2 / المشروع 2) ====================
+// صفحة ثقيلة نسبياً: لا تدخل الرئيسية. تُنشأ وتُحمَّل (CSS + منطق + واجهة) عند أول فتح فقط. بيانات المستخدم نفسه فقط (قاعدة RTDB: استعلام uid).
+let insightsLoading = null;
+function insightsEnsure() {
+  if (window.EhsInsights) return Promise.resolve();
+  if (insightsLoading) return insightsLoading;
+  insightsLoading = new Promise((ok, no) => {
+    try {
+      if (!document.getElementById('pg-insights')) {
+        const ref = document.getElementById('pg-levels'), d = document.createElement('div');
+        d.id = 'pg-insights'; d.className = 'page eh-progression'; ref.parentNode.insertBefore(d, ref.nextSibling);
+      }
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/insights/insights.css'; document.head.appendChild(css);
+      const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      add('/insights/insights-core.js').then(() => add('/insights/insights.js')).then(ok, no);
+    } catch (e) { no(e); }
+  }).catch((e) => { insightsLoading = null; throw e; });
+  return insightsLoading;
+}
+async function insightsOpen() {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لعرض إحصائياتك'); try { show('auth'); } catch (e) {} return; }
+  try { await insightsEnsure(); } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل الإحصائيات، جرّب مرة ثانية'); return; }
+  show('insights'); window.scrollTo(0, 0);
+  window.EhsInsights.open();
+}
+function insightsBack() { navGoBackFromSubPage(); }
 
 function levelsBack() {
   navGoBackFromSubPage();
