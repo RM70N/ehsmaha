@@ -549,5 +549,5 @@
 .eh-modal .status-msg.err{color:var(--bad)}.eh-modal .status-msg.ok{color:var(--ok)}.eh-modal .status-msg.load{color:var(--tx2)}
 
 /* في صفحات الفائزين/الإطارات/المستوى يجلس زر القائمة في صف «رجوع» فلا يغطي العنوان */
-body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-cluster{top:14px}
-@media (max-width:480px){body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active) #top-right-cluster{top:12px}}
+body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active,#pg-playlists.active,#pg-insights.active) #top-right-cluster{top:14px}
+@media (max-width:480px){body:has(#pg-leaderboard.active,#pg-frames.active,#pg-levels.active,#pg-playlists.active,#pg-insights.active) #top-right-cluster{top:12px}}

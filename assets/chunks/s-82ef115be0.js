@@ -18644,7 +18644,7 @@ function playlistsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/playlist/playlist.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      add('/shared/game-meta.js').then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
+      add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js')).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { playlistsLoading = null; throw e; });
   return playlistsLoading;
