@@ -27612,7 +27612,7 @@ function insightsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/insights/insights.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      add('/insights/insights-core.js').then(() => add('/insights/insights.js')).then(ok, no);
+      (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0)).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { insightsLoading = null; throw e; });
   return insightsLoading;
