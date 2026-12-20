@@ -26,7 +26,7 @@
   /* ---------- النقاط ---------- */
   function player(u) {
     var id = u.uniqueId || u.id || '?';
-    var p = S.players[id] || (S.players[id] = { id: id, name: u.nickname || id, avatar: u.avatar || '', pts: [0, 0, 0, 0] });
+    var p = S.players[id] || (S.players[id] = { id: id, name: u.nickname || id, avatar: u.avatar || '', pts: S.games.map(function () { return 0; }) });
     if (u.nickname) p.name = u.nickname; if (u.avatar) p.avatar = u.avatar;
     return p;
   }
@@ -56,10 +56,10 @@
     if (!S || !S.active || S.phase !== 'play') { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'mx-bar'; b.setAttribute('dir', 'rtl'); document.body.appendChild(b); b.addEventListener('click', onBar); }
     var m = meta(S.games[S.stage]), w = (S.stageWins[S.stage] || []).length;
-    var seg = [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < S.stage ? 'done' : i === S.stage ? 'now' : '') + '"></i>'; }).join('');
-    b.innerHTML = '<span class="seg" aria-label="المرحلة ' + (S.stage + 1) + ' من 4">' + seg + '</span><b>' + esc(m.name) + (w ? ' — سُجّل فائز' : '') + '</b><button type="button" data-a="next" class="' + (w ? 'hl' : '') + '">' + (S.stage === 3 ? 'احتساب النتيجة' : 'إنهاء المرحلة') + '</button><button type="button" data-a="end">إنهاء احسمها</button>';
+    var N = S.games.length, seg = S.games.map(function (_, i) { return '<i class="' + (i < S.stage ? 'done' : i === S.stage ? 'now' : '') + '"></i>'; }).join('');
+    b.innerHTML = '<span class="seg" aria-label="المرحلة ' + (S.stage + 1) + ' من ' + N + '">' + seg + '</span><b>' + esc(m.name) + (w ? ' — سُجّل فائز' : '') + '</b><button type="button" data-a="next" class="' + (w ? 'hl' : '') + '">' + (S.stage === N - 1 ? 'احتساب النتيجة' : 'إنهاء المرحلة') + '</button>' + (S.kind === 'playlist' && S.stage < N - 1 ? '<button type="button" data-a="skip">تخطّي اللعبة</button>' : '') + '<button type="button" data-a="end">' + (S.kind === 'playlist' ? 'إلغاء القائمة' : 'إنهاء احسمها') + '</button>';
   }
-  function onBar(e) { var a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'next') endStage(); else if (a.dataset.a === 'end') { if (confirm('إنهاء جلسة احسمها؟ ستُفقد نقاط التشكيلة الحالية.')) stop(); } }
+  function onBar(e) { var a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'next') endStage(); else if (a.dataset.a === 'skip') { if (confirm('تخطّي هذه اللعبة؟ لن تُحتسب لها نقاط في القائمة.')) skipStage(); } else if (a.dataset.a === 'end') { if (confirm(S.kind === 'playlist' ? 'إلغاء قائمة التشغيل؟ ستُفقد نقاط القائمة الحالية (فوز كل لعبة في حسابات اللاعبين لا يتأثر).' : 'إنهاء جلسة احسمها؟ ستُفقد نقاط التشكيلة الحالية.')) stop(); } }
 
   /* ---------- الشاشات ---------- */
   var timers = [];
@@ -70,7 +70,7 @@
   function track() {
     return '<ol class="mxt" aria-label="تقدّم المراحل">' + S.games.map(function (g, i) {
       var done = S.phase === 'final' || i < S.stage || (i === S.stage && S.phase === 'results'), w = world(i);
-      return '<li class="' + (done ? 'done' : i === S.stage && S.phase !== 'lobby' ? 'now' : '') + (i === 3 ? ' last' : '') + '" style="--h:' + w.h + '"><span class="d"><svg viewBox="0 0 24 24">' + w.ic + '</svg><u>' + (done ? '✓' : AR(i + 1)) + '</u></span><b>' + esc(meta(g).name) + '</b></li>';
+      return '<li class="' + (done ? 'done' : i === S.stage && S.phase !== 'lobby' ? 'now' : '') + (i === S.games.length - 1 ? ' last' : '') + '" style="--h:' + w.h + '"><span class="d"><svg viewBox="0 0 24 24">' + w.ic + '</svg><u>' + (done ? '✓' : AR(i + 1)) + '</u></span><b>' + esc(meta(g).name) + '</b></li>';
     }).join('') + '</ol>';
   }
   function hud(extra) {
@@ -83,7 +83,7 @@
   function rankTable() {
     var rows = ranking();
     if (!rows.length) return '<p class="note">لا توجد نتائج مسجّلة.</p>';
-    return '<div class="table"><table><thead><tr><th>#</th><th>اللاعب</th><th>م١</th><th>م٢</th><th>م٣</th><th>م٤</th><th>المجموع</th></tr></thead><tbody>' + rows.map(function (p, i) {
+    return '<div class="table"><table><thead><tr><th>#</th><th>اللاعب</th>' + S.games.map(function (_, i) { return '<th>م' + AR(i + 1) + '</th>'; }).join('') + '<th>المجموع</th></tr></thead><tbody>' + rows.map(function (p, i) {
       return '<tr><td>' + AR(placeOf(rows, i)) + '</td><td>' + esc(p.name) + '</td>' + p.pts.map(function (x) { return '<td>' + AR(x) + '</td>'; }).join('') + '<td><b>' + AR(total(p)) + '</b></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
@@ -92,17 +92,17 @@
     var show = function () { if (S && S.active && S.phase === 'intro') reveal(); };
     if (S.fxStage !== S.stage && page.classList.contains('active')) {
       S.fxStage = S.stage; save(); screen('', '');
-      var id = S.games[S.stage], fin = S.stage === 3; A.sfx(fin ? 'final' : S.stage ? 'move' : 'begin');
-      A.fx({ world: world(S.stage), gameId: id, title: meta(id).name, sub: fin ? 'المرحلة النهائية' : 'المرحلة ' + AR(S.stage + 1) + ' من ٤', players: S.stage ? [] : Object.keys(S.participants).map(function (k) { return S.participants[k]; }), ms: S.stage ? 1900 : 2600, done: show });
+      var id = S.games[S.stage], fin = S.stage === S.games.length - 1; A.sfx(fin ? 'final' : S.stage ? 'move' : 'begin');
+      A.fx({ world: world(S.stage), gameId: id, title: meta(id).name, sub: fin ? 'المرحلة النهائية' : 'المرحلة ' + AR(S.stage + 1) + ' من ' + AR(S.games.length), players: S.stage ? [] : Object.keys(S.participants).map(function (k) { return S.participants[k]; }), ms: S.stage ? 1900 : 2600, done: show });
     } else show();
   }
   function reveal() {
-    var id = S.games[S.stage], m = meta(id), w = world(S.stage), fin = S.stage === 3, rk = ranking(), extra = '';
+    var id = S.games[S.stage], m = meta(id), w = world(S.stage), fin = S.stage === S.games.length - 1, rk = ranking(), extra = '';
     if (fin) {
-      extra = '<h1 class="finalhead">المرحلة النهائية</h1><div class="past">' + S.games.slice(0, 3).map(function (g, i) { return '<div style="--x:' + [120, 0, -120][i] + 'px;--r:' + [12, 0, -12][i] + 'deg">' + A.art(g) + '</div>'; }).join('') + '</div><p>✓ اكتملت ثلاث مراحل</p>' +
+      extra = '<h1 class="finalhead">المرحلة النهائية</h1><div class="past">' + S.games.slice(Math.max(0, S.games.length - 4), S.games.length - 1).map(function (g, i) { return '<div style="--x:' + [120, 0, -120][i % 3] + 'px;--r:' + [12, 0, -12][i % 3] + 'deg">' + A.art(g) + '</div>'; }).join('') + '</div><p>✓ اكتملت ' + (S.games.length - 1 === 3 ? 'ثلاث' : AR(S.games.length - 1)) + ' مراحل</p>' +
         (rk.length ? '<div class="race">' + rk.slice(0, 3).map(function (p, i) { return '<div style="--d:' + (1 + i * .2) + 's">' + avatar(p) + '<b>' + esc(p.name) + '</b><small>' + (placeOf(rk, i) === 1 ? (rk[1] && total(rk[1]) === total(p) ? 'متعادل بالصدارة' : 'المتصدّر') : 'المركز ' + AR(placeOf(rk, i))) + ' · ' + AR(total(p)) + ' نقطة</small></div>'; }).join('') + '</div>' : '<p>لا متصدّر بعد.</p>') + '<p>أقصى نقاط المرحلة ١٠٠، بنفس القواعد وبدون مضاعفة.</p>';
     }
-    screen('', hud() + track() + '<div class="reveal" style="--h:' + w.h + '">' + extra + '<span class="k">' + (fin ? 'اللعبة الأخيرة' : 'المرحلة ' + AR(S.stage + 1) + ' من ٤ · ' + w.say) + '</span><h2>' + esc(m.name) + '</h2><div class="stage">' + A.art(id) + '</div><p>' + esc(m.desc) + '</p><button type="button" class="go" data-a="play">ابدأ المرحلة</button></div>');
+    screen('', hud() + track() + '<div class="reveal" style="--h:' + w.h + '">' + extra + '<span class="k">' + (fin ? 'اللعبة الأخيرة' : 'المرحلة ' + AR(S.stage + 1) + ' من ' + AR(S.games.length) + ' · ' + w.say) + '</span><h2>' + esc(m.name) + '</h2><div class="stage">' + A.art(id) + '</div><p>' + esc(m.desc) + '</p><button type="button" class="go" data-a="play">ابدأ المرحلة</button></div>');
   }
   function begin() {
     if (!S || S.phase !== 'lobby' || !Object.keys(S.participants).length) return;   // يمنع البدء مرتين
@@ -122,12 +122,34 @@
     S.phase = 'results'; S.prevOrder = prev; S.stageDone = S.stage; save(); bar();
     window.show('dailymix'); results();
   }
+  /* تخطّي لعبة في قائمة التشغيل: لا نقاط للمرحلة، وتنتقل القائمة للتالية مباشرة (لا يُلمس فوز اللعبة الأصلي) */
+  function skipStage() {
+    if (!S || S.kind !== 'playlist' || S.phase !== 'play' || S.stage >= S.games.length - 1) return;
+    S.stageWins[S.stage] = []; S.skipped = (S.skipped || []).concat([S.stage]); S.stage++; S.phase = 'intro'; save(); bar();
+    try { window.show('dailymix'); } catch (e) {} intro();
+  }
+  /* ملخص القائمة (نتيجة القائمة فقط، منفصل عن نتائج الألعاب ونقاط الحساب): مرة واحدة لكل جلسة، best-effort */
+  function report(status) {
+    if (!S || S.kind !== 'playlist' || S.reported) return;
+    S.reported = true; save();
+    var snap = JSON.parse(JSON.stringify(S));
+    var write = function () {
+      try {
+        var f = window.__fb, C = window.EhsPlaylistCore, uid = f && f.auth && f.auth.currentUser && f.auth.currentUser.uid;
+        if (!f || !C || !uid || !f.setDoc) return;
+        var sum = C.summarize(snap, status, Date.now()), id = uid + '_' + Date.now().toString(36);
+        sum.uid = uid; sum.endedAt = f.serverTimestamp();
+        f.setDoc(f.doc(f.db, 'playlistSessions', id), sum).catch(function () {});
+      } catch (e) {}
+    };
+    if (window.EhsPlaylistCore) write(); else { var sc = document.createElement('script'); sc.src = '/playlist/playlist-core.js'; sc.onload = write; document.head.appendChild(sc); }
+  }
   function countUp(el, from, to) {
     var t0 = performance.now(), d = 900;
     (function f(t) { var p = Math.min(1, (t - t0) / d); el.textContent = AR(Math.round(from + (to - from) * p)); if (p < 1 && el.isConnected) requestAnimationFrame(f); })(t0);
   }
   function results() {
-    var w = (S.stageWins[S.stage] || []).map(function (k) { return S.players[k]; }).filter(Boolean), win = w[0], last = S.stage === 3, rows = ranking(), wd = world(S.stage);
+    var w = (S.stageWins[S.stage] || []).map(function (k) { return S.players[k]; }).filter(Boolean), win = w[0], last = S.stage === S.games.length - 1, rows = ranking(), wd = world(S.stage);
     var prev = S.prevOrder || [], was = rows.slice().sort(function (a, b) { var x = prev.indexOf(a.id), y = prev.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
     var team = meta(S.games[S.stage]).team && w.length > 1;
     var head = '<section class="winner" style="--h:' + wd.h + '">' + A.motif(wd) + '<p>نتيجة المرحلة ' + AR(S.stage + 1) + ' · ' + esc(meta(S.games[S.stage]).name) + '</p>' +
@@ -138,7 +160,7 @@
     }).join('') + '</ol>';
     var nx = '';
     if (!last) { var nid = S.games[S.stage + 1]; nx = '<div class="next" style="--h:' + world(S.stage + 1).h + '">' + A.art(nid) + '<div><small>اللعبة القادمة</small><b>' + esc(meta(nid).name) + '</b></div></div>'; }
-    var r = screen('', hud() + track() + '<div class="res">' + head + (rows.length ? list : '<p class="note">لا يوجد ترتيب بعد.</p>') + nx + '<div class="btns" style="grid-column:1/-1"><button type="button" class="go" data-a="advance">' + (last ? 'إعلان بطل احسمها' : 'المرحلة التالية') + '</button></div></div>');
+    var r = screen('', hud() + track() + '<div class="res">' + head + (rows.length ? list : '<p class="note">لا يوجد ترتيب بعد.</p>') + nx + '<div class="btns" style="grid-column:1/-1"><button type="button" class="go" data-a="advance">' + (last ? (S.kind === 'playlist' ? 'إعلان بطل القائمة' : 'إعلان بطل احسمها') : 'المرحلة التالية') + '</button></div></div>');
     /* الصفوف تبدأ بترتيبها السابق ثم تنتقل لترتيبها الجديد */
     var lis = [].slice.call(r.querySelectorAll('.rank li'));
     if (prev.length && lis.length && !reduced()) {
@@ -147,14 +169,14 @@
     }
     later(function () { [].forEach.call(r.querySelectorAll('.tot'), function (el) { countUp(el, +el.dataset.from, +el.dataset.to); }); if (win) A.sfx('points'); }, 500);
   }
-  function advance() { if (S.stage >= 3) return final(); S.stage++; S.phase = 'intro'; intro(); }
+  function advance() { if (S.stage >= S.games.length - 1) return final(); S.stage++; S.phase = 'intro'; intro(); }
   function confetti(cv) {
     if (reduced() || !cv) return;
     var x = cv.getContext('2d'), w = cv.width = innerWidth, h = cv.height = innerHeight, C = ['#FFC53D', '#A78BFF', '#7C3AED', '#EDE9FF'], t0 = performance.now();
     (function f(t) { var s = (t - t0) / 1000; x.clearRect(0, 0, w, h); if (s > 4.5 || !cv.isConnected) return; for (var i = 0; i < 130; i++) { var y = ((i * 61) % h) * -1 + s * (170 + i % 90) * 1.4; x.save(); x.translate((i * 137) % w + Math.sin(s * 2 + i) * 24, y); x.rotate(s * 3 + i); x.fillStyle = C[i % 4]; x.fillRect(-4, -7, 8, 14); x.restore(); } requestAnimationFrame(f); })(t0);
   }
   function final() {
-    S.phase = 'final'; save(); bar();
+    S.phase = 'final'; save(); bar(); report('completed');
     var rk = ranking(), tied = rk.length > 1 && total(rk[0]) === total(rk[1]) ? rk.filter(function (p) { return total(p) === total(rk[0]); }) : null;
     var pod = function (p, n, d) { return '<div class="pod p' + n + '">' + (p ? '<div class="seq" style="--d:' + d + 's;display:grid;justify-items:center;width:100%">' + avatar(p) + '<b>' + esc(p.name) + '</b><small>' + AR(total(p)) + ' نقطة</small></div>' : '') + '<div class="blk">' + AR(n) + '</div></div>'; };
     var stage, title;
@@ -173,7 +195,7 @@
       var a = e.target.closest('[data-a]'); if (!a || !S) return;
       var k = a.dataset.a;
       if (k === 'mute') { a.textContent = A.toggleMute() ? 'الصوت مطفأ' : 'الصوت يعمل'; } else if (k === 'play') play(); else if (k === 'advance') advance(); else if (k === 'end') { if (confirm('إنهاء جلسة احسمها؟')) stop(); }
-      else if (k === 'again') { var t = S.games.slice(), kw = S.keyword, pp = S.participants, dt = S.date, dy = S.day; stop(true); start({ games: t, date: dt, day: dy }); S.keyword = kw; S.participants = pp; save(); lobbyRender(); }
+      else if (k === 'again') { var t = S.games.slice(), kw = S.keyword, pp = S.participants, dt = S.date, dy = S.day, kd = S.kind, nm = S.name, li = S.listId; stop(true); start({ games: t, date: dt, day: dy, kind: kd, name: nm, listId: li }); S.keyword = kw; S.participants = pp; save(); lobbyRender(); }
       else if (k === 'lib') { stop(); window.show('home'); }
       else if (k === 'begin') { begin(); }
       else if (k === 'kw') { var v = ($('mxl-in').value || '').trim(); if (v) { S.keyword = v.slice(0, 20); S._seen = {}; save(); lobbyRender(); } }
@@ -210,8 +232,8 @@
   var connTimer = null;
   function lobbyShell() {
     var pads = [0, 1, 2, 3, 4].map(function (i) { return '<span class="pad" style="--d:' + (i * .35) + 's"><i style="--d:' + (i * .35) + 's"></i></span>'; }).join('');
-    var r = screen('lobby', hud('<span class="conn" id="mxl-conn"></span>') + '<div class="stats"><span class="count"><b id="mxl-n">٠</b> مشارك</span><span class="date">ساحة انتظار احسمها · ' + esc(S.date) + '</span></div>' + track() +
-      '<div class="arena"><div class="portal" id="mxl-portal"><small>اكتب في الشات للانضمام</small><b class="kw" id="mxl-kw" dir="auto"></b><small>انضمامك يدوم للمراحل الأربع</small></div>' +
+    var r = screen('lobby', hud('<span class="conn" id="mxl-conn"></span>') + '<div class="stats"><span class="count"><b id="mxl-n">٠</b> مشارك</span><span class="date">' + (S.kind === 'playlist' ? 'قائمة: ' + esc(S.name) : 'ساحة انتظار احسمها · ' + esc(S.date)) + '</span></div>' + track() +
+      '<div class="arena"><div class="portal" id="mxl-portal"><small>اكتب في الشات للانضمام</small><b class="kw" id="mxl-kw" dir="auto"></b><small>انضمامك يدوم للمراحل ' + (S.games.length === 4 ? 'الأربع' : AR(S.games.length)) + '</small></div>' +
       '<div class="floorwrap"><div class="ghosts">' + S.games.map(function (g, i) { return '<div style="--h:' + world(i).h + '">' + A.art(g) + '<b>' + esc(meta(g).name) + '</b></div>'; }).join('') + '</div><ul class="roster" id="mxl-grid"><li class="pads" id="mxl-pads">' + pads + '</li><li class="waiting" id="mxl-wait"></li></ul></div></div>' +
       '<div class="dock"><input id="mxl-in" maxlength="20" aria-label="الكلمة المفتاحية"><button type="button" data-a="kw">تغيير الكلمة</button><button type="button" data-a="kick">طرد لاعب</button><button type="button" data-a="reset">ريست</button><button type="button" class="go" data-a="begin">ابدأ المنافسة</button><div class="kicklist" id="mxl-kick" hidden></div></div>');
     $('mxl-in').value = S.keyword;
@@ -280,10 +302,12 @@
   function start(t) {
     hook();
     var games = t.games.slice();
-    S = { active: true, v: 2, day: t.day, date: t.date, games: games, stage: 0, phase: 'lobby', keyword: 'احسمها', participants: {}, kicked: {}, _seen: {}, players: {}, stageWins: [[], [], [], []], startedAt: Date.now() };
+    S = { active: true, v: 2, day: t.day, date: t.date, games: games, stage: 0, phase: 'lobby', keyword: 'احسمها', participants: {}, kicked: {}, _seen: {}, players: {}, stageWins: games.map(function () { return []; }), startedAt: Date.now() };
+    if (t.kind === 'playlist') { S.kind = 'playlist'; S.name = String(t.name || '').slice(0, 40); S.listId = String(t.listId || ''); }
     save(); try { window.show('dailymix'); } catch (e) {} lobbyOpen();
   }
   function stop(keepNav) {
+    if (S && S.kind === 'playlist' && S.phase !== 'final' && S.phase !== 'lobby') report('ended');
     lobbyClose(); A.cancelFx(); clearTimers(); if (watcher) clearInterval(watcher);
     S = null; try { sessionStorage.removeItem(KEY); } catch (e) {} bar(); var r = $('mx-session'); r.hidden = true; r.innerHTML = '';
     if (!keepNav) { try { if (window.mixPageRender) window.mixPageRender(); } catch (e) {} }
@@ -302,7 +326,7 @@
   }).observe(page, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('load', function () { setTimeout(restore, 800); });
 
-  window.EhsMixSession = { start: start, stop: stop, state: function () { return S && { active: S.active, stage: S.stage, phase: S.phase, players: S.players, stageWins: S.stageWins, games: S.games }; }, _onWin: onWin, _endStage: endStage, POINTS: POINTS };
+  window.EhsMixSession = { start: start, stop: stop, state: function () { return S && { active: S.active, stage: S.stage, phase: S.phase, players: S.players, stageWins: S.stageWins, games: S.games }; }, _onWin: onWin, _endStage: endStage, _skip: skipStage, _report: report, POINTS: POINTS };
 })();
 
 

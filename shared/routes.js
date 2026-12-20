@@ -23,6 +23,7 @@
     P('frames', '/frames', 'الإطارات', 'framesOpen', 'frames'),
     P('insights', '/insights', 'إحصائيات الستريمر', 'insightsOpen', 'insights'),
     P('achievements', '/achievements', 'الإنجازات', 'achievementsOpen', 'achievements'),
+    P('playlists', '/playlists', 'قوائم التشغيل', 'playlistsOpen', 'playlists'),
     P('faq', '/faq', 'الأسئلة الشائعة', null, 'faq'),
     Object.assign(P('solo-home', '/solo', 'ألعاب فردية', null, 'solo-home'), { assets: ['solo-art.js'] }),
     Object.assign(P('party-home', '/party', 'ألعاب الجماعة', null, 'party-home'), { assets: ['party-art.js'] }),

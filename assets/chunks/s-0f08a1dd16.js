@@ -13878,7 +13878,7 @@ function updateHelpFabsVisibility(page) {
 // آخر صفحة "عادية" وقف عندها المستخدم قبل ما يفتح البروفايل/لوحة الفائزين —
 // عشان زر الرجوع بهاتين الصفحتين يرجّعه لمكانه الصحيح بدل الرئيسية دايماً.
 let navLastMainPage = 'home';
-const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames', 'insights', 'achievements'];
+const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames', 'insights', 'achievements', 'playlists'];
 
 function navGoBackFromSubPage() {
   const target = NAV_SUB_PAGES.includes(navLastMainPage) ? 'home' : (navLastMainPage || 'home');
@@ -18630,6 +18630,32 @@ async function insightsOpen() {
   window.EhsInsights.open();
 }
 function insightsBack() { navGoBackFromSubPage(); }
+
+// ==================== قوائم التشغيل (المرحلة 2 / المشروع 5): صفحة كسولة فوق محرك جلسة احسمها ====================
+let playlistsLoading = null;
+function playlistsEnsure() {
+  if (window.EhsPlaylist) return Promise.resolve();
+  if (playlistsLoading) return playlistsLoading;
+  playlistsLoading = new Promise((ok, no) => {
+    try {
+      if (!document.getElementById('pg-playlists')) {
+        const ref = document.getElementById('pg-levels'), d = document.createElement('div');
+        d.id = 'pg-playlists'; d.className = 'page eh-progression'; ref.parentNode.insertBefore(d, ref.nextSibling);
+      }
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/playlist/playlist.css'; document.head.appendChild(css);
+      const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      add('/shared/game-meta.js').then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
+    } catch (e) { no(e); }
+  }).catch((e) => { playlistsLoading = null; throw e; });
+  return playlistsLoading;
+}
+async function playlistsOpen() {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لإدارة قوائم التشغيل'); try { show('auth'); } catch (e) {} return; }
+  try { await playlistsEnsure(); } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل قوائم التشغيل، جرّب مرة ثانية'); return; }
+  show('playlists'); window.scrollTo(0, 0);
+  window.EhsPlaylist.open();
+}
+function playlistsBack() { navGoBackFromSubPage(); }
 
 // ==================== الإنجازات (المرحلة 2 / المشروع 3) ====================
 // صفحة /achievements + محرك التسجيل. كلاهما كسول: لا يدخلان الرئيسية. المحرك يُحمَّل بعد راوند المستخدم نفسه (بتأخير) وبعد الدخول بعدة ثوانٍ لتسجيل المستحق.

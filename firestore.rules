@@ -396,6 +396,42 @@ service cloud.firestore {
         && request.resource.data.n is number && request.resource.data.takenAt == request.time;
       allow update, delete: if isOwner();
     }
+    function playlistShape(d) {
+      return d.keys().hasOnly(['name', 'games', 'v', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.games is list && d.games.size() >= 2 && d.games.size() <= 12
+        && d.v == 1 && d.updatedAt == request.time;
+    }
+    // قوائم التشغيل (المرحلة 2 / المشروع 5): قوائم الستريمر الخاصة — لصاحبها فقط (قراءة/كتابة/حذف)، بشكل ثابت وحدود صارمة.
+    match /playlists/{uid}/items/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && playlistShape(request.resource.data)
+        && id.matches('^[A-Za-z0-9_-]{1,40}$') && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid && playlistShape(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    // ملخص جلسة قائمة منتهية (نتيجة القائمة فقط): ينشئه صاحبه، يقرؤه صاحبه والمالك، لا تعديل.
+    match /playlistSessions/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && id.matches('^' + request.auth.uid + '_[a-z0-9]{1,12}$')
+        && request.resource.data.keys().hasOnly(['uid', 'listId', 'name', 'games', 'stages', 'played', 'status', 'participants', 'scored', 'top', 'startedAt', 'endedAt'])
+        && request.resource.data.endedAt == request.time
+        && request.resource.data.status in ['completed', 'ended']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.games is list && request.resource.data.games.size() >= 2 && request.resource.data.games.size() <= 12
+        && request.resource.data.stages is int && request.resource.data.stages >= 2 && request.resource.data.stages <= 12
+        && request.resource.data.played is int && request.resource.data.played >= 0 && request.resource.data.played <= request.resource.data.stages
+        && request.resource.data.participants is int && request.resource.data.participants >= 0 && request.resource.data.participants <= 5000
+        && request.resource.data.scored is int && request.resource.data.scored >= 0 && request.resource.data.scored <= 5000
+        && request.resource.data.top is list && request.resource.data.top.size() <= 3
+        && request.resource.data.startedAt is number;
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isOwner());
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isOwner());
+    }
+    match /config/playlists {
+      allow read: if true;
+      allow write: if isOwner();
+    }
     match /config/rankings {
       allow read: if true;
       allow write: if isOwner();
