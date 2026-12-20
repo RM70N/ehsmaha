@@ -59,7 +59,8 @@
       kpi(3, 'متوسط المشاركين', A.avgParts == null ? NA : ar(A.avgParts), A.avgParts == null ? '' : 'من ' + ar(A.partsCover) + ' جلسة فيها بيانات', A.avgParts == null) +
       kpi(4, 'متوسط مدة الجولة', A.avgRoundMs == null ? NA : mins(A.avgRoundMs), A.avgRoundMs == null ? '' : 'للجولات المكتملة (' + ar(A.roundMsN) + ')', A.avgRoundMs == null) +
       kpi(5, 'نجاح الاتصال', succ == null ? NA : ar(succ) + '٪', succ == null ? '' : ar(A.conn.ok) + ' من ' + ar(A.conn.attempts) + ' محاولة وصلت لحالة «متصل»', succ == null) +
-      kpi(6, 'مرات انقطاع الاتصال', ar(A.conn.drops), 'انتقال من «متصل» إلى غيره') + '</div>';
+      kpi(6, 'مرات انقطاع الاتصال', ar(A.conn.drops), 'انتقال من «متصل» إلى غيره') +
+      kpi(7, 'ألعاب مختلفة شغّلتها', ar(A.games.length), A.games.length ? 'الأكثر تشغيلاً: ' + esc(A.games[0].name || A.games[0].tag) : '') + '</div>';
     // مخطط يومي
     var mx = Math.max.apply(null, A.perDay.map(function (d) { return d.rounds; }).concat([1]));
     if (A.perDay.length > 1 || A.rounds) h += '<section class="ix-card"><h2>الجولات حسب اليوم <small>بتوقيت السعودية</small></h2><div class="ix-chart">' + A.perDay.map(function (d) { return '<div class="ix-bar" title="' + esc(d.day) + ': ' + ar(d.rounds) + ' جولة في ' + ar(d.sessions) + ' جلسة"><i data-h="' + Math.max(4, Math.round(d.rounds / mx * 100)) + '"></i><em>' + ar(d.rounds) + '</em><small>' + esc(d.day.slice(5)) + '</small></div>'; }).join('') + '</div></section>';
