@@ -27586,7 +27586,7 @@ function supportEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/support/support.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      add('/support/support-core.js').then(() => add('/support/support.js')).then(ok, no);
+      add('/support/support-art.js').then(() => add('/support/support-core.js')).then(() => add('/support/support.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { supportLoading = null; throw e; });
   return supportLoading;
