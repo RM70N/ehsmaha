@@ -17484,14 +17484,14 @@ function recordWin(user, gameName, count, resultId) {
 // ستريمر وبدونه (سجل قديم باليوزر) عند ستريمر آخر — فتتكرر الأسماء وتنقص الفوزات المعروضة (مثلاً 700 تُعرض 500 + 200).
 // الحل: نربط كل السجلات التي تخص نفس الشخص (نفس sid، أو نفس اليوزر مطبَّعاً، أو سجل يحمل sid ويوزراً معاً) ونجمعها،
 // ثم نجمع الأسماء المعروضة المتطابقة (LB_MERGE_SAME_NICKNAME) حتى لا يظهر الاسم مرتين بالصفحة.
-function scoreBuildRanking(filterStreamer) {
+function scoreBuildRanking(filterStreamer, dbOverride) {
   const LB_MERGE_SAME_NICKNAME = true;   // دمج الأسماء المعروضة المتطابقة (تعطيله يرجع الفصل بالاسم)
   const nickKey = (n) => {
     try { return String(n || '').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufe0f\u0640\u064b-\u065f\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
     catch (e) { return String(n || '').trim().toLowerCase(); }
   };
   const normHandle = (v) => String(v || '').trim().replace(/^@/, '').replace(/^(tiktok|twitch|kick|youtube):/i, '').toLowerCase();
-  const db = scoreLoad();
+  const db = dbOverride || scoreLoad();   // dbOverride: قاعدة معدّلة من مركز التصنيفات (فترة/لعبة) بنفس منطق الدمج
   const buckets = filterStreamer ? [db[filterStreamer] || {}] : Object.values(db);
   const items = [];
   buckets.forEach(bucket => {
@@ -17543,7 +17543,8 @@ function renderScorePanel(filterStreamer) {
   const strBtn = document.getElementById('lb-filter-streamer');
   if (allBtn) allBtn.classList.toggle('active', !filterStreamer);
   if (strBtn) strBtn.classList.toggle('active', !!filterStreamer);
-  lbRenderRanking(scoreBuildRanking(filterStreamer));
+  let ranked = null; try { ranked = window.EhsRankHook ? window.EhsRankHook(filterStreamer) : null; } catch (e) { ranked = null; }   // مركز التصنيفات (كسول) يعيد القائمة بعد الفترة/اللعبة/البحث
+  lbRenderRanking(ranked || scoreBuildRanking(filterStreamer));
 }
 
 // اللوح المصغّر القابل للطي انحذف — الدالتان باقيتان (بدون أي أثر) لأن
@@ -17553,6 +17554,7 @@ function scoreBodyApplyInitialState() { /* اللوح المصغّر انحذف 
 
 
 function leaderboardOpen() {
+  try { rankEnsure(); } catch (e) {}
   lbSyncMergeBtn();
   renderScorePanel(scoreFilterStreamer);
   show('leaderboard');
@@ -18259,7 +18261,7 @@ async function levelsFlush() {
     } catch (err) { /* best-effort — راوند واحد ضايع أهون من كسر اللعبة */ }
     // عدّاد الانتصارات (للإنجازات) في مستند منفصل playerStats/{key}: كتابة مستقلة best-effort لا تؤثر على XP حتى لو لم تُنشر قواعدها بعد.
     // يبدأ العدّ من تفعيله؛ لا نختلق انتصارات تاريخية.
-    if (p.winsInc) { try { fb.setDoc(fb.doc(fb.db, 'playerStats', key), { key: key, wins: fb.increment(p.winsInc), updatedAt: fb.serverTimestamp() }, { merge: true }).catch(() => {}); } catch (e) {} }
+    if (p.winsInc || p.rounds > 0) { try { const ps = { key: key, wins: fb.increment(p.winsInc || 0), updatedAt: fb.serverTimestamp() }; if (p.rounds > 0) ps.rounds = fb.increment(Math.round(p.rounds)); fb.setDoc(fb.doc(fb.db, 'playerStats', key), ps, { merge: true }).catch(() => {}); } catch (e) {} }   // الجولات تغذّي نسبة الفوز (تبدأ من التفعيل)
   }
   levelsFlushRunning = false;
   if (levelsPending.size && !levelsFlushTimer) levelsFlushTimer = setTimeout(levelsFlush, LEVELS_CONFIG.FLUSH_DELAY_MS);
@@ -18664,6 +18666,16 @@ async function achievementsOpen() {
   window.EhsAchUI.open();
 }
 function achievementsBack() { navGoBackFromSubPage(); }
+
+// ==================== مركز التصنيفات (المرحلة 2 / المشروع 4): طبقة كسولة فوق لوحة الفائزين ====================
+let rankLoading = null;
+function rankEnsure() {
+  if (window.EhsRank) { try { window.EhsRank.onOpen(); } catch (e) {} return Promise.resolve(); }
+  if (rankLoading) return rankLoading;
+  const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  rankLoading = add('/leaderboard/rankings-core.js').then(() => add('/leaderboard/rankings.js')).catch((e) => { rankLoading = null; });
+  return rankLoading;
+}
 
 function levelsBack() {
   navGoBackFromSubPage();

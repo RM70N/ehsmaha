@@ -372,13 +372,33 @@ service cloud.firestore {
     // عدّاد الانتصارات (يبدأ من التفعيل): لا ينقص، وزيادة الكتابة الواحدة محدودة (20). المالك بلا قيد.
     match /playerStats/{key} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'updatedAt'])
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'rounds', 'updatedAt'])
         && request.resource.data.key == key && request.resource.data.wins is number && request.resource.data.wins >= 0
-        && (isOwner() || request.resource.data.wins <= 20);
-      allow update: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'updatedAt'])
-        && request.resource.data.key == key && request.resource.data.wins is number
-        && (isOwner() || (request.resource.data.wins >= resource.data.wins && request.resource.data.wins - resource.data.wins <= 20));
+        && request.resource.data.get('rounds', 0) is number && request.resource.data.get('rounds', 0) >= 0
+        && (isOwner() || (request.resource.data.wins <= 20 && request.resource.data.get('rounds', 0) <= 50));
+      allow update: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'rounds', 'updatedAt'])
+        && request.resource.data.key == key && request.resource.data.wins is number && request.resource.data.get('rounds', 0) is number
+        && (isOwner() || (request.resource.data.wins >= resource.data.wins && request.resource.data.wins - resource.data.wins <= 20
+            && request.resource.data.get('rounds', 0) >= resource.data.get('rounds', 0) && request.resource.data.get('rounds', 0) - resource.data.get('rounds', 0) <= 50));
       allow delete: if false;
+    }
+    // ===== التصنيفات (المشروع 4): لقطات الأساس للأسبوعي/الشهري (create-only؛ تصحيحها للمالك) وإعدادات المالك =====
+    // لا نُغيّر نقاط اللاعبين (leaderboards): اللقطة تُطرح من الحالي فقط. الثقة: أول كاتب للفترة (يُعرض وقتها للمستخدم) والمالك يستطيع تصحيحها.
+    match /leaderboardBaselines/{docId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && docId.matches('^[wm]_[0-9]{4}-[0-9]{2}-[0-9]{2}__.+$')
+        && request.resource.data.keys().hasOnly(['pid', 'kind', 'streamer', 'wins', 'n', 'takenAt'])
+        && request.resource.data.pid is string && docId.split('__')[0] == request.resource.data.pid
+        && request.resource.data.kind in ['w', 'm'] && request.resource.data.pid[0:1] == request.resource.data.kind
+        && request.resource.data.streamer is string && request.resource.data.streamer.size() > 0 && request.resource.data.streamer.size() <= 80
+        && request.resource.data.wins is map && request.resource.data.wins.size() <= 8000
+        && request.resource.data.n is number && request.resource.data.takenAt == request.time;
+      allow update, delete: if isOwner();
+    }
+    match /config/rankings {
+      allow read: if true;
+      allow write: if isOwner();
     }
 
     match /config/scoreIntegrity {

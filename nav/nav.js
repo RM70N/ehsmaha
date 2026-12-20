@@ -167,11 +167,12 @@ window.lbRenderRanking = function (sorted) {
     const nm = String(v.nickname || '');
     let r = rows.get(key);
     if (!r) { r = document.createElement('div'); r.className = 'lb-row'; r.dataset.key = key; r.innerHTML = `<span class="lb-row-rank"></span><span class="lb-av">${esc(nm.trim().charAt(0).toUpperCase() || '؟')}</span><span class="lb-row-name" title="${esc(nm)}">${esc(nm)}</span><span class="lb-row-wins"><b>${Number(v.wins) || 0}</b>فوز</span>`; }
-    r.querySelector('.lb-row-rank').textContent = i + 4;
+    r.querySelector('.lb-row-rank').textContent = v.rank || (i + 4);   // الرتبة المشتركة للمتعادلين من مركز التصنيفات إن وُجدت
     countUp(r.querySelector('b'), Number(v.wins) || 0);
     frag.append(r);
   });
   list.replaceChildren(frag);
+  try { window.EhsRankAfter && window.EhsRankAfter(); } catch (e) {}
   if (!calm.matches) $$('.lb-row', list).forEach(r => { const a = top.get(r.dataset.key); if (a != null) { const d = a - r.getBoundingClientRect().top; if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.24,1)' }); } });
 };
 window.lbSyncMergeBtn = function () {
