@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <script src="/kick-chat-adapter.js?v=1"></script>
-<script src="/assets/chunks/s-ae65c096a1.js"></script>
+<script src="/assets/chunks/s-e0cae60701.js"></script>
 <script>
 /* EHSMAHA Game Core — طبقة تشغيل مشتركة صغيرة (وحدات نقية قابلة للاختبار بـNode ومتصفح).
  *
@@ -1889,7 +1889,9 @@ body.pf-lock{overflow:hidden}
 .pfx .pf-tt .pf-status,.pfx .pf-tt .profile-tiktok-link-hint{grid-column:auto}}
 @media(max-width:380px){.pfx .act{padding:10px 12px}
 .pfx .profile-side-badge{font-size:12px;padding:3px 9px}}
-@media(prefers-reduced-motion:reduce){.pfx .pf-stage::after{display:none}}
+@media(prefers-reduced-motion:reduce){.pfx .pf-stage::after{display:none}}.pfx .profile-title{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;background:rgba(255,197,61,.14);color:#FFC53D;font-size:13px;font-weight:700}
+.pfx .profile-title[hidden]{display:none}
+
 /* ===== EHSMAHA SOLO — كل القواعد محصورة داخل #pg-solo-home ===== */
 #pg-solo-home{--bg:#0b0518;--s1:#120a24;--s2:#1a1030;--s3:#2a1c4c;--line:rgba(196,176,255,.13);--tx:#EDE9FF;--tx2:#C4B0FF;--mut:#9d8fc0;--ac:#7C3AED;--ac2:#A78BFF;--new:#FFC53D;--ok:#34D399;--bad:#F87171;--ease:cubic-bezier(.22,.8,.24,1);
   --disp:'Alexandria','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,'Segoe UI',Tahoma,sans-serif;
@@ -9077,6 +9079,7 @@ if (location.hostname === 'streamgame1.netlify.app') {
       <button type="button" class="drawer-item" data-page="frames" onclick="sideDrawerGoFrames()"><span class="drawer-ic" data-ic="frame"></span><span class="drawer-item-label"><b>الإطارات</b><small>استعرض مجموعتك واختر إطارك.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <button type="button" class="drawer-item" data-page="levels" onclick="sideDrawerGoLevels()"><span class="drawer-ic" data-ic="level"></span><span class="drawer-item-label"><b>المستوى</b><small>تابع تقدمك وإنجازاتك.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <button type="button" class="drawer-item" data-page="insights" onclick="sideDrawerGoInsights()"><span class="drawer-ic" data-ic="chart"></span><span class="drawer-item-label"><b>إحصائياتي كستريمر</b><small>جلساتك وجولاتك واتصالك.</small></span><span class="nv-go" data-ic="chev"></span></button>
+      <button type="button" class="drawer-item" data-page="achievements" onclick="sideDrawerGoAchievements()"><span class="drawer-ic" data-ic="cup"></span><span class="drawer-item-label"><b>الإنجازات</b><small>تقدمك وما سجّلته من إنجازات.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <h2 class="nv-group">المساعدة والتواصل</h2>
       <button type="button" class="drawer-item" onclick="sideDrawerRunFeedback()"><span class="drawer-ic" data-ic="feedback"></span><span class="drawer-item-label"><b>اقتراح أو مشكلة واجهتني</b><small>رسالتك توصل لفريق احسمها.</small></span><span class="nv-go" data-ic="chev"></span></button>
       <button type="button" class="drawer-item" onclick="sideDrawerRunHelp()"><span class="drawer-ic" data-ic="guide"></span><span class="drawer-item-label"><b>كيف ألعب</b><small>فردي، جمعات، وبث مباشر.</small></span><span class="nv-go" data-ic="chev"></span></button>
@@ -9468,6 +9471,10 @@ if (location.hostname === 'streamgame1.netlify.app') {
     <symbol id="pf-b-lvl30" viewBox="0 0 24 24"><path d="M3.5 8l4.5 4 4-7 4 7 4.5-4-1.5 10h-14z"/><path d="M6.5 21h11"/></symbol>
     <symbol id="pf-b-rounds10" viewBox="0 0 24 24"><use href="#pf-i-gamepad"/></symbol>
     <symbol id="pf-b-rounds50" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5"/></symbol>
+    <symbol id="pf-b-wins1" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5 5.4.7-3.9 3.800.9 5.400L12 15.800 7.200 18.400l.9-5.400L4.200 9.200l5.400-.7z"/></symbol>
+    <symbol id="pf-b-wins10" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.500A3 3 0 0 0 7 10.500M17 6h3v1.500a3 3 0 0 1-3 3M12 14v4M8.500 20h7"/></symbol>
+    <symbol id="pf-b-creator" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.7.600 1 1.300 1 2.100h5c0-.8.300-1.500 1-2.100A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="pf-b-champion" viewBox="0 0 24 24"><path d="M3.500 8l4.500 4 4-7 4 7 4.500-4-1.500 10h-14zM6.500 21h11"/><circle cx="12" cy="5" r="1.200"/></symbol>
     <symbol id="pf-b-rounds200" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 13v4M8.5 20h7M10 17h4"/></symbol>
     <symbol id="pf-b-solo5" viewBox="0 0 24 24"><path d="M19 5L9.5 14.5M19 5l-.4 3.8M19 5l-3.8.4M7 13l4 4M9 15l-4 4"/></symbol>
     <symbol id="pf-b-solo20" viewBox="0 0 24 24"><path d="M17 6.5L10 13.5M17 6.5l-.3 2.7M17 6.5l-2.7.3M8.2 12l3.3 3.3M9.8 13.6L6.5 17M7 6.5l7 7M7 6.5l.3 2.7M7 6.5l2.7.3M15.8 12l-3.3 3.3M14.2 13.6l3.3 3.4"/></symbol>
@@ -9502,6 +9509,7 @@ if (location.hostname === 'streamgame1.netlify.app') {
     <div class="pf-who rv" style="--i:2">
       <h1 class="profile-username-big" id="profile-username-big">-</h1>
       <div class="profile-handle" id="profile-handle">@-</div>
+      <div class="profile-title" id="profile-title" hidden></div>
     </div>
 
     <div class="pf-tt rv" style="--i:3">
@@ -14362,7 +14370,7 @@ function landingCtaClick(){
 
 <div class="toast" id="toast"></div>
 
-<script src="/assets/chunks/s-4c20d1055f.js"></script>
+<script src="/assets/chunks/s-cdafb04f85.js"></script>
 
 <style>
 /* ===== SNIPER SETUP ===== */
@@ -27838,6 +27846,11 @@ function sideDrawerGoLeaderboard() {
 function sideDrawerGoLevels() {
   sideDrawerClose();
   levelsOpen();
+}
+
+function sideDrawerGoAchievements() {
+  sideDrawerClose();
+  achievementsOpen();
 }
 
 function sideDrawerGoInsights() {

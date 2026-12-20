@@ -328,6 +328,7 @@ async function profileOpen() {
     const data = await authGetUserDoc(currentUser.uid);
     profileUserDocCache = data || {};
     if (pgEl) pgEl.setAttribute('data-pf-state', data ? 'ready' : 'empty');
+    try { const t = document.getElementById('profile-title'), at = data && data.activeTitle && data.activeTitle.text; if (t) { t.textContent = at ? String(at).slice(0, 24) : ''; t.hidden = !at; } } catch (e) {}   // اللقب المختار من صفحة الإنجازات (يظهر لك فقط)
     const changedMs = data && data.usernameChangedAt && data.usernameChangedAt.toMillis ? data.usernameChangedAt.toMillis() : 0;
     const remainingMs = changedMs ? (changedMs + PROFILE_RENAME_COOLDOWN_MS - Date.now()) : 0;
     if (remainingMs > 0) {

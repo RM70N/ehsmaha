@@ -289,7 +289,7 @@
     ['على أي أجهزة تعمل احسمها؟', 'تعمل على جميع الأجهزة من المتصفح، جوال وكمبيوتر وغيرها.'],
   ];
 
-  var NOINDEX = ['profile', 'leaderboard', 'levels', 'frames', 'contest-top20', 'insights'];
+  var NOINDEX = ['profile', 'leaderboard', 'levels', 'frames', 'contest-top20', 'insights', 'achievements'];
   var GUIDE_PAGES = [{ key: 'guidestart', path: '/guide/start', name: 'دليل البدء للستريمر', kind: 'guidepage' }, { key: 'guideconn', path: '/guide/connection', name: 'حل مشاكل الربط والمشاركات', kind: 'guidepage' }];
   var api = { GUIDE_PAGES: GUIDE_PAGES, SITE: SITE, UPDATED: UPDATED, PAGES: PAGES, FAQ: FAQ, NOINDEX: NOINDEX,
     url: function (p) { return SITE + (p === '/' ? '/' : p + '/'); },

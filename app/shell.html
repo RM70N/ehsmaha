@@ -22872,7 +22872,7 @@ function updateHelpFabsVisibility(page) {
 // آخر صفحة "عادية" وقف عندها المستخدم قبل ما يفتح البروفايل/لوحة الفائزين —
 // عشان زر الرجوع بهاتين الصفحتين يرجّعه لمكانه الصحيح بدل الرئيسية دايماً.
 let navLastMainPage = 'home';
-const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames', 'insights'];
+const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames', 'insights', 'achievements'];
 
 function navGoBackFromSubPage() {
   const target = NAV_SUB_PAGES.includes(navLastMainPage) ? 'home' : (navLastMainPage || 'home');
@@ -27249,6 +27249,7 @@ async function levelsFlush() {
   for (const [key, p] of batch) {
     try {
       await levelsCommit(key, p);
+      try { if (typeof framesSelfKeys === 'function' && framesSelfKeys().indexOf(key) !== -1) ehsAchSchedule(8000); } catch (e) {}   // راوند للمستخدم نفسه: افحص إنجازاته بعد قليل
     } catch (err) { /* best-effort — راوند واحد ضايع أهون من كسر اللعبة */ }
     // عدّاد الانتصارات (للإنجازات) في مستند منفصل playerStats/{key}: كتابة مستقلة best-effort لا تؤثر على XP حتى لو لم تُنشر قواعدها بعد.
     // يبدأ العدّ من تفعيله؛ لا نختلق انتصارات تاريخية.
@@ -27621,6 +27622,42 @@ async function insightsOpen() {
   window.EhsInsights.open();
 }
 function insightsBack() { navGoBackFromSubPage(); }
+
+// ==================== الإنجازات (المرحلة 2 / المشروع 3) ====================
+// صفحة /achievements + محرك التسجيل. كلاهما كسول: لا يدخلان الرئيسية. المحرك يُحمَّل بعد راوند المستخدم نفسه (بتأخير) وبعد الدخول بعدة ثوانٍ لتسجيل المستحق.
+let achCoreLoading = null;
+function achEnsureCore() {
+  if (window.EhsAchClaim) return Promise.resolve();
+  if (achCoreLoading) return achCoreLoading;
+  const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  achCoreLoading = add('/shared/achievements.js').then(() => add('/achievements/ach-claim.js')).catch((e) => { achCoreLoading = null; throw e; });
+  return achCoreLoading;
+}
+let achTimer = null;
+function ehsAchSchedule(ms) {
+  if (!currentUser || !fb) return;
+  clearTimeout(achTimer);
+  achTimer = setTimeout(() => { achEnsureCore().then(() => window.EhsAchClaim.run({ silent: false })).catch(() => {}); }, ms || 8000);
+}
+window.addEventListener('fb-ready', () => { try { setTimeout(() => ehsAchSchedule(1), 25000); } catch (e) {} });
+let achPageLoading = null;
+async function achievementsOpen() {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لعرض إنجازاتك'); try { show('auth'); } catch (e) {} return; }
+  try {
+    await achEnsureCore();
+    if (!window.EhsAchUI) {
+      if (!achPageLoading) achPageLoading = new Promise((ok, no) => {
+        if (!document.getElementById('pg-achievements')) { const ref = document.getElementById('pg-levels'), d = document.createElement('div'); d.id = 'pg-achievements'; d.className = 'page eh-progression'; ref.parentNode.insertBefore(d, ref.nextSibling); }
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/achievements/achievements.css'; document.head.appendChild(css);
+        const s = document.createElement('script'); s.src = '/achievements/achievements.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+      }).catch((e) => { achPageLoading = null; throw e; });
+      await achPageLoading;
+    }
+  } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل الإنجازات، جرّب مرة ثانية'); return; }
+  show('achievements'); window.scrollTo(0, 0);
+  window.EhsAchUI.open();
+}
+function achievementsBack() { navGoBackFromSubPage(); }
 
 function levelsBack() {
   navGoBackFromSubPage();
@@ -37800,6 +37837,11 @@ function sideDrawerGoLeaderboard() {
 function sideDrawerGoLevels() {
   sideDrawerClose();
   levelsOpen();
+}
+
+function sideDrawerGoAchievements() {
+  sideDrawerClose();
+  achievementsOpen();
 }
 
 function sideDrawerGoInsights() {

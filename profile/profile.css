@@ -196,4 +196,5 @@ body.pf-lock{overflow:hidden}
 .pfx .pf-tt .pf-status,.pfx .pf-tt .profile-tiktok-link-hint{grid-column:auto}}
 @media(max-width:380px){.pfx .act{padding:10px 12px}
 .pfx .profile-side-badge{font-size:12px;padding:3px 9px}}
-@media(prefers-reduced-motion:reduce){.pfx .pf-stage::after{display:none}}
+@media(prefers-reduced-motion:reduce){.pfx .pf-stage::after{display:none}}.pfx .profile-title{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;background:rgba(255,197,61,.14);color:#FFC53D;font-size:13px;font-weight:700}
+.pfx .profile-title[hidden]{display:none}

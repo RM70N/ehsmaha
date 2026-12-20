@@ -1,0 +1,38 @@
+/* صفحة الإنجازات — رموز هوية احسمها (nav.css) */
+#pg-achievements .eh-wrap{padding-top:84px}
+#pg-achievements .eh-back{margin-top:0}
+#pg-achievements .ac-hero{display:grid;gap:6px;padding:14px 0 16px}
+#pg-achievements .ac-hero h1{font-family:var(--disp);font-size:clamp(26px,4vw,40px)}
+#pg-achievements .ac-hero p{color:var(--mut)}
+#pg-achievements .ac-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+#pg-achievements .ac-cat{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--mut);font-weight:700;font-size:14px;transition:background-color .18s,color .18s,transform .12s}
+#pg-achievements .ac-cat:hover{color:var(--tx);background:var(--s2)}#pg-achievements .ac-cat:active{transform:scale(.97)}
+#pg-achievements .ac-cat[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+#pg-achievements .ac-banner{padding:14px 16px;border-radius:14px;background:rgba(255,197,61,.1);border:1px solid rgba(255,197,61,.3);color:#ffd98a;font-size:14px;margin-bottom:16px}
+#pg-achievements .ac-grp{margin-bottom:22px}
+#pg-achievements .ac-grp h2{font-family:var(--disp);font-size:19px;margin-bottom:12px;display:flex;gap:10px;align-items:baseline}
+#pg-achievements .ac-grp h2 small{font:500 13px inherit;color:var(--mut)}
+#pg-achievements .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#pg-achievements .ac-card{display:flex;gap:14px;padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--line);opacity:0;transform:translateY(8px);animation:ac-in .45s var(--ease) forwards;animation-delay:calc(var(--i,0) * 30ms)}
+#pg-achievements .ac-card.done{border-color:rgba(52,211,153,.4);background:linear-gradient(160deg,rgba(52,211,153,.08),var(--s1))}
+#pg-achievements .ac-badge{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--s2);color:var(--mut)}
+#pg-achievements .ac-card.done .ac-badge{background:rgba(52,211,153,.16);color:var(--ok)}
+#pg-achievements .ac-card.prog .ac-badge{color:var(--v2)}
+#pg-achievements .ac-ic{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#pg-achievements .ac-main{display:grid;gap:4px;min-width:0;flex:1}
+#pg-achievements .ac-main h3{font-size:16px}
+#pg-achievements .ac-main p{font-size:13px;color:var(--mut);line-height:1.6}
+#pg-achievements .ac-off{color:var(--bad);font-weight:600}
+#pg-achievements .ac-cond{color:var(--tx)!important}
+#pg-achievements .ac-date{color:var(--ok)!important}
+#pg-achievements .ac-bar{height:7px;border-radius:4px;background:var(--s2);overflow:hidden;margin-top:4px}
+#pg-achievements .ac-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--v),var(--v2));transition:width .6s var(--ease)}
+#pg-achievements .ac-num{font-variant-numeric:tabular-nums}
+#pg-achievements .ac-rw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#pg-achievements .ac-btn{min-height:34px;padding:0 12px;border-radius:10px;background:var(--tx);color:#1b0b3a;font-weight:700;font-size:13px;transition:transform .12s}
+#pg-achievements .ac-btn:active{transform:scale(.97)}
+#pg-achievements .ac-btn.on{background:rgba(237,233,255,.1);color:var(--tx);border:1px solid var(--line)}
+#pg-achievements .ac-load{color:var(--mut);padding:30px;text-align:center}
+@keyframes ac-in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#pg-achievements .ac-card{animation:none;opacity:1;transform:none}#pg-achievements .ac-bar i{transition:none}}
+@media (max-width:640px){#pg-achievements .eh-wrap{padding-top:78px}#pg-achievements .ac-grid{grid-template-columns:1fr}}
