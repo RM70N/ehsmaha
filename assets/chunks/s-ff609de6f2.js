@@ -1106,65 +1106,6 @@ function helpClose() {
   document.getElementById('help-modal-overlay').classList.remove('visible');
 }
 
-// ==================== FEEDBACK MODAL (اقتراح / مشكلة واجهتني) ====================
-let feedbackType = 'problem';
-let feedbackBusy = false;
-
-function feedbackOpen() {
-  document.getElementById('feedback-textarea').value = '';
-  document.getElementById('feedback-status').textContent = '';
-  feedbackSetType('problem');
-  document.getElementById('feedback-modal-overlay').classList.add('visible');
-}
-function feedbackClose() {
-  document.getElementById('feedback-modal-overlay').classList.remove('visible');
-}
-function feedbackSetType(type) {
-  feedbackType = type;
-  document.getElementById('feedback-type-problem').classList.toggle('active', type === 'problem');
-  document.getElementById('feedback-type-suggestion').classList.toggle('active', type === 'suggestion');
-}
-
-// يحفظ الرسالة بكولكشن Firestore منفصل (feedback) — مو مرتبط بأي مستند مستخدم
-// آخر، فيه كل ما يحتاجه المالك لعرضها لاحقاً: النص، النوع، اسم المرسل، ووقت
-// الإرسال (createdAt بصيغة serverTimestamp نفس نمط باقي الكولكشنات بالموقع).
-async function feedbackSubmit() {
-  if (feedbackBusy) return;
-  const text = document.getElementById('feedback-textarea').value.trim();
-  const statusEl = document.getElementById('feedback-status');
-  if (!text) {
-    statusEl.className = 'status-msg err';
-    statusEl.textContent = '⚠️ اكتب التفاصيل أول';
-    return;
-  }
-  if (!fb || !currentUser) {
-    statusEl.className = 'status-msg err';
-    statusEl.textContent = '⚠️ لازم تسجّل دخول أول';
-    return;
-  }
-  feedbackBusy = true;
-  document.getElementById('feedback-submit-btn').disabled = true;
-  try {
-    await fb.setDoc(fb.doc(fb.collection(fb.db, 'feedback')), {
-      type: feedbackType,
-      text,
-      username: currentUsername || (currentUser && currentUser.email) || null,
-      uid: (currentUser && currentUser.uid) || null,
-      createdAt: fb.serverTimestamp()
-    });
-    statusEl.className = 'status-msg ok';
-    statusEl.textContent = '✅ تم الإرسال، شكراً لك!';
-    document.getElementById('feedback-textarea').value = '';
-    setTimeout(feedbackClose, 1200);
-  } catch (err) {
-    statusEl.className = 'status-msg err';
-    statusEl.textContent = '⚠️ تعذّر الإرسال: ' + err.message;
-  } finally {
-    feedbackBusy = false;
-    document.getElementById('feedback-submit-btn').disabled = false;
-  }
-}
-
 // ==================== PROFILE MODAL (بروفايلي) ====================
 const PROFILE_RENAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 

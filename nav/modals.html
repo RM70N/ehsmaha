@@ -1,27 +1,3 @@
-<!-- اقتراح أو مشكلة -->
-<div id="feedback-modal-overlay" class="eh-modal eh-feedback" onclick="if(event.target===this)feedbackClose()">
-  <div class="eh-dialog" role="dialog" aria-modal="true" aria-labelledby="fb-title" tabindex="-1">
-    <button type="button" class="eh-x" onclick="feedbackClose()" aria-label="إغلاق"><span data-ic="x"></span></button>
-    <div class="eh-mhead"><span class="eh-oct" data-ic="talk"></span><div><h2 id="fb-title">ساعدنا نطوّر احسمها</h2><p>شاركنا اقتراحك أو أخبرنا عن المشكلة التي واجهتك.</p></div></div>
-    <div class="fb-form">
-      <div class="fb-types" role="radiogroup" aria-label="نوع الرسالة">
-        <button type="button" role="radio" aria-checked="true" class="active" id="feedback-type-problem" onclick="feedbackSetType('problem')"><span data-ic="warn"></span><b>مشكلة واجهتني</b><small>شيء ما اشتغل مثل ما توقعت</small></button>
-        <button type="button" role="radio" aria-checked="false" id="feedback-type-suggestion" onclick="feedbackSetType('suggestion')"><span data-ic="spark"></span><b>اقتراح إضافة شيء جديد</b><small>لعبة أو ميزة تبيها في احسمها</small></button>
-      </div>
-      <label class="fb-label" for="feedback-textarea">التفاصيل</label>
-      <textarea id="feedback-textarea" maxlength="1000" rows="5" aria-describedby="fb-help"></textarea>
-      <div class="fb-meta"><span id="fb-help">اكتب وش صار، وفي أي لعبة.</span><span id="fb-count" dir="ltr">0 / 1000</span></div>
-      <div class="status-msg" id="feedback-status" role="status"></div>
-      <button type="button" class="eh-btn eh-btn-v eh-block" id="feedback-submit-btn" onclick="feedbackSubmit()"><span class="bt-ic" data-ic="send"></span><span class="bt-tx">إرسال</span></button>
-    </div>
-    <div class="fb-done" hidden>
-      <span data-art="check"></span>
-      <h3>تم إرسال رسالتك بنجاح</h3>
-      <button type="button" class="eh-btn eh-btn-line" onclick="feedbackClose()">إغلاق</button>
-    </div>
-  </div>
-</div>
-
 <!-- كيف ألعب -->
 <div id="help-modal-overlay" class="eh-modal eh-play-guide" onclick="if(event.target===this)helpClose()">
   <div class="eh-dialog eh-wide" role="dialog" aria-modal="true" aria-labelledby="hp-title" tabindex="-1">

@@ -9,7 +9,6 @@ const I = {
   cup: '<g class="mv"><path d="M7 3.5h10v6L14 14h-4L7 9.500Z"/><path d="M7 5.500H3.500v2.500L7 11.500M17 5.500h3.500V8L17 11.500"/><path d="M12 14v3.500"/></g><path d="M7.500 21h9L15 17.500H9Z"/>',
   frame: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8Z"/><rect class="mv" x="8" y="8" width="8" height="8" rx="1"/>',
   level: '<path d="m12 2.500 8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300Z"/><path class="mv" pathLength="1" d="m8.500 15.500 3.500-3 3.500 3M8.500 11l3.500-3 3.500 3"/>',
-  feedback: '<path d="M6 3h9l4 4v14H6Z"/><path class="mv" pathLength="1" d="M9 9h5M9 13h7M9 17h5"/>',
   guide: '<path d="M12 6.500 4 4v14l8 2.500 8-2.500V4Z"/><path d="M12 6.500v14"/><path class="mv" d="M15 9l2.500-.800M15 12.500l2.500-.800"/>',
   key: '<path d="M8 8.500 11.500 12v4L8 19.500H5L2 16v-4l3-3.500Z"/><path d="M10.500 10.500 19 2m-3 3 3.500 3.500M13.500 7.500 16 10"/>',
   chart: '<path d="M4 20V10m6 10V4m6 16v-7M2.500 20.500h19"/>',
@@ -105,7 +104,7 @@ document.addEventListener('keydown', e => {
   if (!trap) return;
   if (e.key === 'Escape') {
     if (trap.id === 'side-drawer') window.sideDrawerClose();
-    else { const m = trap.closest('.eh-modal'); if (m && m.id === 'feedback-modal-overlay') window.feedbackClose(); else if (m && m.id === 'help-modal-overlay') window.helpClose(); else if (m && m.id === 'scode-modal-overlay') window.scodeClosePanel(); else if (m && m.id === 'lb-tool-ov') window.lbToolClose(); }
+    else { const m = trap.closest('.eh-modal'); if (m && m.id === 'help-modal-overlay') window.helpClose(); else if (m && m.id === 'scode-modal-overlay') window.scodeClosePanel(); else if (m && m.id === 'lb-tool-ov') window.lbToolClose(); }
     return;
   }
   if (e.key !== 'Tab') return;
@@ -342,14 +341,7 @@ window.framesRenderShell = function () {
 document.addEventListener('click', e => { const c = e.target.closest('#pg-frames [data-chip]'); if (c) { frFilter = c.dataset.chip; window.framesRender(); } });
 $('fr-q').addEventListener('input', () => window.framesRender());
 
-/* ---------- النوافذ: اقتراح / كيف ألعب / كود سري (المنطق الأصلي بلا تغيير) ---------- */
-function fbCount() { const t = $('feedback-textarea'); $('fb-count').textContent = t.value.length + ' / ' + (t.maxLength > 0 ? t.maxLength : 1000); }
-$('feedback-textarea').addEventListener('input', () => { fbCount(); const s = $('feedback-status'); if (!s.classList.contains('ok')) { s.className = 'status-msg'; s.textContent = ''; } });
-after('feedbackSetType', t => { ['problem', 'suggestion'].forEach(k => { const b = $('feedback-type-' + k); b.setAttribute('aria-checked', k === t); }); $('fb-help').textContent = t === 'problem' ? 'اكتب وش صار، وفي أي لعبة.' : 'اكتب فكرتك، وليش تشوفها تضيف.'; });
-after('feedbackOpen', () => { const m = $('feedback-modal-overlay'); fbCount(); m.querySelector('.fb-form').hidden = false; m.querySelector('.fb-done').hidden = true; trapOn(dlg('feedback-modal-overlay')); });
-after('feedbackClose', () => trapOff(dlg('feedback-modal-overlay')));
-/* نجاح الإرسال الحقيقي فقط (status-msg.ok يضعه feedbackSubmit بعد نجاح Firestore) يُظهر شاشة التأكيد */
-new MutationObserver(() => { const s = $('feedback-status'); if (s.classList.contains('ok')) { const m = $('feedback-modal-overlay'); m.querySelector('.fb-form').hidden = true; const d = m.querySelector('.fb-done'); d.hidden = false; d.querySelector('[data-art]').innerHTML = ART.check; } }).observe($('feedback-status'), { attributes: true, attributeFilter: ['class'] });
+/* ---------- النوافذ: كيف ألعب / كود سري (المنطق الأصلي بلا تغيير) ---------- */
 
 (() => { const g = $$('.hp-solo .pad')[0]; for (let i = 0; i < 9; i++) g.insertAdjacentHTML('beforeend', `<rect x="${(i % 3) * 40}" y="${(i / 3 | 0) * 40}" width="34" height="34" rx="8" style="--i:${i}"${[1, 4, 6].includes(i) ? ' class="k"' : ''}/>`); })();
 function hpPlay(sec) { sec.classList.remove('play'); void sec.offsetWidth; sec.classList.add('play'); }

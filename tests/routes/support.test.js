@@ -38,8 +38,9 @@ function install(o) {
   await p.evaluate(install, { db, uid: 'u1' });
   await p.evaluate(() => { window.__drawerCalls = []; });
   await p.evaluate(() => { sideDrawerOpen(); }); await sleep(900);
-  await p.click('#side-drawer [data-go=feedback]'); await sleep(2600);
-  check('بند «اقتراح أو مشكلة» في القائمة يفتح صفحة الدعم على «تذكرة جديدة»', await p.evaluate(() => document.getElementById('pg-support').classList.contains('active') && !!document.getElementById('sp-subj')) && reqs.some((u) => /support\/support\.js/.test(u)));
+  await p.click('#side-drawer [data-go=support]'); await sleep(2600);
+  check('لا بند/نافذة «اقتراح أو مشكلة واجهتني» القديمة في القائمة أو الصفحة', await p.evaluate(() => !document.getElementById('feedback-modal-overlay') && !/اقتراح أو مشكلة واجهتني/.test(document.getElementById('side-drawer').textContent) && typeof feedbackOpen === 'undefined'));
+  check('بند «الدعم» في القائمة يفتح صفحة الدعم على «تذكرة جديدة»', await p.evaluate(() => document.getElementById('pg-support').classList.contains('active') && !!document.getElementById('sp-subj')) && reqs.some((u) => /support\/support\.js/.test(u)));
   // تحقق المدخلات
   await p.fill('#sp-subj', 'ab'); await p.fill('textarea#sp-body', 'قصير'); await p.click('[data-a=submit]'); await sleep(300);
   check('مدخلات ناقصة: رسائل الخطأ بلا أي كتابة', await p.evaluate(() => document.querySelectorAll('.errs li').length === 2) && (await p.evaluate(() => window.__writes.length)) === 0);
