@@ -314,6 +314,73 @@ service cloud.firestore {
       allow write: if request.auth != null && (!scoreEnforced() || isOwner());
     }
 
+    // ===== الإنجازات (المرحلة الثانية — المشروع 3) =====
+    // التعريفات (achievementDefs): قراءة عامة، كتابة المالك فقط، بشكل محدد. التحقق الفعلي لتسجيل الإنجاز يتم هنا بالقواعد:
+    // مستند earned يُنشأ مرة واحدة (معرّفه = معرّف الإنجاز، لا تحديث ولا حذف) وفقط إذا كان شرط التعريف محققاً في مستندات levels/playerStats/users المخزّنة.
+    function achDefShape(d, id) {
+      return d.keys().hasOnly(['id', 'name', 'desc', 'icon', 'cat', 'cond', 'ver', 'active', 'order', 'reward', 'updatedAt'])
+        && d.id == id && id.matches('^[a-z0-9_]{2,30}$')
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.desc is string && d.desc.size() > 0 && d.desc.size() <= 140
+        && d.icon is string && d.icon.matches('^b-[a-z0-9]{2,20}$')
+        && d.cat in ['start', 'progress', 'variety', 'solo', 'collect', 'creator', 'champion']
+        && d.cond is map && d.cond.keys().hasOnly(['type', 'n'])
+        && d.cond.type in ['level', 'rounds', 'games', 'frames', 'wins', 'solowins', 'admin']
+        && d.cond.n is number && d.cond.n >= 0 && d.cond.n <= 100000
+        && d.ver is number && d.active is bool
+        && (!('order' in d) || d.order is number)
+        && (!('reward' in d) || d.reward == null || (d.reward is map && d.reward.keys().hasOnly(['type', 'text']) && d.reward.type == 'title' && d.reward.text is string && d.reward.text.size() > 0 && d.reward.text.size() <= 24));
+    }
+    function achLv(key) { return exists(/databases/$(database)/documents/levels/$(key)) ? get(/databases/$(database)/documents/levels/$(key)).data : {}; }
+    function achStats(key) { return exists(/databases/$(database)/documents/playerStats/$(key)) ? get(/databases/$(database)/documents/playerStats/$(key)).data : {}; }
+    function achCondOk(c, key, uid) {
+      return (c.type == 'level' && achLv(key).get('level', 1) >= c.n)
+          || (c.type == 'rounds' && achLv(key).get('roundsPlayed', 0) >= c.n)
+          || (c.type == 'games' && achLv(key).get('gamesPlayCount', {}).keys().size() >= c.n)
+          || (c.type == 'frames' && achLv(key).get('ownedFrames', []).size() >= c.n)
+          || (c.type == 'wins' && achStats(key).get('wins', 0) >= c.n)
+          || (c.type == 'solowins' && get(/databases/$(database)/documents/users/$(uid)).data.get('soloWinCount', 0) >= c.n);
+    }
+    function achSelfOk(achId, uid) {
+      let d = request.resource.data;
+      let def = get(/databases/$(database)/documents/achievementDefs/$(achId)).data;
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return d.src == 'auto' && d.key is string && d.key.size() > 0 && d.key.size() < 80
+        && (d.key == u.get('usernameLower', '#') || d.key == u.get('linkedTiktokUsername', '#').lower())
+        && def.active == true && def.cond.type != 'admin' && d.v == def.ver
+        && achCondOk(def.cond, d.key, uid);
+    }
+    match /achievementDefs/{achId} {
+      allow read: if true;
+      allow create, update: if isOwner() && achDefShape(request.resource.data, achId);
+      allow delete: if isOwner();
+    }
+    match /userAchievements/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      match /earned/{achId} {
+        allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['id', 'at', 'v', 'src', 'key', 'by'])
+          && request.resource.data.id == achId && request.resource.data.at == request.time
+          && request.resource.data.v is number && request.resource.data.src in ['auto', 'admin']
+          && ((request.auth.uid == uid && achSelfOk(achId, uid))
+              || (isOwner() && request.resource.data.src == 'admin' && request.resource.data.by == request.auth.uid
+                  && get(/databases/$(database)/documents/achievementDefs/$(achId)).data.cond.type == 'admin'));
+        allow update, delete: if false;
+      }
+    }
+    // عدّاد الانتصارات (يبدأ من التفعيل): لا ينقص، وزيادة الكتابة الواحدة محدودة (20). المالك بلا قيد.
+    match /playerStats/{key} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'updatedAt'])
+        && request.resource.data.key == key && request.resource.data.wins is number && request.resource.data.wins >= 0
+        && (isOwner() || request.resource.data.wins <= 20);
+      allow update: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'updatedAt'])
+        && request.resource.data.key == key && request.resource.data.wins is number
+        && (isOwner() || (request.resource.data.wins >= resource.data.wins && request.resource.data.wins - resource.data.wins <= 20));
+      allow delete: if false;
+    }
+
     match /config/scoreIntegrity {
       allow read: if true;
       allow write: if isOwner();
