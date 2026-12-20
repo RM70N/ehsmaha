@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const src=fs.readFileSync(__dirname+'/../../index.html','utf8');
+const src=require('../lib/index-source')();
 const a=src.indexOf('function lbNormHandle'),b=src.indexOf('function lbMergeOpen');
 assert(a>0&&b>a);
 const ms=src.indexOf('function scoreMergeBoards'),me=src.indexOf('async function scoreFirestoreBoot');

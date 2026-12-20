@@ -20,7 +20,7 @@ const press = (p, ms) => p.evaluate((ms) => window.__fakeFs.emit('siteUpdates/cu
 (async () => {
   const srv = await E.serve(ROOT, PORT); const b = await E.launch();
   // ===== 1) فحص ثابت: كل مواضع إعادة التحميل المتبقية في الكود المنشور =====
-  const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const idx = require('../lib/index-source')(ROOT);
   const reloads = []; idx.split('\n').forEach((ln) => { const i = ln.indexOf('location.reload('); if (i >= 0 && !/\/\/|\/\*|<!--/.test(ln.slice(0, i))) reloads.push(ln.trim().slice(0, 140)); });
   check('index.html: مواضع location.reload المتبقية = أمر المالك + زر إعادة المحاولة بشاشة التحميل فقط', reloads.length === 2, reloads);
   check('لا فحص تحديث دوري: autoUpdateCheck/version.json غير مستدعاة ولا مؤقت لها', !/setInterval\(autoUpdateCheck/.test(idx) && !/fetch\('\/version\.json/.test(idx));

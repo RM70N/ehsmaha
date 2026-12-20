@@ -83,6 +83,17 @@ on:
       - tools/split.js
       - tools/build-routes.js
       - tools/assemble-routes.js
+      - tools/seo-pages.js
+      - robots.txt
+      - sitemap.xml
+      - llms.txt
+      - '[0-9a-f]*.txt'
+      - google*.html
+      - BingSiteAuth.xml
+      - seo/search-engines.json
+      - tools/check-links.js
+      - tools/indexnow.js
+      - og-image.png
       - desktop/scripts/site-manifest.js
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -109,6 +120,8 @@ jobs:
         run: |
           node tools/split.js check
           node tools/build-routes.js --check
+          node tools/check-seo.js
+          node tools/check-links.js
 
       - name: Assemble site
         run: |
@@ -143,6 +156,13 @@ jobs:
       # لا يغيّر شيئاً بالموقع؛ ملف إضافي يُنشر بجانبه ويقرأه التطبيق للتحديث الآمن.
       - name: Generate content manifest (desktop app)
         run: node desktop/scripts/site-manifest.js _site
+
+      # فحص ما سيُنشر فعلاً (لا المصدر): كل ملفات الظهور موجودة على جذر _site وروابطها سليمة
+      - name: Verify assembled site (SEO/AEO/GEO files at domain root)
+        run: |
+          node tools/check-seo.js _site
+          node tools/check-links.js _site
+          for f in robots.txt sitemap.xml llms.txt CNAME; do test -s "_site/$f" || { echo "مفقود على الجذر: $f"; exit 1; }; done
 
       - uses: actions/configure-pages@v5
 

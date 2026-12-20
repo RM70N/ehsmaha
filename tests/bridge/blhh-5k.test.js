@@ -67,7 +67,7 @@ const authEnter = (page, uid, username) => page.evaluate(async ([uid, username])
   const browser = await H.launchBrowser();
 
   // ---- 0) الملفات
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = require('../lib/index-source')(ROOT);
   check('ملف التصميم موجود ويحمل نصوص التهنئة (مبروك / 5K / منها للأعلى للقمة، أقوى وأفضل ستريمر)', /var MAIN_1 = 'مبروك'/.test(fs.readFileSync(path.join(ROOT, 'blhh-5k/blhh-5k-celebration.js'), 'utf8')) && /منها للأعلى للقمة، أقوى وأفضل ستريمر/.test(fs.readFileSync(path.join(ROOT, 'blhh-5k/blhh-5k-celebration.js'), 'utf8')));
   check('ملف الربط مستقل ومحمّل قبل ملف التصميم', fs.existsSync(path.join(ROOT, 'blhh-5k/blhh-5k-integration.js')) && html.indexOf('/blhh-5k/blhh-5k-integration.js') > 0 && html.indexOf('/blhh-5k/blhh-5k-integration.js') < html.indexOf('/blhh-5k/blhh-5k-celebration.js'));
   check('لا صفحة معاينة ولا زر «إعادة تشغيل الاحتفال» داخل الموقع', !/إعادة تشغيل الاحتفال|احتفال 5K — som3h/.test(html) && !fs.existsSync(path.join(ROOT, 'blhh-5k/index.html')));

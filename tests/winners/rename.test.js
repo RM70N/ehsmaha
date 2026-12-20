@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const src=fs.readFileSync(__dirname+'/../../index.html','utf8');
+const src=require('../lib/index-source')();
 const g=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);assert(i>0&&j>i,a);return src.slice(i,j)};
 const helpers=g('const scoreSidByUid = {};','function recordWin('),ranking=g('function scoreBuildRanking','const LB_MEDALS'),core=g('  let uid = user.uniqueId;','  scoreSave(db);');
 let DB={};const scoreLoad=()=>JSON.parse(JSON.stringify(DB)),scoreSave=d=>{DB=d},scoreCurrentStreamer='A';

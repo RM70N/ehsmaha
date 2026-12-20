@@ -120,7 +120,7 @@ async function main() {
   const botUrl = `http://127.0.0.1:${bot.address().port}`;
 
   // الموقع: index.html نفسه، بس رابط خادم البوت يشير للخادم المحلي
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = require('../../../tests/lib/index-source')(ROOT);
   const marker = /const DISCORD_RELAY_SERVER_URL = 'https:\/\/[a-z0-9-]+\.onrender\.com';/;
   assert.ok(marker.test(html), 'رابط خادم البوت موجود بالموقع');
   const pageHtml = html.replace(marker, `const DISCORD_RELAY_SERVER_URL = '${botUrl}';`);

@@ -60,6 +60,8 @@
 #pg-party-home .eh-party-feat{grid-column:1/span 5;position:relative;display:block;width:100%;padding:0;border-radius:20px;overflow:hidden;text-align:start;border:1px solid var(--line);background:var(--s2);transition:border-color .25s,transform .18s var(--ease)}
 #pg-party-home .eh-party-feat.lead{grid-column:6/span 7;grid-row:span 2;display:flex;flex-direction:column;background:var(--s1)}
 #pg-party-home .eh-party-feat.lead:only-child{grid-column:1/-1}
+/* هيكل مؤقت يحجز مساحة البطاقات قبل أن يملأها JS (CLS) */
+#pg-party-home .eh-party-feat.eh-sk{pointer-events:none;user-select:none}
 #pg-party-home .eh-party-feat:hover{border-color:rgba(167,139,255,.55)}
 #pg-party-home .eh-party-feat:active{transform:scale(.99)}
 #pg-party-home .eh-party-feat .eh-party-art{height:100%;min-height:100%;aspect-ratio:16/10}

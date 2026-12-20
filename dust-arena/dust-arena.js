@@ -18,6 +18,28 @@
   function gameReady() { try { return frame().contentDocument.documentElement.getAttribute('data-ready') === '1'; } catch (e) { return false; } }
   function remember(u) { if (u && u.uniqueId) { users.set(String(u.uniqueId), u); if (users.size > 3000) users.delete(users.keys().next().value); } }
   function siteUser(u) { var uid = String((u && (u.uniqueId || u.userId)) || ''), s = users.get(uid) || {}; return Object.assign({}, s, { uniqueId: uid, nickname: (u && u.nickname) || s.nickname || uid, avatar: s.avatar || (u && u.avatar) || '', isFollower: !!(s.isFollower || (u && u.isFollower)) }); }
+  /* استعادة الجولة (Game Core): لقطة مُنظَّفة لقائمة المشاركين والإعدادات كل ~4.5ث في sessionStorage؛ تُستعاد بعد ريفرش/انقطاع
+     لنفس الستريمر خلال 30 دقيقة. لا نستأنف مواجهة منتصف الطريق (لا نختلق إجابات): تعود اللعبة لشاشة الانتظار بنفس المشاركين. */
+  var SNAP_KEY = 'dustarena', snapTick = 0, snaps = null;
+  function snapStore() { if (snaps) return snaps; try { if (window.EhsGameCore && window.sessionStorage) snaps = window.EhsGameCore.createSnapshots(window.sessionStorage, { maxAgeMs: 30 * 60 * 1000 }); } catch (e) {} return snaps; }
+  function saveSnap(a) {
+    try {
+      var S = snapStore(); if (!S || !a || !ready || champDone) return; var st = a.getState(); if (!st || !st.players || !st.players.length || st.phase === 'setup') return;
+      S.save(SNAP_KEY, { phase: st.phase, settings: { keyword: st.settings && st.settings.keyword, maxPlayers: st.settings && st.settings.maxPlayers, mode: st.settings && st.settings.mode, answerSec: st.settings && st.settings.answerSec },
+        players: st.players.filter(function (p) { return !isSim(p.uid); }).map(function (p) { var u = users.get(String(p.uid)) || {}; return { uniqueId: String(p.uid), nickname: p.name, avatar: u.avatar || '', isFollower: !!u.isFollower }; }) }, { streamer: streamer });
+    } catch (e) {}
+  }
+  function clearSnap() { try { var S = snapStore(); if (S) S.clear(SNAP_KEY); } catch (e) {} }
+  function restoreSnap(a) {
+    try {
+      var S = snapStore(); var s = S && S.load(SNAP_KEY); if (!s || !s.meta || s.meta.streamer !== streamer || !s.state.players || !s.state.players.length) return 0;
+      if (s.state.settings && s.state.settings.mode) a.configure({ mode: s.state.settings.mode, answerSec: s.state.settings.answerSec, maxPlayers: s.state.settings.maxPlayers });
+      a.openLobby(); var n = 0;
+      s.state.players.forEach(function (p) { try { remember(p); var r = a.join(p); if (!r || r.ok !== false) n++; } catch (e) {} });
+      if (n) { try { if (typeof toast === 'function') toast('♻️ استُعيد ' + n + ' مشارك بعد الانقطاع — ابدأ البطولة من جديد'); } catch (e) {} try { window.EhsHealth && window.EhsHealth.info('round_restored', 'dustarena ' + n); } catch (e) {} }
+      return n;
+    } catch (e) { return 0; }
+  }
   /* منع تكرار نفس الرسالة (إعادة إرسال/تعدد قنوات) — بمعرّف الحدث إن وُجد */
   function isDup(id) { if (!id) return false; id = String(id); if (seen.has(id)) return true; seen.add(id); if (seen.size > DEDUPE_MAX) seen.delete(seen.values().next().value); return false; }
   /* نفس تطبيع الكلمة المفتاحية داخل اللعبة (normAr) لنعرف أن الرسالة محاولة انضمام */
@@ -83,8 +105,8 @@
     onChampion: function (u) {                            // الفوز النهائي بالبطولة: يُسجَّل مرة واحدة فقط وبمشارك حقيقي
       note();
       if (champDone || !u || u.uniqueId == null || isSim(u.uniqueId)) return;
-      champDone = true;
-      try { recordWin(siteUser(u), NAME); } catch (e) { console.error('[' + TAG + ']', e); }
+      champDone = true; clearSnap();
+      try { recordWin(siteUser(u), NAME); } catch (e) { console.error('[' + TAG + ']', e); try { window.EhsHealth && window.EhsHealth.error('result_save_failed', TAG + ': ' + (e && e.message || e)); } catch (x) {} }
     }
   };
   function onReady(g) {
@@ -93,13 +115,14 @@
     ready = true; clearTimeout(readyTimer); readyTimer = null; clearInterval(pollTimer); pollTimer = null;
     try { a.setHooks(HOOKS); } catch (e) {}
     try { var kw = ($(TAG + '-kw') || {}).value; if (kw && kw.trim()) a.configure({ keyword: kw.trim().slice(0, 24) }); } catch (e) {}
+    restoreSnap(a);
     lastLink = null; pushLink(true); flush(); setStatus('', '');
   }
   function onFrameLoad() {
     var g = gen;
     clearInterval(timer);
     timer = setInterval(function () {
-      pushLink(false);
+      pushLink(false); if (++snapTick % 3 === 0) saveSnap(api());
       try { var a = api(); if (a && ready && champDone) { var ph = a.getState().phase; if (ph !== 'champion') champDone = false; } } catch (e) {}   // بطولة جديدة بعد «إعادة»/«ريست»
     }, 1500);
     clearInterval(pollTimer);
@@ -109,6 +132,7 @@
       if (g !== gen || ready || !active) return;
       setStatus('err', 'تعذّر تجهيز اللعبة ثلاثية الأبعاد على هذا الجهاز — تأكد أن المتصفح يدعم WebGL ثم أعد المحاولة');
       try { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل لعبة ميدان الغبار'); } catch (e) {}
+      try { window.EhsHealth && window.EhsHealth.critical('game_init_failed', TAG + ': لم تصبح اللعبة جاهزة خلال ' + (READY_TIMEOUT_MS / 1000) + 'ث'); } catch (e) {}
     }, READY_TIMEOUT_MS);
   }
   function launch() {
@@ -127,6 +151,7 @@
     setStatus('', '');
   }
   function teardown() {
+    clearSnap();   // خروج/تبديل صفحة بقرار المستخدم = لا استعادة لاحقة (الريفرش لا يمرّ من هنا)
     active = false; gen++;
     try { homeUnregisterGameListener(TAG); } catch (e) {}
     if (timer) { clearInterval(timer); timer = null; }

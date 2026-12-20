@@ -22,7 +22,8 @@ ROUTES.forEach((r) => (r.assets || []).forEach((a) => {
   fs.copyFileSync(from, path.join(dest, d, a));
 }));
 // ملفات ثابتة مشتركة وصفحات مستقلة غير مولَّدة من السجل (خطوط التصميم الجديد، وألعاب الجمعات الثلاث المعزولة)
-const STATIC = ['shared/eh-fonts.css', 'auth/auth-art.js', 'home/home-art.js', 'game-fusion/engine.js', 'game-fusion/worlds.js', 'game-fusion/renderers.js', 'game-fusion/fusion-art.js', 'game-fusion/fusion.js', 'party-plus', 'objects-on-trial', 'reverse-story', 'who-wrote-the-script'];
+const ROOT_GEN = cp.execFileSync('node', [path.join(__dirname, 'build-routes.js'), '--root-list'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);   // robots/sitemap/llms + مفتاح IndexNow + ملفات إثبات الملكية إن وُجدت
+const STATIC = ROOT_GEN.concat(['og-image.png', 'shared/eh-fonts.css', 'auth/auth-art.js', 'home/home-art.js', 'game-fusion/engine.js', 'game-fusion/worlds.js', 'game-fusion/renderers.js', 'game-fusion/fusion-art.js', 'game-fusion/fusion.js', 'party-plus', 'objects-on-trial', 'reverse-story', 'who-wrote-the-script']);
 STATIC.forEach((f) => {
   const from = path.join(ROOT, f);
   if (!fs.existsSync(from)) { console.error('ملف ثابت مفقود:', f); process.exit(1); }

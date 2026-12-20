@@ -18,7 +18,7 @@ const customId = require('../utils/customId');
 test('منطق اللفلات مطابق للموقع (index.html)', (t) => {
   const htmlPath = path.join(__dirname, '..', '..', 'index.html');
   if (!fs.existsSync(htmlPath)) return t.skip('index.html غير موجود');
-  const html = fs.readFileSync(htmlPath, 'utf8');
+  const html = require('../../tests/lib/index-source.js')(path.join(__dirname, '..', '..')); // index.html مفروداً (الأجزاء assets/chunks تُضمَّن)
   const grab = (re) => {
     const m = html.match(re);
     assert.ok(m, 'ما لقينا ' + re);

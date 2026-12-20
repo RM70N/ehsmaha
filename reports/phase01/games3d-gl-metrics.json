@@ -1,0 +1,438 @@
+[
+ {
+  "game": "almeezan3d",
+  "loadMs": 10636,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1024,
+    "h": 576,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 47.6,
+  "p99FrameMs": 66.7,
+  "frames": 64,
+  "gl": {
+   "frames": 151,
+   "drawCallsPerFrame": 132.6,
+   "trianglesPerFrame": 366925,
+   "maxDrawCalls": 136,
+   "maxTriangles": 369208,
+   "texturesLive": 20,
+   "buffersLive": 338,
+   "jsHeapMB": 10.7
+  },
+  "adaptive": {
+   "level": "Performance",
+   "capPR": 0.8,
+   "emaMs": 47.79,
+   "avgFps": 18.9,
+   "low1Fps": 10,
+   "samples": 117,
+   "changes": 1,
+   "games": [
+    "almeezan3d"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "bomb3d",
+  "loadMs": 10905,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1280,
+    "h": 720,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 156.6,
+  "p99FrameMs": 200,
+  "frames": 20,
+  "gl": {
+   "frames": 44,
+   "drawCallsPerFrame": 168.9,
+   "trianglesPerFrame": 285963,
+   "maxDrawCalls": 212,
+   "maxTriangles": 360319,
+   "texturesLive": 18,
+   "buffersLive": 652,
+   "jsHeapMB": 12.1
+  },
+  "adaptive": {
+   "level": "Performance",
+   "capPR": 0.8,
+   "emaMs": 148.56,
+   "avgFps": 5.2,
+   "low1Fps": 4.3,
+   "samples": 19,
+   "changes": 1,
+   "games": [
+    "bomb3d"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "callcenter3d",
+  "loadMs": 9790,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1600,
+    "h": 900,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 163.9,
+  "p99FrameMs": 333.3,
+  "frames": 20,
+  "gl": null,
+  "adaptive": null,
+  "webgl": true
+ },
+ {
+  "game": "color-rush3d",
+  "loadMs": 12522,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 959,
+    "h": 476,
+    "cssW": 1280
+   },
+   {
+    "w": 1920,
+    "h": 954,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 228.8,
+  "p99FrameMs": 333.3,
+  "frames": 14,
+  "gl": null,
+  "adaptive": null,
+  "webgl": true
+ },
+ {
+  "game": "findball3d",
+  "loadMs": 12199,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1280,
+    "h": 720,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 303.7,
+  "p99FrameMs": 383.3,
+  "frames": 10,
+  "gl": {
+   "frames": 30,
+   "drawCallsPerFrame": 127.9,
+   "trianglesPerFrame": 215522,
+   "maxDrawCalls": 131,
+   "maxTriangles": 222061,
+   "texturesLive": 15,
+   "buffersLive": 411,
+   "jsHeapMB": 11.3
+  },
+  "adaptive": {
+   "level": "Balanced",
+   "capPR": 1,
+   "emaMs": 16.7,
+   "avgFps": 0,
+   "low1Fps": 0,
+   "samples": 0,
+   "changes": 0,
+   "games": [
+    "findball"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "harf-alnajat3d",
+  "loadMs": 13040,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1280,
+    "h": 720,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 1088.7,
+  "p99FrameMs": 1666.6,
+  "frames": 3,
+  "gl": {
+   "frames": 7,
+   "drawCallsPerFrame": 44,
+   "trianglesPerFrame": 662575,
+   "maxDrawCalls": 44,
+   "maxTriangles": 662575,
+   "texturesLive": 11,
+   "buffersLive": 143,
+   "jsHeapMB": 26.3
+  },
+  "adaptive": {
+   "level": "Balanced",
+   "capPR": 1,
+   "emaMs": 16.7,
+   "avgFps": 0,
+   "low1Fps": 0,
+   "samples": 0,
+   "changes": 0,
+   "games": [
+    "harf"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "la-tatayeh3d",
+  "loadMs": 9234,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1280,
+    "h": 720,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 143.8,
+  "p99FrameMs": 166.7,
+  "frames": 21,
+  "gl": {
+   "frames": 39,
+   "drawCallsPerFrame": 349.4,
+   "trianglesPerFrame": 30058,
+   "maxDrawCalls": 664,
+   "maxTriangles": 63448,
+   "texturesLive": 123,
+   "buffersLive": 44,
+   "jsHeapMB": 12.8
+  },
+  "adaptive": {
+   "level": "Performance",
+   "capPR": 0.8,
+   "emaMs": 100.39,
+   "avgFps": 6.1,
+   "low1Fps": 6,
+   "samples": 10,
+   "changes": 1,
+   "games": [
+    "tatayeh"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "roulette3d",
+  "loadMs": 14260,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 1280,
+    "h": 720,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 283.5,
+  "p99FrameMs": 333.3,
+  "frames": 11,
+  "gl": {
+   "frames": 35,
+   "drawCallsPerFrame": 815.2,
+   "trianglesPerFrame": 1551427,
+   "maxDrawCalls": 926,
+   "maxTriangles": 1746421,
+   "texturesLive": 26,
+   "buffersLive": 1417,
+   "jsHeapMB": 15.4
+  },
+  "adaptive": {
+   "level": "Balanced",
+   "capPR": 1,
+   "emaMs": 16.7,
+   "avgFps": 0,
+   "low1Fps": 0,
+   "samples": 0,
+   "changes": 0,
+   "games": [
+    "roulette3d"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "space-odyssey",
+  "loadMs": 11587,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [
+   "b-quick:بدء سريع بحسابات تجر"
+  ],
+  "canvases": [
+   {
+    "w": 1024,
+    "h": 576,
+    "cssW": 1280
+   },
+   {
+    "w": 960,
+    "h": 420,
+    "cssW": 0
+   }
+  ],
+  "avgFrameMs": 103.2,
+  "p99FrameMs": 166.7,
+  "frames": 30,
+  "gl": {
+   "frames": 85,
+   "drawCallsPerFrame": 101.4,
+   "trianglesPerFrame": 167650,
+   "maxDrawCalls": 102,
+   "maxTriangles": 168528,
+   "texturesLive": 27,
+   "buffersLive": 269,
+   "jsHeapMB": 12.1
+  },
+  "adaptive": {
+   "level": "Performance",
+   "capPR": 0.8,
+   "emaMs": 103.9,
+   "avgFps": 9.1,
+   "low1Fps": 6,
+   "samples": 64,
+   "changes": 1,
+   "games": [
+    "space-odyssey"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "tug3d",
+  "loadMs": 9619,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [
+   "eht-err:"
+  ],
+  "qualityUi": [
+   "eht-quick:تجربة سريعة بلاعبين "
+  ],
+  "canvases": [
+   {
+    "w": 1024,
+    "h": 576,
+    "cssW": 1280
+   }
+  ],
+  "avgFrameMs": 31.4,
+  "p99FrameMs": 50,
+  "frames": 96,
+  "gl": {
+   "frames": 241,
+   "drawCallsPerFrame": 35.2,
+   "trianglesPerFrame": 58429,
+   "maxDrawCalls": 38,
+   "maxTriangles": 63184,
+   "texturesLive": 9,
+   "buffersLive": 115,
+   "jsHeapMB": 9.5
+  },
+  "adaptive": {
+   "level": "Performance",
+   "capPR": 0.8,
+   "emaMs": 31.43,
+   "avgFps": 28,
+   "low1Fps": 17.1,
+   "samples": 151,
+   "changes": 1,
+   "games": [
+    "tug3d"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ },
+ {
+  "game": "wesh-taghayar",
+  "loadMs": 9202,
+  "errors": [],
+  "consoleErrors": [],
+  "errUi": [],
+  "qualityUi": [],
+  "canvases": [
+   {
+    "w": 508,
+    "h": 285,
+    "cssW": 635
+   }
+  ],
+  "avgFrameMs": 19.8,
+  "p99FrameMs": 33.4,
+  "frames": 152,
+  "gl": {
+   "frames": 362,
+   "drawCallsPerFrame": 190,
+   "trianglesPerFrame": 318954,
+   "maxDrawCalls": 190,
+   "maxTriangles": 318954,
+   "texturesLive": 7,
+   "buffersLive": 222,
+   "jsHeapMB": 12.1
+  },
+  "adaptive": {
+   "level": "Performance",
+   "capPR": 0.8,
+   "emaMs": 20.4,
+   "avgFps": 41.4,
+   "low1Fps": 25.7,
+   "samples": 203,
+   "changes": 1,
+   "games": [
+    "wesh"
+   ],
+   "rafActive": true
+  },
+  "webgl": true
+ }
+]

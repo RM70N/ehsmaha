@@ -89,7 +89,7 @@ const connectedNow = (page) => page.evaluate(() => typeof homeConnState !== 'und
   const browser = await H.launchBrowser();
 
   // ---- 0) الملفات: نسخة حرفية من التصميم + ملف الربط المستقل + لا صفحة معاينة بالموقع
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = require('../lib/index-source')(ROOT);
   check('ملفا التصميم (CSS/JS) كما وصلا بالضبط (بصمة SHA-256 مطابقة)', Object.keys(DESIGN_SHA).every((f) => sha(f) === DESIGN_SHA[f]), Object.keys(DESIGN_SHA).map((f) => sha(f).slice(0, 12)));
   check('ملف الربط المستقل موجود ومحمّل بعد ملف التصميم', fs.existsSync(path.join(ROOT, 'dhmx-welcome/dhmx-welcome-integration.js')) && html.indexOf('/dhmx-welcome/dhmx-welcome.js') > 0 && html.indexOf('/dhmx-welcome/dhmx-welcome-integration.js') > html.indexOf('/dhmx-welcome/dhmx-welcome.js') && html.includes('href="/dhmx-welcome/dhmx-welcome.css"'));
   check('صفحة المعاينة غير موجودة بالموقع (لا أزرار «محاكاة/تصفير» ولا عنوان المعاينة)', !/معاينة ترحيب dh_mx|b-sim|محاكاة ربط dh_mx|تصفير العدّاد/.test(html) && !fs.existsSync(path.join(ROOT, 'dhmx-welcome/preview.html')));

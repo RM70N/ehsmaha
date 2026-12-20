@@ -1,0 +1,32 @@
+name: IndexNow ping
+
+# يُبلغ Bing وغيره بالروابط بعد كل نشر ناجح. معطّل افتراضياً: فعّله بإنشاء متغير مستودع
+# (Settings → Secrets and variables → Actions → Variables) باسم INDEXNOW_ENABLED = true
+# لا أسرار مطلوبة: مفتاح IndexNow علني بطبيعته (ملف /<المفتاح>.txt على الجذر).
+on:
+  workflow_run:
+    workflows: ["Deploy site to GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: ${{ vars.INDEXNOW_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Wait for the key file to be live on the official domain
+        run: |
+          KEY=$(node -e "console.log(require('fs').readdirSync('.').find(f=>/^[0-9a-f]{32}\.txt$/.test(f)).replace('.txt',''))")
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if [ "$(curl -fsS "https://ehsmaha.com/$KEY.txt" | tr -d '\r\n')" = "$KEY" ]; then echo "key live"; exit 0; fi
+            sleep 30
+          done
+          echo "ملف المفتاح غير متاح على النطاق بعد 5 دقائق — لا إرسال"; exit 1
+      - name: Submit sitemap URLs
+        run: node tools/indexnow.js --submit

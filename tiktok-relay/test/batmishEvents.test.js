@@ -9,6 +9,8 @@ import { handleEvents } from '../src/batmish/events/http.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire as __cr } from 'node:module';
+const __readIndexInline = () => __cr(import.meta.url)('../../tests/lib/index-source')();   // index.html مجزّأ (assets/chunks): نقرأه مفروداً
 const require = createRequire(import.meta.url);
 const core = require('../../batmish/events/engine-core.js');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +27,7 @@ test('الكتالوج: 31 لعبة موجودة × 5 أحداث = 155، وال�
   assert.ok(!EVENT_GAMES['crown'] && !EVENT_GAMES['streamer_event']);
 });
 test('الكتالوج: كل لعبة في الأحداث موجودة فعلاً كبطاقة في index.html', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const html = __readIndexInline();
   for (const tag of Object.keys(EVENT_GAMES)) assert.ok(html.includes('data-tag="' + tag + '"'), 'لا توجد بطاقة للعبة ' + tag);
 });
 test('الكتالوج: كل حدث «مربوط» له Adapter فعلي في adapters.js، ولا Adapter لحدث غير مربوط', () => {
