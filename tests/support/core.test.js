@@ -1,0 +1,24 @@
+'use strict';
+// منطق الدعم النقي: التحقق، الحدود، الانتقالات، الترتيب. بيانات اصطناعية.
+const C = require('../../support/support-core.js');
+let ok = 0, bad = 0; const check = (n, c, d) => { if (c) ok++; else bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (!c && d !== undefined ? '  ' + JSON.stringify(d).slice(0, 200) : '')); };
+const good = { type: 'problem', category: 'game', subject: 'اللعبة تتوقف', body: 'عند بدء الجولة تتجمد الشاشة تماماً.' };
+let r = C.validateTicket(good); check('تذكرة صحيحة', r.ok && r.value.type === 'problem' && r.value.category === 'game', r);
+r = C.validateTicket(Object.assign({}, good, { subject: 'ab' })); check('عنوان قصير يمنع', !r.ok && /عنواناً/.test(r.errors[0]));
+r = C.validateTicket(Object.assign({}, good, { body: 'قصير' })); check('نص قصير يمنع', !r.ok);
+r = C.validateTicket(Object.assign({}, good, { type: 'x', category: 'y' })); check('نوع/تصنيف غير معروف → افتراضي آمن', r.ok && r.value.type === 'problem' && r.value.category === 'other');
+r = C.validateTicket(Object.assign({}, good, { subject: 'س'.repeat(200), body: 'ص'.repeat(5000) })); check('الحدود القصوى تُقصّ 80/2000', r.value.subject.length === 80 && r.value.body.length === 2000);
+r = C.validateTicket(Object.assign({}, good, { subject: 'عنوان\u0000\u0007 جيد\n\nسطر' })); check('تنظيف محارف التحكم وطيّ العنوان لسطر واحد', !/[\u0000\u0007\n]/.test(r.value.subject), r.value.subject);
+r = C.validateTicket(good, { openCount: 10 }); check('10 تذاكر مفتوحة تمنع', !r.ok && /10/.test(r.errors[0]));
+r = C.validateTicket(good, { lastAt: 1000, now: 1000 + 60000 }); check('فاصل دقيقتين بين التذاكر', !r.ok && /دقيقتان/.test(r.errors[0]));
+r = C.validateTicket(good, { lastAt: 1000, now: 1000 + 130000 }); check('بعد الفاصل يُسمح', r.ok);
+check('رد فارغ يمنع، ورد صالح يمر', !C.validateMessage('  ').ok && C.validateMessage(' مرحبا ').value === 'مرحبا');
+check('ملاحظة داخلية: حد 1000', C.validateNote('x'.repeat(3000)).value.length === 1000);
+check('مستخدم: المغلقة لا ردّ عليها ويمكن إعادة فتحها', !C.userCan('closed').reply && C.userCan('closed').reopen && C.userCan('open').reply && !C.userCan('open').reopen && C.userCan('resolved').reopen);
+check('انتقالات الرد: المستخدم يعيد الفتح، الموظف يضع «بانتظار ردّك»، والمغلقة تبقى', C.afterUserReply('pending') === 'open' && C.afterUserReply('resolved') === 'open' && C.afterStaffReply('open') === 'pending' && C.afterStaffReply('closed') === 'closed');
+const L = [{ id: 'a', status: 'open', updatedAt: 5, userUnread: false }, { id: 'b', status: 'pending', updatedAt: 1, userUnread: true }, { id: 'c', status: 'closed', updatedAt: 9 }];
+check('ترتيب المستخدم: غير المقروء أولاً ثم الأحدث', C.sortMine(L).map((x) => x.id).join() === 'b,c,a');
+const S = [{ id: 'a', status: 'open', priority: 'low', updatedAt: 9 }, { id: 'b', status: 'open', priority: 'high', updatedAt: 1 }, { id: 'c', status: 'closed', priority: 'high', updatedAt: 99 }, { id: 'd', status: 'pending', priority: 'normal', staffUnread: true, updatedAt: 5 }];
+check('ترتيب الإدارة: النشطة أولاً، الأولوية، ثم غير المقروء', C.sortStaff(S).map((x) => x.id).join() === 'b,d,a,c');
+check('عدّاد الحالات', JSON.stringify(C.counts(S)) === '{"open":2,"pending":1,"resolved":0,"closed":1}');
+console.log('\n' + ok + '/' + (ok + bad) + ' passed'); process.exit(bad ? 1 : 0);

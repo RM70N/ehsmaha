@@ -775,6 +775,67 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.token.email == 'malshaifan1@gmail.com';
     }
 
+    // ===== الدعم (المرحلة 2 / المشروع 6): تذاكر خاصة بصاحبها + الإدارة (المالك)؛ ملاحظات داخلية لا يقرؤها المستخدم أبداً =====
+    // حدّ الإنشاء: فاصل دقيقتين بين التذاكر؛ مستند supportLimits/{uid} يُكتب في نفس دفعة إنشاء التذكرة (getAfter) فلا يمكن تجاوزه بتخطّيه.
+    match /supportLimits/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['lastAt']) && request.resource.data.lastAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['lastAt']) && request.resource.data.lastAt == request.time
+                    && request.time > resource.data.lastAt + duration.value(2, 'm');
+      allow delete: if isOwner();
+    }
+    match /supportTickets/{tid} {
+      allow read: if request.auth != null && (isOwner() || resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'type', 'category', 'subject', 'body', 'page', 'status', 'priority', 'assignee', 'userUnread', 'staffUnread', 'lastBy', 'msgCount', 'v', 'createdAt', 'updatedAt'])
+        && request.resource.data.type in ['problem', 'suggestion', 'question']
+        && request.resource.data.category in ['account', 'game', 'stream', 'rewards', 'idea', 'other']
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() >= 10 && request.resource.data.body.size() <= 2000
+        && request.resource.data.page is string && request.resource.data.page.size() <= 40
+        && request.resource.data.username is string && request.resource.data.username.size() <= 60
+        && request.resource.data.status == 'open' && request.resource.data.priority == 'normal' && request.resource.data.assignee == ''
+        && request.resource.data.userUnread == false && request.resource.data.staffUnread == true && request.resource.data.lastBy == 'user'
+        && request.resource.data.msgCount == 0 && request.resource.data.v == 1
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/supportLimits/$(request.auth.uid)).data.lastAt == request.time;
+      allow update: if isOwner()
+        || (request.auth != null && resource.data.uid == request.auth.uid && (
+            // (أ) وضع علامة «مقروء» فقط
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userUnread']) && request.resource.data.userUnread == false)
+            // (ب) ردّ المستخدم: تُفتح من جديد ويزيد العدّاد بواحد ويُنبَّه الموظف
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffUnread', 'lastBy', 'msgCount', 'updatedAt'])
+                && resource.data.status != 'closed' && request.resource.data.status == 'open' && request.resource.data.lastBy == 'user' && request.resource.data.staffUnread == true
+                && request.resource.data.msgCount == resource.data.msgCount + 1 && request.resource.data.updatedAt == request.time)
+            // (ج) إغلاق أو إعادة فتح من المستخدم
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffUnread', 'updatedAt'])
+                && request.resource.data.updatedAt == request.time
+                && ((request.resource.data.status == 'closed' && resource.data.status != 'closed')
+                    || (request.resource.data.status == 'open' && resource.data.status in ['resolved', 'closed'])))));
+      allow delete: if isOwner();
+
+      match /messages/{mid} {
+        allow read: if request.auth != null && (isOwner() || get(/databases/$(database)/documents/supportTickets/$(tid)).data.uid == request.auth.uid);
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['by', 'uid', 'name', 'text', 'createdAt'])
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 2000
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time
+          && ((request.resource.data.by == 'staff' && isOwner())
+              || (request.resource.data.by == 'user' && get(/databases/$(database)/documents/supportTickets/$(tid)).data.uid == request.auth.uid
+                  && getAfter(/databases/$(database)/documents/supportTickets/$(tid)).data.status != 'closed'));
+        allow delete: if isOwner();
+      }
+    }
+    match /supportNotes/{tid}/items/{id} {
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['text', 'by', 'createdAt'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+        && request.resource.data.by is string && request.resource.data.by.size() <= 60 && request.resource.data.createdAt == request.time;
+    }
+
     match /feedback/{docId} {
       allow read: if isOwner();
       allow create: if request.auth != null;
