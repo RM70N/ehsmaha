@@ -222,19 +222,6 @@
 #pg-home .eh .mode.live .gone{opacity:0}
 
 /* ===== المقترحة ===== */
-#pg-home .eh .spines{display:flex;gap:8px;height:400px}
-#pg-home .eh .spine{position:relative;flex:1;min-width:0;border-radius:16px;overflow:hidden;transition:flex-grow .55s var(--ease);cursor:pointer;background:var(--s2);isolation:isolate}
-#pg-home .eh .spine>.art{position:absolute;inset:0;z-index:-2}
-#pg-home .eh .spine::after{content:"";position:absolute;inset:40% 0 0;z-index:-1;background:linear-gradient(transparent,rgba(8,3,18,.94) 70%)}
-#pg-home .eh .spine.open{flex-grow:4.5;cursor:default}
-#pg-home .eh .spine h3{position:absolute;bottom:16px;inset-inline-start:14px;font-size:17px;writing-mode:vertical-rl;white-space:nowrap}
-#pg-home .eh .spine .body{position:absolute;inset-inline:0;bottom:0;padding:18px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-#pg-home .eh .spine.open h3{opacity:0}
-#pg-home .eh .spine.open .body{opacity:1;visibility:visible;transition-delay:.25s}
-#pg-home .eh .spine .body b{font-family:var(--disp);font-size:24px;display:block}
-#pg-home .eh .spine .body p{font-size:14px;color:#d8ceff;max-width:46ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#pg-home .eh .spine .acts{display:flex;gap:8px;margin-top:10px}
-#pg-home .eh .spine .rank{position:absolute;top:8px;inset-inline-start:14px;font-family:var(--disp);font-size:72px;line-height:1;color:#fff;-webkit-text-stroke:2px #0b0518;paint-order:stroke fill}
 
 /* ===== محتار ===== */
 #pg-home .eh .picker{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center;background:var(--s2);border-radius:24px;padding:clamp(16px,3vw,32px)}
@@ -391,13 +378,6 @@
  #pg-home .eh .demo-log{width:100%;margin:0}
  #pg-home .eh .modes{grid-template-columns:minmax(0,1fr);grid-template-areas:"st" "jm" "ct" "so" "pt" "wd" "ap"}
  #pg-home .eh .mode{min-height:220px}#pg-home .eh .m-st{min-height:340px}
- #pg-home .eh .spines{flex-direction:column;height:auto}
- #pg-home .eh .spine{flex:none;height:64px;transition:height .45s var(--ease)}
- #pg-home .eh .spine.open{height:300px}
- #pg-home .eh .spine h3{writing-mode:horizontal-tb;bottom:auto;top:18px;inset-inline-start:72px}
- #pg-home .eh .spine::after{inset:0;background:linear-gradient(rgba(8,3,18,.45),rgba(8,3,18,.6))}
- #pg-home .eh .spine.open::after{background:linear-gradient(transparent 30%,rgba(8,3,18,.95) 75%)}
- #pg-home .eh .spine .rank{font-size:44px}
  #pg-home .eh .picker{grid-template-columns:minmax(0,1fr)}
  #pg-home .eh .lens{aspect-ratio:16/11}
  #pg-home .eh .foot-grid{grid-template-columns:1fr 1fr}

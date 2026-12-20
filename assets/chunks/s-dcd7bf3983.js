@@ -450,26 +450,6 @@ function renderModes() {
   hoverScan();
 }
 
-/* ---------- المقترحة / الأكثر لعباً ---------- */
-function renderSpines() {
-  const stats = window.EH_PUBLIC_STATS; // {tag: عدد مرات اللعب} من مصدر عام حقيقي فقط
-  let list, ranked = !!(stats && Object.keys(stats).length);
-  if (ranked) {
-    list = games.filter(g => stats[g.tag] > 0).sort((a, b) => stats[b.tag] - stats[a.tag]).slice(0, 6);
-    $('#eh-sug-h').textContent = 'الأكثر لعباً في احسمها'; $('#eh-sug-sub').textContent = 'حسب إحصائيات اللعب العامة';
-  } else {
-    const pool = games.filter(g => g.badge !== 'new' && !g.off);
-    list = CATS.map(c => pool.find(g => g.cat.id === c.id)).filter(Boolean);
-    for (const g of pool) { if (list.length >= 6) break; if (!list.includes(g)) list.push(g); }
-  }
-  $('#eh-spines').innerHTML = list.map((g, i) => `<article class="spine${i === 0 ? ' open live' : ''}" data-tag="${g.tag}" tabindex="0">
-    <div class="art">${artInner(g)}</div>${ranked ? `<span class="rank">${num(i + 1)}</span>` : ''}<h3>${esc(g.name)}</h3>
-    <div class="body">${kind(g)}<b>${esc(g.name)}</b><p>${esc(g.short)}</p><div class="acts"><button type="button" class="btn btn-lt btn-sm" data-act="start" data-tag="${g.tag}">ابدأ اللعبة</button><button type="button" class="btn btn-gh btn-sm" data-act="open" data-tag="${g.tag}">التفاصيل</button></div></div></article>`).join('');
-}
-function openSpine(s) { if (!s || s.classList.contains('open')) return; $$('.spine').forEach(x => x.classList.toggle('open', x === s)); $$('.spine').forEach(x => x.classList.toggle('live', x === s)); }
-$('#eh-spines').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') openSpine(e.target.closest('.spine')); });
-$('#eh-spines').addEventListener('focusin', e => openSpine(e.target.closest('.spine')));
-$('#eh-spines').addEventListener('click', e => openSpine(e.target.closest('.spine')));
 
 /* ---------- محتار ---------- */
 let bag = [], won = null, spinning = false;
@@ -689,7 +669,7 @@ function sync() {
   readRegistry();
   const content = JSON.stringify(games.map(g => [g.tag, g.name, g.badge, g.off]));
   const changedContent = content !== lastSig; lastSig = content;
-  if (changedContent) { renderNew(); setArena(arenaCat); renderSpines(); }
+  if (changedContent) { renderNew(); setArena(arenaCat); }
   // التثبيت ما يعيد بناء شي: نحدّث القلوب فقط
   $$('#pg-home .fav').forEach(b => b.setAttribute('aria-pressed', !!byTag.get(b.dataset.tag)?.pinned));
   renderWall(false);
