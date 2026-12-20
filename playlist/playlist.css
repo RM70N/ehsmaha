@@ -39,3 +39,4 @@
 #pg-playlists .pl-note{color:var(--mut);font-size:13px}
 #pg-playlists [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#pg-playlists *{transition:none!important;animation:none!important}}
+@media(max-width:760px){#pg-playlists .pl-hero{padding-top:56px}}
