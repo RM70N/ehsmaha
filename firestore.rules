@@ -836,6 +836,20 @@ service cloud.firestore {
         && request.resource.data.by is string && request.resource.data.by.size() <= 60 && request.resource.data.createdAt == request.time;
     }
 
+    // مرآة حسابات Firebase Authentication للمالك فقط (المتصفح لا يقرأ قائمة Auth): تُملأ مرة واحدة من الخادم
+    // (Admin SDK يتجاوز القواعد) وتُضاف لكل حساب جديد لحظة إنشائه من صاحبه نفسه. لا تعديل بعد الإنشاء.
+    match /authAccounts/{uid} {
+      allow read: if isOwner();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'provider', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.provider in ['google', 'password', 'other']
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner();
+    }
+
     match /feedback/{docId} {
       allow read: if isOwner();
       allow create: if request.auth != null;

@@ -1,0 +1,32 @@
+// مرآة حسابات Auth: المالك يقرأ فقط، المستخدم يضيف سجله هو مرة واحدة، لا تعديل.
+//   FBEMU=/tmp/fbemu firebase emulators:exec --only firestore --project demo-ehsmaha "node tests/admin-center/rules-auth-accounts.test.mjs"
+import { createRequire } from 'module'; import fs from 'fs';
+const require = createRequire((process.env.FBEMU || '/tmp/fbemu') + '/');
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const { doc, setDoc, getDoc, updateDoc, deleteDoc, getDocs, collection, serverTimestamp } = require('firebase/firestore');
+const ROOT = new URL('../../', import.meta.url).pathname;
+const RULES = fs.readFileSync(ROOT + 'firestore.rules', 'utf8');
+const OWNER = (RULES.match(/token\.email == '([^']+)'/) || [])[1];
+let pass = 0, fail = 0;
+const ok = async (n, p) => { try { await assertSucceeds(p); pass++; console.log('  ✔', n); } catch (e) { fail++; console.log('  ✘', n, String(e.message || e).slice(0, 150)); } };
+const no = async (n, p) => { try { await assertFails(p); pass++; console.log('  ✔ (مرفوض)', n); } catch (e) { fail++; console.log('  ✘ (كان يجب رفضه)', n, String(e.message || e).slice(0, 150)); } };
+const env = await initializeTestEnvironment({ projectId: 'demo-ehsmaha', firestore: { host: '127.0.0.1', port: 8085, rules: RULES } });
+const O = env.authenticatedContext('own1', { email: OWNER }).firestore(), A = env.authenticatedContext('uA', { email: 'a@x.test' }).firestore(), B = env.authenticatedContext('uB', { email: 'b@x.test' }).firestore(), anon = env.unauthenticatedContext().firestore();
+const D = (db, id) => doc(db, 'authAccounts/' + id);
+const rec = (uid, x) => Object.assign({ uid, email: 'a@x.test', provider: 'google', createdAt: serverTimestamp() }, x || {});
+await ok('المستخدم يضيف سجله', setDoc(D(A, 'uA'), rec('uA')));
+await no('لا ينشئ سجل غيره', setDoc(D(A, 'uB'), rec('uB')));
+await no('uid داخل السجل لا يطابق', setDoc(D(B, 'uB'), rec('uA')));
+await no('حقل زائد', setDoc(D(B, 'uB'), rec('uB', { admin: true })));
+await no('مزوّد غير معروف', setDoc(D(B, 'uB'), rec('uB', { provider: 'x' })));
+await no('وقت غير خادمي', setDoc(D(B, 'uB'), rec('uB', { createdAt: 5 })));
+await no('زائر لا ينشئ', setDoc(D(anon, 'uZ'), rec('uZ')));
+await no('لا تعديل بعد الإنشاء (حتى لصاحبه)', updateDoc(D(A, 'uA'), { email: 'x@x.test' }));
+await no('صاحب السجل لا يقرؤه', getDoc(D(A, 'uA')));
+await no('مستخدم آخر لا يقرأ', getDoc(D(B, 'uA')));
+await ok('المالك يقرأ', getDoc(D(O, 'uA')));
+await ok('المالك يسرد الكل', getDocs(collection(O, 'authAccounts')));
+await no('مستخدم لا يسرد', getDocs(collection(B, 'authAccounts')));
+await no('مستخدم لا يحذف', deleteDoc(D(A, 'uA')));
+await ok('المالك يحذف', deleteDoc(D(O, 'uA')));
+console.log('\n' + pass + ' passed, ' + fail + ' failed'); await env.cleanup(); process.exit(fail ? 1 : 0);

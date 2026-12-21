@@ -295,6 +295,11 @@ function authCountIfNew(user) {
     const key = 'eh_acnt_' + user.uid; if (localStorage.getItem(key)) return;
     localStorage.setItem(key, '1');
     fb.updateDoc(fb.doc(fb.db, 'config', 'homeStats'), { registeredCount: fb.increment(1) }).catch(() => { try { localStorage.removeItem(key); } catch (e) {} });
+    try {   // مرآة للمالك: سجل Auth هذا الحساب (يُنشأ مرة واحدة بحكم القاعدة)
+      const pid = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || '';
+      const prov = pid === 'google.com' ? 'google' : (pid === 'password' ? 'password' : 'other');
+      fb.setDoc(fb.doc(fb.db, 'authAccounts', user.uid), { uid: user.uid, email: String(user.email || '').slice(0, 200), provider: prov, createdAt: fb.serverTimestamp() }).catch(() => {});
+    } catch (e) {}
   } catch (e) {}
 }
 
@@ -9123,6 +9128,9 @@ let ownerUnsubUsers = null;
 let ownerUnsubStreamers = null;
 let ownerUnsubStreamersRt = null;
 let ownerStreamersFsRaw = [], ownerStreamersRtRaw = [];
+let ownerUsersDocs = [];      // وثائق users فقط
+let ownerAuthAcc = new Map(); // مرآة Auth: uid → سجل
+let ownerUnsubAuthAcc = null;
 let ownerUsersCache = []; // آخر لقطة من مجموعة users — تُعاد قراءتها لقائمة "الحسابات الجديدة"
 
 // ==================== SHARED: USERNAME AUTOCOMPLETE ====================
@@ -9456,16 +9464,48 @@ function ownerUsersCountSetFloor(n) {
   if (c && n <= c.n) { ownerUsersCountShow(c.n, ownerFailoverMode() === 'rtdb'); return true; }
   const best = ownerUsersCountSave(n); ownerUsersCountShow(best, ownerFailoverMode() === 'rtdb'); return true;
 }
+// يدمج وثائق users مع مرآة حسابات Auth: كل حساب Auth يظهر، ولو لم يكمل اختيار اليوزر (بلا وثيقة users).
+function ownerUsersMerge() {
+  const have = new Set(ownerUsersDocs.map(u => u._uid));
+  const extra = [];
+  ownerAuthAcc.forEach((a, uid) => {
+    if (have.has(uid)) return;
+    extra.push({ _uid: uid, email: a.email || '', createdAt: a.createdAt, _authOnly: true, _provider: a.provider });
+  });
+  const rows = ownerUsersDocs.map(u => ownerAuthAcc.has(u._uid) ? Object.assign({ _inAuth: true }, u) : u).concat(extra);
+  rows.sort((a, b) => (!a.username - !b.username) || (a.username || '').localeCompare(b.username || ''));
+  ownerUsersCache = rows;
+  ownerUsersCountApply(rows);
+  try { ownerUsersRenderList(); } catch (e) {}
+  try { if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts(); } catch (e) {}
+  try { if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {}
+}
+// مزامنة عدّاد الحسابات (config/homeStats) مع عدد مرآة Auth: registeredCount = العدد − baseOffset
+async function ownerAuthCountSync() {
+  if (!isOwnerAccount()) return null;
+  const sa = await fb.getCountFromServer(fb.collection(fb.db, 'authAccounts'));
+  const n = sa.data().count;
+  const ref = fb.doc(fb.db, 'config', 'homeStats');
+  const cur = await fb.getDoc(ref); const base = cur.exists() ? (cur.data().baseOffset || 0) : 0;
+  await fb.setDoc(ref, { registeredCount: Math.max(0, n - base) }, { merge: true });
+  ownerUsersCountSave(n); ownerUsersCountShow(n, false);
+  return n;
+}
 function ownerUsersEnsure() {
   if (ownerUsersListening || !fb || !isOwnerAccount()) return;
   ownerUsersListening = true;
+  try {
+    if (!ownerUnsubAuthAcc) ownerUnsubAuthAcc = fb.onSnapshot(fb.collection(fb.db, 'authAccounts'), (sn) => {
+      const m = new Map(); sn.forEach(x => m.set(x.id, x.data() || {})); ownerAuthAcc = m; ownerUsersMerge();
+    }, () => {});
+  } catch (e) {}
   ownerUnsubUsers = fb.onSnapshot(fb.collection(fb.db, 'users'), (snap) => {
     const rows = [];
     snap.forEach(d => rows.push(Object.assign({ _uid: d.id }, d.data())));
     // الحسابات بلا اسم مستخدم (وثائق ناقصة) تنزل لآخر القائمة
     rows.sort((a, b) => (!a.username - !b.username) || (a.username || '').localeCompare(b.username || ''));
-    ownerUsersCache = rows;
-    ownerUsersCountApply(rows);
+    ownerUsersDocs = rows;
+    ownerUsersMerge();
     ownerUsersRenderList();
     if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts();
   }, (err) => {
@@ -9486,8 +9526,9 @@ async function ownerUsersCountRefresh(force) {
   }
   if (!force && cached && Date.now() - cached.at < 15 * 60 * 1000) { ownerUsersCountShow(cached.n, false); return; }
   try {
-    const snap = await fb.getCountFromServer(fb.collection(fb.db, 'users'));
-    const n = snap && snap.data ? snap.data().count : 0;
+    let n = 0;
+    try { const sa = await fb.getCountFromServer(fb.collection(fb.db, 'authAccounts')); n = sa && sa.data ? sa.data().count : 0; } catch (e0) {}
+    if (!n) { const snap = await fb.getCountFromServer(fb.collection(fb.db, 'users')); n = snap && snap.data ? snap.data().count : 0; }
     if (n > 0 && !ownerUsersListening) ownerUsersCountShow(ownerUsersCountSave(n), false);
     else if (cached) ownerUsersCountShow(cached.n, false);
   } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
