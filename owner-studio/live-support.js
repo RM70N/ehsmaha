@@ -73,11 +73,23 @@
   }
   async function sendReply(v, t, text) {
     const m = Core.validateMessage(text); if (!m.ok) { UI.toast(m.errors[0], 'bad'); return; }
-    const f = FB(), b = f.writeBatch(f.db); S.busy = true; paint(v);
-    b.set(f.doc(f.collection(f.db, 'supportTickets', t.id, 'messages')), { by: 'staff', uid: f.auth.currentUser.uid, name: 'فريق احسمها', text: m.value, createdAt: f.serverTimestamp() });
-    b.update(f.doc(f.db, 'supportTickets', t.id), { status: Core.afterStaffReply(t.status), userUnread: true, staffUnread: false, lastBy: 'staff', msgCount: f.increment(1), updatedAt: f.serverTimestamp() });
-    try { await b.commit(); await audit('support.reply', { resourceId: t.id, targetUid: t.uid, targetName: t.username }); t.status = Core.afterStaffReply(t.status); await loadThread(t.id, v); UI.toast('أُرسل الرد'); await load(v); }
-    catch (e) { UI.toast('تعذّر إرسال الرد', 'bad'); }
+    if (S.busy) return;
+    S.busy = true; paint(v);
+    let sent = false;
+    try {
+      const f = FB(); if (!f) throw new Error('لا اتصال بقاعدة البيانات');
+      const u = f.auth && f.auth.currentUser; if (!u) throw new Error('انتهت جلسة الدخول، أعد تسجيل الدخول');
+      const b = f.writeBatch(f.db);
+      b.set(f.doc(f.collection(f.db, 'supportTickets', t.id, 'messages')), { by: 'staff', uid: u.uid, name: 'فريق احسمها', text: m.value, createdAt: f.serverTimestamp() });
+      b.update(f.doc(f.db, 'supportTickets', t.id), { status: Core.afterStaffReply(t.status), userUnread: true, staffUnread: false, lastBy: 'staff', msgCount: f.increment(1), updatedAt: f.serverTimestamp() });
+      await Promise.race([b.commit(), new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة الإرسال (تحقق من الاتصال)')), 20000))]);
+      sent = true;
+      t.status = Core.afterStaffReply(t.status);
+      try { await audit('support.reply', { resourceId: t.id, targetUid: t.uid, targetName: t.username }); } catch (e) {}
+      await loadThread(t.id, v); UI.toast('أُرسل الرد'); await load(v);
+    } catch (e) {
+      if (!sent) { const why = (e && (e.code || e.message)) ? String(e.code || e.message).slice(0, 120) : ''; UI.toast('تعذّر إرسال الرد' + (why ? ': ' + why : ''), 'bad'); }
+    }
     S.busy = false; paint(v);
   }
   Studio.actions['sp-reload'] = () => { const v = document.getElementById('view-support'); if (v) load(v); };
