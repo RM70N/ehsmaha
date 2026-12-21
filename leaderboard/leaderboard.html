@@ -1,22 +1,34 @@
 <div id="pg-leaderboard" class="page eh-champions">
-  <div class="eh-wrap">
-    <button type="button" class="eh-back" onclick="leaderboardBack()"><span data-ic="back"></span>رجوع</button>
-    <header class="ch-hero">
-      <div><h1>لوحة الفائزين</h1><p>أبطال احسمها، منافسة لا تنتهي.</p><p class="ch-scope"><span data-ic="live"></span><span id="lb-scope">كل الستريمرز</span></p></div>
-      <div class="ch-trophy" data-art="trophy" aria-hidden="true"></div>
-    </header>
-    <div class="ch-tools">
-      <div class="eh-seg" role="group" aria-label="نطاق الترتيب"><i aria-hidden="true"></i>
-        <button type="button" class="lb-filter-btn active" id="lb-filter-all" onclick="showAllScores()"><span data-ic="globe"></span>كل الستريمرز</button>
-        <button type="button" class="lb-filter-btn" id="lb-filter-streamer" onclick="filterScoreByCurrentStreamer()"><span data-ic="live"></span>الستريمر الحالي</button>
-      </div>
-      <div class="ch-owner" data-owner hidden><small>أدوات المالك</small>
-        <button type="button" class="eh-btn eh-btn-line" id="lb-merge-btn" onclick="lbMergeOpen()"><span data-ic="merge"></span>دمج فوزات</button>
-        <button type="button" class="eh-btn eh-btn-line" id="lb-dedupe-btn" onclick="lbDedupeOpen()"><span data-ic="dedupe"></span>دمج المكرر</button>
-      </div>
+<div class="stagefx" aria-hidden="true"><i class="ar a1"></i><i class="ar a2"></i><i class="ar a3"></i><i class="beam"></i></div>
+<div class="topbar"><div class="tb-start" aria-hidden="true"></div><button type="button" class="back" onclick="leaderboardBack()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>رجوع</button></div>
+
+<main class="hf" id="hf">
+  <header class="hero">
+    <img class="hero-logo" src="/assets/branding/icon-256.png" alt="شعار احسمها" width="120" height="120">
+    <div>
+      <span class="kicker">EHSMAHA · HALL OF FAME</span>
+      <h1>لوحة الفائزين</h1>
+      <p>أبطال احسمها، منافسة لا تنتهي.</p>
+      <span class="scope" id="scopeChip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.400 2.600 14.600 0 17"/></svg><span id="lb-scope">كل الستريمرز</span></span>
     </div>
-    <div id="lb-podium" class="lb-podium"></div>
-    <div id="lb-list" class="lb-list"></div>
-    <div id="lb-empty" class="eh-state" hidden></div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail" id="rail" aria-label="تصفية التصنيف">
+      <div class="rb rb-scope"><span class="rl">النطاق</span>
+        <div class="seg2" data-g="scope" role="group" aria-label="النطاق"><button type="button" id="lb-filter-all" data-v="all" aria-pressed="true" onclick="showAllScores()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.400 2.600 14.600 0 17M12 3.500c-2.600 2.400-2.600 14.600 0 17"/></svg>كل الستريمرز</button><button type="button" id="lb-filter-streamer" data-v="cur" aria-pressed="false" onclick="filterScoreByCurrentStreamer()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.200"/><path d="M7.700 7.700a6 6 0 0 0 0 8.600M16.300 7.700a6 6 0 0 1 0 8.600"/></svg>الستريمر الحالي</button></div></div>
+      <div id="rk-tools" class="rk-tools"></div>
+      <div class="rb rb-owner" data-owner hidden><span class="rl">أدوات المالك</span><div class="chips"><button type="button" id="lb-merge-btn" onclick="lbMergeOpen()">دمج فوزات</button><button type="button" id="lb-dedupe-btn" onclick="lbDedupeOpen()">دمج المكرر</button></div></div>
+      </aside>
+
+    <section class="main" aria-live="polite">
+      <p class="note" id="rk-sub"></p>
+      <div class="stage" id="lb-podium"></div>
+      <div class="me" id="rk-me" hidden></div>
+      <div class="rows" id="lb-list"></div>
+      <div id="rk-rate" hidden></div>
+      <button type="button" class="more" id="rk-more" hidden>عرض المزيد</button>
+    </section>
   </div>
+</main>
 </div>

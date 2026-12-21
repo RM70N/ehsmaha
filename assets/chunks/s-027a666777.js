@@ -1106,65 +1106,6 @@ function helpClose() {
   document.getElementById('help-modal-overlay').classList.remove('visible');
 }
 
-// ==================== FEEDBACK MODAL (اقتراح / مشكلة واجهتني) ====================
-let feedbackType = 'problem';
-let feedbackBusy = false;
-
-function feedbackOpen() {
-  document.getElementById('feedback-textarea').value = '';
-  document.getElementById('feedback-status').textContent = '';
-  feedbackSetType('problem');
-  document.getElementById('feedback-modal-overlay').classList.add('visible');
-}
-function feedbackClose() {
-  document.getElementById('feedback-modal-overlay').classList.remove('visible');
-}
-function feedbackSetType(type) {
-  feedbackType = type;
-  document.getElementById('feedback-type-problem').classList.toggle('active', type === 'problem');
-  document.getElementById('feedback-type-suggestion').classList.toggle('active', type === 'suggestion');
-}
-
-// يحفظ الرسالة بكولكشن Firestore منفصل (feedback) — مو مرتبط بأي مستند مستخدم
-// آخر، فيه كل ما يحتاجه المالك لعرضها لاحقاً: النص، النوع، اسم المرسل، ووقت
-// الإرسال (createdAt بصيغة serverTimestamp نفس نمط باقي الكولكشنات بالموقع).
-async function feedbackSubmit() {
-  if (feedbackBusy) return;
-  const text = document.getElementById('feedback-textarea').value.trim();
-  const statusEl = document.getElementById('feedback-status');
-  if (!text) {
-    statusEl.className = 'status-msg err';
-    statusEl.textContent = '⚠️ اكتب التفاصيل أول';
-    return;
-  }
-  if (!fb || !currentUser) {
-    statusEl.className = 'status-msg err';
-    statusEl.textContent = '⚠️ لازم تسجّل دخول أول';
-    return;
-  }
-  feedbackBusy = true;
-  document.getElementById('feedback-submit-btn').disabled = true;
-  try {
-    await fb.setDoc(fb.doc(fb.collection(fb.db, 'feedback')), {
-      type: feedbackType,
-      text,
-      username: currentUsername || (currentUser && currentUser.email) || null,
-      uid: (currentUser && currentUser.uid) || null,
-      createdAt: fb.serverTimestamp()
-    });
-    statusEl.className = 'status-msg ok';
-    statusEl.textContent = '✅ تم الإرسال، شكراً لك!';
-    document.getElementById('feedback-textarea').value = '';
-    setTimeout(feedbackClose, 1200);
-  } catch (err) {
-    statusEl.className = 'status-msg err';
-    statusEl.textContent = '⚠️ تعذّر الإرسال: ' + err.message;
-  } finally {
-    feedbackBusy = false;
-    document.getElementById('feedback-submit-btn').disabled = false;
-  }
-}
-
 // ==================== PROFILE MODAL (بروفايلي) ====================
 const PROFILE_RENAME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -1571,6 +1512,7 @@ async function profileOpen() {
     const data = await authGetUserDoc(currentUser.uid);
     profileUserDocCache = data || {};
     if (pgEl) pgEl.setAttribute('data-pf-state', data ? 'ready' : 'empty');
+    try { const t = document.getElementById('profile-title'), at = data && data.activeTitle && data.activeTitle.text; if (t) { t.textContent = at ? String(at).slice(0, 24) : ''; t.hidden = !at; } } catch (e) {}   // اللقب المختار من صفحة الإنجازات (يظهر لك فقط)
     const changedMs = data && data.usernameChangedAt && data.usernameChangedAt.toMillis ? data.usernameChangedAt.toMillis() : 0;
     const remainingMs = changedMs ? (changedMs + PROFILE_RENAME_COOLDOWN_MS - Date.now()) : 0;
     if (remainingMs > 0) {
@@ -13877,7 +13819,7 @@ function updateHelpFabsVisibility(page) {
 // آخر صفحة "عادية" وقف عندها المستخدم قبل ما يفتح البروفايل/لوحة الفائزين —
 // عشان زر الرجوع بهاتين الصفحتين يرجّعه لمكانه الصحيح بدل الرئيسية دايماً.
 let navLastMainPage = 'home';
-const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames'];
+const NAV_SUB_PAGES = ['profile', 'leaderboard', 'levels', 'frames', 'insights', 'achievements', 'playlists', 'support'];
 
 function navGoBackFromSubPage() {
   const target = NAV_SUB_PAGES.includes(navLastMainPage) ? 'home' : (navLastMainPage || 'home');
@@ -17041,6 +16983,10 @@ function esc(s) {
 // صفحة على حدة.
 let gamesPinnedList = [];
 let gamesPinnedLoaded = false;
+// مفضلة الضيف (قبل تسجيل الدخول): localStorage فقط كحل مؤقت، وتُدمج بحسابه عند الدخول (اتحاد بلا تكرار ثم تُمسح محلياً بعد نجاح الحفظ).
+const GAMES_GUEST_PINS_KEY = 'ehs_guest_pins';
+function gamesGuestPins() { try { const a = JSON.parse(localStorage.getItem(GAMES_GUEST_PINS_KEY)); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length < 60).slice(0, 80) : []; } catch (e) { return []; } }
+function gamesGuestPinsSave(a) { try { if (a.length) localStorage.setItem(GAMES_GUEST_PINS_KEY, JSON.stringify(a.slice(0, 80))); else localStorage.removeItem(GAMES_GUEST_PINS_KEY); } catch (e) {} }
 
 async function gamesPinnedEnsureLoaded() {
   if (gamesPinnedLoaded || !currentUser) return;
@@ -17048,6 +16994,14 @@ async function gamesPinnedEnsureLoaded() {
   try {
     const data = await authGetUserDoc(currentUser.uid);
     gamesPinnedList = (data && Array.isArray(data.pinnedGames)) ? data.pinnedGames.filter(Boolean) : [];
+    try { if (data && data.recsOff === true) localStorage.setItem('ehs_recs_off', '1'); else if (data && data.recsOff === false) localStorage.removeItem('ehs_recs_off'); } catch (e) {}
+    const guest = gamesGuestPins().filter(t => !gamesPinnedList.includes(t));
+    if (guest.length) { // دمج مفضلة الضيف بالحساب (مرة واحدة)، ولا تُمسح محلياً إلا بعد نجاح الحفظ
+      try {
+        await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), { pinnedGames: fb.arrayUnion(...guest) }, { merge: true });
+        gamesPinnedList = gamesPinnedList.concat(guest); gamesGuestPinsSave([]);
+      } catch (e) { /* تبقى محلية ونعيد المحاولة بالدخول التالي */ }
+    } else if (gamesGuestPins().length) gamesGuestPinsSave([]);
   } catch (e) { gamesPinnedList = []; }
   gamesPinButtonsSyncAll();
   if (typeof profileFavoriteGamesRefresh === 'function') profileFavoriteGamesRefresh();
@@ -17065,6 +17019,7 @@ function gamesPinButtonsInject() {
     btn.onclick = function (e) { e.stopPropagation(); gamesTogglePin(tag); };
     card.appendChild(btn);
   });
+  if (!currentUser && !gamesPinnedList.length) gamesPinnedList = gamesGuestPins();
   gamesPinButtonsSyncAll();
   gamesPinnedEnsureLoaded();
 }
@@ -17078,7 +17033,13 @@ function gamesPinButtonsSyncAll() {
 }
 
 async function gamesTogglePin(tag) {
-  if (!currentUser) { if (typeof toast === 'function') toast('⚠️ سجّل دخول أولاً عشان تثبّت لعبة'); return; }
+  if (!currentUser) { // ضيف: مفضلة محلية مؤقتة تُدمج بالحساب عند الدخول
+    const had = gamesPinnedList.includes(tag);
+    gamesPinnedList = had ? gamesPinnedList.filter(t => t !== tag) : gamesPinnedList.concat([tag]);
+    gamesGuestPinsSave(gamesPinnedList); gamesPinButtonsSyncAll();
+    if (typeof toast === 'function' && !had) toast('❤️ أُضيفت للمفضلة على هذا الجهاز — سجّل دخولك لتنتقل لحسابك');
+    return;
+  }
   const pinned = gamesPinnedList.includes(tag);
   gamesPinnedList = pinned ? gamesPinnedList.filter(t => t !== tag) : gamesPinnedList.concat([tag]);
   gamesPinButtonsSyncAll();
@@ -17095,6 +17056,51 @@ async function gamesTogglePin(tag) {
     if (typeof toast === 'function') toast('⚠️ تعذّر حفظ التثبيت، جرّب مرة ثانية');
   }
 }
+
+// ترتيب المفضلة: نقل لعبة موضعاً واحداً (dir = -1 للأعلى، +1 للأسفل) ثم حفظ المصفوفة كاملة بترتيبها (عند التراجع نرجع للأصل).
+async function gamesPinMove(tag, dir) {
+  const i = gamesPinnedList.indexOf(tag), j = i + (dir < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= gamesPinnedList.length) return false;
+  const before = gamesPinnedList.slice(), next = before.slice(); next[i] = before[j]; next[j] = before[i];
+  gamesPinnedList = next; gamesPinButtonsSyncAll();
+  if (!currentUser) { gamesGuestPinsSave(next); return true; }
+  try { await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), { pinnedGames: next }, { merge: true }); return true; }
+  catch (e) { gamesPinnedList = before; gamesPinButtonsSyncAll(); if (typeof toast === 'function') toast('⚠️ تعذّر حفظ الترتيب'); return false; }
+}
+
+// واجهة صغيرة تقرؤها مكتبة الرئيسية (home/library-plus.js): ترتيب المفضلة، آخر الألعاب الفعلية من levels/activityLog، وإيقاف التوصيات.
+let ehsLibMineDocs = [];
+let ehsLibMineAt = 0;
+const EHS_LIB_RECS_KEY = 'ehs_recs_off';
+function ehsLibMineSet(docs) { ehsLibMineDocs = (docs || []).filter(Boolean); try { window.dispatchEvent(new Event('ehs-lib-mine')); } catch (e) {} }
+window.EhsLib = {
+  pinnedOrder: () => gamesPinnedList.slice(),
+  pinMove: gamesPinMove,
+  // قراءة واحدة (مفتاح الموقع + مفتاح تيك توك إن وُجد) لمستندات levels الخاصة بالمستخدم؛ لا مستمع دائم. تُعاد بعد 10 دقائق كحد أدنى.
+  ensureMine: async function (force) {
+    if (!currentUser || !fb || typeof framesSelfKeys !== 'function') return;
+    const now = Date.now();
+    if (!force && ehsLibMineAt && now - ehsLibMineAt < 600000) return;
+    ehsLibMineAt = now;
+    try {
+      const docs = await Promise.all(framesSelfKeys().map(k => fb.getDoc(fb.doc(fb.db, 'levels', k)).then(sn => (sn && sn.exists && sn.exists()) ? (sn.data() || {}) : null).catch(() => null)));
+      ehsLibMineSet(docs);
+    } catch (e) { ehsLibMineAt = 0; }
+  },
+  loggedIn: () => !!currentUser,
+  // آخر الألعاب التي أُكمل فيها راوند فعلاً (activityLog يُكتب فقط عند احتساب راوند، لا بفتح صفحة اللعبة): [{game, at}] الأحدث أولاً بلا تكرار
+  recent: function (limit) {
+    const seen = new Set(), all = [];
+    ehsLibMineDocs.forEach(d => (Array.isArray(d.activityLog) ? d.activityLog : []).forEach(e => { if (e && typeof e.game === 'string' && Number(e.at) > 0) all.push({ game: e.game, at: Number(e.at) }); }));
+    return all.sort((a, b) => b.at - a.at).filter(e => !seen.has(e.game) && seen.add(e.game)).slice(0, limit || 8);
+  },
+  counts: () => { const c = {}; ehsLibMineDocs.forEach(d => { const g = d.gamesPlayCount || {}; Object.keys(g).forEach(k => { c[k] = (c[k] || 0) + (Number(g[k]) || 0); }); }); return c; },
+  recsOff: () => { try { return localStorage.getItem(EHS_LIB_RECS_KEY) === '1'; } catch (e) { return false; } },
+  setRecsOff: async function (v) {
+    try { v ? localStorage.setItem(EHS_LIB_RECS_KEY, '1') : localStorage.removeItem(EHS_LIB_RECS_KEY); } catch (e) {}
+    if (currentUser && fb) { try { await fb.setDoc(fb.doc(fb.db, 'users', currentUser.uid), { recsOff: !!v }, { merge: true }); } catch (e) {} }
+  }
+};
 
 // معلومات لعبة بمعرّفها (اسم/أيقونة) — من نفس بطاقة .gcard[data-tag] الحقيقية
 // الموجودة بالـDOM (كل صفحات الألعاب موجودة دايماً بالصفحة، ظاهرة أو مخفية)
@@ -17419,14 +17425,14 @@ function recordWin(user, gameName, count, resultId) {
 // ستريمر وبدونه (سجل قديم باليوزر) عند ستريمر آخر — فتتكرر الأسماء وتنقص الفوزات المعروضة (مثلاً 700 تُعرض 500 + 200).
 // الحل: نربط كل السجلات التي تخص نفس الشخص (نفس sid، أو نفس اليوزر مطبَّعاً، أو سجل يحمل sid ويوزراً معاً) ونجمعها،
 // ثم نجمع الأسماء المعروضة المتطابقة (LB_MERGE_SAME_NICKNAME) حتى لا يظهر الاسم مرتين بالصفحة.
-function scoreBuildRanking(filterStreamer) {
+function scoreBuildRanking(filterStreamer, dbOverride) {
   const LB_MERGE_SAME_NICKNAME = true;   // دمج الأسماء المعروضة المتطابقة (تعطيله يرجع الفصل بالاسم)
   const nickKey = (n) => {
     try { return String(n || '').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufe0f\u0640\u064b-\u065f\u0670]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
     catch (e) { return String(n || '').trim().toLowerCase(); }
   };
   const normHandle = (v) => String(v || '').trim().replace(/^@/, '').replace(/^(tiktok|twitch|kick|youtube):/i, '').toLowerCase();
-  const db = scoreLoad();
+  const db = dbOverride || scoreLoad();   // dbOverride: قاعدة معدّلة من مركز التصنيفات (فترة/لعبة) بنفس منطق الدمج
   const buckets = filterStreamer ? [db[filterStreamer] || {}] : Object.values(db);
   const items = [];
   buckets.forEach(bucket => {
@@ -17476,9 +17482,10 @@ function renderScorePanel(filterStreamer) {
   if (scope) scope.textContent = filterStreamer ? ('@' + filterStreamer) : 'كل الستريمرز';
   const allBtn = document.getElementById('lb-filter-all');
   const strBtn = document.getElementById('lb-filter-streamer');
-  if (allBtn) allBtn.classList.toggle('active', !filterStreamer);
-  if (strBtn) strBtn.classList.toggle('active', !!filterStreamer);
-  lbRenderRanking(scoreBuildRanking(filterStreamer));
+  if (allBtn) { allBtn.classList.toggle('active', !filterStreamer); allBtn.setAttribute('aria-pressed', String(!filterStreamer)); }
+  if (strBtn) { strBtn.classList.toggle('active', !!filterStreamer); strBtn.setAttribute('aria-pressed', String(!!filterStreamer)); }
+  let ranked = null; try { ranked = window.EhsRankHook ? window.EhsRankHook(filterStreamer) : null; } catch (e) { ranked = null; }   // مركز التصنيفات (كسول) يعيد القائمة بعد الفترة/اللعبة/البحث
+  lbRenderRanking(ranked || scoreBuildRanking(filterStreamer));
 }
 
 // اللوح المصغّر القابل للطي انحذف — الدالتان باقيتان (بدون أي أثر) لأن
@@ -17487,7 +17494,15 @@ function toggleScoreBody() { /* اللوح المصغّر انحذف — لا ش
 function scoreBodyApplyInitialState() { /* اللوح المصغّر انحذف */ }
 
 
-function leaderboardOpen() {
+let lbCssReady = null;
+function lbEnsureCss() {
+  if (lbCssReady) return lbCssReady;
+  lbCssReady = new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/leaderboard/leaderboard.css'; l.onload = ok; l.onerror = ok; document.head.appendChild(l); setTimeout(ok, 2500); });
+  return lbCssReady;
+}
+async function leaderboardOpen() {
+  try { await lbEnsureCss(); } catch (e) {}
+  try { rankEnsure(); } catch (e) {}
   lbSyncMergeBtn();
   renderScorePanel(scoreFilterStreamer);
   show('leaderboard');
@@ -18173,6 +18188,7 @@ function levelsQueue(identity, xpGain, roundGain, extraPatch) {
   if (!p) { p = { xp: 0, rounds: 0, patch: {} }; levelsPending.set(key, p); }
   p.xp += Math.max(0, Number(xpGain) || 0);
   p.rounds += Math.max(0, Number(roundGain) || 0);
+  if (extraPatch && extraPatch.winsInc) { p.winsInc = (p.winsInc || 0) + Math.max(0, Math.round(Number(extraPatch.winsInc) || 0)); extraPatch = Object.assign({}, extraPatch); delete extraPatch.winsInc; }   // عدّاد الانتصارات (للإنجازات): يُجمَّع ويُضاف داخل المعاملة
   const nick = identity && (identity.nickname || identity.username || identity.uniqueId);
   if (nick) p.patch.username = String(nick);
   if (identity && identity.avatar) p.patch.avatar = String(identity.avatar);
@@ -18189,7 +18205,11 @@ async function levelsFlush() {
   for (const [key, p] of batch) {
     try {
       await levelsCommit(key, p);
+      try { if (typeof framesSelfKeys === 'function' && framesSelfKeys().indexOf(key) !== -1) ehsAchSchedule(8000); } catch (e) {}   // راوند للمستخدم نفسه: افحص إنجازاته بعد قليل
     } catch (err) { /* best-effort — راوند واحد ضايع أهون من كسر اللعبة */ }
+    // عدّاد الانتصارات (للإنجازات) في مستند منفصل playerStats/{key}: كتابة مستقلة best-effort لا تؤثر على XP حتى لو لم تُنشر قواعدها بعد.
+    // يبدأ العدّ من تفعيله؛ لا نختلق انتصارات تاريخية.
+    if (p.winsInc || p.rounds > 0) { try { const ps = { key: key, wins: fb.increment(p.winsInc || 0), updatedAt: fb.serverTimestamp() }; if (p.rounds > 0) ps.rounds = fb.increment(Math.round(p.rounds)); fb.setDoc(fb.doc(fb.db, 'playerStats', key), ps, { merge: true }).catch(() => {}); } catch (e) {} }   // الجولات تغذّي نسبة الفوز (تبدأ من التفعيل)
   }
   levelsFlushRunning = false;
   if (levelsPending.size && !levelsFlushTimer) levelsFlushTimer = setTimeout(levelsFlush, LEVELS_CONFIG.FLUSH_DELAY_MS);
@@ -18237,6 +18257,7 @@ async function levelsCommit(key, p) {
       roundsPlayed: roundsPlayed,
       updatedAt: fb.serverTimestamp()
     }, p.patch, gamePatch);
+
     if (!prev) {
       doc.createdAt = fb.serverTimestamp();
       if (doc.isRegistered === undefined) doc.isRegistered = false;
@@ -18397,7 +18418,7 @@ function levelsNotePlayEvent(gameTag, section) {
 function levelsAwardWin(user) {
   const identity = levelsIdentityFromUser(user);
   if (!identity || !LEVELS_CONFIG.XP_WIN_BONUS) return;
-  levelsQueue(identity, LEVELS_CONFIG.XP_WIN_BONUS, 0, { isViewer: true });
+  levelsQueue(identity, LEVELS_CONFIG.XP_WIN_BONUS, 0, { isViewer: true, winsInc: 1 });
 }
 
 // ==================== LEVELS PAGE (عرض صفحة المستوى) ====================
@@ -18529,6 +18550,131 @@ function levelsOpen() {
   show('levels');
   window.scrollTo(0, 0);
   levelsLoadAll();
+}
+
+// ==================== مركز إحصائيات الستريمر (المرحلة 2 / المشروع 2) ====================
+// صفحة ثقيلة نسبياً: لا تدخل الرئيسية. تُنشأ وتُحمَّل (CSS + منطق + واجهة) عند أول فتح فقط. بيانات المستخدم نفسه فقط (قاعدة RTDB: استعلام uid).
+let insightsLoading = null;
+function insightsEnsure() {
+  if (window.EhsInsights) return Promise.resolve();
+  if (insightsLoading) return insightsLoading;
+  insightsLoading = new Promise((ok, no) => {
+    try {
+      if (!document.getElementById('pg-insights')) {
+        const ref = document.getElementById('pg-levels'), d = document.createElement('div');
+        d.id = 'pg-insights'; d.className = 'page eh-progression'; ref.parentNode.insertBefore(d, ref.nextSibling);
+      }
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/insights/insights.css'; document.head.appendChild(css);
+      const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0)).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
+    } catch (e) { no(e); }
+  }).catch((e) => { insightsLoading = null; throw e; });
+  return insightsLoading;
+}
+async function insightsOpen() {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لعرض إحصائياتك'); try { show('auth'); } catch (e) {} return; }
+  try { await insightsEnsure(); } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل الإحصائيات، جرّب مرة ثانية'); return; }
+  show('insights'); window.scrollTo(0, 0);
+  window.EhsInsights.open();
+}
+function insightsBack() { navGoBackFromSubPage(); }
+
+// ==================== الدعم (المرحلة 2 / المشروع 6): صفحة كسولة لتذاكر المستخدم ====================
+let supportLoading = null;
+function supportEnsure() {
+  if (window.EhsSupport) return Promise.resolve();
+  if (supportLoading) return supportLoading;
+  supportLoading = new Promise((ok, no) => {
+    try {
+      if (!document.getElementById('pg-support')) {
+        const ref = document.getElementById('pg-levels'), d = document.createElement('div');
+        d.id = 'pg-support'; d.className = 'page'; ref.parentNode.insertBefore(d, ref.nextSibling);
+      }
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/support/support.css'; document.head.appendChild(css);
+      const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      add('/support/support-art.js').then(() => add('/support/support-core.js')).then(() => add('/support/support.js')).then(ok, no);
+    } catch (e) { no(e); }
+  }).catch((e) => { supportLoading = null; throw e; });
+  return supportLoading;
+}
+async function supportOpen(opts) {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لفتح تذكرة دعم'); try { show('auth'); } catch (e) {} return; }
+  try { await supportEnsure(); } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل الدعم، جرّب مرة ثانية'); return; }
+  show('support'); window.scrollTo(0, 0);
+  window.EhsSupport.open(opts && typeof opts === 'object' && !opts.target ? opts : {});
+}
+function supportBack() { navGoBackFromSubPage(); }
+
+// ==================== قوائم التشغيل (المرحلة 2 / المشروع 5): صفحة كسولة فوق محرك جلسة احسمها ====================
+let playlistsLoading = null;
+function playlistsEnsure() {
+  if (window.EhsPlaylist) return Promise.resolve();
+  if (playlistsLoading) return playlistsLoading;
+  playlistsLoading = new Promise((ok, no) => {
+    try {
+      if (!document.getElementById('pg-playlists')) {
+        const ref = document.getElementById('pg-levels'), d = document.createElement('div');
+        d.id = 'pg-playlists'; d.className = 'page eh-progression'; ref.parentNode.insertBefore(d, ref.nextSibling);
+      }
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/playlist/playlist.css'; document.head.appendChild(css);
+      const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js')).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
+    } catch (e) { no(e); }
+  }).catch((e) => { playlistsLoading = null; throw e; });
+  return playlistsLoading;
+}
+async function playlistsOpen() {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لإدارة قوائم التشغيل'); try { show('auth'); } catch (e) {} return; }
+  try { await playlistsEnsure(); } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل قوائم التشغيل، جرّب مرة ثانية'); return; }
+  show('playlists'); window.scrollTo(0, 0);
+  window.EhsPlaylist.open();
+}
+function playlistsBack() { navGoBackFromSubPage(); }
+
+// ==================== الإنجازات (المرحلة 2 / المشروع 3) ====================
+// صفحة /achievements + محرك التسجيل. كلاهما كسول: لا يدخلان الرئيسية. المحرك يُحمَّل بعد راوند المستخدم نفسه (بتأخير) وبعد الدخول بعدة ثوانٍ لتسجيل المستحق.
+let achCoreLoading = null;
+function achEnsureCore() {
+  if (window.EhsAchClaim) return Promise.resolve();
+  if (achCoreLoading) return achCoreLoading;
+  const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  achCoreLoading = add('/shared/achievements.js').then(() => add('/achievements/ach-claim.js')).catch((e) => { achCoreLoading = null; throw e; });
+  return achCoreLoading;
+}
+let achTimer = null;
+function ehsAchSchedule(ms) {
+  if (!currentUser || !fb) return;
+  clearTimeout(achTimer);
+  achTimer = setTimeout(() => { achEnsureCore().then(() => window.EhsAchClaim.run({ silent: false })).catch(() => {}); }, ms || 8000);
+}
+window.addEventListener('fb-ready', () => { try { setTimeout(() => ehsAchSchedule(1), 25000); } catch (e) {} });
+let achPageLoading = null;
+async function achievementsOpen() {
+  if (!currentUser) { if (typeof toast === 'function') toast('سجّل دخولك لعرض إنجازاتك'); try { show('auth'); } catch (e) {} return; }
+  try {
+    await achEnsureCore();
+    if (!window.EhsAchUI) {
+      if (!achPageLoading) achPageLoading = new Promise((ok, no) => {
+        if (!document.getElementById('pg-achievements')) { const ref = document.getElementById('pg-levels'), d = document.createElement('div'); d.id = 'pg-achievements'; d.className = 'page eh-progression'; ref.parentNode.insertBefore(d, ref.nextSibling); }
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/achievements/achievements.css'; document.head.appendChild(css);
+        const s = document.createElement('script'); s.src = '/achievements/achievements.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+      }).catch((e) => { achPageLoading = null; throw e; });
+      await achPageLoading;
+    }
+  } catch (e) { if (typeof toast === 'function') toast('⚠️ تعذّر تحميل الإنجازات، جرّب مرة ثانية'); return; }
+  show('achievements'); window.scrollTo(0, 0);
+  window.EhsAchUI.open();
+}
+function achievementsBack() { navGoBackFromSubPage(); }
+
+// ==================== مركز التصنيفات (المرحلة 2 / المشروع 4): طبقة كسولة فوق لوحة الفائزين ====================
+let rankLoading = null;
+function rankEnsure() {
+  if (window.EhsRank) { try { window.EhsRank.onOpen(); } catch (e) {} return Promise.resolve(); }
+  if (rankLoading) return rankLoading;
+  const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  rankLoading = add('/leaderboard/rankings-core.js').then(() => add('/leaderboard/rankings.js')).catch((e) => { rankLoading = null; });
+  return rankLoading;
 }
 
 function levelsBack() {
@@ -19083,6 +19229,7 @@ function framesApplySelfDocs() {
   // نفس مستند levels/{key} يحمل أيضاً roundsPlayed/lastGamePlayed/
   // gamesPlayCount/activityLog — صفحة البروفايل تستهلكها من نفس
   // الاشتراك الحي هذا بدل فتح استماع ثانٍ مكرر على نفس المستند.
+  try { ehsLibMineSet([siteDoc, streamDoc]); } catch (e) {}
   if (typeof profileLevelsDocRefresh === 'function') profileLevelsDocRefresh(Object.assign({}, siteDoc, streamDoc));
   if (typeof profileFramesCountRefresh === 'function') profileFramesCountRefresh();
   framesResumePendingActionIfAny(framesSelfKey);

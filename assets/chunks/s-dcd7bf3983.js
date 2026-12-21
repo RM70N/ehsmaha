@@ -204,7 +204,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lite = reduce || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => Number(n).toLocaleString('ar-EG');
-const norm = s => (s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+const norm = s => (s || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g, ' ').trim();
 const icon = (id, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24"><use href="#${id}"/></svg>`;
 const CATS = [
   {id:'chat', name:'شات جماعي', hue:'#22D3EE', line:'كل رسالة تحرّك شي'},
@@ -260,7 +260,7 @@ function readRegistry() {
     return {tag, name, desc, short: card.dataset.short || desc.split(/!|\./)[0].trim(), cat, extra, badge,
       off: card.classList.contains('disabled') || badge === 'maintenance', pinned: !!pin?.classList.contains('pinned'),
       cmd: det.cmd || null, idea: det.idea || '', how: det.how || [],
-      find: norm([name, desc, det.idea, det.cmd?.join(' '), cat.name, ...extra.map(x => CATS.find(c => c.id === x)?.name)].join(' '))};
+      find: norm([name, desc, det.idea, det.cmd?.join(' '), cat.name, ...extra.map(x => CATS.find(c => c.id === x)?.name), window.EhsLibExtraFind ? window.EhsLibExtraFind(tag) : ''].join(' '))};
   });
   byTag = new Map(games.map(g => [g.tag, g]));
 }
@@ -327,7 +327,7 @@ function bigSet(list) {
   return new Set([...new Set(pref)].slice(0, b).map(g => g.tag));
 }
 function renderWall(animate) {
-  const nq = norm(st.q), list = games.filter(g => inCat(g, st.cat) && (!nq || nq.split(' ').every(w => g.find.includes(w))));
+  const nq = norm(st.q), list = games.filter(g => inCat(g, st.cat) && (!window.EhsLibPred || window.EhsLibPred(g)) && (!nq || nq.split(' ').every(w => g.find.includes(w))));
   const wall = $('#eh-wall');
   const before = new Map(animate && !lite ? [...wall.querySelectorAll('.tile')].map(t => [t.dataset.tag, t.getBoundingClientRect()]) : []);
   wall.className = 'wall ' + (st.view === 'wall' ? '' : st.view);
@@ -349,6 +349,7 @@ function renderWall(animate) {
     wall.replaceChildren(...rest);
   }
   $('#eh-empty').hidden = !!list.length;
+  try { window.EhsLibPlus && window.EhsLibPlus.afterRender(list, nq); } catch (e) {}
   $('#home-lib-count').textContent = list.length === games.length ? num(games.length) + ' لعبة في المكتبة' : num(list.length) + ' من ' + num(games.length);
   $('#home-lib-filters').innerHTML = [{id:'all', name:'الكل'}, ...CATS].map(c =>
     `<button type="button" data-act="filter" data-cat="${c.id}" aria-pressed="${st.cat === c.id}">${c.name}<small>${num(games.filter(g => inCat(g, c.id)).length)}</small></button>`).join('');
@@ -449,26 +450,6 @@ function renderModes() {
   hoverScan();
 }
 
-/* ---------- المقترحة / الأكثر لعباً ---------- */
-function renderSpines() {
-  const stats = window.EH_PUBLIC_STATS; // {tag: عدد مرات اللعب} من مصدر عام حقيقي فقط
-  let list, ranked = !!(stats && Object.keys(stats).length);
-  if (ranked) {
-    list = games.filter(g => stats[g.tag] > 0).sort((a, b) => stats[b.tag] - stats[a.tag]).slice(0, 6);
-    $('#eh-sug-h').textContent = 'الأكثر لعباً في احسمها'; $('#eh-sug-sub').textContent = 'حسب إحصائيات اللعب العامة';
-  } else {
-    const pool = games.filter(g => g.badge !== 'new' && !g.off);
-    list = CATS.map(c => pool.find(g => g.cat.id === c.id)).filter(Boolean);
-    for (const g of pool) { if (list.length >= 6) break; if (!list.includes(g)) list.push(g); }
-  }
-  $('#eh-spines').innerHTML = list.map((g, i) => `<article class="spine${i === 0 ? ' open live' : ''}" data-tag="${g.tag}" tabindex="0">
-    <div class="art">${artInner(g)}</div>${ranked ? `<span class="rank">${num(i + 1)}</span>` : ''}<h3>${esc(g.name)}</h3>
-    <div class="body">${kind(g)}<b>${esc(g.name)}</b><p>${esc(g.short)}</p><div class="acts"><button type="button" class="btn btn-lt btn-sm" data-act="start" data-tag="${g.tag}">ابدأ اللعبة</button><button type="button" class="btn btn-gh btn-sm" data-act="open" data-tag="${g.tag}">التفاصيل</button></div></div></article>`).join('');
-}
-function openSpine(s) { if (!s || s.classList.contains('open')) return; $$('.spine').forEach(x => x.classList.toggle('open', x === s)); $$('.spine').forEach(x => x.classList.toggle('live', x === s)); }
-$('#eh-spines').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') openSpine(e.target.closest('.spine')); });
-$('#eh-spines').addEventListener('focusin', e => openSpine(e.target.closest('.spine')));
-$('#eh-spines').addEventListener('click', e => openSpine(e.target.closest('.spine')));
 
 /* ---------- محتار ---------- */
 let bag = [], won = null, spinning = false;
@@ -515,6 +496,7 @@ function fillPanel() {
   $('#eh-p-fav').setAttribute('aria-pressed', g.pinned);
   $('#eh-p-fav').classList.toggle('btn-lt', g.pinned); $('#eh-p-fav').classList.toggle('btn-gh', !g.pinned);
   try { window.EhsFusionHome?.decoratePanel(panelTag, $('#eh-panel-body .panel-b')); } catch (e) {}
+  try { window.EhsLibPlus && window.EhsLibPlus.decoratePanel(panelTag, $('#eh-panel-body .panel-b')); } catch (e) {}
 }
 function openPanel(tag, from) {
   panelTag = tag; opener = from || null; fillPanel();
@@ -687,7 +669,7 @@ function sync() {
   readRegistry();
   const content = JSON.stringify(games.map(g => [g.tag, g.name, g.badge, g.off]));
   const changedContent = content !== lastSig; lastSig = content;
-  if (changedContent) { renderNew(); setArena(arenaCat); renderSpines(); }
+  if (changedContent) { renderNew(); setArena(arenaCat); }
   // التثبيت ما يعيد بناء شي: نحدّث القلوب فقط
   $$('#pg-home .fav').forEach(b => b.setAttribute('aria-pressed', !!byTag.get(b.dataset.tag)?.pinned));
   renderWall(false);
@@ -696,6 +678,21 @@ function sync() {
 }
 let syncT; new MutationObserver(() => { clearTimeout(syncT); syncT = setTimeout(sync, 60); }).observe(registry, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class', 'data-category', 'data-extra-cats']});
 
+/* المكتبة المطوّرة (home/library-plus.js): تُحمَّل كسولاً عند اقتراب قسم المكتبة، فلا تزيد حمولة أول تحميل. */
+window.EhsLibCtx = { games: () => games, byTag: tag => byTag.get(tag), st, rerender: () => renderWall(true), sync, open: openPanel, launch, pin, norm, esc, num, icon, cats: CATS };
+(function () {
+  let loading = false;
+  const loadPlus = () => {
+    if (loading || window.EhsLibPlus) return; loading = true;
+    const add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    (window.EhsGameMeta ? Promise.resolve() : add('/shared/game-meta.js')).then(() => add('/home/library-plus.js')).catch(() => { loading = false; });
+  };
+  window.EhsLibLoad = loadPlus;
+  const lib = document.getElementById('eh-library');
+  if (lib && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadPlus(); } }, { rootMargin: '700px 0px' }); io.observe(lib); }
+  else setTimeout(loadPlus, 3000);
+  $('#eh-q').addEventListener('focus', loadPlus, { once: true });
+})();
 $$('[data-logo]').forEach(i => i.src = IMG.logo);
 readRegistry();
 sync(); renderModes(); idleLens(); buildReel(); syncCast(); onScroll();

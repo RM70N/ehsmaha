@@ -314,6 +314,129 @@ service cloud.firestore {
       allow write: if request.auth != null && (!scoreEnforced() || isOwner());
     }
 
+    // ===== الإنجازات (المرحلة الثانية — المشروع 3) =====
+    // التعريفات (achievementDefs): قراءة عامة، كتابة المالك فقط، بشكل محدد. التحقق الفعلي لتسجيل الإنجاز يتم هنا بالقواعد:
+    // مستند earned يُنشأ مرة واحدة (معرّفه = معرّف الإنجاز، لا تحديث ولا حذف) وفقط إذا كان شرط التعريف محققاً في مستندات levels/playerStats/users المخزّنة.
+    function achDefShape(d, id) {
+      return d.keys().hasOnly(['id', 'name', 'desc', 'icon', 'cat', 'cond', 'ver', 'active', 'order', 'reward', 'updatedAt'])
+        && d.id == id && id.matches('^[a-z0-9_]{2,30}$')
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.desc is string && d.desc.size() > 0 && d.desc.size() <= 140
+        && d.icon is string && d.icon.matches('^b-[a-z0-9]{2,20}$')
+        && d.cat in ['start', 'progress', 'variety', 'solo', 'collect', 'creator', 'champion']
+        && d.cond is map && d.cond.keys().hasOnly(['type', 'n'])
+        && d.cond.type in ['level', 'rounds', 'games', 'frames', 'wins', 'solowins', 'admin']
+        && d.cond.n is number && d.cond.n >= 0 && d.cond.n <= 100000
+        && d.ver is number && d.active is bool
+        && (!('order' in d) || d.order is number)
+        && (!('reward' in d) || d.reward == null || (d.reward is map && d.reward.keys().hasOnly(['type', 'text']) && d.reward.type == 'title' && d.reward.text is string && d.reward.text.size() > 0 && d.reward.text.size() <= 24));
+    }
+    function achLv(key) { return exists(/databases/$(database)/documents/levels/$(key)) ? get(/databases/$(database)/documents/levels/$(key)).data : {}; }
+    function achStats(key) { return exists(/databases/$(database)/documents/playerStats/$(key)) ? get(/databases/$(database)/documents/playerStats/$(key)).data : {}; }
+    function achCondOk(c, key, uid) {
+      return (c.type == 'level' && achLv(key).get('level', 1) >= c.n)
+          || (c.type == 'rounds' && achLv(key).get('roundsPlayed', 0) >= c.n)
+          || (c.type == 'games' && achLv(key).get('gamesPlayCount', {}).keys().size() >= c.n)
+          || (c.type == 'frames' && achLv(key).get('ownedFrames', []).size() >= c.n)
+          || (c.type == 'wins' && achStats(key).get('wins', 0) >= c.n)
+          || (c.type == 'solowins' && get(/databases/$(database)/documents/users/$(uid)).data.get('soloWinCount', 0) >= c.n);
+    }
+    function achSelfOk(achId, uid) {
+      let d = request.resource.data;
+      let def = get(/databases/$(database)/documents/achievementDefs/$(achId)).data;
+      let u = get(/databases/$(database)/documents/users/$(uid)).data;
+      return d.src == 'auto' && d.key is string && d.key.size() > 0 && d.key.size() < 80
+        && (d.key == u.get('usernameLower', '#') || d.key == u.get('linkedTiktokUsername', '#').lower())
+        && def.active == true && def.cond.type != 'admin' && d.v == def.ver
+        && achCondOk(def.cond, d.key, uid);
+    }
+    match /achievementDefs/{achId} {
+      allow read: if true;
+      allow create, update: if isOwner() && achDefShape(request.resource.data, achId);
+      allow delete: if isOwner();
+    }
+    match /userAchievements/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      match /earned/{achId} {
+        allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['id', 'at', 'v', 'src', 'key', 'by'])
+          && request.resource.data.id == achId && request.resource.data.at == request.time
+          && request.resource.data.v is number && request.resource.data.src in ['auto', 'admin']
+          && ((request.auth.uid == uid && achSelfOk(achId, uid))
+              || (isOwner() && request.resource.data.src == 'admin' && request.resource.data.by == request.auth.uid
+                  && get(/databases/$(database)/documents/achievementDefs/$(achId)).data.cond.type == 'admin'));
+        allow update, delete: if false;
+      }
+    }
+    // عدّاد الانتصارات (يبدأ من التفعيل): لا ينقص، وزيادة الكتابة الواحدة محدودة (20). المالك بلا قيد.
+    match /playerStats/{key} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'rounds', 'updatedAt'])
+        && request.resource.data.key == key && request.resource.data.wins is number && request.resource.data.wins >= 0
+        && request.resource.data.get('rounds', 0) is number && request.resource.data.get('rounds', 0) >= 0
+        && (isOwner() || (request.resource.data.wins <= 20 && request.resource.data.get('rounds', 0) <= 50));
+      allow update: if request.auth != null && request.resource.data.keys().hasOnly(['key', 'wins', 'rounds', 'updatedAt'])
+        && request.resource.data.key == key && request.resource.data.wins is number && request.resource.data.get('rounds', 0) is number
+        && (isOwner() || (request.resource.data.wins >= resource.data.wins && request.resource.data.wins - resource.data.wins <= 20
+            && request.resource.data.get('rounds', 0) >= resource.data.get('rounds', 0) && request.resource.data.get('rounds', 0) - resource.data.get('rounds', 0) <= 50));
+      allow delete: if false;
+    }
+    // ===== التصنيفات (المشروع 4): لقطات الأساس للأسبوعي/الشهري (create-only؛ تصحيحها للمالك) وإعدادات المالك =====
+    // لا نُغيّر نقاط اللاعبين (leaderboards): اللقطة تُطرح من الحالي فقط. الثقة: أول كاتب للفترة (يُعرض وقتها للمستخدم) والمالك يستطيع تصحيحها.
+    match /leaderboardBaselines/{docId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && docId.matches('^[wm]_[0-9]{4}-[0-9]{2}-[0-9]{2}__.+$')
+        && request.resource.data.keys().hasOnly(['pid', 'kind', 'streamer', 'wins', 'n', 'takenAt'])
+        && request.resource.data.pid is string && docId.split('__')[0] == request.resource.data.pid
+        && request.resource.data.kind in ['w', 'm'] && request.resource.data.pid[0:1] == request.resource.data.kind
+        && request.resource.data.streamer is string && request.resource.data.streamer.size() > 0 && request.resource.data.streamer.size() <= 80
+        && request.resource.data.wins is map && request.resource.data.wins.size() <= 8000
+        && request.resource.data.n is number && request.resource.data.takenAt == request.time;
+      allow update, delete: if isOwner();
+    }
+    function playlistShape(d) {
+      return d.keys().hasOnly(['name', 'games', 'v', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.games is list && d.games.size() >= 2 && d.games.size() <= 12
+        && d.v == 1 && d.updatedAt == request.time;
+    }
+    // قوائم التشغيل (المرحلة 2 / المشروع 5): قوائم الستريمر الخاصة — لصاحبها فقط (قراءة/كتابة/حذف)، بشكل ثابت وحدود صارمة.
+    match /playlists/{uid}/items/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && playlistShape(request.resource.data)
+        && id.matches('^[A-Za-z0-9_-]{1,40}$') && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid && playlistShape(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    // ملخص جلسة قائمة منتهية (نتيجة القائمة فقط): ينشئه صاحبه، يقرؤه صاحبه والمالك، لا تعديل.
+    match /playlistSessions/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && id.matches('^' + request.auth.uid + '_[a-z0-9]{1,12}$')
+        && request.resource.data.keys().hasOnly(['uid', 'listId', 'name', 'games', 'stages', 'played', 'status', 'participants', 'scored', 'top', 'startedAt', 'endedAt'])
+        && request.resource.data.endedAt == request.time
+        && request.resource.data.status in ['completed', 'ended']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.games is list && request.resource.data.games.size() >= 2 && request.resource.data.games.size() <= 12
+        && request.resource.data.stages is int && request.resource.data.stages >= 2 && request.resource.data.stages <= 12
+        && request.resource.data.played is int && request.resource.data.played >= 0 && request.resource.data.played <= request.resource.data.stages
+        && request.resource.data.participants is int && request.resource.data.participants >= 0 && request.resource.data.participants <= 5000
+        && request.resource.data.scored is int && request.resource.data.scored >= 0 && request.resource.data.scored <= 5000
+        && request.resource.data.top is list && request.resource.data.top.size() <= 3
+        && request.resource.data.startedAt is number;
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isOwner());
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isOwner());
+    }
+    match /config/playlists {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /config/rankings {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
     match /config/scoreIntegrity {
       allow read: if true;
       allow write: if isOwner();
@@ -650,6 +773,67 @@ service cloud.firestore {
     match /botRoster/{botId} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.token.email == 'malshaifan1@gmail.com';
+    }
+
+    // ===== الدعم (المرحلة 2 / المشروع 6): تذاكر خاصة بصاحبها + الإدارة (المالك)؛ ملاحظات داخلية لا يقرؤها المستخدم أبداً =====
+    // حدّ الإنشاء: فاصل دقيقتين بين التذاكر؛ مستند supportLimits/{uid} يُكتب في نفس دفعة إنشاء التذكرة (getAfter) فلا يمكن تجاوزه بتخطّيه.
+    match /supportLimits/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['lastAt']) && request.resource.data.lastAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['lastAt']) && request.resource.data.lastAt == request.time
+                    && request.time > resource.data.lastAt + duration.value(2, 'm');
+      allow delete: if isOwner();
+    }
+    match /supportTickets/{tid} {
+      allow read: if request.auth != null && (isOwner() || resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'type', 'category', 'subject', 'body', 'page', 'status', 'priority', 'assignee', 'userUnread', 'staffUnread', 'lastBy', 'msgCount', 'v', 'createdAt', 'updatedAt'])
+        && request.resource.data.type in ['problem', 'suggestion', 'question']
+        && request.resource.data.category in ['account', 'game', 'stream', 'rewards', 'idea', 'other']
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() >= 10 && request.resource.data.body.size() <= 2000
+        && request.resource.data.page is string && request.resource.data.page.size() <= 40
+        && request.resource.data.username is string && request.resource.data.username.size() <= 60
+        && request.resource.data.status == 'open' && request.resource.data.priority == 'normal' && request.resource.data.assignee == ''
+        && request.resource.data.userUnread == false && request.resource.data.staffUnread == true && request.resource.data.lastBy == 'user'
+        && request.resource.data.msgCount == 0 && request.resource.data.v == 1
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/supportLimits/$(request.auth.uid)).data.lastAt == request.time;
+      allow update: if isOwner()
+        || (request.auth != null && resource.data.uid == request.auth.uid && (
+            // (أ) وضع علامة «مقروء» فقط
+            (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userUnread']) && request.resource.data.userUnread == false)
+            // (ب) ردّ المستخدم: تُفتح من جديد ويزيد العدّاد بواحد ويُنبَّه الموظف
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffUnread', 'lastBy', 'msgCount', 'updatedAt'])
+                && resource.data.status != 'closed' && request.resource.data.status == 'open' && request.resource.data.lastBy == 'user' && request.resource.data.staffUnread == true
+                && request.resource.data.msgCount == resource.data.msgCount + 1 && request.resource.data.updatedAt == request.time)
+            // (ج) إغلاق أو إعادة فتح من المستخدم
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffUnread', 'updatedAt'])
+                && request.resource.data.updatedAt == request.time
+                && ((request.resource.data.status == 'closed' && resource.data.status != 'closed')
+                    || (request.resource.data.status == 'open' && resource.data.status in ['resolved', 'closed'])))));
+      allow delete: if isOwner();
+
+      match /messages/{mid} {
+        allow read: if request.auth != null && (isOwner() || get(/databases/$(database)/documents/supportTickets/$(tid)).data.uid == request.auth.uid);
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['by', 'uid', 'name', 'text', 'createdAt'])
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 2000
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.uid == request.auth.uid && request.resource.data.createdAt == request.time
+          && ((request.resource.data.by == 'staff' && isOwner())
+              || (request.resource.data.by == 'user' && get(/databases/$(database)/documents/supportTickets/$(tid)).data.uid == request.auth.uid
+                  && getAfter(/databases/$(database)/documents/supportTickets/$(tid)).data.status != 'closed'));
+        allow delete: if isOwner();
+      }
+    }
+    match /supportNotes/{tid}/items/{id} {
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['text', 'by', 'createdAt'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+        && request.resource.data.by is string && request.resource.data.by.size() <= 60 && request.resource.data.createdAt == request.time;
     }
 
     match /feedback/{docId} {
