@@ -10,8 +10,8 @@
   /* اسم العرض: اليوزر، وإلا يوزر تيك توك المرتبط، وإلا بداية البريد، وإلا معرّف الحساب */
   const dn=(u)=>u.username||u.linkedTiktokUsername||(u.email?String(u.email).split('@')[0]:'')||(u._uid?'حساب '+String(u._uid).slice(0,6):'—');
   const uk=(u)=>u.username||u._uid||dn(u);
-  const kind=(u)=>u.linkedTiktokUsername?'tt':(u.email?'email':'google');
-  const filtered=()=>users().filter(u=>(plat==='all'||(plat==='tt'?!!u.linkedTiktokUsername:kind(u)===plat))&&(!q||(dn(u)+' '+(u.email||'')).toLowerCase().includes(q.toLowerCase())));
+  const kind=(u)=>u.linkedTiktokUsername?'tt':(u._provider?(u._provider==='password'?'email':'google'):(u.email?'email':'google'));
+  const filtered=()=>users().filter(u=>(plat==='all'||(plat==='tt'?!!u.linkedTiktokUsername:kind(u)===plat))&&(!q||(dn(u)+' '+(u.email||'')+' '+(u.linkedTiktokUsername||'')+' '+(u.username||'')).toLowerCase().includes(q.replace(/^@+/,'').toLowerCase())));
   const KIND_T={tt:'مرتبط بتيك توك',email:'بريد إلكتروني',google:'حساب Google'};
   function urows(){
     const A=filtered(); if(!users().length) return `<div class="state">${icon('users')}<h4>جارِ تحميل المستخدمين…</h4><p>تظهر القائمة فور وصولها من قاعدة البيانات.</p></div>`;
@@ -29,7 +29,7 @@
       <div class="u-cover"><div class="bubbles"><i style="width:220px;height:220px;inset-inline-end:-60px;top:-80px"></i><i style="width:120px;height:120px;inset-inline-start:30%;bottom:-50px"></i></div></div>
       <div class="body">${av(dn(u),h,'av-xl')}
         <div><h2 class="h2">${esc(dn(u))}</h2><p class="muted">${esc(u.email||'دخول عبر Google')}</p></div>
-        <div class="u-stats"><div><b class="num" style="font-size:20px">${esc(KIND_T[kind(u)])}</b><span>نوع الحساب</span></div><div><b class="num" style="font-size:20px">${esc(fmtDate(u.createdAt))}</b><span>تاريخ التسجيل</span></div><div><b class="num" style="font-size:20px">${u.linkedTiktokUsername?'@'+esc(u.linkedTiktokUsername):'—'}</b><span>تيك توك</span></div></div>
+        <div class="u-stats"><div><b class="num" style="font-size:20px">${esc(KIND_T[kind(u)])}</b><span>نوع الحساب</span></div><div><b class="num" style="font-size:20px">${esc(fmtDate(u.createdAt))}</b><span>تاريخ التسجيل</span></div><div><b class="num" style="font-size:20px">${u.linkedTiktokUsername?'@'+esc(u.linkedTiktokUsername):'غير مرتبط'}</b><span>تيك توك</span></div><div><b class="num" style="font-size:20px">${(u._inAuth||u._authOnly)?'مسجّل في Auth':'غير متاح'}</b><span>حساب Auth</span></div></div>
         ${u.username?`<div class="cluster"><button class="btn btn-primary btn-sm" data-pre="messages" data-user="${esc(u.username)}">${icon('send')}رسالة</button><button class="btn btn-ghost btn-sm" data-pre="frames" data-user="${esc(u.username)}">${icon('gift')}منح إطار</button></div>`:'<p class="hint">حساب بلا اسم مستخدم — لم يكمل التسجيل، فلا يمكن مراسلته أو منحه إطارًا.</p>'}
       </div></article>`;
   }
