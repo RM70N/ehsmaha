@@ -31,7 +31,7 @@
 #pg-gamefusion .stage.orig .fxo-host{height:100%;display:flex;align-items:center;justify-content:center}
 #pg-gamefusion .fxo-host #fxo-stage.fxo-cw{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0}
 #pg-gamefusion .fxo-host #fxo-stage.fxo-rou{height:100%;width:auto;max-width:100%;max-height:none;aspect-ratio:9/16;margin:0}
-body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #burger-fab-btn,body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) #auth-user-chip{display:none!important}
+body.gf-immersive #burger-fab-btn,body.gf-immersive #auth-user-chip{display:none!important}
 #pg-gamefusion .gf-tools-btn{position:fixed;left:12px;bottom:12px;z-index:40;opacity:.55;font-size:12px;padding:6px 10px;border-radius:8px;background:#1a1030;color:#C4B0FF;border:1px dashed rgba(196,176,255,.4)}
 #pg-gamefusion .gf-tools-btn:hover{opacity:1}
 #pg-gamefusion .gf-testtag{position:fixed;left:12px;bottom:46px;z-index:40;font-size:11px;color:#FFC53D;opacity:.7;margin:0}

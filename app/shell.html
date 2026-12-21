@@ -22805,6 +22805,7 @@ function streamerKeywordAutofillInit() {
 }
 
 // ==================== NAV ====================
+var EH_SUBTOP_PAGES = ['leaderboard', 'frames', 'levels', 'playlists', 'insights', 'support'];
 function show(page) {
   // أي تنقّل يقفل القائمة الجانبية — ما تبقى أبداً مفتوحة فوق صفحة جديدة.
   if (typeof sideDrawerClose === 'function') sideDrawerClose();
@@ -22813,6 +22814,7 @@ function show(page) {
   if (staticLanding) staticLanding.classList.add('hidden');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('pg-' + page).classList.add('active');
+  document.body.classList.toggle('eh-subtop', EH_SUBTOP_PAGES.indexOf(page) >= 0);   // يحلّ محل body:has(#pg-X.active) المكلف
   updateScorePanelVisibility(page);
   updateTopnavVisibility(page);
   document.body.classList.toggle('hlob-home', page === 'home'); // الصفحة الرئيسية (Lobby) لها شريطها الخاص
