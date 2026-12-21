@@ -349,6 +349,7 @@ function cwJoinParticipant(user) {
     return;
   }
   cwParticipants.set(user.uniqueId, user);
+  if (typeof rdPrewarmAvatar === 'function') rdPrewarmAvatar(user);   // تجهيز الصورة قبل أن تمرّ في القرعة
   document.getElementById('cw-p-count').textContent = cwParticipants.size;
   announceDeveloperJoinIfApplicable(user);
 
@@ -560,6 +561,7 @@ function startCountryWarRound() {
   if (__cwSpinBtnNewRound) { __cwSpinBtnNewRound.style.display = ''; __cwSpinBtnNewRound.disabled = false; }
   cwAutoSpinArmed = false;
 
+  if (typeof rdPrewarmAll === 'function') rdPrewarmAll(cwParticipants);
   renderCWCountriesGrid();
   drawCWWheel(0);
   const __cwHint = document.getElementById('cw-spin-result');
@@ -644,6 +646,7 @@ function spinCountryWarWheel() {
   document.getElementById('cw-spin-result').className = 'cw-spin-result';
   document.getElementById('cw-turn-banner').className = 'cw-turn-banner';
 
+  if (typeof rdPrewarmAll === 'function') rdPrewarmAll(cwParticipants);   // يضمن جاهزية الصور (المنضمّون وسط الراوند)
   const winnerIdx = Math.floor(Math.random() * cwActiveCountries.length);
   const winnerEntry = cwActiveCountries[winnerIdx];
   const winnerUser = cwParticipants.get(winnerEntry.uid);
@@ -704,7 +707,7 @@ function drawCWWheel(rotationAngle) {
   const track = document.getElementById('cw-lens-track');
   if (!track) return;
   const n = cwActiveCountries.length;
-  if (n === 0) { track.innerHTML = ''; return; }
+  if (n === 0) { if (track.firstChild) track.textContent = ''; track._rows = null; track.dataset.count = '0'; return; }
 
   const sliceAngle = (2 * Math.PI) / n;
   let pos = rotationAngle === 0 ? 0 : (-rotationAngle / sliceAngle) - 0.5;
@@ -713,34 +716,69 @@ function drawCWWheel(rotationAngle) {
   pos = Math.round(pos * 1e6) / 1e6; // يمنع خطأ الفاصلة العائمة (30.99999→30 بدل 31) الذي يزيح الصف الظاهر عند الخط الذهبي
   const base = Math.floor(pos);
   const frac = pos - base;
-  track.dataset.line = String(1 + Math.round(frac)); // فهرس الصف الواقع فعلياً على الخط الذهبي
+  const line = String(1 + Math.round(frac)); // فهرس الصف الواقع فعلياً على الخط الذهبي
+  if (track.dataset.line !== line) track.dataset.line = line;
 
-  if (track.dataset.base !== String(base) || track.dataset.count !== String(n)) {
+  if (track.dataset.base !== String(base) || track.dataset.count !== String(n) || !track._rows) {
     track.dataset.base = String(base);
     track.dataset.count = String(n);
-    let html = '';
-    for (let i = -1; i <= 2; i++) {
-      const idx = (((base + i) % n) + n) % n;
-      const entry = cwActiveCountries[idx];
-      const user = cwParticipants.get(entry.uid);
-      const nm = user ? (user.nickname || user.uniqueId) : entry.uid;
-      html += '<div class="rd-lens-row" data-uid="' + esc(entry.uid) + '">' +
-                '<div class="rd-chipwrap"><div class="rd-lens-chip" style="background:' + rdGrad(idx) + '">' + rdChipInner(user || nm) + '</div></div>' +
-                '<div class="rd-lens-name">' + esc(nm) + '</div>' +
-              '</div>';
-    }
-    track.innerHTML = html;
+    cwSyncLensRows(track, base, n);
   }
-  track.style.transform = 'translateY(' + (-(frac + 1) * 30).toFixed(3) + 'cqw)';
+  const ty = 'translateY(' + (-(frac + 1) * 30).toFixed(3) + 'cqw)';
+  if (track._ty !== ty) { track._ty = ty; track.style.transform = ty; }
   cwUpdateStageHead();
   cwSyncTurnKick();
+}
+
+// ===== صفوف منشور القرعة: 4 عناصر ثابتة تُعاد استخدامها (بدل innerHTML لكل انتقال) =====
+// كل صف يُربط بلاعب (uid + اسم + أفتار). عند تقدّم الدوران بصف واحد يُعاد ربط صف واحد فقط ويُنقل في الـDOM،
+// فلا يُعاد إنشاء الصور/الأسماء كلها. الصور مجهَّزة مسبقاً (rdPrewarmAvatar) فتظهر مكتملة عند وصولها للخط الذهبي.
+function cwMakeLensRow() {
+  const row = document.createElement('div'); row.className = 'rd-lens-row';
+  row.innerHTML = '<div class="rd-chipwrap"><div class="rd-lens-chip"></div></div><div class="rd-lens-name"></div>';
+  row._chip = row.firstChild.firstChild; row._name = row.lastChild; row._key = null; row._idx = null;
+  return row;
+}
+function cwBindLensRow(row, idx) {
+  const entry = cwActiveCountries[idx];
+  const user = cwParticipants.get(entry.uid);
+  const nm = user ? (user.nickname || user.uniqueId) : entry.uid;
+  const key = entry.uid + '\u0001' + nm + '\u0001' + (user && user.avatar || '') + '\u0001' + idx;
+  row._idx = idx;
+  if (row._key === key) return;
+  row._key = key;
+  row.dataset.uid = entry.uid;
+  row._chip.style.background = rdGrad(idx);
+  row._chip.innerHTML = rdChipInner(user || nm);
+  row._name.textContent = nm;
+}
+function cwSyncLensRows(track, base, n) {
+  let rows = track._rows;
+  if (!rows || rows.length !== 4 || track.children.length !== 4) {
+    track.textContent = '';
+    rows = track._rows = [cwMakeLensRow(), cwMakeLensRow(), cwMakeLensRow(), cwMakeLensRow()];
+    rows.forEach(r => track.appendChild(r));
+  }
+  const need = [-1, 0, 1, 2].map(k => (((base + k) % n) + n) % n);
+  let order;
+  if (n >= 4) {
+    // نعيد استخدام الصف الذي يحمل نفس الفهرس إن وُجد، ونُعيد ربط الصفوف الباقية فقط
+    const free = rows.slice(), pick = new Array(4);
+    need.forEach((idx, k) => { const f = free.findIndex(r => r._idx === idx); if (f >= 0) { pick[k] = free[f]; free.splice(f, 1); } });
+    need.forEach((idx, k) => { if (!pick[k]) { pick[k] = free.shift(); cwBindLensRow(pick[k], idx); } else cwBindLensRow(pick[k], idx); });
+    order = pick;
+    for (let k = 0; k < 4; k++) if (track.children[k] !== order[k]) track.insertBefore(order[k], track.children[k] || null);
+    track._rows = order;
+  } else {
+    need.forEach((idx, k) => cwBindLensRow(rows[k], idx));
+  }
 }
 
 // علامة X بجانب أفتار صاحب الدور على اليمين (الصف الواقع على الخط الذهبي) — تظهر فقط حين يكون الدور معيَّناً
 // واللف متوقفاً، وتختفي تلقائياً مع أي إقصاء/طرد/انتهاء وقت أو نهاية الراوند.
 function cwSyncTurnKick() {
   const track = document.getElementById('cw-lens-track'); if (!track) return;
-  const cur = track.querySelector('.rd-lens-x');
+  const cur = (track._kickEl && track.contains(track._kickEl)) ? track._kickEl : null;
   const want = (cwGameStatus === 'active' && cwTurnUid && !cwSpinning) ? cwTurnUid : null;
   const row = track.children[+track.dataset.line || 1];
   if (!want || !row || row.dataset.uid !== want) { if (cur) cur.remove(); return; }
@@ -751,15 +789,18 @@ function cwSyncTurnKick() {
   b.type = 'button'; b.className = 'rd-lens-x'; b.id = 'cw-turn-kick'; b.title = 'طرد'; b.setAttribute('aria-label', 'طرد صاحب الدور من الراوند');
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   b.onclick = cwKickTurnPlayer;
+  track._kickEl = b;
   wrap.appendChild(b);
 }
 
 // يحدّث عدّاد المتبقّين ورقم الجولة أعلى مسرح الراوند
 function cwUpdateStageHead() {
   const r = document.getElementById('cw-remain-num');
-  if (r) r.textContent = rdAr(cwActiveCountries.length);
+  const rv = rdAr(cwActiveCountries.length);
+  if (r && r.textContent !== rv) r.textContent = rv;
   const n = document.getElementById('cw-round-num');
-  if (n) n.textContent = rdAr(cwEliminatedNames.size + 1);
+  const nv = rdAr(cwEliminatedNames.size + 1);
+  if (n && n.textContent !== nv) n.textContent = nv;
 }
 
 // ==================== مؤقت دور اللاعب (الإعدادات المتقدمة: turnSeconds) ====================
@@ -767,6 +808,7 @@ function cwUpdateStageHead() {
 // يروح دوره ويلف الدور تلقائياً على غيره. يتجمّد أثناء أنيميشن الإنعاش.
 function cwTurnTimerTick() {
   const el = document.getElementById('cw-timer'); if (!el) return;
+  if (cwGameStatus !== 'active' && !cwTurnUid && cwTurnTimerUid === null && !el.classList.contains('show')) return;   // لا راوند ولا دور ولا مؤقت ظاهر: لا شيء يُحدَّث
   try { cwSyncTurnKick(); } catch (e) {} // احتياط: علامة ✕ دائماً فوق أفتار صاحب الدور الفعّال
   const now = Date.now(); const dt = now - (cwTurnTimerLast || now); cwTurnTimerLast = now;
   const on = cwGameStatus === 'active' && cwTurnUid && cwTurnSeconds > 0 && !cwSpinning;

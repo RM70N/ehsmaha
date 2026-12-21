@@ -15487,6 +15487,22 @@ function rdHash(str) {
 // محتوى دائرة/مربع الأفتار المشترك للألعاب الثلاث: يعرض صورة أفتار المتابع
 // الحقيقية من تيك توك (عبر وسيط weserv لتفادي حظر الروابط الموقّعة) إن وُجدت،
 // وإلا يرجع لحرف الاسم كما كان سابقاً. استُخدم بدل تكرار نفس المنطق عدة مرات.
+// تجهيز مسبق لصور الأفتار (تنزيل + فك ترميز) قبل أن تظهر داخل منشور القرعة/الشبكات، فلا تظهر الدوائر فارغة أثناء الدوران السريع.
+// ذاكرة محدودة (الأقدم يُخرَج أولاً)، ولا يُعاد طلب الرابط نفسه. نفس رابط rdChipInner تماماً فيُستفاد من كاش المتصفح.
+const RD_AVATAR_WARM = new Map(); const RD_AVATAR_WARM_MAX = 400;
+function rdPrewarmAvatar(user) {
+  try {
+    const av = user && typeof user === 'object' ? user.avatar : '';
+    if (!av) return;
+    const src = typeof avatarProxyUrl === 'function' ? avatarProxyUrl(av) : av;
+    if (RD_AVATAR_WARM.has(src)) return;
+    const im = new Image(); im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = src;
+    if (im.decode) im.decode().catch(() => {});
+    RD_AVATAR_WARM.set(src, im);
+    if (RD_AVATAR_WARM.size > RD_AVATAR_WARM_MAX) RD_AVATAR_WARM.delete(RD_AVATAR_WARM.keys().next().value);
+  } catch (e) {}
+}
+function rdPrewarmAll(map) { try { map.forEach(rdPrewarmAvatar); } catch (e) {} }
 function rdChipInner(nameOrUser) {
   const isObj = nameOrUser && typeof nameOrUser === 'object';
   const nm = isObj ? (nameOrUser.nickname || nameOrUser.uniqueId || '') : nameOrUser;
@@ -21014,7 +21030,7 @@ function winScreenOnShow(page) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-9b94707612.js"></script>
+<script src="/assets/chunks/s-bec99e0d73.js"></script>
 
 <!-- ==================== FLAG GUESS (خمن الدولة) ==================== -->
 <style>

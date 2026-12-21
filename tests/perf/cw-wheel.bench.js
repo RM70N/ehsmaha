@@ -29,7 +29,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     startCountryWarRound(); await sleep(500);
     const deltas = [], longTasks = []; let last = performance.now(), run = true;
     const po = new PerformanceObserver((l) => l.getEntries().forEach((e) => longTasks.push(Math.round(e.duration)))); try { po.observe({ entryTypes: ['longtask'] }); } catch (e) {}
-    const loop = (t) => { if (!run) return; deltas.push(t - last); last = t; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    let blankC = 0, framesC = 0; const tr = () => document.getElementById('cw-lens-track');
+    const loop = (t) => { if (!run) return; deltas.push(t - last); last = t; const T = tr(); if (T) { const rows = [...T.children]; rows.forEach((row, i) => { const im = row.querySelector('img'); if (i >= 1 && i <= 2 && im && !(im.complete && im.naturalWidth > 0)) blankC++; }); framesC++; } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     const heap0 = performance.memory ? performance.memory.usedJSHeapSize : 0;
     if (window.__EXTRA_JS) { try { (0, eval)(window.__EXTRA_JS); } catch (e) { console.error(e); } await sleep(300); }
     const t0 = performance.now(); spinCountryWarWheel();
@@ -39,11 +40,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const track = document.getElementById('cw-lens-track'); const line = track.children[+track.dataset.line || 1];
     const shown = line ? line.dataset.uid : null;
     const imgs = [...track.querySelectorAll('img')].map((i) => i.complete && i.naturalWidth > 0);
-    return { dwTime: Math.round(dwTime), dwCalls, deltas, longTasks, spinMs, rebuilds, domWrites, turn: cwTurnUid, shown, heapMB: performance.memory ? Math.round((performance.memory.usedJSHeapSize - heap0) / 1e5) / 10 : null, imgsLoaded: imgs.length ? imgs.filter(Boolean).length + '/' + imgs.length : 'n/a' };
+    return { blankC, dwTime: Math.round(dwTime), dwCalls, deltas, longTasks, spinMs, rebuilds, domWrites, turn: cwTurnUid, shown, heapMB: performance.memory ? Math.round((performance.memory.usedJSHeapSize - heap0) / 1e5) / 10 : null, imgsLoaded: imgs.length ? imgs.filter(Boolean).length + '/' + imgs.length : 'n/a' };
   }, N);
   const d = res.deltas.slice(2).sort((a, b) => a - b), q = (x) => d[Math.min(d.length - 1, Math.floor(d.length * x))];
   const out = { participants: N, cpuRate: RATE, spinMs: res.spinMs, frames: d.length, avgFrameMs: +(d.reduce((a, b) => a + b, 0) / d.length).toFixed(1), p95: +q(0.95).toFixed(1), p99: +q(0.99).toFixed(1), worst: +d[d.length - 1].toFixed(1),
-    over50: d.filter((x) => x > 50).length, over100: d.filter((x) => x > 100).length, over250: d.filter((x) => x > 250).length, longTasks: res.longTasks.length, longTaskMax: Math.max(0, ...res.longTasks), rebuilds: res.rebuilds, drawWheelMsTotal: res.dwTime, drawWheelCalls: res.dwCalls, drawWheelAvgMs: +(res.dwTime / Math.max(1, res.dwCalls)).toFixed(2), weservRequests: imgReq, centerMatchesPick: res.turn === res.shown, imgsLoadedAtStop: res.imgsLoaded, errors: errs.length };
+    over50: d.filter((x) => x > 50).length, over100: d.filter((x) => x > 100).length, over250: d.filter((x) => x > 250).length, longTasks: res.longTasks.length, longTaskMax: Math.max(0, ...res.longTasks), rebuilds: res.rebuilds, blankVisibleRowFrames: res.blankC, drawWheelMsTotal: res.dwTime, drawWheelCalls: res.dwCalls, drawWheelAvgMs: +(res.dwTime / Math.max(1, res.dwCalls)).toFixed(2), weservRequests: imgReq, centerMatchesPick: res.turn === res.shown, imgsLoadedAtStop: res.imgsLoaded, errors: errs.length };
   console.log(JSON_OUT ? JSON.stringify(out) : out);
   await b.close(); srv.close(); process.exit(0);
 })().catch((e) => { console.error('FATAL', e); process.exit(2); });
