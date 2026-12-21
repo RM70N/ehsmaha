@@ -594,29 +594,54 @@ function cwFlagFallback(img) {
 // ==================== COUNTRIES GRID RENDER ====================
 function renderCWCountriesGrid() {
   const grid = document.getElementById('cw-countries-grid');
-  // لقطة المواضع القديمة (للتحريك السلس): الدول المُقصاة تختفي بالكامل والباقي يتقارب بدون فراغات
-  const prev = new Map(); const sameRound = grid.dataset.cwRound === String(cwGridRoundSeq); grid.dataset.cwRound = String(cwGridRoundSeq);
-  if (sameRound) grid.querySelectorAll('.rd-ccard:not(.cw-ghost)').forEach(el => { const r = el.getBoundingClientRect(); prev.set(el.id, { el: el, r: r, html: el.innerHTML, cls: el.className }); });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sameRound = grid.dataset.cwRound === String(cwGridRoundSeq); grid.dataset.cwRound = String(cwGridRoundSeq);
   grid.querySelectorAll('.cw-ghost').forEach(g => g.remove());
-  grid.innerHTML = '';
-  // نعرض الدول الباقية فقط
+
+  // ---- 1) قراءة واحدة: مواضع البطاقات الحالية (لتحريك الباقي والمُقصاة) ----
+  const old = new Map();   // id → { el, r, html, cls }
+  if (sameRound) {
+    const els = grid.querySelectorAll('.rd-ccard');
+    const rects = []; els.forEach(el => rects.push(el.getBoundingClientRect()));
+    els.forEach((el, k) => old.set(el.id, { el: el, r: rects[k], html: el.innerHTML, cls: el.className }));
+  } else {
+    grid.textContent = '';   // راوند جديد: شبكة جديدة بلا تحريك
+  }
+
+  // ---- 2) تعديل واحد: نُبقي البطاقات الموجودة (هوية ثابتة بالـid) ونُنشئ الناقص ونحذف المُقصى ----
   const activeNames = new Set(cwActiveCountries.map(c => c.name));
-  let __cwCardIdx = 0; const nowIds = new Set();
-  cwCountryBank.filter(c => activeNames.has(c.name)).forEach(c => {
-    const card = document.createElement('div');
-    card.className = 'rd-ccard';
-    card.id = 'cwcountry-' + normalize(c.name).replace(/\s/g,'_'); nowIds.add(card.id);
-    card.innerHTML = `<div class="rd-cnum" aria-hidden="true">${cwNumOf(c.name)}</div><div class="rd-ccard-aim"></div><div class="rd-chip" style="background:${rdGrad(__cwCardIdx)}">${cwFlagImg(c)}</div><div class="rd-cname">${esc(c.name)}</div>`;
-    __cwCardIdx++;
-    card.onclick = () => cwStreamerEliminate(c.name);
-    grid.appendChild(card);
+  const want = cwCountryBank.filter(c => activeNames.has(c.name));
+  const nowIds = new Set(); const ordered = [];
+  want.forEach((c, idx) => {
+    const id = 'cwcountry-' + normalize(c.name).replace(/\s/g, '_'); nowIds.add(id);
+    let card = old.has(id) ? old.get(id).el : null;
+    const grad = rdGrad(idx);
+    if (card) {
+      const chip = card.querySelector('.rd-chip');   // التدرّج يتبع ترتيب البطاقة، فيتغيّر عند إقصاء ما قبلها (كما كان بإعادة البناء)
+      if (chip && chip.style.background !== grad && chip._g !== grad) { chip.style.background = grad; chip._g = grad; }
+    } else {
+      card = document.createElement('div');
+      card.className = 'rd-ccard';
+      card.id = id;
+      card.innerHTML = `<div class="rd-cnum" aria-hidden="true">${cwNumOf(c.name)}</div><div class="rd-ccard-aim"></div><div class="rd-chip" style="background:${grad}">${cwFlagImg(c)}</div><div class="rd-cname">${esc(c.name)}</div>`;
+      card.firstChild.nextSibling.nextSibling._g = grad;
+      card.onclick = () => cwStreamerEliminate(c.name);
+    }
+    ordered.push(card);
   });
-  if (prev.size && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  old.forEach((o, id) => { if (!nowIds.has(id)) o.el.remove(); });
+  // ترتيب العناصر كما في البنك (حركة واحدة فقط لمن اختلف موضعه)
+  for (let k = 0; k < ordered.length; k++) if (grid.children[k] !== ordered[k]) grid.insertBefore(ordered[k], grid.children[k] || null);
+
+  // ---- 3) قراءة واحدة ثم كتابة واحدة (FLIP بلا تداخل قراءة/كتابة) ----
+  if (old.size && !reduce) {
     const ng = grid.getBoundingClientRect();
-    // الباقي ينزلق لمكانه الجديد (FLIP)
-    grid.querySelectorAll('.rd-ccard').forEach(el => { const p = prev.get(el.id); if (!p) return; const r = el.getBoundingClientRect(); const dx = p.r.left - r.left, dy = p.r.top - r.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return; el.style.transition = 'none'; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1)'; el.style.transform = ''; })); });
+    const moves = [];
+    ordered.forEach(el => { const p = old.get(el.id); if (!p) return; const r = el.getBoundingClientRect(); const dx = p.r.left - r.left, dy = p.r.top - r.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return; moves.push([el, dx, dy]); });
+    moves.forEach(([el, dx, dy]) => { el.style.transition = 'none'; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; });
+    if (moves.length) requestAnimationFrame(() => requestAnimationFrame(() => { moves.forEach(([el]) => { el.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1)'; el.style.transform = ''; }); }));
     // المُقصاة: نسخة شبحية بمكانها القديم تتلاشى ثم تُزال
-    prev.forEach((p, id) => { if (nowIds.has(id)) return; const g = document.createElement('div'); g.className = p.cls.replace('eliminated', '') + ' cw-ghost'; g.innerHTML = p.html; g.style.left = (p.r.left - ng.left + grid.scrollLeft) + 'px'; g.style.top = (p.r.top - ng.top + grid.scrollTop) + 'px'; g.style.width = p.r.width + 'px'; g.style.height = p.r.height + 'px'; grid.appendChild(g); setTimeout(() => g.remove(), 520); });
+    old.forEach((p, id) => { if (nowIds.has(id)) return; const g = document.createElement('div'); g.className = p.cls.replace('eliminated', '') + ' cw-ghost'; g.innerHTML = p.html; g.style.left = (p.r.left - ng.left + grid.scrollLeft) + 'px'; g.style.top = (p.r.top - ng.top + grid.scrollTop) + 'px'; g.style.width = p.r.width + 'px'; g.style.height = p.r.height + 'px'; grid.appendChild(g); setTimeout(() => g.remove(), 520); });
   }
   cwUpdateStageHead();
   // مرآة لوحة المالك فقط (إضافي، best-effort، مخنوقة). هذي دالة رسم بحتة
