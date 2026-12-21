@@ -1,0 +1,31 @@
+// قواعد RTDB لـauthDir: المالك يقرأ، المستخدم يسجّل حسابه هو مرة واحدة بالشكل الصحيح، لا تعديل ولا قراءة لغير المالك.
+//   FBEMU=/tmp/fbemu firebase emulators:exec --only database --project demo-ehsmaha "node tests/admin-center/rules-auth-dir.test.mjs"
+import { createRequire } from 'module'; import fs from 'fs';
+const require = createRequire((process.env.FBEMU || '/tmp/fbemu') + '/');
+const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const { ref, set, get, remove, query, orderByChild, startAt } = require('firebase/database');
+const ROOT = new URL('../../', import.meta.url).pathname;
+const RULES = fs.readFileSync(ROOT + 'database.rules.json', 'utf8');
+const OWNER = (RULES.match(/auth\.token\.email === '([^']+)'/) || [])[1];
+let pass = 0, fail = 0;
+const ok = async (n, p) => { try { await assertSucceeds(p); pass++; console.log('  ✔', n); } catch (e) { fail++; console.log('  ✘', n, String(e.message || e).slice(0, 150)); } };
+const no = async (n, p) => { try { await assertFails(p); pass++; console.log('  ✔ (مرفوض)', n); } catch (e) { fail++; console.log('  ✘ (كان يجب رفضه)', n, String(e.message || e).slice(0, 150)); } };
+const env = await initializeTestEnvironment({ projectId: 'demo-ehsmaha', database: { host: '127.0.0.1', port: 9005, rules: RULES } });
+const O = env.authenticatedContext('own1', { email: OWNER }).database(), A = env.authenticatedContext('uA', { email: 'a@x.test' }).database(), B = env.authenticatedContext('uB', { email: 'b@x.test' }).database(), anon = env.unauthenticatedContext().database();
+const R = (db, uid) => ref(db, 'authDir/accounts/' + uid);
+const rec = (x) => Object.assign({ e: 'a@x.test', p: 'google', c: Date.now() }, x || {});
+await ok('المستخدم يسجّل حسابه', set(R(A, 'uA'), rec()));
+await no('لا يسجّل حساب غيره', set(R(A, 'uB'), rec()));
+await no('لا يعدّل سجله بعد الإنشاء', set(R(A, 'uA'), rec({ e: 'x@x.test' })));
+await no('لا يحذف سجله', remove(R(A, 'uA')));
+await no('مزوّد غير معروف', set(R(B, 'uB'), rec({ p: 'x' })));
+await no('وقت ليس رقماً', set(R(B, 'uB'), rec({ c: 'now' })));
+await no('حقل زائد', set(R(B, 'uB'), rec({ admin: true })));
+await no('بريد طويل جداً', set(R(B, 'uB'), rec({ e: 'a'.repeat(250) })));
+await no('زائر لا يكتب', set(R(anon, 'uZ'), rec()));
+await no('صاحب السجل لا يقرؤه', get(R(A, 'uA')));
+await no('مستخدم لا يقرأ القائمة', get(ref(B, 'authDir/accounts')));
+await ok('المالك يقرأ القائمة', get(ref(O, 'authDir/accounts')));
+await ok('المالك يستعلم بالأحدث (فهرس c)', get(query(ref(O, 'authDir/accounts'), orderByChild('c'), startAt(1))));
+await ok('المالك يصحح/يحذف', remove(R(O, 'uA')));
+console.log('\n' + pass + ' passed, ' + fail + ' failed'); await env.cleanup(); process.exit(fail ? 1 : 0);

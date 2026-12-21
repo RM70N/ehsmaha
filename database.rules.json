@@ -36,7 +36,8 @@
         ".write": "auth != null && $sid.contains(auth.uid)"
       },
       ".indexOn": [
-        "last", "uid"
+        "last",
+        "uid"
       ]
     },
     "opsHealth": {
@@ -1225,6 +1226,24 @@
         "paused": {
           ".write": "(auth != null && auth.token.email === 'malshaifan1@gmail.com') || (auth != null && root.child('liaOnTop/config/uid').val() === auth.uid && root.child('liaOnTop/config/enabled').val() === true && root.child('liaOnTop/config/perms/access').val() === true)",
           ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "authDir": {
+      ".read": "auth != null && auth.token.email === 'malshaifan1@gmail.com'",
+      "accounts": {
+        ".indexOn": [
+          "c"
+        ],
+        "$uid": {
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || auth.token.email === 'malshaifan1@gmail.com')",
+          ".validate": "newData.hasChildren(['e', 'p', 'c']) && newData.child('e').isString() && newData.child('e').val().length <= 200 && (newData.child('p').val() === 'google' || newData.child('p').val() === 'password' || newData.child('p').val() === 'other') && newData.child('c').isNumber()",
+          "e": {},
+          "p": {},
+          "c": {},
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }
