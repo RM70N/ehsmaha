@@ -1,0 +1,21 @@
+{
+  "_note": "عتبات هامشها واسع فوق القيم المقاسة بعد التحسين (Chromium بدون GPU، تقليل معالج 4×). القيم قبل التحسين كانت أعلى بكثير: wheel.p95≈167، grid.elimCallMsAvg≈363، chat.chatSyncMs≈16900. تجاوز أي عتبة = تراجع أداء.",
+  "max": {
+    "wheel.p95": 50,
+    "wheel.p99": 67,
+    "wheel.over100": 2,
+    "wheel.rebuilds": 0,
+    "wheel.blankVisibleRowFrames": 0,
+    "wheel.errors": 0,
+    "grid.elimCallMsAvg": 120,
+    "grid.layoutsPerElim": 20,
+    "grid.frameP99": 300,
+    "grid.errors": 0,
+    "chat.joinSyncMs": 1200,
+    "chat.chatSyncMs": 300,
+    "chat.chatItemsInDom": 120,
+    "nav.nextFrameP95": 600,
+    "nav.loadWallMs": 9000,
+    "nav.errors": 0
+  }
+}
