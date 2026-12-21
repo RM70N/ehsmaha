@@ -9491,15 +9491,27 @@ async function ownerAuthCountSync() {
   ownerUsersCountSave(n); ownerUsersCountShow(n, false);
   return n;
 }
+// أول لقطة من ذاكرة المتصفح قد تحوي مستنداً أو اثنين فقط قبل وصول البيانات من الخادم — نتجاهلها (بحد أقصى 15 ثانية)
+// حتى لا يظهر العدد «1» مؤقتاً. الجلسة بلا تخزين دائم، فما في الذاكرة جزئي دائماً.
+const ownerSnapT0 = {};
+function ownerSnapPartial(snap, k) {
+  try {
+    if (!snap.metadata || !snap.metadata.fromCache) { ownerSnapT0[k] = 0; return false; }
+    const now = Date.now(); if (!ownerSnapT0[k]) ownerSnapT0[k] = now;
+    return now - ownerSnapT0[k] < 15000;
+  } catch (e) { return false; }
+}
 function ownerUsersEnsure() {
   if (ownerUsersListening || !fb || !isOwnerAccount()) return;
   ownerUsersListening = true;
   try {
     if (!ownerUnsubAuthAcc) ownerUnsubAuthAcc = fb.onSnapshot(fb.collection(fb.db, 'authAccounts'), (sn) => {
+      if (ownerSnapPartial(sn, 'a')) return;
       const m = new Map(); sn.forEach(x => m.set(x.id, x.data() || {})); ownerAuthAcc = m; ownerUsersMerge();
     }, () => {});
   } catch (e) {}
   ownerUnsubUsers = fb.onSnapshot(fb.collection(fb.db, 'users'), (snap) => {
+    if (ownerSnapPartial(snap, 'u')) return;
     const rows = [];
     snap.forEach(d => rows.push(Object.assign({ _uid: d.id }, d.data())));
     // الحسابات بلا اسم مستخدم (وثائق ناقصة) تنزل لآخر القائمة
