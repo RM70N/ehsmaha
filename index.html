@@ -312,8 +312,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/branding/icon-192.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/branding/icon-512.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/branding/apple-touch-icon-180.png?v=2">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<!-- خطوط Google: كانت تعطّل أول رسم حتى يصل ملف CSS من نطاق خارجي (طلبان حاجبان). الآن لا تحجب العرض (media=print ثم all عند الوصول)؛ display=swap كان معتمداً أصلاً فلا تغيير بصري عند وصول الخط. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/shared/eh-fonts.css">
 <link rel="stylesheet" href="/dhmx-welcome/dhmx-welcome.css">
 <link rel="stylesheet" href="/subathon/subathon.css">
@@ -11584,8 +11587,9 @@ function landingCtaClick(){
     this.loaded = false; this.ready = false; this.started = false; this.paused = true; this.failed = !!(this.needsGL && !GL);
     this.pulseT = 0;
     this.ro = null;
+    /* ResizeObserver يستدعي fit() عند أول تخطيط قبل الرسم، فلا حاجة لقراءة clientWidth هنا (كانت تُجبر تخطيطاً متزامناً كاملاً للصفحة عند الإقلاع). بدون RO نقرأ مباشرة كما كان. */
     if (window.ResizeObserver) { this.ro = new ResizeObserver(function(){ self.fit(); }); this.ro.observe(this.inner); }
-    this.fit();
+    else this.fit();
   }
   Tile.prototype.fit = function(){
     var w = this.inner.clientWidth; if (!w) return;
@@ -16185,6 +16189,7 @@ function updateBombTimerUI(remaining, total, circleId, numId) {
     try{ a.setHooks(HOOKS); a.setAvatarResolver(function(u){ return u; }); a.setChatStatus(connState()); }catch(e){}
     if(pendingCfg){ try{ a.begin(pendingCfg); }catch(e){} pendingCfg=null; }
     var q=queue.splice(0); q.forEach(function(x){ try{ if(x[0]==='c') a.chat(x[1],x[2],plat()); else a.gift(x[1].uid,x[1].name,x[1].avatar,x[2],x[3]); }catch(e){} });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer=setInterval(function(){ var b=api(); if(b){ try{ b.setChatStatus(connState()); }catch(e){} syncState(); } },1500);
   }
   function onMessage(e){ var d=e.data; if(!d||d.source!=='ehsemha-bomb3d') return; try{ if(e.source!==frame().contentWindow) return; }catch(x){ return; }
@@ -23311,7 +23316,7 @@ window.goSetupNoTwin = G.goSetup;
 
 </script>
 <script src="/assets/chunks/s-dcd7bf3983.js"></script>
-<script src="/assets/chunks/s-2a6c17a3a2.js"></script>
+<script src="/assets/chunks/s-e1b0ea7cbb.js"></script>
 <script>
 /*
  * محرك توزيع «احسمها» اليومي — Intelligent Daily Rotation Engine
@@ -25114,6 +25119,7 @@ function tugValidateWords(teamAName, teamBName, teamAKw, teamBKw, pullKw) {
     try { a.setHooks(HOOKS); a.setLinkStatus(connState() === 'connected', connState() === 'connected' ? 'الشات متصل' : 'الشات غير متصل'); } catch (e) {}
     if (pendingCfg) { var ok = false; try { ok = a.open(pendingCfg); } catch (e) {} pendingCfg = null; if (!ok) setStatus('err', '⚠️ تعذّر فتح اللعبة'); }
     var q = queue.splice(0); q.forEach(function (ev) { try { a.receiveEvent(ev); } catch (e) {} });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer = setInterval(function () {
       var b = api(); if (!b) return;
       var cs = connState(); try { b.setLinkStatus(cs === 'connected', cs === 'connected' ? 'الشات متصل' : 'الشات غير متصل'); } catch (e) {}
@@ -28246,6 +28252,7 @@ document.addEventListener('DOMContentLoaded', function () {
     a.setChatStatus(connState());
     if(pendingCfg){ a.settings(pendingCfg); a.newMatch(); pendingCfg=null; }
     var q=queue.splice(0); q.forEach(function(x){ a.chat(x[0],x[1],x[2],x[3],x[4]); });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer=setInterval(function(){ var b=api(); if(b) b.setChatStatus(connState()); },1500);
   }
   function onMessage(e){ var d=e.data; if(!d||d.source!=='ehsemha-roulette3d') return; try{ if(e.source!==frame().contentWindow) return; }catch(x){ return; }
@@ -28425,6 +28432,7 @@ var xoParticipants = new Map();                // uniqueId -> user (لاعبو �
     try { a.setHooks(HOOKS); a.setLinkStatus(cs === 'connected', cs === 'connected' ? 'الشات متصل' : 'الشات غير متصل'); } catch (e) {}
     if (pendingCfg) { var ok = false; try { ok = a.open(pendingCfg); } catch (e) {} pendingCfg = null; if (!ok) setStatus('err', '⚠️ تعذّر فتح اللعبة'); }
     var q = queue.splice(0); q.forEach(function (ev) { try { a.receiveEvent(ev); } catch (e) {} });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer = setInterval(function () {
       var b = api(); if (!b) return;
       var c = connState(); try { b.setLinkStatus(c === 'connected', c === 'connected' ? 'الشات متصل' : 'الشات غير متصل'); } catch (e) {}

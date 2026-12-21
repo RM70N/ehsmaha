@@ -58,12 +58,14 @@ ART.vault = (() => {
 })();
 
 
-function segMove(seg) {
-  const on = seg.querySelector('button.active'), ink = seg.querySelector(':scope>i');
-  if (!on || !on.offsetWidth) return;
-  ink.style.width = on.offsetWidth + 'px'; ink.style.translate = on.offsetLeft + 'px 0';
+/* قراءة كل القياسات أولاً ثم الكتابة دفعة واحدة: كان لكل مقطع قراءة offsetWidth بعد كتابة سابقة (Layout Thrashing = تخطيط كامل لكل مقطع عند كل تنقّل). الناتج البصري مطابق. */
+function segMoveAll(list) {
+  const jobs = [];
+  for (const seg of list) { const on = seg.querySelector('button.active'), ink = seg.querySelector(':scope>i'); if (!on || !ink) continue; const w = on.offsetWidth; if (!w) continue; jobs.push([ink, w, on.offsetLeft]); }
+  for (const [ink, w, l] of jobs) { ink.style.width = w + 'px'; ink.style.translate = l + 'px 0'; }
 }
-addEventListener('resize', () => $$('.eh-seg').forEach(segMove));
+function segMove(seg) { segMoveAll([seg]); }
+addEventListener('resize', () => segMoveAll($$('.eh-seg')));
 function countUp(el, to, delay = 0, dur = 500) {
   const from = +el.textContent || 0;
   if (calm.matches || from === to) { el.textContent = to; return; }
@@ -94,7 +96,7 @@ if (document.readyState === 'complete') setTimeout(wireAll, 0); else window.addE
 $$('[data-ic]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)));
 $$('[data-art]').forEach(el => { if (ART[el.dataset.art]) el.innerHTML = ART[el.dataset.art]; });
 $$('[data-logo]').forEach(i => { i.src = '/assets/branding/icon-96.png'; });
-const setSeg = () => $$('.eh-seg').forEach(segMove);
+const setSeg = () => segMoveAll($$('.eh-seg'));
 
 /* ---------- حصر التركيز (القائمة والنوافذ) ---------- */
 let trap = null, opener = null;

@@ -88,6 +88,7 @@ function updateBombTimerUI(remaining, total, circleId, numId) {
     try{ a.setHooks(HOOKS); a.setAvatarResolver(function(u){ return u; }); a.setChatStatus(connState()); }catch(e){}
     if(pendingCfg){ try{ a.begin(pendingCfg); }catch(e){} pendingCfg=null; }
     var q=queue.splice(0); q.forEach(function(x){ try{ if(x[0]==='c') a.chat(x[1],x[2],plat()); else a.gift(x[1].uid,x[1].name,x[1].avatar,x[2],x[3]); }catch(e){} });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer=setInterval(function(){ var b=api(); if(b){ try{ b.setChatStatus(connState()); }catch(e){} syncState(); } },1500);
   }
   function onMessage(e){ var d=e.data; if(!d||d.source!=='ehsemha-bomb3d') return; try{ if(e.source!==frame().contentWindow) return; }catch(x){ return; }

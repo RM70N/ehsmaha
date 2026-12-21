@@ -107,6 +107,7 @@ function tugValidateWords(teamAName, teamBName, teamAKw, teamBKw, pullKw) {
     try { a.setHooks(HOOKS); a.setLinkStatus(connState() === 'connected', connState() === 'connected' ? 'الشات متصل' : 'الشات غير متصل'); } catch (e) {}
     if (pendingCfg) { var ok = false; try { ok = a.open(pendingCfg); } catch (e) {} pendingCfg = null; if (!ok) setStatus('err', '⚠️ تعذّر فتح اللعبة'); }
     var q = queue.splice(0); q.forEach(function (ev) { try { a.receiveEvent(ev); } catch (e) {} });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer = setInterval(function () {
       var b = api(); if (!b) return;
       var cs = connState(); try { b.setLinkStatus(cs === 'connected', cs === 'connected' ? 'الشات متصل' : 'الشات غير متصل'); } catch (e) {}

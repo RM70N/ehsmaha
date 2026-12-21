@@ -8,7 +8,7 @@ const http = require('http');
 const fs = require('fs');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
-const ROOT = path.join(__dirname, '../..');
+const ROOT = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.join(__dirname, '../..');
 const HOSTS = { 'ehsmaha-wbkn.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha-piratetok-bridge.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha-piratetok-bridge-6e47.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha-zuao.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha.onrender.com': { ws: 18082, ctl: 19082 } };
 const PRIMARY = HOSTS['ehsmaha-wbkn.onrender.com'];
 const FALLBACK = HOSTS['ehsmaha.onrender.com'];

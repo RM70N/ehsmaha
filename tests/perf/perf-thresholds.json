@@ -1,12 +1,48 @@
 {
-  "_note": "عتبات هامشها واسع فوق القيم المقاسة بعد التحسين (Chromium بدون GPU، تقليل معالج 4×). القيم قبل التحسين كانت أعلى بكثير: wheel.p95≈167، grid.elimCallMsAvg≈363، chat.chatSyncMs≈16900. تجاوز أي عتبة = تراجع أداء.",
-  "max": {
+ "_note": "عتبات مطلقة لكل ملف شخصي (CPU throttle) + ميزانيات ثابتة + أهداف Web Vitals. مصدر الأرقام: قياسات فعلية في tests/perf/RESULTS/ مع هامش ~1.5×. في CI يُفضَّل الوضع النسبي --base (مقارنة بالأساس على نفس الجهاز) لتفادي إنذارات اختلاف سرعة الأجهزة.",
+ "ciProfile": "low",
+ "smokeGames": [
+  "main",
+  "cw",
+  "bomb",
+  "tug",
+  "cannon"
+ ],
+ "relative": {
+  "ratio": 1.35,
+  "minDeltaDefault": 60,
+  "minDelta": {
+   "wheel": 15,
+   "grid": 25,
+   "chat": 80,
+   "nav": 120,
+   "game": 150,
+   "static": 0
+  }
+ },
+ "budgets": {
+  "static.indexHtmlGzKB": 760,
+  "static.scriptsGzKB": 3300,
+  "static.indexHtmlRawKB": 2800,
+  "static.scriptTags": 130
+ },
+ "targets": {
+  "nav.lcpMs": 2500,
+  "nav.inpMs": 200,
+  "nav.cls": 0.1
+ },
+ "profiles": {
+  "low": {
+   "cpuRate": 4,
+   "participants": 40,
+   "max": {
     "wheel.p95": 50,
     "wheel.p99": 67,
     "wheel.over100": 2,
     "wheel.rebuilds": 0,
     "wheel.blankVisibleRowFrames": 0,
     "wheel.errors": 0,
+    "wheel.centerMismatch": 0,
     "grid.elimCallMsAvg": 120,
     "grid.layoutsPerElim": 20,
     "grid.frameP99": 300,
@@ -14,8 +50,46 @@
     "chat.joinSyncMs": 1200,
     "chat.chatSyncMs": 300,
     "chat.chatItemsInDom": 120,
-    "nav.nextFrameP95": 600,
-    "nav.loadWallMs": 9000,
+    "nav.nextFrameP95": 450,
+    "nav.loadWallMs": 7500,
     "nav.errors": 0
+   },
+   "gameDefault": {
+    "join.p95": 700,
+    "round.max": 1000,
+    "play.p95": 500,
+    "exit.max": 1000,
+    "heapGrowthMB": 12,
+    "error": 0
+   },
+   "gameMax": {
+    "bomb": {
+     "join.p95": 1100,
+     "round.max": 2200,
+     "play.p95": 700
+    },
+    "cannon": {
+     "play.p95": 3500
+    },
+    "tug": {
+     "join.p95": 800,
+     "play.p95": 600
+    }
+   }
+  },
+  "mid": {
+   "cpuRate": 2,
+   "participants": 40,
+   "max": {},
+   "gameDefault": {},
+   "gameMax": {}
+  },
+  "desktop": {
+   "cpuRate": 1,
+   "participants": 40,
+   "max": {},
+   "gameDefault": {},
+   "gameMax": {}
   }
+ }
 }
