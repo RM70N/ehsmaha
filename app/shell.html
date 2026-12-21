@@ -18466,7 +18466,7 @@ function ownerUsersMerge() {
     if (have.has(uid)) return;
     extra.push({ _uid: uid, email: a.email || '', createdAt: a.createdAt, _authOnly: true, _provider: a.provider });
   });
-  const rows = ownerUsersDocs.map(u => ownerAuthAcc.has(u._uid) ? Object.assign({ _inAuth: true }, u) : u).concat(extra);
+  const rows = ownerUsersDocs.map(u => { const a = ownerAuthAcc.get(u._uid); return a ? Object.assign({ _inAuth: true }, u, a.createdAt ? { createdAt: a.createdAt } : {}) : u; }).concat(extra);
   rows.sort((a, b) => (!a.username - !b.username) || (a.username || '').localeCompare(b.username || ''));
   ownerUsersCache = rows;
   ownerUsersCountApply(rows);
@@ -18485,38 +18485,49 @@ async function ownerAuthCountSync() {
   ownerUsersCountSave(n); ownerUsersCountShow(n, false);
   return n;
 }
-// أول لقطة من ذاكرة المتصفح قد تحوي مستنداً أو اثنين فقط قبل وصول البيانات من الخادم — نتجاهلها (بحد أقصى 15 ثانية)
-// حتى لا يظهر العدد «1» مؤقتاً. الجلسة بلا تخزين دائم، فما في الذاكرة جزئي دائماً.
-const ownerSnapT0 = {};
-function ownerSnapPartial(snap, k) {
-  try {
-    if (!snap.metadata || !snap.metadata.fromCache) { ownerSnapT0[k] = 0; return false; }
-    const now = Date.now(); if (!ownerSnapT0[k]) ownerSnapT0[k] = now;
-    return now - ownerSnapT0[k] < 15000;
-  } catch (e) { return false; }
+// تشخيص ظاهر للمالك أثناء «جارِ التحميل» (يُعرض في دليل المستخدمين لو تأخرت البيانات)
+const ownerUsersDiag = { u: '', a: '', t0: 0 };
+function ownerUsersDiagText() {
+  const sec = ownerUsersDiag.t0 ? Math.round((Date.now() - ownerUsersDiag.t0) / 1000) : 0;
+  return 'الوضع: ' + ownerFailoverMode() + ' · مضى ' + sec + ' ث' + (ownerUsersDiag.u ? ' · users: ' + ownerUsersDiag.u : '') + (ownerUsersDiag.a ? ' · authAccounts: ' + ownerUsersDiag.a : '');
 }
+const ownerSnapSrv = { u: false, a: false };
+function ownerUsersApplyDocs(snap) { const rows = []; snap.forEach(d => rows.push(Object.assign({ _uid: d.id }, d.data()))); ownerUsersDocs = rows; ownerUsersMerge(); }
+function ownerAuthApplyDocs(sn) { const m = new Map(); sn.forEach(x => m.set(x.id, x.data() || {})); ownerAuthAcc = m; ownerUsersMerge(); }
 function ownerUsersEnsure() {
   if (ownerUsersListening || !fb || !isOwnerAccount()) return;
-  ownerUsersListening = true;
-  try {
-    if (!ownerUnsubAuthAcc) ownerUnsubAuthAcc = fb.onSnapshot(fb.collection(fb.db, 'authAccounts'), (sn) => {
-      if (ownerSnapPartial(sn, 'a')) return;
-      const m = new Map(); sn.forEach(x => m.set(x.id, x.data() || {})); ownerAuthAcc = m; ownerUsersMerge();
-    }, () => {});
-  } catch (e) {}
+  ownerUsersListening = true; ownerUsersDiag.t0 = Date.now(); ownerSnapSrv.u = ownerSnapSrv.a = false;
+  const errTxt = (e) => String((e && (e.code || e.message)) || e || '').slice(0, 80);
+  const refreshUi = () => { try { ownerUsersRenderList(); if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {} };
+  // مرآة Auth: قراءة مباشرة من الخادم (كل الحسابات) ثم مستمع صغير للحسابات الأحدث فقط
+  const loadAuth = async () => {
+    try {
+      const sn = await fb.getDocs(fb.collection(fb.db, 'authAccounts')); ownerSnapSrv.a = true; ownerAuthApplyDocs(sn);
+      let newest = 0; sn.forEach(x => { const t = x.data().createdAt; const m = t && t.toMillis ? t.toMillis() : 0; if (m > newest) newest = m; });
+      if (!ownerUnsubAuthAcc) {
+        const q = newest ? fb.query(fb.collection(fb.db, 'authAccounts'), fb.where('createdAt', '>', new Date(newest))) : fb.collection(fb.db, 'authAccounts');
+        ownerUnsubAuthAcc = fb.onSnapshot(q, (s2) => { if (s2.metadata && s2.metadata.fromCache && !ownerSnapSrv.a) return; s2.forEach(x => ownerAuthAcc.set(x.id, x.data() || {})); ownerUsersMerge(); }, () => {});
+      }
+    } catch (e) { ownerUsersDiag.a = errTxt(e); refreshUi(); }
+  };
+  loadAuth();
   ownerUnsubUsers = fb.onSnapshot(fb.collection(fb.db, 'users'), (snap) => {
-    if (ownerSnapPartial(snap, 'u')) return;
-    const rows = [];
-    snap.forEach(d => rows.push(Object.assign({ _uid: d.id }, d.data())));
-    // الحسابات بلا اسم مستخدم (وثائق ناقصة) تنزل لآخر القائمة
-    rows.sort((a, b) => (!a.username - !b.username) || (a.username || '').localeCompare(b.username || ''));
-    ownerUsersDocs = rows;
-    ownerUsersMerge();
-    ownerUsersRenderList();
+    const partial = !!(snap.metadata && snap.metadata.fromCache);
+    if (partial && !ownerSnapSrv.u) { return; }          // لقطة جزئية من الذاكرة: ننتظر الخادم (والحارس أدناه يضمن القراءة المباشرة)
+    if (!partial) ownerSnapSrv.u = true;
+    ownerUsersApplyDocs(snap);
     if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts();
   }, (err) => {
+    ownerUsersDiag.u = errTxt(err); refreshUi();
     document.getElementById('owner-users-list').innerHTML = '<div class="owner-empty">⚠️ تعذّر تحميل المستخدمين: ' + ownerEscape(err.message) + '</div>';
   });
+  // حارس: لو لم تصل لقطة الخادم خلال 6 ثوانٍ نقرأ users مباشرة (ونكرّر المحاولة كل 8 ثوانٍ حتى تصل)
+  const guard = async () => {
+    if (ownerSnapSrv.u) return;
+    try { const sn = await fb.getDocs(fb.collection(fb.db, 'users')); if (!ownerSnapSrv.u) { ownerSnapSrv.u = true; ownerUsersApplyDocs(sn); } }
+    catch (e) { ownerUsersDiag.u = errTxt(e); refreshUi(); setTimeout(guard, 8000); }
+  };
+  setTimeout(guard, 6000);
 }
 async function ownerUsersCountRefresh(force) {
   const el = document.getElementById('owner-users-count');
