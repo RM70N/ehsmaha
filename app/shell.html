@@ -10156,6 +10156,19 @@ let currentUsername = null;  // resolved username from Firestore
 // onAuthStateChanged (which fires the instant the Auth account is created,
 // before Firestore has the username saved) from racing us to the
 // choose-username screen meant only for first-time Google sign-ins.
+// ==================== عدّاد الحسابات الحقيقي (Firebase Authentication) ====================
+// المتصفح لا يستطيع قراءة قائمة حسابات Auth، فنعدّ كل حساب جديد لحظة إنشائه في Auth (قبل اختيار اليوزر)
+// بزيادة config/homeStats.registeredCount بمقدار 1 (القاعدة تسمح بزيادة واحدة فقط). مرة واحدة لكل حساب.
+function authCountIfNew(user) {
+  try {
+    if (!user || !fb || !user.metadata) return;
+    const m = user.metadata; if (!m.creationTime || m.creationTime !== m.lastSignInTime) return;   // حساب أُنشئ الآن
+    const key = 'eh_acnt_' + user.uid; if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+    fb.updateDoc(fb.doc(fb.db, 'config', 'homeStats'), { registeredCount: fb.increment(1) }).catch(() => { try { localStorage.removeItem(key); } catch (e) {} });
+  } catch (e) {}
+}
+
 let authSignupInProgress = false;
 // آخر uid شُغّلت له سلسلة الإقلاع بعد الدخول — تمنع تشغيلها مرتين لنفس الحساب
 // (onAuthStateChanged + authHandleLogin قد يوجّهان نفس الدخول).
@@ -11043,6 +11056,7 @@ async function authHandleSignup(e) {
     }
     const cred = await authWithTimeout(fb.createUserWithEmailAndPassword(fb.auth, email, pass));
     createdCred = cred;
+    authCountIfNew(cred.user);
     try {
       await authWithTimeout(authReserveUsername(cred.user.uid, username, email, 'password'), 25000);
     } catch (errR) {
@@ -11053,7 +11067,6 @@ async function authHandleSignup(e) {
     authCacheUsername(cred.user.uid, username);
     // حساب جديد فعلياً (لا إعادة دخول) — زد عداد الصفحة الرئيسية الحي. best-effort،
     // ما يوقف تدفق التسجيل لو فشل.
-    fb.updateDoc(fb.doc(fb.db, 'config', 'homeStats'), { registeredCount: fb.increment(1) }).catch(() => {});
     try { await fb.updateProfile(cred.user, { displayName: username }); } catch (e2) {}
     currentUser = cred.user;
     currentUsername = username;
@@ -11276,7 +11289,6 @@ async function authHandleChooseUsername(e) {
     authCacheUsername(user.uid, username);
     // أول ظهور فعلي لهذا الحساب (اختيار يوزرنيم لأول مرة بعد Google) — زد عداد
     // الصفحة الرئيسية الحي. best-effort، ما يوقف تدفق التسجيل لو فشل.
-    fb.updateDoc(fb.doc(fb.db, 'config', 'homeStats'), { registeredCount: fb.increment(1) }).catch(() => {});
     try { await fb.updateProfile(user, { displayName: username }); } catch (e2) {}
     currentUsername = username;
     authUpdateChip();
@@ -16642,6 +16654,7 @@ function authBoot() {
       // read that would incorrectly show the Google-only choose-username screen.
       if (authSignupInProgress) return;
       currentUser = user;
+      if (user) authCountIfNew(user);
       document.getElementById('auth-loader').classList.add('hidden');
       if (!user) {
         authRouteSeq++;
@@ -18416,6 +18429,7 @@ function ownerUsersCountSave(n) {   // لا يحفظ إلا الأكبر
 }
 function ownerUsersCountShow(n, stale) {
   ownerUsersCountStale = !!stale;
+  n = Math.max(+n || 0, window.__ehAuthTotal || 0);
   const el = document.getElementById('owner-users-count'); if (el) el.textContent = n;
   try { if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {}
 }
@@ -18482,6 +18496,13 @@ function ownerBoot() {
   // ---- Users: العدد فقط عند الإقلاع (استعلام تجميعي رخيص + كاش 15 دقيقة). القائمة الكاملة لا تُحمَّل إلا عند الحاجة
   //      (تاب المستخدمين/الحسابات الجديدة/اقتراحات الأسماء) عبر ownerUsersEnsure — قبل كانت تُقرأ كل مجموعة users عند كل دخول للمالك
   //      وهذا كان يستهلك حصة Firestore اليومية بسرعة.
+  try {
+    if (!window.__ehAuthTotalUnsub) window.__ehAuthTotalUnsub = fb.onSnapshot(fb.doc(fb.db, 'config', 'homeStats'), (snap) => {
+      const d = snap.exists() ? snap.data() : {};
+      window.__ehAuthTotal = Math.max(0, (d.baseOffset || 0) + (d.registeredCount || 0));
+      const el = document.getElementById('owner-users-count'); if (el) { ownerUsersCountShow(+el.textContent || 0, ownerUsersCountStale); }
+    }, () => {});
+  } catch (e) {}
   ownerUsersCountRefresh();
 
   // ---- Streamers tab: live list of who is currently linked / running which game ----
