@@ -14,7 +14,7 @@
   const filtered=()=>users().filter(u=>(plat==='all'||(plat==='tt'?!!u.linkedTiktokUsername:kind(u)===plat))&&(!q||(dn(u)+' '+(u.email||'')+' '+(u.linkedTiktokUsername||'')+' '+(u.username||'')).toLowerCase().includes(q.replace(/^@+/,'').toLowerCase())));
   const KIND_T={tt:'مرتبط بتيك توك',email:'بريد إلكتروني',google:'حساب Google'};
   function urows(){
-    const A=filtered(); if(!users().length) return `<div class="state">${icon('users')}<h4>جارِ تحميل المستخدمين…</h4><p>تظهر القائمة فور وصولها من قاعدة البيانات.</p></div>`;
+    const A=filtered(); if(!users().length) return `<div class="state">${icon('users')}<h4>جارِ تحميل المستخدمين…</h4><p>تظهر القائمة فور وصولها من قاعدة البيانات.</p><p class="hint" dir="auto">${esc(String(L.G('ownerUsersDiagText')?(()=>{try{return L.H.ownerUsersDiagText();}catch(e){return '';}})():''))}</p></div>`;
     if(!A.length) return `<div class="state">${icon('search')}<h4>لا نتائج مطابقة</h4><p>جرّب اسمًا آخر أو أزل الفلتر.</p></div>`;
     return `<div class="list" role="listbox" aria-label="المستخدمون">${A.slice(0,200).map((u,i)=>`
       <button class="u-row" role="option" aria-selected="${sel===uk(u)}" data-u="${esc(uk(u))}" style="--i:${Math.min(i,10)}">
