@@ -12,10 +12,10 @@
   var H = window.EhsmahaStreamerHeader;
   if (!H || typeof H.mount !== 'function') return;
 
-  /* ألعاب الستريمر (39): page id بدون البادئة pg- */
+  /* ألعاب الستريمر (43): page id بدون البادئة pg- */
   var GAMES = ('cannon cr ev dash guessword sniper battery roulette timer bomb lastletter whoami reverseword priceguess ' +
     'crownsteal letterscramble countrywar box chairs findball flagguess wordrace draw tug rlgl maze tt10 glz volcanic-lands hz ig ' +
-    'roulette3d xo ek almeezan wesh hq latatayeh harfnajat spaceodyssey').split(' ');
+    'roulette3d xo ek almeezan wesh hq latatayeh harfnajat spaceodyssey lastcard spot notwin').split(' ');
 
   /* ألعاب iframe: الزر الرئيسي = زر «خروج» في شريط الاستضافة */
   var EXIT_SEL = '.b3s-bar button, .rr3d-bar button, .xo-host-bar button, .ehsn-bar button';
@@ -137,6 +137,7 @@
 
   var CSS =
     '.ehsh-host{position:fixed;top:0;left:0;right:0;z-index:60}' +
+    '.page.ehsh-on>.ehsh-host{position:fixed!important;top:0!important;left:0!important;right:0!important;width:auto!important}' +   /* بعض الصفحات تفرض position:relative على كل أبنائها */
     /* مساحة محجوزة للهيدر أعلى الصفحة (بدون تغيير حشوة الصفحة) */
     '.page.ehsh-on::before{content:"";display:block;flex:none;height:var(--ehsh-h,84px)}' +
     /* الأزرار الأصلية المكرّرة تُخفى بصرياً فقط وتبقى تعمل برمجياً */
