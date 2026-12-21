@@ -78,7 +78,7 @@
           <div class="ttl" style="color:rgba(255,255,255,.8)">${icon('users')}إجمالي المستخدمين</div>
           <div class="big-num" id="hm-users">${fmt(users)}${usersTag()}</div>
           <button class="btn btn-ghost btn-sm" data-go="users" style="align-self:flex-start;background:rgba(0,0,0,.28)">فتح دليل المستخدمين${icon('arrowl')}</button>
-          <button class="btn btn-ghost btn-sm" data-floor style="align-self:flex-start;background:rgba(0,0,0,.18)" title="مزامنة العدّاد مع حسابات Auth">عدّاد Auth</button>
+          <button class="btn btn-ghost btn-sm" data-floor style="align-self:flex-start;background:rgba(0,0,0,.18)" title="تحديث العدد من حسابات Auth (بلا Firestore)">تحديث من Auth</button>
         </div>
         <div class="panel hg-streamers hg-box" data-fx="up">
           <div class="ttl">${icon('radio')}الستريمرز النشطون<span class="dot live"></span></div>
@@ -106,10 +106,8 @@
     mount(v){
       Motion.tilt(v);
       v.addEventListener('click',(e)=>{ if(!e.target.closest('[data-floor]')) return;
-        const cur=+T('owner-users-count')||0;
-        const m=UI.modal({title:'عدّاد حسابات Auth',html:'<p class="hint">العدد الحالي المعروض <b class="num">'+fmt(cur)+'</b>. تكتب مرآة Auth كل حساب جديد لحظة تسجيله، والمزامنة تضبط عدّاد الصفحة الرئيسية على عدد هذه المرآة.</p>',foot:'<button class="btn btn-primary" data-ok>مزامنة الآن</button><button class="btn btn-ghost" data-no>إغلاق</button>'});
-        m.el.querySelector('[data-no]').onclick=m.close;
-        m.el.querySelector('[data-ok]').onclick=async()=>{ try{ const n=await H.ownerAuthCountSync(); m.close(); UI.toast('تمت المزامنة: '+fmt(n||0)); live.changed(); }catch(er){ UI.toast('تعذّرت المزامنة','bad'); } };
+        UI.toast('جارِ التحديث من Auth…');
+        Promise.resolve().then(()=>H.ownerUsersCountRefresh(true)).then(()=>{ UI.toast('تم: '+fmt(+T('owner-users-count')||0)); live.changed(); }).catch(()=>UI.toast('تعذّر التحديث','bad'));
       });
       const b=$('#home-open-menu',v); if(b) b.onclick=(e)=>Studio.nav.open(e.currentTarget);
       OS().enter('streamers'); OS().enter('rounds'); OS().enter('sevt'); OS().enter('event100'); try{ H.ownerUsersCountRefresh&&H.ownerUsersCountRefresh(); }catch(e){}   /* عدد المستخدمين فقط — القائمة الكاملة لا تُحمَّل من الرئيسية (توفير حصة Firestore) */

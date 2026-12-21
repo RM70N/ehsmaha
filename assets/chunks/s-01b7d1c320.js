@@ -287,19 +287,18 @@ let currentUsername = null;  // resolved username from Firestore
 // choose-username screen meant only for first-time Google sign-ins.
 // ==================== عدّاد الحسابات الحقيقي (Firebase Authentication) ====================
 // المتصفح لا يستطيع قراءة قائمة حسابات Auth، فنعدّ كل حساب جديد لحظة إنشائه في Auth (قبل اختيار اليوزر)
-// بزيادة config/homeStats.registeredCount بمقدار 1 (القاعدة تسمح بزيادة واحدة فقط). مرة واحدة لكل حساب.
+// بتسجيله في Realtime Database (authDir/accounts) — دون أي قراءة/كتابة Firestore. مرة واحدة لكل حساب.
 function authCountIfNew(user) {
   try {
-    if (!user || !fb || !user.metadata) return;
+    if (!user || !fb || !fb.rtdb || !user.metadata) return;
     const m = user.metadata; if (!m.creationTime || m.creationTime !== m.lastSignInTime) return;   // حساب أُنشئ الآن
     const key = 'eh_acnt_' + user.uid; if (localStorage.getItem(key)) return;
     localStorage.setItem(key, '1');
-    fb.updateDoc(fb.doc(fb.db, 'config', 'homeStats'), { registeredCount: fb.increment(1) }).catch(() => { try { localStorage.removeItem(key); } catch (e) {} });
-    try {   // مرآة للمالك: سجل Auth هذا الحساب (يُنشأ مرة واحدة بحكم القاعدة)
-      const pid = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || '';
-      const prov = pid === 'google.com' ? 'google' : (pid === 'password' ? 'password' : 'other');
-      fb.setDoc(fb.doc(fb.db, 'authAccounts', user.uid), { uid: user.uid, email: String(user.email || '').slice(0, 200), provider: prov, createdAt: fb.serverTimestamp() }).catch(() => {});
-    } catch (e) {}
+    const pid = (user.providerData && user.providerData[0] && user.providerData[0].providerId) || '';
+    const prov = pid === 'google.com' ? 'google' : (pid === 'password' ? 'password' : 'other');
+    // Realtime Database (لا يستهلك حصة Firestore): authDir/accounts/<uid> — يُنشأ مرة واحدة بحكم القاعدة
+    fb.rtdbSet(fb.rtdbRef(fb.rtdb, 'authDir/accounts/' + user.uid), { e: String(user.email || '').slice(0, 200), p: prov, c: Date.now() })
+      .catch(() => { try { localStorage.removeItem(key); } catch (e) {} });
   } catch (e) {}
 }
 
@@ -9443,7 +9442,6 @@ function ownerUsersCountSave(n) {   // لا يحفظ إلا الأكبر
 }
 function ownerUsersCountShow(n, stale) {
   ownerUsersCountStale = !!stale;
-  n = Math.max(+n || 0, window.__ehAuthTotal || 0);
   const el = document.getElementById('owner-users-count'); if (el) el.textContent = n;
   try { if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {}
 }
@@ -9480,58 +9478,53 @@ function ownerUsersMerge() {
   try { if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts(); } catch (e) {}
   try { if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {}
 }
-// مزامنة عدّاد الحسابات (config/homeStats) مع عدد مرآة Auth: registeredCount = العدد − baseOffset
-async function ownerAuthCountSync() {
-  if (!isOwnerAccount()) return null;
-  const sa = await fb.getCountFromServer(fb.collection(fb.db, 'authAccounts'));
-  const n = sa.data().count;
-  const ref = fb.doc(fb.db, 'config', 'homeStats');
-  const cur = await fb.getDoc(ref); const base = cur.exists() ? (cur.data().baseOffset || 0) : 0;
-  await fb.setDoc(ref, { registeredCount: Math.max(0, n - base) }, { merge: true });
-  ownerUsersCountSave(n); ownerUsersCountShow(n, false);
-  return n;
+// ===== حسابات Auth من Realtime Database (authDir/accounts) — المصدر الأساسي للعدد والدليل، بلا Firestore =====
+// تُملأ من الخادم (Admin SDK) وتُضاف لكل حساب جديد لحظة إنشائه. سجل مضغوط: e بريد، p مزوّد، c وقت الإنشاء (ملّي).
+function ownerAuthRow(v) { const c = +v.c || 0; return { email: v.e || '', provider: v.p || 'other', createdAt: { toMillis: () => c } }; }
+async function ownerAuthDirLoad() {
+  if (!fb || !fb.rtdb || !isOwnerAccount()) return false;
+  const ref = fb.rtdbRef(fb.rtdb, 'authDir/accounts');
+  const snap = await fb.rtdbGet(ref);
+  const m = new Map(); let newest = 0;
+  if (snap.exists()) snap.forEach((ch) => { const v = ch.val() || {}; m.set(ch.key, ownerAuthRow(v)); if ((+v.c || 0) > newest) newest = +v.c || 0; });
+  ownerAuthAcc = m; ownerSnapSrv.a = true; ownerUsersMerge();
+  try { ownerUsersCountSave(m.size); } catch (e) {}
+  // الحسابات الجديدة لحظياً: مستمع صغير لما بعد آخر وقت معروف فقط
+  if (!ownerUnsubAuthAcc && fb.rtdbOnValue && fb.rtdbQuery && fb.rtdbOrderByChild && fb.rtdbStartAt) {
+    const q = fb.rtdbQuery(ref, fb.rtdbOrderByChild('c'), fb.rtdbStartAt(newest + 1));
+    ownerUnsubAuthAcc = fb.rtdbOnValue(q, (s2) => {
+      if (!s2.exists()) return; let ch = false;
+      s2.forEach((x) => { if (!ownerAuthAcc.has(x.key)) { ownerAuthAcc.set(x.key, ownerAuthRow(x.val() || {})); ch = true; } });
+      if (ch) { ownerUsersMerge(); }
+    }, () => {});
+  }
+  return true;
 }
-// تشخيص ظاهر للمالك أثناء «جارِ التحميل» (يُعرض في دليل المستخدمين لو تأخرت البيانات)
+const ownerSnapSrv = { u: false, a: false };
 const ownerUsersDiag = { u: '', a: '', t0: 0 };
 function ownerUsersDiagText() {
   const sec = ownerUsersDiag.t0 ? Math.round((Date.now() - ownerUsersDiag.t0) / 1000) : 0;
-  return 'الوضع: ' + ownerFailoverMode() + ' · مضى ' + sec + ' ث' + (ownerUsersDiag.u ? ' · users: ' + ownerUsersDiag.u : '') + (ownerUsersDiag.a ? ' · authAccounts: ' + ownerUsersDiag.a : '');
+  return 'الوضع: ' + ownerFailoverMode() + ' · مضى ' + sec + ' ث' + (ownerUsersDiag.u ? ' · users: ' + ownerUsersDiag.u : '') + (ownerUsersDiag.a ? ' · Auth: ' + ownerUsersDiag.a : '');
 }
-const ownerSnapSrv = { u: false, a: false };
 function ownerUsersApplyDocs(snap) { const rows = []; snap.forEach(d => rows.push(Object.assign({ _uid: d.id }, d.data()))); ownerUsersDocs = rows; ownerUsersMerge(); }
-function ownerAuthApplyDocs(sn) { const m = new Map(); sn.forEach(x => m.set(x.id, x.data() || {})); ownerAuthAcc = m; ownerUsersMerge(); }
 function ownerUsersEnsure() {
   if (ownerUsersListening || !fb || !isOwnerAccount()) return;
   ownerUsersListening = true; ownerUsersDiag.t0 = Date.now(); ownerSnapSrv.u = ownerSnapSrv.a = false;
   const errTxt = (e) => String((e && (e.code || e.message)) || e || '').slice(0, 80);
   const refreshUi = () => { try { ownerUsersRenderList(); if (typeof OwnerStudio !== 'undefined' && OwnerStudio.notify) OwnerStudio.notify(); } catch (e) {} };
-  // مرآة Auth: قراءة مباشرة من الخادم (كل الحسابات) ثم مستمع صغير للحسابات الأحدث فقط
-  const loadAuth = async () => {
-    try {
-      const sn = await fb.getDocs(fb.collection(fb.db, 'authAccounts')); ownerSnapSrv.a = true; ownerAuthApplyDocs(sn);
-      let newest = 0; sn.forEach(x => { const t = x.data().createdAt; const m = t && t.toMillis ? t.toMillis() : 0; if (m > newest) newest = m; });
-      if (!ownerUnsubAuthAcc) {
-        const q = newest ? fb.query(fb.collection(fb.db, 'authAccounts'), fb.where('createdAt', '>', new Date(newest))) : fb.collection(fb.db, 'authAccounts');
-        ownerUnsubAuthAcc = fb.onSnapshot(q, (s2) => { if (s2.metadata && s2.metadata.fromCache && !ownerSnapSrv.a) return; s2.forEach(x => ownerAuthAcc.set(x.id, x.data() || {})); ownerUsersMerge(); }, () => {});
-      }
-    } catch (e) { ownerUsersDiag.a = errTxt(e); refreshUi(); }
-  };
-  loadAuth();
+  ownerAuthDirLoad().catch((e) => { ownerUsersDiag.a = errTxt(e); refreshUi(); });
+  // ملفات المستخدمين (اليوزر وربط تيك توك) من Firestore — للإثراء فقط، لا تدخل في العدد
   ownerUnsubUsers = fb.onSnapshot(fb.collection(fb.db, 'users'), (snap) => {
     const partial = !!(snap.metadata && snap.metadata.fromCache);
-    if (partial && !ownerSnapSrv.u) { return; }          // لقطة جزئية من الذاكرة: ننتظر الخادم (والحارس أدناه يضمن القراءة المباشرة)
+    if (partial && !ownerSnapSrv.u) { return; }
     if (!partial) ownerSnapSrv.u = true;
     ownerUsersApplyDocs(snap);
     if (document.getElementById('owner-newaccounts-overlay').classList.contains('visible')) ownerRenderNewAccounts();
-  }, (err) => {
-    ownerUsersDiag.u = errTxt(err); refreshUi();
-    document.getElementById('owner-users-list').innerHTML = '<div class="owner-empty">⚠️ تعذّر تحميل المستخدمين: ' + ownerEscape(err.message) + '</div>';
-  });
-  // حارس: لو لم تصل لقطة الخادم خلال 6 ثوانٍ نقرأ users مباشرة (ونكرّر المحاولة كل 8 ثوانٍ حتى تصل)
+  }, (err) => { ownerUsersDiag.u = errTxt(err); refreshUi(); });
   const guard = async () => {
     if (ownerSnapSrv.u) return;
     try { const sn = await fb.getDocs(fb.collection(fb.db, 'users')); if (!ownerSnapSrv.u) { ownerSnapSrv.u = true; ownerUsersApplyDocs(sn); } }
-    catch (e) { ownerUsersDiag.u = errTxt(e); refreshUi(); setTimeout(guard, 8000); }
+    catch (e) { ownerUsersDiag.u = errTxt(e); refreshUi(); setTimeout(guard, 10000); }
   };
   setTimeout(guard, 6000);
 }
@@ -9539,22 +9532,12 @@ async function ownerUsersCountRefresh(force) {
   const el = document.getElementById('owner-users-count');
   if (!el || ownerUsersListening) return;   // لو القائمة محمّلة فهي تحدّث العدد بنفسها
   const cached = ownerUsersCountRead();
-  if (ownerFailoverMode() === 'rtdb') {   // حصة Firestore منتهية: العدد ثابت على آخر عدد معروف + تسجيلات جديدة ظهرت بالنسخة الاحتياطية
-    try {
-      const snap = await fb.getDocs(fb.collection(fb.db, 'users')); const docs = [];
-      snap.forEach(d => docs.push(d.data()));
-      ownerUsersCountApply(docs);
-    } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
-    return;
-  }
-  if (!force && cached && Date.now() - cached.at < 15 * 60 * 1000) { ownerUsersCountShow(cached.n, false); return; }
-  try {
-    let n = 0;
-    try { const sa = await fb.getCountFromServer(fb.collection(fb.db, 'authAccounts')); n = sa && sa.data ? sa.data().count : 0; } catch (e0) {}
-    if (!n) { const snap = await fb.getCountFromServer(fb.collection(fb.db, 'users')); n = snap && snap.data ? snap.data().count : 0; }
-    if (n > 0 && !ownerUsersListening) ownerUsersCountShow(ownerUsersCountSave(n), false);
-    else if (cached) ownerUsersCountShow(cached.n, false);
-  } catch (e) { if (cached) ownerUsersCountShow(cached.n, true); }
+  if (!force && cached && Date.now() - cached.at < 5 * 60 * 1000) { ownerUsersCountShow(cached.n, false); return; }
+  try {   // العدد من Auth (RTDB): بلا Firestore
+    const ok = await ownerAuthDirLoad();
+    if (ok && ownerAuthAcc.size) { ownerUsersCountShow(ownerUsersCountSave(ownerAuthAcc.size), false); return; }
+  } catch (e) {}
+  if (cached) ownerUsersCountShow(cached.n, true);
 }
 // عند تبدّل الوضع (انتهاء الحصة/عودتها) نحدّث العدد فوراً
 try { window.addEventListener('fs-failover-mode', () => { try { if (isOwnerAccount()) ownerUsersCountRefresh(true); } catch (e) {} }); } catch (e) {}
@@ -9566,13 +9549,6 @@ function ownerBoot() {
   // ---- Users: العدد فقط عند الإقلاع (استعلام تجميعي رخيص + كاش 15 دقيقة). القائمة الكاملة لا تُحمَّل إلا عند الحاجة
   //      (تاب المستخدمين/الحسابات الجديدة/اقتراحات الأسماء) عبر ownerUsersEnsure — قبل كانت تُقرأ كل مجموعة users عند كل دخول للمالك
   //      وهذا كان يستهلك حصة Firestore اليومية بسرعة.
-  try {
-    if (!window.__ehAuthTotalUnsub) window.__ehAuthTotalUnsub = fb.onSnapshot(fb.doc(fb.db, 'config', 'homeStats'), (snap) => {
-      const d = snap.exists() ? snap.data() : {};
-      window.__ehAuthTotal = Math.max(0, (d.baseOffset || 0) + (d.registeredCount || 0));
-      const el = document.getElementById('owner-users-count'); if (el) { ownerUsersCountShow(+el.textContent || 0, ownerUsersCountStale); }
-    }, () => {});
-  } catch (e) {}
   ownerUsersCountRefresh();
 
   // ---- Streamers tab: live list of who is currently linked / running which game ----
