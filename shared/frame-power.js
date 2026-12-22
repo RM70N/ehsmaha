@@ -37,6 +37,7 @@
       if (!win || !win.requestAnimationFrame) return;
       patch(win);
       win.__ehsHidden = !page.classList.contains('active');
+      win.__norender = win.__ehsHidden; // لعبة القنبلة تفحص هذا فتتخطى composer.render كاملاً (منطقها في مؤقّت مستقل)
     } catch (e) { /* إطار من أصل آخر: لا نلمسه */ }
   }
   function syncPage(page) { var f = page.getElementsByTagName('iframe'); for (var i = 0; i < f.length; i++) sync(f[i]); }
