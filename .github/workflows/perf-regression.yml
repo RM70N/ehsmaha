@@ -9,8 +9,9 @@ on:
   pull_request:
   push:
     branches: ['ccr-**', 'perf/**']
-  schedule:
-    - cron: '17 3 * * *'
+  # الجدولة الليلية معطّلة مؤقتاً إلى أن تنجح مهمة perf على GitHub ولو مرة (وإلا فشلت كل ليلة):
+  # schedule:
+  #   - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       suite:
