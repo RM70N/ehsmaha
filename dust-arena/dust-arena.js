@@ -165,8 +165,11 @@
   window.launchDustArena = launch;
   window.goSetupDustArena = function () {
     show('setup-' + TAG);
-    try { var h = $('dsa-hero'); if (h && !h.querySelector('img') && window.EhsHomeArt) h.insertAdjacentHTML('afterbegin', window.EhsHomeArt(TAG)); } catch (e) {}
+    var put = function () { try { var h = $('dsa-hero'); if (h && !h.querySelector('img') && window.EhsHomeArt) h.insertAdjacentHTML('afterbegin', window.EhsHomeArt(TAG)); } catch (e) {} };
+    /* الرئيسية (مصدر الغلاف) تُبنى عند الحاجة: نطلبها ونضيف الغلاف حين تجهز، مرة واحدة */
+    if (window.EhsHomeArt) put(); else if (!heroWait) { heroWait = true; window.addEventListener('ehs-home-ready', put, { once: true }); if (window.ehsHomeEnsure) window.ehsHomeEnsure(); }
   };
+  var heroWait = false;
   window.dustarenaHandleEvent = handleEvent;
   window.dustarenaApi = api;
   window.ehsDaGoHome = goHomeFrom;

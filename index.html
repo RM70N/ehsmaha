@@ -23427,7 +23427,7 @@ window.goSetupNoTwin = G.goSetup;
 })();
 
 </script>
-<script src="/assets/chunks/s-a141029daa.js"></script>
+<script src="/assets/chunks/s-5bd384c77e.js"></script>
 <script src="/assets/chunks/s-e1b0ea7cbb.js"></script>
 <script>
 /*
@@ -23624,7 +23624,7 @@ window.goSetupNoTwin = G.goSetup;
 window.EHS_MIX_CONFIG = {"epochDay":20801,"frozen":[["almeezan","battery","bomb","box","cannon","chairs","colorrush","cr","cs","cw","draw","ek","ev","fg","findball","glz","guessword","harfnajat","hq","hz","ig","lastcard","latatayeh","ll","lsc","main","maze","notwin","pgs","rlgl","rou","roulette3d","rw","sniper","spaceodyssey","spot","tmr","tt10","tug","volcanic-lands","wai","wesh","wr","xo"]]};
 
 </script>
-<script src="/assets/chunks/s-d861267f01.js"></script>
+<script src="/assets/chunks/s-8f68192176.js"></script>
 <script>
 /* صفحة تشكيلة اليوم + الافتتاحية (بديلة mix-page.js بنفس الواجهة: goDailyMix و mixPageRender) */
 (function () {
@@ -29581,8 +29581,11 @@ var xoParticipants = new Map();                // uniqueId -> user (لاعبو �
   window.launchDustArena = launch;
   window.goSetupDustArena = function () {
     show('setup-' + TAG);
-    try { var h = $('dsa-hero'); if (h && !h.querySelector('img') && window.EhsHomeArt) h.insertAdjacentHTML('afterbegin', window.EhsHomeArt(TAG)); } catch (e) {}
+    var put = function () { try { var h = $('dsa-hero'); if (h && !h.querySelector('img') && window.EhsHomeArt) h.insertAdjacentHTML('afterbegin', window.EhsHomeArt(TAG)); } catch (e) {} };
+    /* الرئيسية (مصدر الغلاف) تُبنى عند الحاجة: نطلبها ونضيف الغلاف حين تجهز، مرة واحدة */
+    if (window.EhsHomeArt) put(); else if (!heroWait) { heroWait = true; window.addEventListener('ehs-home-ready', put, { once: true }); if (window.ehsHomeEnsure) window.ehsHomeEnsure(); }
   };
+  var heroWait = false;
   window.dustarenaHandleEvent = handleEvent;
   window.dustarenaApi = api;
   window.ehsDaGoHome = goHomeFrom;

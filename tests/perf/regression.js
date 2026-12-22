@@ -23,10 +23,17 @@ const RATE = prof.cpuRate; const here = (f) => path.join(__dirname, f);
 const median = (a) => { const s = a.filter((x) => typeof x === 'number').sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 
 function runJson(script, dir, args, env) {
-  const r = spawnSync('node', [here(script), dir, ...args, '--json'], { encoding: 'utf8', timeout: 400000, env: Object.assign({}, process.env, env || {}) });
-  const out = (r.stdout || '').replace(/\n\s*/g, ''); const m = out.match(/\{.*\}\s*$/);
-  if (!m) throw new Error(script + ' لم يُنتج JSON: ' + (r.stderr || out).slice(-300));
-  return JSON.parse(m[0]);
+  // تعليق المتصفح على المشغّلات المشتركة: نسجّل السبب ونعيد المحاولة مرة واحدة ظاهرة في السجل، ثم نفشل
+  for (let attempt = 1; ; attempt++) {
+    const t0 = Date.now();
+    const r = spawnSync('node', [here(script), dir, ...args, '--json'], { encoding: 'utf8', timeout: 400000, env: Object.assign({}, process.env, env || {}) });
+    const out = (r.stdout || '').replace(/\n\s*/g, ''); const m = out.match(/\{.*\}\s*$/); const secs = Math.round((Date.now() - t0) / 1000);
+    console.error('[bench] ' + script + ' ' + dir + ' ' + secs + 's');
+    if (m) return JSON.parse(m[0]);
+    const why = script + ' لم يُنتج JSON (' + dir + '، ' + secs + 'ث، status=' + r.status + ' signal=' + r.signal + (r.error ? ' ' + r.error.code : '') + '): ' + (r.stderr || out).slice(-300);
+    if (attempt >= 2) throw new Error(why);
+    console.log('::warning title=perf-bench-retry::' + why.replace(/\r?\n/g, ' '));
+  }
 }
 /* سجل المقاييس: كل مولّد يُرجع { اسم: قيمة } */
 const GEN = {

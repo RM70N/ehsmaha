@@ -26,7 +26,15 @@ window.MIX_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADim
   var BYCAT = { luck: 'rings', guess: 'words', '3d': 'space', chat: 'race', teams: 'race' };
   function world(id, cat) { var k = MAP[id] || BYCAT[cat] || 'rings'; return Object.assign({ key: k }, W[k]); }
   function motif(w) { return '<svg class="mw" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + w.art + '</svg>'; }
-  function art(id) { return '<div class="mxa">' + (window.EhsHomeArt ? window.EhsHomeArt(id) : '') + '</div>'; }
+  /* الأغلفة من الرئيسية التي تُبنى عند الحاجة: إن لم تُبنَ بعد نطلب بناءها ونملأ الخانات حين تجهز */
+  function art(id) {
+    if (window.EhsHomeArt) return '<div class="mxa">' + window.EhsHomeArt(id) + '</div>';
+    if (window.ehsHomeEnsure) window.ehsHomeEnsure();
+    return '<div class="mxa" data-art="' + id + '"></div>';
+  }
+  window.addEventListener('ehs-home-ready', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.mxa[data-art]'), function (n) { n.innerHTML = window.EhsHomeArt(n.getAttribute('data-art')); n.removeAttribute('data-art'); });
+  });
 
   /* ---------- الصوت: مولَّد بـWebAudio، لا يعمل قبل أول تفاعل ---------- */
   var ac = null, muted = false;

@@ -701,7 +701,7 @@ playScene(0, auto);
   /* أداء: لا تُبنى الرئيسية (≈300KB مضغوطة أغلفة + آلاف العناصر) إلا حين يُحتمل أنها ستُعرض:
      عند فتحها أو صفحة الدخول، أو في وقت فراغ لمن جلسته مسجّلة. الزائر على الصفحة التعريفية لا يحمّلها أبداً. */
   var booting = false, ready = false, queued = [];
-  function run() { start(); ready = true; queued.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
+  function run() { start(); ready = true; window.dispatchEvent(new Event('ehs-home-ready')); queued.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
   function boot() {
     if (booting) return; booting = true;
     if (window.EH_HOME_IMG) return run();
