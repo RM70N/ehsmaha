@@ -21,9 +21,9 @@
   }
  },
  "budgets": {
-  "static.indexHtmlGzKB": 760,
-  "static.scriptsGzKB": 3300,
-  "static.indexHtmlRawKB": 2800,
+  "static.indexHtmlGzKB": 720,
+  "static.scriptsGzKB": 2400,
+  "static.indexHtmlRawKB": 2900,
   "static.scriptTags": 130
  },
  "targets": {
@@ -99,8 +99,34 @@
     "nav.loadWallMs": 3500,
     "nav.errors": 0
    },
-   "gameDefault": {},
-   "gameMax": {}
+   "gameDefault": {
+    "join.p95": 150,
+    "round.max": 300,
+    "play.p95": 150,
+    "exit.max": 350,
+    "heapGrowthMB": 12,
+    "error": 0
+   },
+   "gameMax": {
+    "bomb": {
+     "join.p95": 900,
+     "round.max": 2200,
+     "play.p95": 700,
+     "exit.max": 600
+    },
+    "tug": {
+     "join.p95": 300,
+     "round.max": 250,
+     "play.p95": 300,
+     "exit.max": 300
+    },
+    "cannon": {
+     "join.p95": 200,
+     "round.max": 500,
+     "play.p95": 700,
+     "exit.max": 500
+    }
+   }
   },
   "desktop": {
    "cpuRate": 1,
@@ -124,8 +150,33 @@
     "nav.loadWallMs": 1500,
     "nav.errors": 0
    },
-   "gameDefault": {},
-   "gameMax": {}
+   "gameDefault": {
+    "join.p95": 100,
+    "round.max": 150,
+    "play.p95": 100,
+    "exit.max": 150,
+    "heapGrowthMB": 12,
+    "error": 0
+   },
+   "gameMax": {
+    "bomb": {
+     "join.p95": 900,
+     "round.max": 2200,
+     "play.p95": 600,
+     "exit.max": 500
+    },
+    "tug": {
+     "join.p95": 250,
+     "round.max": 250,
+     "play.p95": 200,
+     "exit.max": 250
+    },
+    "cannon": {
+     "round.max": 300,
+     "play.p95": 700,
+     "exit.max": 500
+    }
+   }
   }
  },
  "soak": {
@@ -137,6 +188,6 @@
   "iframesPerCycle": 0.02,
   "canvasPerCycle": 0.02
  },
- "_calibration": "الحدود = ~1.5–2× القيم المقاسة بعد التحسين (انظر raw/): low=4×، mid=2×، desktop=1× على Chromium بلا GPU. عتبات الألعاب (gameDefault) معبّأة لـ low فقط؛ mid/desktop تُملأ من قياس game-cycle على المعدّل نفسه (الأرقام الحالية في raw/gc-rate*.jsonl إن وُجدت).",
+ "_calibration": "الحدود ≈1.5–2× القيم المقاسة بعد التحسين على Chromium بلا GPU: low=4×، mid=2×، desktop=1× (ألعاب smoke: main, cw, bomb, tug, cannon قيست على 1×/2×/4× في raw/gc-rate*.jsonl وgc-after.jsonl). ميزانيات الحجم الثابتة: index.html gz 679KB، سكربتات gz 2245KB، index.html خام 2840KB، 128 وسم script.",
  "targets_note": "LCP/INP/CLS أهداف: LCP ≤2.5s مُحقَّق عند 1× (2.0s) وغير مُحقَّق عند 2×/4× (5.8s/12.2s) في بيئة الاختبار؛ INP ≤200ms مُحقَّق (40–80ms)؛ CLS ≤0.1 مُحقَّق (≈0)."
 }
