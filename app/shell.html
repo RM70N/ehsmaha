@@ -5784,6 +5784,15 @@ body.ehcat-on .toast{
 
 #pg-ahsemha-home > .back-btn{display:none !important;}
 </style>
+<script>
+/* أداء: تثبيت قوائم الشات أسفلها مرة واحدة لكل إطار. قراءة scrollHeight بعد كل رسالة كانت تُجبر تخطيطاً كاملاً للصفحة
+   مع كل رسالة (33% من المعالج عند 1000 مشارك). الرسائل تُضاف فوراً وبنفس ترتيبها؛ المؤجَّل هو التمرير فقط. */
+window.ehsStickBottom = function (el) {
+  if (!el || el._ehsStick) return;
+  el._ehsStick = 1;
+  requestAnimationFrame(function () { el._ehsStick = 0; el.scrollTop = el.scrollHeight; });
+};
+</script>
 </head>
 <body>
 
@@ -24370,7 +24379,7 @@ function gwAddChatMsg(user, text) {
       <div class="chat-txt">${esc(text)}</div>
     </div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -25861,7 +25870,7 @@ function addChatMsg(user, text) {
       <div class="chat-txt">${esc(text)}</div>
     </div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -35498,7 +35507,7 @@ function findballAddChatMsg(user, text) {
   item.className = 'chat-item';
   item.innerHTML = avatarHTML(user,'chat-av') + `<div class="chat-bubble"><div class="chat-name">${esc(user.nickname)}</div><div class="chat-txt">${esc(text)}</div></div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 

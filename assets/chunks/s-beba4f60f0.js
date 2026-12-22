@@ -15372,7 +15372,7 @@ function gwAddChatMsg(user, text) {
       <div class="chat-txt">${esc(text)}</div>
     </div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -16863,7 +16863,7 @@ function addChatMsg(user, text) {
       <div class="chat-txt">${esc(text)}</div>
     </div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 

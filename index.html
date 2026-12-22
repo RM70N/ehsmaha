@@ -8821,6 +8821,15 @@ body.ehcat-on .toast{
 
 #pg-ahsemha-home > .back-btn{display:none !important;}
 </style>
+<script>
+/* أداء: تثبيت قوائم الشات أسفلها مرة واحدة لكل إطار. قراءة scrollHeight بعد كل رسالة كانت تُجبر تخطيطاً كاملاً للصفحة
+   مع كل رسالة (33% من المعالج عند 1000 مشارك). الرسائل تُضاف فوراً وبنفس ترتيبها؛ المؤجَّل هو التمرير فقط. */
+window.ehsStickBottom = function (el) {
+  if (!el || el._ehsStick) return;
+  el._ehsStick = 1;
+  requestAnimationFrame(function () { el._ehsStick = 0; el.scrollTop = el.scrollHeight; });
+};
+</script>
 </head>
 <body>
 
@@ -14397,7 +14406,7 @@ function landingCtaClick(){
 
 <div class="toast" id="toast"></div>
 
-<script src="/assets/chunks/s-491b1e2bbd.js"></script>
+<script src="/assets/chunks/s-beba4f60f0.js"></script>
 
 <style>
 /* ===== SNIPER SETUP ===== */
@@ -14786,7 +14795,7 @@ function addBatteryChatMsg(user, text) {
   item.className = 'chat-item';
   item.innerHTML = avatarHTML(user,'chat-av') + `<div class="chat-bubble"><div class="chat-name">${esc(user.nickname)}</div><div class="chat-txt">${esc(text)}</div></div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -15043,7 +15052,7 @@ function connectBatteryTikTok() {
   </div>
 </div>
 
-<script src="/assets/chunks/s-0103d24168.js"></script>
+<script src="/assets/chunks/s-132a632880.js"></script>
 
 
 <!-- ==================== HZ GAME (ضربة الحظ) ==================== -->
@@ -15247,7 +15256,7 @@ function connectBatteryTikTok() {
   </div>
 </div>
 
-<script src="/assets/chunks/s-880599bbb2.js"></script>
+<script src="/assets/chunks/s-a8b2a5b02f.js"></script>
 
 <!-- ==================== ROUND SCREEN — NEW DESIGN (شاشات الراوند: حرب الدول / دائرة الإقصاء / الكرسي المتحرك) ==================== -->
 <style>
@@ -15788,7 +15797,7 @@ function rdElimOverlay(stageId, user, sub, soundId) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-1b7d465e88.js"></script>
+<script src="/assets/chunks/s-6609c3db49.js"></script>
 
 <!-- ==================== TIMER GAME ==================== -->
 <style>
@@ -16012,7 +16021,7 @@ function rdElimOverlay(stageId, user, sub, soundId) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-22902a9ffd.js"></script>
+<script src="/assets/chunks/s-762904b6ba.js"></script>
 
 <!-- ==================== BOMB GAME ==================== -->
 <style>
@@ -16467,7 +16476,7 @@ function updateBombTimerUI(remaining, total, circleId, numId) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-784481cd7a.js"></script>
+<script src="/assets/chunks/s-c1b0dc79bd.js"></script>
 
 <!-- ==================== CHAT RACE GAME (سباق الشات) ==================== -->
 <style>
@@ -17085,7 +17094,7 @@ function addCrChatMsg(user, text) {
   item.className = 'chat-item';
   item.innerHTML = avatarHTML(user,'chat-av') + `<div class="chat-bubble"><div class="chat-name">${esc(user.nickname)}</div><div class="chat-txt">${esc(text)}</div></div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 </script>
@@ -17267,7 +17276,7 @@ function addCrChatMsg(user, text) {
 <!-- END maze:screens -->
 
 <!-- BEGIN maze:logic (مولَّد آلياً — لا تعدّله يدوياً) -->
-<script src="/assets/chunks/s-94ea83a7f9.js"></script>
+<script src="/assets/chunks/s-bbb59bf2d8.js"></script>
 <!-- END maze:logic -->
 
 <!-- ==================== ELIMINATION VOTING GAME (التصويت بالإقصاء) ==================== -->
@@ -17513,7 +17522,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-c5c74e48f7.js"></script>
+<script src="/assets/chunks/s-d2d42eb0ef.js"></script>
 
 <!-- ==================== LAST LETTER GAME ==================== -->
 <style>
@@ -17767,7 +17776,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-27fbd595f5.js"></script>
+<script src="/assets/chunks/s-8c5718a54e.js"></script>
 
 
 <!-- ==================== WHO AM I GAME ==================== -->
@@ -18003,7 +18012,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-360cef3e5c.js"></script>
+<script src="/assets/chunks/s-3f4f4c81d9.js"></script>
 
 <!-- ==================== IMAGE GUESS GAME (خمن الصورة) ==================== -->
 <style>
@@ -18262,7 +18271,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-771b182df4.js"></script>
+<script src="/assets/chunks/s-aa242d22e9.js"></script>
 
 <!-- ==================== REVERSE WORD GAME ==================== -->
 <style>
@@ -18476,7 +18485,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-25c78d68fd.js"></script>
+<script src="/assets/chunks/s-fe2afb8660.js"></script>
 
 <!-- ==================== PRICE GUESS GAME ==================== -->
 <style>
@@ -18710,7 +18719,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-a4bd8a0245.js"></script>
+<script src="/assets/chunks/s-49f523ceb2.js"></script>
 
 <!-- ==================== LETTER SCRAMBLE GAME ==================== -->
 <style>
@@ -18922,7 +18931,7 @@ function addCrChatMsg(user, text) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-6d35e3e4e3.js"></script>
+<script src="/assets/chunks/s-5551038481.js"></script>
 
 <!-- ==================== WORD RACE GAME (سباق الكلمات السريع) ==================== -->
 <style>
@@ -19491,7 +19500,7 @@ function wrAddChatMsg(user, text) {
   item.className = 'chat-item';
   item.innerHTML = avatarHTML(user,'chat-av') + `<div class="chat-bubble"><div class="chat-name">${esc(user.nickname)}</div><div class="chat-txt">${esc(text)}</div></div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -21035,7 +21044,7 @@ function winScreenOnShow(page) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-cc010f4a9b.js"></script>
+<script src="/assets/chunks/s-33ac01144e.js"></script>
 
 <!-- ==================== FLAG GUESS (خمن الدولة) ==================== -->
 <style>
@@ -24181,7 +24190,7 @@ window.addEventListener('load', () => { wrapAuthFns(); onPage(); });
   </div>
 </div>
 
-<script src="/assets/chunks/s-856adfeff7.js"></script>
+<script src="/assets/chunks/s-3c07b73013.js"></script>
 
 
 <!-- ==================== MUSICAL CHAIRS GAME (الكرسي المتحرك) ==================== -->
@@ -25396,7 +25405,7 @@ function tugValidateWords(teamAName, teamBName, teamAKw, teamBKw, pullKw) {
   </div>
 </div>
 
-<script src="/assets/chunks/s-1015d34686.js"></script>
+<script src="/assets/chunks/s-f1a1e1c420.js"></script>
 
 <!-- ==================== FIND THE BALL — SOLO (اعثر على الكورة، فردي) ==================== -->
 <script>
@@ -25615,11 +25624,11 @@ function findballSoloShowResult(isWin) {
 }
 </script>
 
-<script src="/assets/chunks/s-207784c707.js"></script>
+<script src="/assets/chunks/s-dcd165f7dd.js"></script>
 
 
 
-<script src="/assets/chunks/s-6c022c8625.js"></script>
+<script src="/assets/chunks/s-a3c8fd9a8c.js"></script>
 
 <!-- ====== ONE LETTER CHALLENGE — GAME LOGIC ====== -->
 <script>

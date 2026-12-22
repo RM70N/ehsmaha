@@ -75,4 +75,4 @@ async function installFakeFirebase(page, indexHtmlPath) {
   return mods;
 }
 
-module.exports = { installFakeFirebase, importedNames };
+module.exports = { installFakeFirebase, importedNames, moduleSource };
