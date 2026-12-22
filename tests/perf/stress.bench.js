@@ -3,7 +3,7 @@
 // بطء الأفتارات، انقطاع/إعادة اتصال. لا يُغيَّر أي حدّ في اللعبة: الحد الأعلى الفعلي لكل لعبة (سقف الإعداد) يُقاس كما هو ويُسجَّل.
 // القياس بحقن في صفحة الاختبار فقط. الخرج: JSON. (الجسر: tests/bridge/servers.sh start)
 //   SITE_ROOT=<dir> node tests/perf/stress.bench.js [games=main,ll,gw,cw] [sizes=10,25,50,100,200,500,1000] [cpuRate=4]
-const H = require('../bridge/harness'); const games = require('../bridge/games'); const STREAMER = 'streamer1'; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+process.env.PERF_HIDE_LOADER = '1'; const H = require('../bridge/harness'); const games = require('../bridge/games'); const STREAMER = 'streamer1'; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TAGS = (process.argv[2] || 'main,ll,gw,cw').split(','), SIZES = (process.argv[3] || '10,25,50,100,200,500,1000').split(',').map(Number), RATE = +(process.argv[4] || 4);
 const ROUND = { gw: 'gwStartRound', main: 'startRound', ll: 'startLastLetterRound', cw: 'startCountryWarRound', sniper: 'startSniperRound' };
 const INSTALL = () => { window.__L = []; window.__F = []; try { window.__lo = new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__L.push(Math.round(e.duration)))); window.__lo.observe({ type: 'longtask', buffered: true }); } catch (e) {} let last = performance.now(); (function loop(t) { window.__F.push(t - last); last = t; requestAnimationFrame(loop); })(last); };

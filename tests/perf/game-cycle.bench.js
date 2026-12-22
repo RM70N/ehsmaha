@@ -4,7 +4,7 @@
 // ملاحظة: يعمل بدون ?debug=1 (وضع التشخيص يركّب مغلفات تضيف كلفة لكل انضمام وتُشوّه القياس)؛ PERF_DEBUG=1 لتفعيله.
 // القياس بحقنٍ داخل صفحة الاختبار فقط (لا شيء يُضاف للموقع). الجسر: tests/bridge/servers.sh start
 //   SITE_ROOT=<dir> node tests/perf/game-cycle.bench.js [n=40] [cpuRate=4] [from=1] [to=99] > out.json
-const H = require('../bridge/harness'); const games = require('../bridge/games');
+process.env.PERF_HIDE_LOADER = '1'; const H = require('../bridge/harness'); const games = require('../bridge/games');
 const N = +(process.argv[2] || 40), RATE = +(process.argv[3] || 4), FROM = +(process.argv[4] || 1), TO = +(process.argv[5] || 99), SPAN = 3000;
 const STREAMER = 'streamer1'; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function guard(p, label, stuck, ms = 25000) { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => { stuck.push(label); rej(new Error('STUCK ' + label)); }, ms); })]).finally(() => clearTimeout(t)); }

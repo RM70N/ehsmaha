@@ -3,7 +3,7 @@
 // مع أخذ عيّنة بعد كل دورة: heap بعد GC، عدد عقد DOM، مستمعي الأحداث (عبر CDP)، المؤقتات الجارية، عدد iframes/canvas، متوسط زمن الإطار.
 // يحسب ميل heap/DOM/timers بالانحدار الخطي: ميل موجب مستمر = تسرّب. القياس بحقن داخل صفحة الاختبار فقط.
 //   SITE_ROOT=<dir> node tests/perf/soak.bench.js <minutes=30> [cpuRate=2] [n=15] > soak.json   (الجسر: tests/bridge/servers.sh start)
-const H = require('../bridge/harness'); const games = require('../bridge/games'); const fs = require('fs');
+process.env.PERF_HIDE_LOADER = '1'; const H = require('../bridge/harness'); const games = require('../bridge/games'); const fs = require('fs');
 const MIN = +(process.argv[2] || 30), RATE = +(process.argv[3] || 2), N = +(process.argv[4] || 15); const STREAMER = 'streamer1';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ROUND = { gw: 'gwStartRound', main: 'startRound', sniper: 'startSniperRound', hz: 'startHzRound', rou: 'startRouletteRound', bomb: 'startBombRound', box: 'startBoxRound', cr: 'startCrRound', mz: 'startMzRound', ev: 'startEvRound', ll: 'startLastLetterRound', wai: 'startWAIRound', ig: 'startIGRound', rw: 'startRWRound', pgs: 'startPGRound', lsc: 'startLSCRound', wr: 'startWRRound', cw: 'startCountryWarRound', cs: 'startCrownStealRound', chairs: 'chairsStartRoundClick', tug: 'startTugRound', rlgl: 'startRlglRound', cannon: 'cannonStartRound' };

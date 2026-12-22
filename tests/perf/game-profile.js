@@ -1,7 +1,7 @@
 'use strict';
 // يلتقط CPU profile (CDP Profiler) لمرحلة محددة من دورة لعبة ويطبع أعلى الدوال استهلاكًا (وقت ذاتي) — لتحديد السبب الجذري بدل التخمين.
 //   SITE_ROOT=<dir> node tests/perf/game-profile.js <tag> <phase: join|round|play|exit> [n=40] [cpuRate=4]
-const H = require('../bridge/harness'); const games = require('../bridge/games');
+process.env.PERF_HIDE_LOADER = '1'; const H = require('../bridge/harness'); const games = require('../bridge/games');
 const TAG = process.argv[2], PHASE = process.argv[3] || 'join', N = +(process.argv[4] || 40), RATE = +(process.argv[5] || 4);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const STREAMER = 'streamer1';
 const ROUND = { gw: 'gwStartRound', main: 'startRound', sniper: 'startSniperRound', hz: 'startHzRound', rou: 'startRouletteRound', bomb: 'startBombRound', box: 'startBoxRound', cr: 'startCrRound', mz: 'startMzRound', ev: 'startEvRound', ll: 'startLastLetterRound', wai: 'startWAIRound', ig: 'startIGRound', rw: 'startRWRound', pgs: 'startPGRound', lsc: 'startLSCRound', wr: 'startWRRound', draw: 'startDrawRound', cw: 'startCountryWarRound', cs: 'startCrownStealRound', chairs: 'chairsStartRoundClick', tug: 'startTugRound', rlgl: 'startRlglRound', 'volcanic-lands': 'vlStart', cannon: 'cannonStartRound' };

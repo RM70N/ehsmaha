@@ -99,6 +99,12 @@ async function newPage(browser, opts = {}) {
   if (opts.pre) await opts.pre(page); // خطّاف اختياري قبل التنقّل (مثلاً شبكة كيك الوهمية)
   await page.goto('http://localhost:8765/' + (opts.query || ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForTimeout(opts.settleMs || 2000);
+  // قياسات الأداء: Firebase محجوب هنا فلا تنتهي شاشة التحميل أبداً وتبقى حلقة رسمها (60ث⁻¹) فوق اللعبة فتشوّه القياس.
+  // الموقع الحقيقي يخفيها بإضافة "hidden" بعد التحقق؛ نفعل المثل. (اختبارات الوظائف لا تستخدم هذا الخيار.)
+  if (opts.hideLoader || process.env.PERF_HIDE_LOADER) {
+    await page.evaluate(() => { const l = document.getElementById('auth-loader'); if (l) l.classList.add('hidden'); });
+    await page.waitForTimeout(900);
+  }
   return page;
 }
 

@@ -2,7 +2,7 @@
 // تسرّب موارد WebGL/Canvas في ألعاب 3D: يكرر (إطلاق ← انضمام ← جولة ← خروج) ويحصي سياقات WebGL المُنشأة مقابل الحيّة (canvas ما زال متصلاً/غير ضائع)،
 // وعدد iframes والـheap. الحقن في صفحة الاختبار فقط (يُلفّ getContext لعدّ السياقات؛ لا شيء يُضاف للموقع).
 //   SITE_ROOT=<dir> node tests/perf/gl-leak.bench.js [tags=bomb,tug,cannon,volcanic-lands] [cycles=6]
-const H = require('../bridge/harness'); const games = require('../bridge/games'); const S = 'streamer1'; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+process.env.PERF_HIDE_LOADER = '1'; const H = require('../bridge/harness'); const games = require('../bridge/games'); const S = 'streamer1'; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TAGS = (process.argv[2] || 'bomb,tug,cannon,volcanic-lands').split(','), CYC = +(process.argv[3] || 6);
 const ROUND = { bomb: 'startBombRound', tug: 'startTugRound', cannon: 'cannonStartRound', 'volcanic-lands': 'vlStart' };
 const INIT = () => { const orig = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { const c = orig.apply(this, arguments); if (c && /webgl/i.test(String(t))) { try { window.top.__glCreate && window.top.__glCreate(); } catch (e) { try { window.__glCreate && window.__glCreate(); } catch (e2) {} } } return c; }; };
