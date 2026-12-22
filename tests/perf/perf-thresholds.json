@@ -1,0 +1,193 @@
+{
+ "_note": "عتبات مطلقة لكل ملف شخصي (CPU throttle) + ميزانيات ثابتة + أهداف Web Vitals. مصدر الأرقام: قياسات فعلية في tests/perf/RESULTS/ مع هامش ~1.5×. في CI يُفضَّل الوضع النسبي --base (مقارنة بالأساس على نفس الجهاز) لتفادي إنذارات اختلاف سرعة الأجهزة.",
+ "ciProfile": "low",
+ "smokeGames": [
+  "main",
+  "cw",
+  "bomb",
+  "tug",
+  "cannon"
+ ],
+ "relative": {
+  "ratio": 1.35,
+  "minDeltaDefault": 60,
+  "minDelta": {
+   "wheel": 15,
+   "grid": 25,
+   "chat": 80,
+   "nav": 120,
+   "game": 150,
+   "static": 0
+  }
+ },
+ "budgets": {
+  "static.indexHtmlGzKB": 720,
+  "static.scriptsGzKB": 2400,
+  "static.indexHtmlRawKB": 2900,
+  "static.scriptTags": 130
+ },
+ "targets": {
+  "nav.lcpMs": 2500,
+  "nav.inpMs": 200,
+  "nav.cls": 0.1
+ },
+ "profiles": {
+  "low": {
+   "cpuRate": 4,
+   "participants": 40,
+   "max": {
+    "wheel.p95": 50,
+    "wheel.p99": 67,
+    "wheel.over100": 2,
+    "wheel.rebuilds": 0,
+    "wheel.blankVisibleRowFrames": 0,
+    "wheel.errors": 0,
+    "wheel.centerMismatch": 0,
+    "grid.elimCallMsAvg": 120,
+    "grid.layoutsPerElim": 20,
+    "grid.frameP99": 300,
+    "grid.errors": 0,
+    "chat.joinSyncMs": 1200,
+    "chat.chatSyncMs": 300,
+    "chat.chatItemsInDom": 120,
+    "nav.nextFrameP95": 400,
+    "nav.loadWallMs": 6500,
+    "nav.errors": 0
+   },
+   "gameDefault": {
+    "join.p95": 700,
+    "round.max": 1000,
+    "play.p95": 500,
+    "exit.max": 1000,
+    "heapGrowthMB": 12,
+    "error": 0
+   },
+   "gameMax": {
+    "bomb": {
+     "join.p95": 1100,
+     "round.max": 2200,
+     "play.p95": 700
+    },
+    "cannon": {
+     "play.p95": 3500
+    },
+    "tug": {
+     "join.p95": 800,
+     "play.p95": 600
+    }
+   }
+  },
+  "mid": {
+   "cpuRate": 2,
+   "participants": 40,
+   "max": {
+    "wheel.p95": 34,
+    "wheel.p99": 50,
+    "wheel.over100": 0,
+    "wheel.rebuilds": 0,
+    "wheel.blankVisibleRowFrames": 0,
+    "wheel.errors": 0,
+    "wheel.centerMismatch": 0,
+    "grid.elimCallMsAvg": 50,
+    "grid.layoutsPerElim": 20,
+    "grid.frameP99": 100,
+    "grid.errors": 0,
+    "chat.joinSyncMs": 450,
+    "chat.chatSyncMs": 80,
+    "chat.chatItemsInDom": 120,
+    "nav.nextFrameP95": 220,
+    "nav.loadWallMs": 3500,
+    "nav.errors": 0
+   },
+   "gameDefault": {
+    "join.p95": 150,
+    "round.max": 300,
+    "play.p95": 150,
+    "exit.max": 350,
+    "heapGrowthMB": 12,
+    "error": 0
+   },
+   "gameMax": {
+    "bomb": {
+     "join.p95": 900,
+     "round.max": 2200,
+     "play.p95": 700,
+     "exit.max": 600
+    },
+    "tug": {
+     "join.p95": 300,
+     "round.max": 250,
+     "play.p95": 300,
+     "exit.max": 300
+    },
+    "cannon": {
+     "join.p95": 200,
+     "round.max": 500,
+     "play.p95": 700,
+     "exit.max": 500
+    }
+   }
+  },
+  "desktop": {
+   "cpuRate": 1,
+   "participants": 40,
+   "max": {
+    "wheel.p95": 25,
+    "wheel.p99": 34,
+    "wheel.over100": 0,
+    "wheel.rebuilds": 0,
+    "wheel.blankVisibleRowFrames": 0,
+    "wheel.errors": 0,
+    "wheel.centerMismatch": 0,
+    "grid.elimCallMsAvg": 30,
+    "grid.layoutsPerElim": 20,
+    "grid.frameP99": 67,
+    "grid.errors": 0,
+    "chat.joinSyncMs": 250,
+    "chat.chatSyncMs": 60,
+    "chat.chatItemsInDom": 120,
+    "nav.nextFrameP95": 100,
+    "nav.loadWallMs": 1500,
+    "nav.errors": 0
+   },
+   "gameDefault": {
+    "join.p95": 100,
+    "round.max": 150,
+    "play.p95": 100,
+    "exit.max": 150,
+    "heapGrowthMB": 12,
+    "error": 0
+   },
+   "gameMax": {
+    "bomb": {
+     "join.p95": 900,
+     "round.max": 2200,
+     "play.p95": 600,
+     "exit.max": 500
+    },
+    "tug": {
+     "join.p95": 250,
+     "round.max": 250,
+     "play.p95": 200,
+     "exit.max": 250
+    },
+    "cannon": {
+     "round.max": 300,
+     "play.p95": 700,
+     "exit.max": 500
+    }
+   }
+  }
+ },
+ "soak": {
+  "_note": "ميل الانحدار الخطي لكل دورة (بعد تجاهل الثلث الأول إحماءً). القياس: soak 60د بعد الإصلاح: heap 0.01، nodes 10.7، timers 0 — وقبل إصلاح الإطارات 3D: heap 0.399، timers 0.082.",
+  "heapMBPerCycle": 0.05,
+  "nodesPerCycle": 25,
+  "timersPerCycle": 0.02,
+  "listenersPerCycle": 0.5,
+  "iframesPerCycle": 0.02,
+  "canvasPerCycle": 0.02
+ },
+ "_calibration": "الحدود ≈1.5–2× القيم المقاسة بعد التحسين على Chromium بلا GPU: low=4×، mid=2×، desktop=1× (ألعاب smoke: main, cw, bomb, tug, cannon قيست على 1×/2×/4× في raw/gc-rate*.jsonl وgc-after.jsonl). ميزانيات الحجم الثابتة: index.html gz 679KB، سكربتات gz 2245KB، index.html خام 2840KB، 128 وسم script.",
+ "targets_note": "LCP/INP/CLS أهداف: LCP ≤2.5s مُحقَّق عند 1× (2.0s) وغير مُحقَّق عند 2×/4× (5.8s/12.2s) في بيئة الاختبار؛ INP ≤200ms مُحقَّق (40–80ms)؛ CLS ≤0.1 مُحقَّق (≈0)."
+}

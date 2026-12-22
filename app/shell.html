@@ -47,8 +47,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/branding/icon-192.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/branding/icon-512.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/branding/apple-touch-icon-180.png?v=2">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<!-- خطوط Google: كانت تعطّل أول رسم حتى يصل ملف CSS من نطاق خارجي (طلبان حاجبان). الآن لا تحجب العرض (media=print ثم all عند الوصول)؛ display=swap كان معتمداً أصلاً فلا تغيير بصري عند وصول الخط. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@400;600;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/shared/eh-fonts.css">
 <link rel="stylesheet" href="/dhmx-welcome/dhmx-welcome.css">
 <link rel="stylesheet" href="/subathon/subathon.css">
@@ -2905,12 +2908,37 @@ function layoutSetup(setup, pair) {
   renderSetupPv(setup, pair, aside);
 }
 
+/* أداء: صفحات الألعاب غير المفتوحة لا تُهيَّأ عند الإقلاع. تُهيَّأ لحظة فتحها (مراقب الصنف يعمل قبل الرسم فلا وميض)،
+   والباقي يُهيَّأ على دفعات في أوقات الفراغ بعد اكتمال التحميل. */
+var gsInited = [];
+function initPair(p, i) {
+  if (gsInited[i]) return;
+  gsInited[i] = true;
+  var s = byId(p[0]), g = byId(p[1]);
+  if (g && !CLASSIC[p[2]]) layoutGame(g, p);
+  if (s) layoutSetup(s, p);
+}
 function init() {
-  PAIRS.forEach(function (p) {
-    var s = byId(p[0]), g = byId(p[1]);
-    if (g && !CLASSIC[p[2]]) layoutGame(g, p);
-    if (s) layoutSetup(s, p);
+  var mo = new MutationObserver(function (records) {
+    records.forEach(function (r) {
+      if (!r.target.classList.contains('active')) return;
+      PAIRS.forEach(function (p, i) { if (p[0] === r.target.id || p[1] === r.target.id) initPair(p, i); });
+    });
   });
+  PAIRS.forEach(function (p, i) {
+    [p[0], p[1]].forEach(function (id) {
+      var el = byId(id); if (!el) return;
+      if (el.classList.contains('active')) initPair(p, i);
+      mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+  });
+  var next = 0, idle = window.requestIdleCallback || function (f) { return setTimeout(function () { f({ timeRemaining: function () { return 8; } }); }, 60); };
+  function drain(deadline) {
+    var done = 0;
+    while (next < PAIRS.length && (done === 0 || deadline.timeRemaining() > 6)) { initPair(PAIRS[next], next); next++; done++; }
+    if (next < PAIRS.length) idle(drain);
+  }
+  if (document.readyState === 'complete') idle(drain); else window.addEventListener('load', function () { setTimeout(function () { idle(drain); }, 300); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // صفحة اللعبة تتحدّث لحظة فتحها (show) وبعد أي ضغطة
@@ -5781,6 +5809,18 @@ body.ehcat-on .toast{
 
 #pg-ahsemha-home > .back-btn{display:none !important;}
 </style>
+<script>
+/* أداء: تثبيت قوائم الشات أسفلها مرة واحدة لكل إطار. قراءة scrollHeight بعد كل رسالة كانت تُجبر تخطيطاً كاملاً للصفحة
+   مع كل رسالة (33% من المعالج عند 1000 مشارك). الرسائل تُضاف فوراً وبنفس ترتيبها؛ المؤجَّل هو التمرير فقط. */
+window.ehsStickBottom = function (el) {
+  if (!el || el._ehsStick) return;
+  el._ehsStick = 1;
+  requestAnimationFrame(function () { el._ehsStick = 0; el.scrollTop = el.scrollHeight; });
+};
+</script>
+<script>
+{{@include shared/frame-power.js}}
+</script>
 </head>
 <body>
 
@@ -5790,7 +5830,7 @@ body.ehcat-on .toast{
 <div class="domain-moved-overlay" id="domain-moved-overlay" style="display:none;">
   <div class="domain-moved-inner">
     <div class="domain-moved-logo" aria-hidden="true">
-      <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain">
+      <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" loading="lazy" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
     </div>
     <div class="domain-moved-title">تم تغيير رابط الموقع<br>هذا الرابط لا يعمل</div>
     <a class="domain-moved-link" href="https://ehsmaha.com">ehsmaha.com</a>
@@ -7239,7 +7279,7 @@ if (location.hostname === 'streamgame1.netlify.app') {
   <div class="static-landing-inner">
     <button type="button" class="faq-back-btn" style="margin-bottom:20px;" onclick="privacyBack()">↩ رجوع</button>
     <div class="static-landing-logo" aria-hidden="true">
-      <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain">
+      <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" loading="lazy" loading="lazy" style="display:block;width:100%;height:100%;object-fit:contain">
     </div>
     <h1>احسمها — STREAMER · GAMES</h1>
     <p class="static-landing-tag">منصة ألعاب البث التفاعلية للستريمرز ومتابعيهم</p>
@@ -7915,8 +7955,9 @@ function landingCtaClick(){
     this.loaded = false; this.ready = false; this.started = false; this.paused = true; this.failed = !!(this.needsGL && !GL);
     this.pulseT = 0;
     this.ro = null;
+    /* ResizeObserver يستدعي fit() عند أول تخطيط قبل الرسم، فلا حاجة لقراءة clientWidth هنا (كانت تُجبر تخطيطاً متزامناً كاملاً للصفحة عند الإقلاع). بدون RO نقرأ مباشرة كما كان. */
     if (window.ResizeObserver) { this.ro = new ResizeObserver(function(){ self.fit(); }); this.ro.observe(this.inner); }
-    this.fit();
+    else this.fit();
   }
   Tile.prototype.fit = function(){
     var w = this.inner.clientWidth; if (!w) return;
@@ -8104,6 +8145,29 @@ function landingCtaClick(){
     booted = true;
   }
   window.landingBoot = function(){ if (!booted) boot(); else syncPlay(); };
+})();
+
+/* أداء (LCP): على الرابط الرئيسي تعرض الحالتان (زائر/مسجّل) الصفحة التعريفية نفسها بأول إقلاع، فتُعرض فور وصول المتصفح إليها
+   بدل انتظار تنفيذ كل سكربتات الموقع ثم تأكيد الجلسة. أي زر يُضغط قبل معرفة الجلسة يُؤجَّل (تظهر شاشة التحقق) ثم يُنفَّذ كما هو. */
+(function(){
+  if (location.pathname !== '/' || location.search || location.hash) return;
+  var r = document.getElementById('pg-landing'); if (!r || window.__ehsAuthResolved) return;
+  r.classList.add('active'); window.landingBoot();
+  var loader = document.getElementById('auth-loader'); if (loader) loader.classList.add('hidden');
+  var pending = null;
+  function guard(e) {
+    if (window.__ehsAuthResolved) return;
+    var t = e.target.closest && e.target.closest('button, a, [role="button"], input, select');
+    if (!t || t.closest('[data-lp-go], #auth-loader, .lp-q')) return;   // التمرير داخل الصفحة والأسئلة لا يعتمد على الجلسة
+    e.preventDefault(); e.stopImmediatePropagation(); pending = t;
+    if (window.EHSLoader) window.EHSLoader.start();
+  }
+  document.addEventListener('click', guard, true);
+  window.__ehsOnAuthResolved = function () {
+    document.removeEventListener('click', guard, true);
+    var t = pending; pending = null;
+    if (t) { if (window.EHSLoader) window.EHSLoader.done(); if (t.isConnected) setTimeout(function () { t.click(); }, 0); }
+  };
 })();
 
 </script>
@@ -8852,7 +8916,7 @@ syncCluster();
 
     <div class="top20-logo-wrap">
       <div class="top20-logo-badge">
-        <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">
+        <img src="/assets/branding/icon-192.png" alt="" aria-hidden="true" decoding="async" loading="lazy" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit">
       </div>
       <div class="top20-brand-name">احسمها</div>
     </div>
@@ -16660,6 +16724,7 @@ function authBoot() {
       currentUser = user;
       if (user) authCountIfNew(user);
       document.getElementById('auth-loader').classList.add('hidden');
+      if (!user) ehsMarkAuthResolved();
       if (!user) {
         authRouteSeq++;
         authBootChainUid = null;
@@ -16677,6 +16742,12 @@ function authBoot() {
   });
 }
 
+function ehsMarkAuthResolved() {
+  if (window.__ehsAuthResolved) return;
+  window.__ehsAuthResolved = true;
+  if (window.__ehsOnAuthResolved) window.__ehsOnAuthResolved();
+  window.dispatchEvent(new Event('ehs-auth-resolved'));
+}
 // توجيه حساب مسجّل دخوله: موجود → الصفحة الرئيسية، بلا يوزر → اختيار يوزر.
 // لا يحذف ولا يطرد أي حساب بسبب خطأ قراءة (حصة Firestore/شبكة): يدخل بيوزره
 // المحفوظ محلياً، أو يعرض رسالة ويعيد المحاولة تلقائياً وهو ما زال مسجّلاً.
@@ -16698,6 +16769,7 @@ async function authRouteSignedInUser(user, attempt) {
   try { st = await authFetchUserDocState(user.uid); } catch (err) { st = { state: 'unknown', err }; }
   // جلسة أحدث (خروج/دخول بحساب آخر) أخذت مكان هذي — نتجاهل النتيجة.
   if (seq !== authRouteSeq || !fb.auth.currentUser || fb.auth.currentUser.uid !== user.uid) return;
+  setTimeout(ehsMarkAuthResolved, 0); // بعد تعيين اسم المستخدم أدناه (تعيينه متزامن)
   if (st.state === 'found') {
     currentUsername = st.data.username;
     authCacheUsername(user.uid, currentUsername);
@@ -22805,6 +22877,7 @@ function streamerKeywordAutofillInit() {
 }
 
 // ==================== NAV ====================
+var EH_SUBTOP_PAGES = ['leaderboard', 'frames', 'levels', 'playlists', 'insights', 'support'];
 function show(page) {
   // أي تنقّل يقفل القائمة الجانبية — ما تبقى أبداً مفتوحة فوق صفحة جديدة.
   if (typeof sideDrawerClose === 'function') sideDrawerClose();
@@ -22813,6 +22886,7 @@ function show(page) {
   if (staticLanding) staticLanding.classList.add('hidden');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('pg-' + page).classList.add('active');
+  document.body.classList.toggle('eh-subtop', EH_SUBTOP_PAGES.indexOf(page) >= 0);   // يحلّ محل body:has(#pg-X.active) المكلف
   updateScorePanelVisibility(page);
   updateTopnavVisibility(page);
   document.body.classList.toggle('hlob-home', page === 'home'); // الصفحة الرئيسية (Lobby) لها شريطها الخاص
@@ -24364,7 +24438,7 @@ function gwAddChatMsg(user, text) {
       <div class="chat-txt">${esc(text)}</div>
     </div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -24555,6 +24629,9 @@ function disconnectAllGames() {
   // الطريق الزجاجي: الرجوع للرئيسية يوقف مؤقّت السؤال وأي كشف معلّق (نفس glzQuit) حتى ما تكمل اللعبة بالخلفية
   if (typeof glzRunId !== 'undefined' && glzGameStatus !== 'finished') { glzGameStatus = 'finished'; glzRunId++; if (glzTimerInterval) { clearInterval(glzTimerInterval); glzTimerInterval = null; } }
   if (mzReconnectTimer) { clearTimeout(mzReconnectTimer); mzReconnectTimer = null; } if (mzWs) { try { mzWs.close(1000); } catch(e){} mzWs = null; } mzGameStatus = 'finished';
+  // أداء: سجل الشات عرض فقط ولا يحتاجه أحد بعد إنهاء الجلسة (كل launch يفرّغ قائمته أصلاً). بدون هذا تبقى حتى 120 رسالة
+  // لكل لعبة لُعبت معلّقة في الصفحة (آلاف العناصر بعد عدة ألعاب). لا يمس المشاركين ولا حالة الجولة.
+  try { document.querySelectorAll('[id$="chat-list"] > .chat-item').forEach(function (n) { n.remove(); }); } catch (e) {}
 }
 
 function goHome() {
@@ -25852,7 +25929,7 @@ function addChatMsg(user, text) {
       <div class="chat-txt">${esc(text)}</div>
     </div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 
@@ -26307,7 +26384,7 @@ async function scoreFirestoreBoot() {
     const merged = scoreMergeBoards(localDb, remoteDb);
     try { localStorage.setItem(SCORE_KEY, JSON.stringify(merged)); } catch (e) {}
     scoreSyncToFirestore(merged); // يرفع أي بيانات محلية كانت غايبة عن فايرستور
-    renderScorePanel(scoreFilterStreamer);
+    lbRenderIfVisible();
   } catch (err) { /* best-effort — لو فشلت المزامنة، البيانات المحلية تبقى كما هي */ }
 
   // مزامنة حيّة لاحقاً: أي تعديل يصير من جهاز/متصفح ثاني (مثل أدوات هدايا
@@ -26463,7 +26540,7 @@ function recordWin(user, gameName, count, resultId) {
       scoreSubmitWin({ resultId: 'w:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), streamer: streamer === '__global__' ? '__global__' : streamer, key: uid, nickname: user.nickname || uid, game: gameName || '', n: Math.max(1, Math.min(50, Math.round(n) || 1)), sid: sid || '' });
     }
   } catch (e) {}
-  renderScorePanel(scoreFilterStreamer);
+  lbRenderIfVisible();
   try { if (typeof window.__liaOnWin === 'function') window.__liaOnWin({ streamer, uid: uid, name: user.nickname || uid, game: gameName || '', base: liaBaseN, bonus: liaBonus, counted: n }); } catch (e) {}
 
   // يعكس نفس هذا الفوز (نفس n، بعد كل الشروط فوق: مو مجمّد، مو جولة خفية،
@@ -26531,6 +26608,11 @@ function scoreBuildRanking(filterStreamer, dbOverride) {
 
 // نفس الاسم والتوقيع القديم — كل الأماكن اللي كانت تناديه (تسجيل فوز، أدوات
 // الهدايا، الفعاليات...) تستمر تشتغل كما هي، بس المخرج صار صفحة لوحة الفائزين.
+/* أداء: لوحة الفائزين تُرسم عند فتحها أصلاً؛ لا نعيد بناءها (كل الصفوف) مع كل فوز وهي مخفية. */
+function lbRenderIfVisible() {
+  const pg = document.getElementById('pg-leaderboard');
+  if (pg && pg.classList.contains('active')) renderScorePanel(scoreFilterStreamer);
+}
 function renderScorePanel(filterStreamer) {
   scoreFilterStreamer = filterStreamer;
   const scope = document.getElementById('lb-scope');
@@ -27621,7 +27703,7 @@ function insightsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/insights/insights.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0)).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
+      (window.ehsHomeEnsure && window.ehsHomeEnsure(), (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0))).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { insightsLoading = null; throw e; });
   return insightsLoading;
@@ -27673,7 +27755,7 @@ function playlistsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/playlist/playlist.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js')).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
+      (window.ehsHomeEnsure && window.ehsHomeEnsure(), add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js'))).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { playlistsLoading = null; throw e; });
   return playlistsLoading;
@@ -30096,6 +30178,22 @@ function rdHash(str) {
 // محتوى دائرة/مربع الأفتار المشترك للألعاب الثلاث: يعرض صورة أفتار المتابع
 // الحقيقية من تيك توك (عبر وسيط weserv لتفادي حظر الروابط الموقّعة) إن وُجدت،
 // وإلا يرجع لحرف الاسم كما كان سابقاً. استُخدم بدل تكرار نفس المنطق عدة مرات.
+// تجهيز مسبق لصور الأفتار (تنزيل + فك ترميز) قبل أن تظهر داخل منشور القرعة/الشبكات، فلا تظهر الدوائر فارغة أثناء الدوران السريع.
+// ذاكرة محدودة (الأقدم يُخرَج أولاً)، ولا يُعاد طلب الرابط نفسه. نفس رابط rdChipInner تماماً فيُستفاد من كاش المتصفح.
+const RD_AVATAR_WARM = new Map(); const RD_AVATAR_WARM_MAX = 400;
+function rdPrewarmAvatar(user) {
+  try {
+    const av = user && typeof user === 'object' ? user.avatar : '';
+    if (!av) return;
+    const src = typeof avatarProxyUrl === 'function' ? avatarProxyUrl(av) : av;
+    if (RD_AVATAR_WARM.has(src)) return;
+    const im = new Image(); im.decoding = 'async'; im.referrerPolicy = 'no-referrer'; im.src = src;
+    if (im.decode) im.decode().catch(() => {});
+    RD_AVATAR_WARM.set(src, im);
+    if (RD_AVATAR_WARM.size > RD_AVATAR_WARM_MAX) RD_AVATAR_WARM.delete(RD_AVATAR_WARM.keys().next().value);
+  } catch (e) {}
+}
+function rdPrewarmAll(map) { try { map.forEach(rdPrewarmAvatar); } catch (e) {} }
 function rdChipInner(nameOrUser) {
   const isObj = nameOrUser && typeof nameOrUser === 'object';
   const nm = isObj ? (nameOrUser.nickname || nameOrUser.uniqueId || '') : nameOrUser;
@@ -35473,7 +35571,7 @@ function findballAddChatMsg(user, text) {
   item.className = 'chat-item';
   item.innerHTML = avatarHTML(user,'chat-av') + `<div class="chat-bubble"><div class="chat-name">${esc(user.nickname)}</div><div class="chat-txt">${esc(text)}</div></div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 

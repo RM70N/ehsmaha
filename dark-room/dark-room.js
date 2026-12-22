@@ -21,6 +21,7 @@
     a.setChatStatus(connState());
     if(pendingCfg){ a.settings(pendingCfg); a.newMatch(); pendingCfg=null; }
     var q=queue.splice(0); q.forEach(function(x){ a.chat(x[0],x[1],x[2],x[3],x[4]); });
+    if (statusTimer) clearInterval(statusTimer); /* أداء: لا نترك مؤقّتاً سابقاً يتيماً إن أُعيد تحميل الإطار دون تفكيك (كان يتراكم مؤقّت لكل إطلاق) */
     statusTimer=setInterval(function(){ var b=api(); if(b) b.setChatStatus(connState()); },1500);
   }
   function onMessage(e){ var d=e.data; if(!d||d.source!=='ehsemha-roulette3d') return; try{ if(e.source!==frame().contentWindow) return; }catch(x){ return; }

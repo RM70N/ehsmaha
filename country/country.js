@@ -349,6 +349,7 @@ function cwJoinParticipant(user) {
     return;
   }
   cwParticipants.set(user.uniqueId, user);
+  if (typeof rdPrewarmAvatar === 'function') rdPrewarmAvatar(user);   // تجهيز الصورة قبل أن تمرّ في القرعة
   document.getElementById('cw-p-count').textContent = cwParticipants.size;
   announceDeveloperJoinIfApplicable(user);
 
@@ -560,6 +561,7 @@ function startCountryWarRound() {
   if (__cwSpinBtnNewRound) { __cwSpinBtnNewRound.style.display = ''; __cwSpinBtnNewRound.disabled = false; }
   cwAutoSpinArmed = false;
 
+  if (typeof rdPrewarmAll === 'function') rdPrewarmAll(cwParticipants);
   renderCWCountriesGrid();
   drawCWWheel(0);
   const __cwHint = document.getElementById('cw-spin-result');
@@ -592,29 +594,54 @@ function cwFlagFallback(img) {
 // ==================== COUNTRIES GRID RENDER ====================
 function renderCWCountriesGrid() {
   const grid = document.getElementById('cw-countries-grid');
-  // لقطة المواضع القديمة (للتحريك السلس): الدول المُقصاة تختفي بالكامل والباقي يتقارب بدون فراغات
-  const prev = new Map(); const sameRound = grid.dataset.cwRound === String(cwGridRoundSeq); grid.dataset.cwRound = String(cwGridRoundSeq);
-  if (sameRound) grid.querySelectorAll('.rd-ccard:not(.cw-ghost)').forEach(el => { const r = el.getBoundingClientRect(); prev.set(el.id, { el: el, r: r, html: el.innerHTML, cls: el.className }); });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sameRound = grid.dataset.cwRound === String(cwGridRoundSeq); grid.dataset.cwRound = String(cwGridRoundSeq);
   grid.querySelectorAll('.cw-ghost').forEach(g => g.remove());
-  grid.innerHTML = '';
-  // نعرض الدول الباقية فقط
+
+  // ---- 1) قراءة واحدة: مواضع البطاقات الحالية (لتحريك الباقي والمُقصاة) ----
+  const old = new Map();   // id → { el, r, html, cls }
+  if (sameRound) {
+    const els = grid.querySelectorAll('.rd-ccard');
+    const rects = []; els.forEach(el => rects.push(el.getBoundingClientRect()));
+    els.forEach((el, k) => old.set(el.id, { el: el, r: rects[k], html: el.innerHTML, cls: el.className }));
+  } else {
+    grid.textContent = '';   // راوند جديد: شبكة جديدة بلا تحريك
+  }
+
+  // ---- 2) تعديل واحد: نُبقي البطاقات الموجودة (هوية ثابتة بالـid) ونُنشئ الناقص ونحذف المُقصى ----
   const activeNames = new Set(cwActiveCountries.map(c => c.name));
-  let __cwCardIdx = 0; const nowIds = new Set();
-  cwCountryBank.filter(c => activeNames.has(c.name)).forEach(c => {
-    const card = document.createElement('div');
-    card.className = 'rd-ccard';
-    card.id = 'cwcountry-' + normalize(c.name).replace(/\s/g,'_'); nowIds.add(card.id);
-    card.innerHTML = `<div class="rd-cnum" aria-hidden="true">${cwNumOf(c.name)}</div><div class="rd-ccard-aim"></div><div class="rd-chip" style="background:${rdGrad(__cwCardIdx)}">${cwFlagImg(c)}</div><div class="rd-cname">${esc(c.name)}</div>`;
-    __cwCardIdx++;
-    card.onclick = () => cwStreamerEliminate(c.name);
-    grid.appendChild(card);
+  const want = cwCountryBank.filter(c => activeNames.has(c.name));
+  const nowIds = new Set(); const ordered = [];
+  want.forEach((c, idx) => {
+    const id = 'cwcountry-' + normalize(c.name).replace(/\s/g, '_'); nowIds.add(id);
+    let card = old.has(id) ? old.get(id).el : null;
+    const grad = rdGrad(idx);
+    if (card) {
+      const chip = card.querySelector('.rd-chip');   // التدرّج يتبع ترتيب البطاقة، فيتغيّر عند إقصاء ما قبلها (كما كان بإعادة البناء)
+      if (chip && chip.style.background !== grad && chip._g !== grad) { chip.style.background = grad; chip._g = grad; }
+    } else {
+      card = document.createElement('div');
+      card.className = 'rd-ccard';
+      card.id = id;
+      card.innerHTML = `<div class="rd-cnum" aria-hidden="true">${cwNumOf(c.name)}</div><div class="rd-ccard-aim"></div><div class="rd-chip" style="background:${grad}">${cwFlagImg(c)}</div><div class="rd-cname">${esc(c.name)}</div>`;
+      card.firstChild.nextSibling.nextSibling._g = grad;
+      card.onclick = () => cwStreamerEliminate(c.name);
+    }
+    ordered.push(card);
   });
-  if (prev.size && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  old.forEach((o, id) => { if (!nowIds.has(id)) o.el.remove(); });
+  // ترتيب العناصر كما في البنك (حركة واحدة فقط لمن اختلف موضعه)
+  for (let k = 0; k < ordered.length; k++) if (grid.children[k] !== ordered[k]) grid.insertBefore(ordered[k], grid.children[k] || null);
+
+  // ---- 3) قراءة واحدة ثم كتابة واحدة (FLIP بلا تداخل قراءة/كتابة) ----
+  if (old.size && !reduce) {
     const ng = grid.getBoundingClientRect();
-    // الباقي ينزلق لمكانه الجديد (FLIP)
-    grid.querySelectorAll('.rd-ccard').forEach(el => { const p = prev.get(el.id); if (!p) return; const r = el.getBoundingClientRect(); const dx = p.r.left - r.left, dy = p.r.top - r.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return; el.style.transition = 'none'; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1)'; el.style.transform = ''; })); });
+    const moves = [];
+    ordered.forEach(el => { const p = old.get(el.id); if (!p) return; const r = el.getBoundingClientRect(); const dx = p.r.left - r.left, dy = p.r.top - r.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return; moves.push([el, dx, dy]); });
+    moves.forEach(([el, dx, dy]) => { el.style.transition = 'none'; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; });
+    if (moves.length) requestAnimationFrame(() => requestAnimationFrame(() => { moves.forEach(([el]) => { el.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1)'; el.style.transform = ''; }); }));
     // المُقصاة: نسخة شبحية بمكانها القديم تتلاشى ثم تُزال
-    prev.forEach((p, id) => { if (nowIds.has(id)) return; const g = document.createElement('div'); g.className = p.cls.replace('eliminated', '') + ' cw-ghost'; g.innerHTML = p.html; g.style.left = (p.r.left - ng.left + grid.scrollLeft) + 'px'; g.style.top = (p.r.top - ng.top + grid.scrollTop) + 'px'; g.style.width = p.r.width + 'px'; g.style.height = p.r.height + 'px'; grid.appendChild(g); setTimeout(() => g.remove(), 520); });
+    old.forEach((p, id) => { if (nowIds.has(id)) return; const g = document.createElement('div'); g.className = p.cls.replace('eliminated', '') + ' cw-ghost'; g.innerHTML = p.html; g.style.left = (p.r.left - ng.left + grid.scrollLeft) + 'px'; g.style.top = (p.r.top - ng.top + grid.scrollTop) + 'px'; g.style.width = p.r.width + 'px'; g.style.height = p.r.height + 'px'; grid.appendChild(g); setTimeout(() => g.remove(), 520); });
   }
   cwUpdateStageHead();
   // مرآة لوحة المالك فقط (إضافي، best-effort، مخنوقة). هذي دالة رسم بحتة
@@ -644,6 +671,7 @@ function spinCountryWarWheel() {
   document.getElementById('cw-spin-result').className = 'cw-spin-result';
   document.getElementById('cw-turn-banner').className = 'cw-turn-banner';
 
+  if (typeof rdPrewarmAll === 'function') rdPrewarmAll(cwParticipants);   // يضمن جاهزية الصور (المنضمّون وسط الراوند)
   const winnerIdx = Math.floor(Math.random() * cwActiveCountries.length);
   const winnerEntry = cwActiveCountries[winnerIdx];
   const winnerUser = cwParticipants.get(winnerEntry.uid);
@@ -704,7 +732,7 @@ function drawCWWheel(rotationAngle) {
   const track = document.getElementById('cw-lens-track');
   if (!track) return;
   const n = cwActiveCountries.length;
-  if (n === 0) { track.innerHTML = ''; return; }
+  if (n === 0) { if (track.firstChild) track.textContent = ''; track._rows = null; track.dataset.count = '0'; return; }
 
   const sliceAngle = (2 * Math.PI) / n;
   let pos = rotationAngle === 0 ? 0 : (-rotationAngle / sliceAngle) - 0.5;
@@ -713,34 +741,69 @@ function drawCWWheel(rotationAngle) {
   pos = Math.round(pos * 1e6) / 1e6; // يمنع خطأ الفاصلة العائمة (30.99999→30 بدل 31) الذي يزيح الصف الظاهر عند الخط الذهبي
   const base = Math.floor(pos);
   const frac = pos - base;
-  track.dataset.line = String(1 + Math.round(frac)); // فهرس الصف الواقع فعلياً على الخط الذهبي
+  const line = String(1 + Math.round(frac)); // فهرس الصف الواقع فعلياً على الخط الذهبي
+  if (track.dataset.line !== line) track.dataset.line = line;
 
-  if (track.dataset.base !== String(base) || track.dataset.count !== String(n)) {
+  if (track.dataset.base !== String(base) || track.dataset.count !== String(n) || !track._rows) {
     track.dataset.base = String(base);
     track.dataset.count = String(n);
-    let html = '';
-    for (let i = -1; i <= 2; i++) {
-      const idx = (((base + i) % n) + n) % n;
-      const entry = cwActiveCountries[idx];
-      const user = cwParticipants.get(entry.uid);
-      const nm = user ? (user.nickname || user.uniqueId) : entry.uid;
-      html += '<div class="rd-lens-row" data-uid="' + esc(entry.uid) + '">' +
-                '<div class="rd-chipwrap"><div class="rd-lens-chip" style="background:' + rdGrad(idx) + '">' + rdChipInner(user || nm) + '</div></div>' +
-                '<div class="rd-lens-name">' + esc(nm) + '</div>' +
-              '</div>';
-    }
-    track.innerHTML = html;
+    cwSyncLensRows(track, base, n);
   }
-  track.style.transform = 'translateY(' + (-(frac + 1) * 30).toFixed(3) + 'cqw)';
+  const ty = 'translateY(' + (-(frac + 1) * 30).toFixed(3) + 'cqw)';
+  if (track._ty !== ty) { track._ty = ty; track.style.transform = ty; }
   cwUpdateStageHead();
   cwSyncTurnKick();
+}
+
+// ===== صفوف منشور القرعة: 4 عناصر ثابتة تُعاد استخدامها (بدل innerHTML لكل انتقال) =====
+// كل صف يُربط بلاعب (uid + اسم + أفتار). عند تقدّم الدوران بصف واحد يُعاد ربط صف واحد فقط ويُنقل في الـDOM،
+// فلا يُعاد إنشاء الصور/الأسماء كلها. الصور مجهَّزة مسبقاً (rdPrewarmAvatar) فتظهر مكتملة عند وصولها للخط الذهبي.
+function cwMakeLensRow() {
+  const row = document.createElement('div'); row.className = 'rd-lens-row';
+  row.innerHTML = '<div class="rd-chipwrap"><div class="rd-lens-chip"></div></div><div class="rd-lens-name"></div>';
+  row._chip = row.firstChild.firstChild; row._name = row.lastChild; row._key = null; row._idx = null;
+  return row;
+}
+function cwBindLensRow(row, idx) {
+  const entry = cwActiveCountries[idx];
+  const user = cwParticipants.get(entry.uid);
+  const nm = user ? (user.nickname || user.uniqueId) : entry.uid;
+  const key = entry.uid + '\u0001' + nm + '\u0001' + (user && user.avatar || '') + '\u0001' + idx;
+  row._idx = idx;
+  if (row._key === key) return;
+  row._key = key;
+  row.dataset.uid = entry.uid;
+  row._chip.style.background = rdGrad(idx);
+  row._chip.innerHTML = rdChipInner(user || nm);
+  row._name.textContent = nm;
+}
+function cwSyncLensRows(track, base, n) {
+  let rows = track._rows;
+  if (!rows || rows.length !== 4 || track.children.length !== 4) {
+    track.textContent = '';
+    rows = track._rows = [cwMakeLensRow(), cwMakeLensRow(), cwMakeLensRow(), cwMakeLensRow()];
+    rows.forEach(r => track.appendChild(r));
+  }
+  const need = [-1, 0, 1, 2].map(k => (((base + k) % n) + n) % n);
+  let order;
+  if (n >= 4) {
+    // نعيد استخدام الصف الذي يحمل نفس الفهرس إن وُجد، ونُعيد ربط الصفوف الباقية فقط
+    const free = rows.slice(), pick = new Array(4);
+    need.forEach((idx, k) => { const f = free.findIndex(r => r._idx === idx); if (f >= 0) { pick[k] = free[f]; free.splice(f, 1); } });
+    need.forEach((idx, k) => { if (!pick[k]) { pick[k] = free.shift(); cwBindLensRow(pick[k], idx); } else cwBindLensRow(pick[k], idx); });
+    order = pick;
+    for (let k = 0; k < 4; k++) if (track.children[k] !== order[k]) track.insertBefore(order[k], track.children[k] || null);
+    track._rows = order;
+  } else {
+    need.forEach((idx, k) => cwBindLensRow(rows[k], idx));
+  }
 }
 
 // علامة X بجانب أفتار صاحب الدور على اليمين (الصف الواقع على الخط الذهبي) — تظهر فقط حين يكون الدور معيَّناً
 // واللف متوقفاً، وتختفي تلقائياً مع أي إقصاء/طرد/انتهاء وقت أو نهاية الراوند.
 function cwSyncTurnKick() {
   const track = document.getElementById('cw-lens-track'); if (!track) return;
-  const cur = track.querySelector('.rd-lens-x');
+  const cur = (track._kickEl && track.contains(track._kickEl)) ? track._kickEl : null;
   const want = (cwGameStatus === 'active' && cwTurnUid && !cwSpinning) ? cwTurnUid : null;
   const row = track.children[+track.dataset.line || 1];
   if (!want || !row || row.dataset.uid !== want) { if (cur) cur.remove(); return; }
@@ -751,15 +814,18 @@ function cwSyncTurnKick() {
   b.type = 'button'; b.className = 'rd-lens-x'; b.id = 'cw-turn-kick'; b.title = 'طرد'; b.setAttribute('aria-label', 'طرد صاحب الدور من الراوند');
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   b.onclick = cwKickTurnPlayer;
+  track._kickEl = b;
   wrap.appendChild(b);
 }
 
 // يحدّث عدّاد المتبقّين ورقم الجولة أعلى مسرح الراوند
 function cwUpdateStageHead() {
   const r = document.getElementById('cw-remain-num');
-  if (r) r.textContent = rdAr(cwActiveCountries.length);
+  const rv = rdAr(cwActiveCountries.length);
+  if (r && r.textContent !== rv) r.textContent = rv;
   const n = document.getElementById('cw-round-num');
-  if (n) n.textContent = rdAr(cwEliminatedNames.size + 1);
+  const nv = rdAr(cwEliminatedNames.size + 1);
+  if (n && n.textContent !== nv) n.textContent = nv;
 }
 
 // ==================== مؤقت دور اللاعب (الإعدادات المتقدمة: turnSeconds) ====================
@@ -767,6 +833,7 @@ function cwUpdateStageHead() {
 // يروح دوره ويلف الدور تلقائياً على غيره. يتجمّد أثناء أنيميشن الإنعاش.
 function cwTurnTimerTick() {
   const el = document.getElementById('cw-timer'); if (!el) return;
+  if (cwGameStatus !== 'active' && !cwTurnUid && cwTurnTimerUid === null && !el.classList.contains('show')) return;   // لا راوند ولا دور ولا مؤقت ظاهر: لا شيء يُحدَّث
   try { cwSyncTurnKick(); } catch (e) {} // احتياط: علامة ✕ دائماً فوق أفتار صاحب الدور الفعّال
   const now = Date.now(); const dt = now - (cwTurnTimerLast || now); cwTurnTimerLast = now;
   const on = cwGameStatus === 'active' && cwTurnUid && cwTurnSeconds > 0 && !cwSpinning;
@@ -1094,7 +1161,7 @@ function cwAddChatMsg(user, text) {
   item.className = 'chat-item';
   item.innerHTML = avatarHTML(user,'chat-av') + `<div class="chat-bubble"><div class="chat-name">${esc(user.nickname)}</div><div class="chat-txt">${esc(text)}</div></div>`;
   list.appendChild(item);
-  list.scrollTop = list.scrollHeight;
+  (window.ehsStickBottom||function(e){e.scrollTop=e.scrollHeight})(list);
   while (list.children.length > 120) list.removeChild(list.firstChild);
 }
 

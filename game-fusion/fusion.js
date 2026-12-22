@@ -7,6 +7,10 @@ var F = window.Fusion, K = window.Kits, $ = function (s, r) { return (r || root)
 var offs = [];
 /* مستمعات المستند لا تعمل إلا لما يقع داخل صفحة الدمج (حتى لا تتأثر بقية الموقع) */
 function listen(t, fn) { var w = function (e) { if (t !== 'keydown' && !(e.target && e.target.nodeType && root.contains(e.target))) return; fn(e); }; document.addEventListener(t, w); offs.push(function () { document.removeEventListener(t, w); }); }
+/* يحلّ محل body:has(#pg-gamefusion.active:is([data-view=play],[data-view=setup])) — مراقب خفيف على عنصر واحد بدل محدِّد :has على الـbody */
+var __imm = function () { document.body.classList.toggle('gf-immersive', root.classList.contains('active') && (root.dataset.view === 'play' || root.dataset.view === 'setup')); };
+var __immMO = new MutationObserver(__imm); __immMO.observe(root, { attributes: true, attributeFilter: ['class', 'data-view'] }); __imm();
+offs.push(function () { __immMO.disconnect(); document.body.classList.remove('gf-immersive'); });
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var G = {}, names = {};
 function index() { Object.keys(G).forEach(function (k) { delete G[k]; delete names[k]; }); D.games.forEach(function (g) { G[g.id] = g; names[g.id] = g.name; }); }

@@ -8,13 +8,16 @@ const http = require('http');
 const fs = require('fs');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
-const ROOT = path.join(__dirname, '../..');
+const ROOT = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.join(__dirname, '../..');
+// BRIDGE_OFFSET: يشغّل نسخة جسر/موقع مستقلة على منافذ مزاحة (مثلاً تشغيل Soak طويل بالتوازي مع اختبارات أخرى)
+const OFF = +(process.env.BRIDGE_OFFSET || 0); const SITE_PORT = 8765 + OFF;
 const HOSTS = { 'ehsmaha-wbkn.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha-piratetok-bridge.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha-piratetok-bridge-6e47.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha-zuao.onrender.com': { ws: 18081, ctl: 19081 }, 'ehsmaha.onrender.com': { ws: 18082, ctl: 19082 } };
+if (OFF) for (const h of Object.values(HOSTS)) { if (!h._o) { h.ws += OFF; h.ctl += OFF; h._o = 1; } }
 const PRIMARY = HOSTS['ehsmaha-wbkn.onrender.com'];
 const FALLBACK = HOSTS['ehsmaha.onrender.com'];
 
 let staticServer = null;
-function serveSite(port = 8765, file = 'index.html') {
+function serveSite(port = SITE_PORT, file = 'index.html') {
   if (staticServer) return Promise.resolve(staticServer);
   return new Promise((resolve) => {
     staticServer = http.createServer((req, res) => {
@@ -97,8 +100,14 @@ async function newPage(browser, opts = {}) {
   await routeThree(page);
   if (opts.init) await page.addInitScript(opts.init);
   if (opts.pre) await opts.pre(page); // خطّاف اختياري قبل التنقّل (مثلاً شبكة كيك الوهمية)
-  await page.goto('http://localhost:8765/' + (opts.query || ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.goto('http://localhost:' + SITE_PORT + '/' + (opts.query || ''), { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForTimeout(opts.settleMs || 2000);
+  // قياسات الأداء: Firebase محجوب هنا فلا تنتهي شاشة التحميل أبداً وتبقى حلقة رسمها (60ث⁻¹) فوق اللعبة فتشوّه القياس.
+  // الموقع الحقيقي يخفيها بإضافة "hidden" بعد التحقق؛ نفعل المثل. (اختبارات الوظائف لا تستخدم هذا الخيار.)
+  if (opts.hideLoader || process.env.PERF_HIDE_LOADER) {
+    await page.evaluate(() => { const l = document.getElementById('auth-loader'); if (l) l.classList.add('hidden'); });
+    await page.waitForTimeout(900);
+  }
   return page;
 }
 

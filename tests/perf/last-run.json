@@ -1,0 +1,206 @@
+{
+ "at": "2026-12-22T01:48:59.270Z",
+ "profile": "low",
+ "cpuRate": 4,
+ "suite": "none",
+ "runs": 1,
+ "mode": "relative",
+ "failures": [
+  {
+   "name": "static.indexHtmlRawKB",
+   "value": 2840,
+   "why": "تجاوز الميزانية 2800"
+  }
+ ],
+ "metrics": {
+  "static.indexHtmlGzKB": 679,
+  "static.scriptsGzKB": 2245,
+  "static.indexHtmlRawKB": 2840,
+  "static.scriptTags": 128,
+  "wheel.p95": 33.3,
+  "wheel.p99": 33.4,
+  "wheel.over100": 0,
+  "wheel.rebuilds": 0,
+  "wheel.blankVisibleRowFrames": 0,
+  "wheel.errors": 0,
+  "wheel.centerMismatch": 0,
+  "grid.elimCallMsAvg": 56.2,
+  "grid.layoutsPerElim": 6.8,
+  "grid.frameP99": 166.6,
+  "grid.errors": 0,
+  "chat.joinSyncMs": 424,
+  "chat.chatSyncMs": 77,
+  "chat.chatItemsInDom": 120,
+  "nav.nextFrameP95": 331.3,
+  "nav.loadWallMs": 5117,
+  "nav.lcpMs": 10352,
+  "nav.cls": 0.001,
+  "nav.inpMs": 72,
+  "nav.errors": 0
+ },
+ "raw": {
+  "wheel.p95": [
+   33.3
+  ],
+  "wheel.p99": [
+   33.4
+  ],
+  "wheel.over100": [
+   0
+  ],
+  "wheel.rebuilds": [
+   0
+  ],
+  "wheel.blankVisibleRowFrames": [
+   0
+  ],
+  "wheel.errors": [
+   0
+  ],
+  "wheel.centerMismatch": [
+   0
+  ],
+  "grid.elimCallMsAvg": [
+   56.2
+  ],
+  "grid.layoutsPerElim": [
+   6.8
+  ],
+  "grid.frameP99": [
+   166.6
+  ],
+  "grid.errors": [
+   0
+  ],
+  "chat.joinSyncMs": [
+   424
+  ],
+  "chat.chatSyncMs": [
+   77
+  ],
+  "chat.chatItemsInDom": [
+   120
+  ],
+  "nav.nextFrameP95": [
+   331.3
+  ],
+  "nav.loadWallMs": [
+   5117
+  ],
+  "nav.lcpMs": [
+   10352
+  ],
+  "nav.cls": [
+   0.001
+  ],
+  "nav.inpMs": [
+   72
+  ],
+  "nav.errors": [
+   0
+  ]
+ },
+ "targets": {
+  "nav.lcpMs": {
+   "value": 10352,
+   "target": 2500,
+   "met": false
+  },
+  "nav.inpMs": {
+   "value": 72,
+   "target": 200,
+   "met": true
+  },
+  "nav.cls": {
+   "value": 0.001,
+   "target": 0.1,
+   "met": true
+  }
+ },
+ "base": {
+  "metrics": {
+   "wheel.p95": 150,
+   "wheel.p99": 166.6,
+   "wheel.over100": 21,
+   "wheel.rebuilds": 40,
+   "wheel.blankVisibleRowFrames": 40,
+   "wheel.errors": 0,
+   "wheel.centerMismatch": 0,
+   "grid.elimCallMsAvg": 333.5,
+   "grid.layoutsPerElim": 69.7,
+   "grid.frameP99": 699.9,
+   "grid.errors": 0,
+   "chat.joinSyncMs": 4307,
+   "chat.chatSyncMs": 19820,
+   "chat.chatItemsInDom": 120,
+   "nav.nextFrameP95": 569,
+   "nav.loadWallMs": 7990,
+   "nav.lcpMs": 17652,
+   "nav.cls": 0.001,
+   "nav.inpMs": 120,
+   "nav.errors": 0
+  },
+  "raw": {
+   "wheel.p95": [
+    150
+   ],
+   "wheel.p99": [
+    166.6
+   ],
+   "wheel.over100": [
+    21
+   ],
+   "wheel.rebuilds": [
+    40
+   ],
+   "wheel.blankVisibleRowFrames": [
+    40
+   ],
+   "wheel.errors": [
+    0
+   ],
+   "wheel.centerMismatch": [
+    0
+   ],
+   "grid.elimCallMsAvg": [
+    333.5
+   ],
+   "grid.layoutsPerElim": [
+    69.7
+   ],
+   "grid.frameP99": [
+    699.9
+   ],
+   "grid.errors": [
+    0
+   ],
+   "chat.joinSyncMs": [
+    4307
+   ],
+   "chat.chatSyncMs": [
+    19820
+   ],
+   "chat.chatItemsInDom": [
+    120
+   ],
+   "nav.nextFrameP95": [
+    569
+   ],
+   "nav.loadWallMs": [
+    7990
+   ],
+   "nav.lcpMs": [
+    17652
+   ],
+   "nav.cls": [
+    0.001
+   ],
+   "nav.inpMs": [
+    120
+   ],
+   "nav.errors": [
+    0
+   ]
+  }
+ }
+}

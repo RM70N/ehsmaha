@@ -22,6 +22,11 @@ function serve(root, port) {
           if (q.headers['if-none-match'] === tag) { serve.stats.n304++; r.writeHead(304, { etag: tag, 'cache-control': 'max-age=0, must-revalidate' }); return r.end(); }
           serve.stats.n200++; serve.stats.bytes += st.size; r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', etag: tag, 'cache-control': 'max-age=0, must-revalidate' }); return fs.createReadStream(f).pipe(r);
         }
+        // EHS_GZIP=1: يحاكي ضغط GitHub Pages (gzip) لقياس حجم النقل الفعلي؛ الافتراضي بلا ضغط كما كان
+        if (process.env.EHS_GZIP && /\.(html|js|css|json|svg)$/.test(f) && /gzip/.test(q.headers['accept-encoding'] || '')) {
+          r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', 'content-encoding': 'gzip' });
+          return fs.createReadStream(f).pipe(require('zlib').createGzip({ level: 6 })).pipe(r);
+        }
         r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); return fs.createReadStream(f).pipe(r);
       }
       // مثل النشر: 404.html = نسخة من index.html بحالة 404
