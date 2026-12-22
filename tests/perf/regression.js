@@ -55,6 +55,20 @@ function staticBudgets(dir) {
 function measure(dir, which) { const all = {}; for (const w of which) Object.assign(all, GEN[w](dir)); return all; }
 function medianRuns(dir, which, runs) { const acc = {}; for (let i = 0; i < runs; i++) { const m = measure(dir, which); for (const [k, v] of Object.entries(m)) (acc[k] = acc[k] || []).push(v); } const o = {}; for (const [k, v] of Object.entries(acc)) o[k] = median(v); return { med: o, raw: acc }; }
 
+// مقياس يتعطّل على نسخة الأساس وحدها (مثلاً أبطأ من المهلة) لا يُسقط الفحص ولا يُتجاهل: تحذير ظاهر + تُحاسَب النسخة الجديدة عليه بالعتبة المطلقة.
+// تعطّله على النسخة الجديدة يبقى فشلاً.
+const baseBroken = new Set();
+function medianBase(dir, which, runs) {
+  const o = { med: {}, raw: {} };
+  for (const w of which) {
+    if (baseBroken.has(w)) continue;
+    try { const r = medianRuns(dir, [w], runs); Object.assign(o.med, r.med); Object.assign(o.raw, r.raw); }
+    catch (e) { baseBroken.add(w); console.log('::warning title=perf-base-unmeasurable::' + w + ' تعذّر قياسه على الأساس، يُطبَّق الحد المطلق: ' + String(e.message).replace(/\r?\n/g, ' ').slice(0, 300)); }
+  }
+  return o;
+}
+const genOf = (k) => { const g = k.split('.')[0]; return g === 'game' ? 'games' : g; };
+
 const WHICH = ['wheel', 'grid', 'chat', 'nav'].concat(SUITE === 'none' ? [] : ['games']);
 const result = { at: new Date().toISOString(), profile: PROFILE, cpuRate: RATE, suite: SUITE, runs: RUNS, mode: BASE ? 'relative' : 'absolute', failures: [], metrics: {}, raw: {}, targets: {} };
 const statics = staticBudgets(DIR); Object.assign(result.metrics, statics);
@@ -66,24 +80,24 @@ const gateOf = (name) => { if (prof.max[name] != null) return prof.max[name]; co
   // الميزانيات الثابتة (حتمية، بلا تذبذب)
   for (const [k, max] of Object.entries(TH.budgets)) { const v = statics[k]; if (v == null) continue; (v <= max) ? ok(k, v, '≤ ' + max) : fail(k, v, 'تجاوز الميزانية ' + max); }
   let cur = medianRuns(DIR, WHICH, RUNS); let base = null;
-  if (BASE) { base = medianRuns(path.resolve(BASE), WHICH, RUNS); }
+  if (BASE) { base = medianBase(path.resolve(BASE), WHICH, RUNS); }
   const evaluate = (c, b) => { const fails = []; for (const [k, v] of Object.entries(c.med)) {
     if (v == null) continue;
-    if (b) { const bv = b.med[k]; if (bv == null) continue; const rel = TH.relative; const isErr = /errors$|\.error$|Mismatch$/.test(k); if (isErr) { if (v > bv) fails.push([k, v, 'أخطاء أكثر من الأساس (' + bv + ')']); continue; }
+    if (b && !baseBroken.has(genOf(k))) { const bv = b.med[k]; if (bv == null) continue; const rel = TH.relative; const isErr = /errors$|\.error$|Mismatch$/.test(k); if (isErr) { if (v > bv) fails.push([k, v, 'أخطاء أكثر من الأساس (' + bv + ')']); continue; }
       const minD = (rel.minDelta && rel.minDelta[k.split('.')[0]]) || rel.minDeltaDefault; if (v > bv * rel.ratio && v - bv > minD) fails.push([k, v, 'تراجع نسبي: ' + v + ' مقابل الأساس ' + bv + ' (×' + (v / (bv || 1)).toFixed(2) + ' > ' + rel.ratio + ')']); }
     else { const g = gateOf(k); if (g != null && v > g) fails.push([k, v, 'تجاوز العتبة ' + g]); } } return fails; };
   let fails = evaluate(cur, base);
   for (let attempt = 1; fails.length && attempt <= RETRY; attempt++) {  // إعادة محاولة تلقائية للمقاييس الفاشلة فقط قبل اعتبارها تراجعاً
     console.log('إعادة محاولة ' + attempt + ' لـ ' + fails.length + ' مقياس فاشل (تذبذب بيئة القياس)');
     const names = new Set(fails.map((f) => f[0].split('.')[0])); const which = WHICH.filter((w) => names.has(w === 'games' ? 'game' : w));
-    const again = medianRuns(DIR, which, RUNS); const againBase = base ? medianRuns(path.resolve(BASE), which, RUNS) : null;
+    const again = medianRuns(DIR, which, RUNS); const againBase = base ? medianBase(path.resolve(BASE), which, RUNS) : null;
     for (const [k, v] of Object.entries(again.med)) { cur.raw[k] = (cur.raw[k] || []).concat(again.raw[k]); cur.med[k] = median(cur.raw[k]); }
     if (againBase) for (const [k, v] of Object.entries(againBase.med)) { base.raw[k] = (base.raw[k] || []).concat(againBase.raw[k]); base.med[k] = median(base.raw[k]); }
     fails = evaluate(cur, base);
   }
-  Object.assign(result.metrics, cur.med); result.raw = cur.raw; if (base) result.base = { metrics: base.med, raw: base.raw };
+  Object.assign(result.metrics, cur.med); result.raw = cur.raw; if (base) result.base = { metrics: base.med, raw: base.raw, unmeasured: [...baseBroken] };
   const failNames = new Set(fails.map((f) => f[0]));
-  for (const [k, v] of Object.entries(cur.med)) if (!failNames.has(k)) { const g = BASE ? null : gateOf(k); if (g != null) ok(k, v, '≤ ' + g); else if (BASE && base && base.med[k] != null) ok(k, v, 'الأساس ' + base.med[k]); }
+  for (const [k, v] of Object.entries(cur.med)) if (!failNames.has(k)) { const g = BASE && !baseBroken.has(genOf(k)) ? null : gateOf(k); if (g != null) ok(k, v, '≤ ' + g); else if (BASE && base && base.med[k] != null) ok(k, v, 'الأساس ' + base.med[k]); }
   fails.forEach(([k, v, why]) => fail(k, v, why));
   // الأهداف (Web Vitals…) تُسجَّل وتُقارَن بصراحة لكنها لا تُسقط البناء إلا إن وُضعت في max
   for (const [k, t] of Object.entries(TH.targets)) { const v = cur.med[k]; if (v == null) continue; const met = v <= t; result.targets[k] = { value: v, target: t, met }; console.log((met ? 'TARGET-MET   ' : 'TARGET-MISS  ') + k.padEnd(30) + String(v).padStart(8) + '  (الهدف ≤ ' + t + ' — مقاس بـ ' + RATE + '× بلا GPU)'); }
