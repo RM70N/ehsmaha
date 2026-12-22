@@ -44,8 +44,9 @@
   /* فحص صحة الجسر يُجاب محلياً */
   var realFetch = window.fetch;
   window.fetch = function (input, init) {
-    var u = String((input && input.url) || input);
-    if (/onrender\.com/.test(u)) return Promise.resolve(new Response(/health/.test(u) ? 'ok' : '{}', { status: 200, headers: { 'content-type': 'application/json' } }));
+    var u = String((input && input.url) || input), x = null;
+    try { x = new URL(u, location.href); } catch (e) {}
+    if (x && x.origin !== location.origin && /(^|\.)onrender\.com$/.test(x.hostname)) return Promise.resolve(new Response(/health/.test(u) ? 'ok' : '{}', { status: 200, headers: { 'content-type': 'application/json' } }));
     return realFetch.apply(this, arguments);
   };
 
