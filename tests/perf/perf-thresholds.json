@@ -50,8 +50,8 @@
     "chat.joinSyncMs": 1200,
     "chat.chatSyncMs": 300,
     "chat.chatItemsInDom": 120,
-    "nav.nextFrameP95": 450,
-    "nav.loadWallMs": 7500,
+    "nav.nextFrameP95": 400,
+    "nav.loadWallMs": 6500,
     "nav.errors": 0
    },
    "gameDefault": {
@@ -80,16 +80,63 @@
   "mid": {
    "cpuRate": 2,
    "participants": 40,
-   "max": {},
+   "max": {
+    "wheel.p95": 34,
+    "wheel.p99": 50,
+    "wheel.over100": 0,
+    "wheel.rebuilds": 0,
+    "wheel.blankVisibleRowFrames": 0,
+    "wheel.errors": 0,
+    "wheel.centerMismatch": 0,
+    "grid.elimCallMsAvg": 50,
+    "grid.layoutsPerElim": 20,
+    "grid.frameP99": 100,
+    "grid.errors": 0,
+    "chat.joinSyncMs": 450,
+    "chat.chatSyncMs": 80,
+    "chat.chatItemsInDom": 120,
+    "nav.nextFrameP95": 220,
+    "nav.loadWallMs": 3500,
+    "nav.errors": 0
+   },
    "gameDefault": {},
    "gameMax": {}
   },
   "desktop": {
    "cpuRate": 1,
    "participants": 40,
-   "max": {},
+   "max": {
+    "wheel.p95": 25,
+    "wheel.p99": 34,
+    "wheel.over100": 0,
+    "wheel.rebuilds": 0,
+    "wheel.blankVisibleRowFrames": 0,
+    "wheel.errors": 0,
+    "wheel.centerMismatch": 0,
+    "grid.elimCallMsAvg": 30,
+    "grid.layoutsPerElim": 20,
+    "grid.frameP99": 67,
+    "grid.errors": 0,
+    "chat.joinSyncMs": 250,
+    "chat.chatSyncMs": 60,
+    "chat.chatItemsInDom": 120,
+    "nav.nextFrameP95": 100,
+    "nav.loadWallMs": 1500,
+    "nav.errors": 0
+   },
    "gameDefault": {},
    "gameMax": {}
   }
- }
+ },
+ "soak": {
+  "_note": "ميل الانحدار الخطي لكل دورة (بعد تجاهل الثلث الأول إحماءً). القياس: soak 60د بعد الإصلاح: heap 0.01، nodes 10.7، timers 0 — وقبل إصلاح الإطارات 3D: heap 0.399، timers 0.082.",
+  "heapMBPerCycle": 0.05,
+  "nodesPerCycle": 25,
+  "timersPerCycle": 0.02,
+  "listenersPerCycle": 0.5,
+  "iframesPerCycle": 0.02,
+  "canvasPerCycle": 0.02
+ },
+ "_calibration": "الحدود = ~1.5–2× القيم المقاسة بعد التحسين (انظر raw/): low=4×، mid=2×، desktop=1× على Chromium بلا GPU. عتبات الألعاب (gameDefault) معبّأة لـ low فقط؛ mid/desktop تُملأ من قياس game-cycle على المعدّل نفسه (الأرقام الحالية في raw/gc-rate*.jsonl إن وُجدت).",
+ "targets_note": "LCP/INP/CLS أهداف: LCP ≤2.5s مُحقَّق عند 1× (2.0s) وغير مُحقَّق عند 2×/4× (5.8s/12.2s) في بيئة الاختبار؛ INP ≤200ms مُحقَّق (40–80ms)؛ CLS ≤0.1 مُحقَّق (≈0)."
 }

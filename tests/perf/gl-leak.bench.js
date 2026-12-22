@@ -5,12 +5,12 @@
 const H = require('../bridge/harness'); const games = require('../bridge/games'); const S = 'streamer1'; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TAGS = (process.argv[2] || 'bomb,tug,cannon,volcanic-lands').split(','), CYC = +(process.argv[3] || 6);
 const ROUND = { bomb: 'startBombRound', tug: 'startTugRound', cannon: 'cannonStartRound', 'volcanic-lands': 'vlStart' };
-const INIT = () => { window.__gl = { created: 0, canvases: [] }; const orig = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { const c = orig.apply(this, arguments); if (c && /webgl/i.test(String(t))) { window.__gl.created++; window.__gl.canvases.push(new WeakRef(this)); } return c; }; };
+const INIT = () => { const orig = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { const c = orig.apply(this, arguments); if (c && /webgl/i.test(String(t))) { try { window.top.__glCreate && window.top.__glCreate(); } catch (e) { try { window.__glCreate && window.__glCreate(); } catch (e2) {} } } return c; }; };
 (async () => {
   await H.serveSite(); const browser = await H.launchBrowser(); const res = [];
   for (const tag of TAGS) {
-    const g = games.find((x) => x.tag === tag); if (!g) continue; const page = await H.newPage(browser, { query: process.env.PERF_DEBUG ? '?debug=1' : '', init: INIT }); const cdp = await page.context().newCDPSession(page); await H.linkAccount(page, S);
-    const alive = () => page.evaluate(() => { let n = 0; for (const w of window.__gl.canvases) { const c = w.deref(); if (c && c.isConnected) n++; } return { created: window.__gl.created, connected: n, frames: document.querySelectorAll('iframe').length }; });
+    const g = games.find((x) => x.tag === tag); if (!g) continue; let created = 0; const page = await H.newPage(browser, { query: process.env.PERF_DEBUG ? '?debug=1' : '', init: INIT, pre: async (pg) => { await pg.exposeFunction('__glCreate', () => { created++; }); } }); const cdp = await page.context().newCDPSession(page); await H.linkAccount(page, S);
+    const alive = async () => { const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); return { glContextsCreatedTotal: created, documents: m.Documents, frames: m.Frames, iframeEls: await page.evaluate(() => document.querySelectorAll('iframe').length) }; };
     const heap = async () => { await cdp.send('HeapProfiler.collectGarbage').catch(() => {}); return +((await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'JSHeapUsedSize').value / 1048576).toFixed(1); }; await cdp.send('Performance.enable');
     const rows = [];
     for (let i = 0; i < CYC; i++) {
@@ -18,7 +18,7 @@ const INIT = () => { window.__gl = { created: 0, canvases: [] }; const orig = HT
         if (ROUND[tag]) await page.evaluate(async (f) => { try { await window[f](); } catch (e) {} }, ROUND[tag]); await sleep(2500); await page.evaluate(() => { try { goHome(); } catch (e) {} }); await sleep(1500); } catch (e) {}
       rows.push(Object.assign(await alive(), { heapMB: await heap() }));
     }
-    res.push({ tag, rows, errors: page._errors.length }); console.error(tag, JSON.stringify(rows.map((r) => [r.created, r.connected, r.frames, r.heapMB]))); await page.context().close();
+    res.push({ tag, rows, errors: page._errors.length }); console.error(tag, 'glContextsCreated/documents/frames/iframeEls/heapMB', JSON.stringify(rows.map((r) => [r.glContextsCreatedTotal, r.documents, r.frames, r.iframeEls, r.heapMB]))); await page.context().close();
   }
   console.log(JSON.stringify(res)); await browser.close(); process.exit(0);
 })().catch((e) => { console.error('FATAL', e); process.exit(2); });
