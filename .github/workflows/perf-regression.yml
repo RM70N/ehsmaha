@@ -32,7 +32,7 @@ env:
 
 jobs:
   perf:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # مثبّت: ubuntu-latest صار 26.04 ولا يدعم تبعيات Playwright 1.49 (ظهر في WebKit)
     timeout-minutes: 120
     env:
       SUITE: ${{ github.event_name == 'schedule' && 'full' || github.event.inputs.suite || 'smoke' }}
@@ -97,7 +97,7 @@ jobs:
           retention-days: 30
 
   browsers:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # مثبّت: ubuntu-latest صار 26.04 ولا يدعم تبعيات Playwright 1.49 (ظهر في WebKit)
     timeout-minutes: 30
     strategy:
       fail-fast: false
