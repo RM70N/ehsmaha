@@ -1,27 +1,14 @@
 name: Performance regression
 
 # يكشف تراجع الأداء قبل النشر. لا ينشر شيئاً ولا يلمس الجسر الحقيقي ولا Firebase (بيئة اختبار معزولة + جسر وهمي محلي).
-#  - pull_request: مقارنة نسبية (A/B) مع فرع الأساس على نفس الجهاز — تمتص اختلاف سرعة المشغّلات — + ميزانيات الحجم الثابتة + دخان المتصفحات.
+#  - pull_request وpush لفروع تجريبية: مقارنة نسبية (A/B) مع فرع الأساس على نفس الجهاز — تمتص اختلاف سرعة المشغّلات — + ميزانيات الحجم الثابتة + دخان المتصفحات.
 #  - schedule (ليلاً) / workflow_dispatch: الاختبار المطلق الكامل (كل الألعاب) + اختبار Soak للتسرّب.
 # التعامل مع التذبذب: وسيط 3 تشغيلات لكل مقياس، وإعادة محاولة تلقائية للفاشل قبل اعتباره تراجعاً، وحدّ فرق مطلق أدنى (minDelta) مع النسبة.
 on:
+  # بلا فلتر مسارات: اسم المهمة «perf» يُستخدم كفحص إلزامي لمنع الدمج، والفلتر يجعل الفحص معلّقاً على PR لا يطابقه.
   pull_request:
-    paths:
-      - 'app/**'
-      - 'country/**'
-      - 'nav/**'
-      - 'home/**'
-      - 'game-fusion/**'
-      - 'shared/**'
-      - '*/*.js'
-      - '*/*.css'
-      - 'tools/split.js'
-      - 'tools/build-routes.js'
-      - 'index.html'
-      - 'assets/chunks/**'
-      - 'tests/perf/**'
-      - 'tests/bridge/**'
-      - 'tests/routes/env.js'
+  push:
+    branches: ['ccr-**', 'perf/**']
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
@@ -68,24 +55,33 @@ jobs:
           node tools/build-routes.js --check
       - name: Build head site
         run: bash tools/make-site.sh && mv _site /tmp/head-site
-      - name: Build base site (PR only)
-        if: github.event_name == 'pull_request'
+      - name: "Build base site (PR: الفرع الهدف، push: main)"
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: |
-          git worktree add /tmp/base-src "origin/${{ github.base_ref }}"
+          git worktree add /tmp/base-src "origin/${{ github.base_ref || 'main' }}"
           # نفس سكربت التجميع لكن على شجرة الأساس (قد لا يحتويه فرع الأساس)
           sed 's#cd "$(dirname "$0")/.."#cd /tmp/base-src#' tools/make-site.sh > /tmp/make-base-site.sh
           bash /tmp/make-base-site.sh
           mv /tmp/base-src/_site /tmp/base-site
+      - name: Install bridge server deps (للجسر الوهمي المحلي فقط)
+        run: cd tiktok-server && npm ci --ignore-scripts
       - name: Start local fake bridge
         run: bash tests/bridge/servers.sh start
-      - name: Regression — relative A/B vs base (PR)
-        if: github.event_name == 'pull_request'
-        run: node tests/perf/regression.js /tmp/head-site --profile ci --suite smoke --runs 3 --retry 1 --base /tmp/base-site --out perf-result.json
+      - name: Regression — relative A/B vs base (PR / push)
+        id: rel
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          set +e
+          node tests/perf/regression.js /tmp/head-site --profile ci --suite smoke --runs 3 --retry 1 --base /tmp/base-site --out perf-result.json
+          code=$?; node tests/perf/ci-annotate.js perf-result.json $code; exit $code
       - name: Regression — absolute thresholds (nightly / manual)
-        if: github.event_name != 'pull_request'
-        run: node tests/perf/regression.js /tmp/head-site --profile ci --suite "$SUITE" --runs 3 --retry 1 --out perf-result.json
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          set +e
+          node tests/perf/regression.js /tmp/head-site --profile ci --suite "$SUITE" --runs 3 --retry 1 --out perf-result.json
+          code=$?; node tests/perf/ci-annotate.js perf-result.json $code; exit $code
       - name: Soak (leak detection)
-        if: env.SOAK_MIN != '0' && github.event_name != 'pull_request'
+        if: env.SOAK_MIN != '0' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: |
           SITE_ROOT=/tmp/head-site SOAK_OUT=soak-result.json node tests/perf/soak.bench.js "$SOAK_MIN" 2 15 > soak-summary.json
           node tests/perf/soak-check.js soak-result.json
