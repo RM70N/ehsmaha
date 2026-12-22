@@ -17326,7 +17326,7 @@ async function scoreFirestoreBoot() {
     const merged = scoreMergeBoards(localDb, remoteDb);
     try { localStorage.setItem(SCORE_KEY, JSON.stringify(merged)); } catch (e) {}
     scoreSyncToFirestore(merged); // يرفع أي بيانات محلية كانت غايبة عن فايرستور
-    renderScorePanel(scoreFilterStreamer);
+    lbRenderIfVisible();
   } catch (err) { /* best-effort — لو فشلت المزامنة، البيانات المحلية تبقى كما هي */ }
 
   // مزامنة حيّة لاحقاً: أي تعديل يصير من جهاز/متصفح ثاني (مثل أدوات هدايا
@@ -17482,7 +17482,7 @@ function recordWin(user, gameName, count, resultId) {
       scoreSubmitWin({ resultId: 'w:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), streamer: streamer === '__global__' ? '__global__' : streamer, key: uid, nickname: user.nickname || uid, game: gameName || '', n: Math.max(1, Math.min(50, Math.round(n) || 1)), sid: sid || '' });
     }
   } catch (e) {}
-  renderScorePanel(scoreFilterStreamer);
+  lbRenderIfVisible();
   try { if (typeof window.__liaOnWin === 'function') window.__liaOnWin({ streamer, uid: uid, name: user.nickname || uid, game: gameName || '', base: liaBaseN, bonus: liaBonus, counted: n }); } catch (e) {}
 
   // يعكس نفس هذا الفوز (نفس n، بعد كل الشروط فوق: مو مجمّد، مو جولة خفية،
@@ -17550,6 +17550,11 @@ function scoreBuildRanking(filterStreamer, dbOverride) {
 
 // نفس الاسم والتوقيع القديم — كل الأماكن اللي كانت تناديه (تسجيل فوز، أدوات
 // الهدايا، الفعاليات...) تستمر تشتغل كما هي، بس المخرج صار صفحة لوحة الفائزين.
+/* أداء: لوحة الفائزين تُرسم عند فتحها أصلاً؛ لا نعيد بناءها (كل الصفوف) مع كل فوز وهي مخفية. */
+function lbRenderIfVisible() {
+  const pg = document.getElementById('pg-leaderboard');
+  if (pg && pg.classList.contains('active')) renderScorePanel(scoreFilterStreamer);
+}
 function renderScorePanel(filterStreamer) {
   scoreFilterStreamer = filterStreamer;
   const scope = document.getElementById('lb-scope');
