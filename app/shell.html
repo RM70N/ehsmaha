@@ -24561,6 +24561,9 @@ function disconnectAllGames() {
   // الطريق الزجاجي: الرجوع للرئيسية يوقف مؤقّت السؤال وأي كشف معلّق (نفس glzQuit) حتى ما تكمل اللعبة بالخلفية
   if (typeof glzRunId !== 'undefined' && glzGameStatus !== 'finished') { glzGameStatus = 'finished'; glzRunId++; if (glzTimerInterval) { clearInterval(glzTimerInterval); glzTimerInterval = null; } }
   if (mzReconnectTimer) { clearTimeout(mzReconnectTimer); mzReconnectTimer = null; } if (mzWs) { try { mzWs.close(1000); } catch(e){} mzWs = null; } mzGameStatus = 'finished';
+  // أداء: سجل الشات عرض فقط ولا يحتاجه أحد بعد إنهاء الجلسة (كل launch يفرّغ قائمته أصلاً). بدون هذا تبقى حتى 120 رسالة
+  // لكل لعبة لُعبت معلّقة في الصفحة (آلاف العناصر بعد عدة ألعاب). لا يمس المشاركين ولا حالة الجولة.
+  try { document.querySelectorAll('[id$="chat-list"] > .chat-item').forEach(function (n) { n.remove(); }); } catch (e) {}
 }
 
 function goHome() {
