@@ -5945,12 +5945,37 @@ function layoutSetup(setup, pair) {
   renderSetupPv(setup, pair, aside);
 }
 
+/* أداء: صفحات الألعاب غير المفتوحة لا تُهيَّأ عند الإقلاع. تُهيَّأ لحظة فتحها (مراقب الصنف يعمل قبل الرسم فلا وميض)،
+   والباقي يُهيَّأ على دفعات في أوقات الفراغ بعد اكتمال التحميل. */
+var gsInited = [];
+function initPair(p, i) {
+  if (gsInited[i]) return;
+  gsInited[i] = true;
+  var s = byId(p[0]), g = byId(p[1]);
+  if (g && !CLASSIC[p[2]]) layoutGame(g, p);
+  if (s) layoutSetup(s, p);
+}
 function init() {
-  PAIRS.forEach(function (p) {
-    var s = byId(p[0]), g = byId(p[1]);
-    if (g && !CLASSIC[p[2]]) layoutGame(g, p);
-    if (s) layoutSetup(s, p);
+  var mo = new MutationObserver(function (records) {
+    records.forEach(function (r) {
+      if (!r.target.classList.contains('active')) return;
+      PAIRS.forEach(function (p, i) { if (p[0] === r.target.id || p[1] === r.target.id) initPair(p, i); });
+    });
   });
+  PAIRS.forEach(function (p, i) {
+    [p[0], p[1]].forEach(function (id) {
+      var el = byId(id); if (!el) return;
+      if (el.classList.contains('active')) initPair(p, i);
+      mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+  });
+  var next = 0, idle = window.requestIdleCallback || function (f) { return setTimeout(function () { f({ timeRemaining: function () { return 8; } }); }, 60); };
+  function drain(deadline) {
+    var done = 0;
+    while (next < PAIRS.length && (done === 0 || deadline.timeRemaining() > 6)) { initPair(PAIRS[next], next); next++; done++; }
+    if (next < PAIRS.length) idle(drain);
+  }
+  if (document.readyState === 'complete') idle(drain); else window.addEventListener('load', function () { setTimeout(function () { idle(drain); }, 300); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // صفحة اللعبة تتحدّث لحظة فتحها (show) وبعد أي ضغطة
@@ -14484,7 +14509,7 @@ function landingCtaClick(){
 
 <div class="toast" id="toast"></div>
 
-<script src="/assets/chunks/s-2f01296521.js"></script>
+<script src="/assets/chunks/s-021ce92f37.js"></script>
 
 <style>
 /* ===== SNIPER SETUP ===== */
@@ -23402,7 +23427,7 @@ window.goSetupNoTwin = G.goSetup;
 })();
 
 </script>
-<script src="/assets/chunks/s-dcd7bf3983.js"></script>
+<script src="/assets/chunks/s-a141029daa.js"></script>
 <script src="/assets/chunks/s-e1b0ea7cbb.js"></script>
 <script>
 /*

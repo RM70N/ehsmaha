@@ -699,12 +699,35 @@ sync(); renderModes(); idleLens(); buildReel(); syncCast(); onScroll();
 playScene(0, auto);
 })();
   }
+  /* أداء: لا تُبنى الرئيسية (≈300KB مضغوطة أغلفة + آلاف العناصر) إلا حين يُحتمل أنها ستُعرض:
+     عند فتحها أو صفحة الدخول، أو في وقت فراغ لمن جلسته مسجّلة. الزائر على الصفحة التعريفية لا يحمّلها أبداً. */
+  var booting = false, ready = false, queued = [];
+  function run() { start(); ready = true; queued.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
   function boot() {
-    if (window.EH_HOME_IMG) return start();
+    if (booting) return; booting = true;
+    if (window.EH_HOME_IMG) return run();
     var sc = document.createElement('script'); sc.src = '/home/home-art.js'; sc.async = true;
-    sc.onload = start; sc.onerror = function () { console.error('[home] تعذّر تحميل /home/home-art.js'); };
+    sc.onload = run; sc.onerror = function () { booting = false; console.error('[home] تعذّر تحميل /home/home-art.js'); };
     document.head.appendChild(sc);
   }
-  if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
+  window.ehsHomeEnsure = function () { if (!ready) boot(); };
+  /* دوال الرئيسية التي يستدعيها غيرها: قبل البناء تُحفظ وتبني ثم تُنفَّذ (start يستبدلها بالحقيقية) */
+  ['lobbyGoLibrary', 'EhsHomeOpen', 'homeApplyFilter', 'lobbyRender'].forEach(function (n) {
+    var stub = function () { var a = arguments; queued.push(function () { if (window[n] !== stub) window[n].apply(window, a); }); boot(); };
+    if (!window[n]) window[n] = stub;
+  });
+  function whenSignedIn() {
+    if (!(typeof currentUser !== 'undefined' && currentUser)) return;
+    (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(boot, { timeout: 2500 });
+  }
+  function watch() {
+    ['pg-home', 'pg-auth'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      if (el.classList.contains('active')) return boot();
+      new MutationObserver(function (r, mo) { if (el.classList.contains('active')) { mo.disconnect(); boot(); } }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    if (window.__ehsAuthResolved) whenSignedIn(); else window.addEventListener('ehs-auth-resolved', whenSignedIn, { once: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
 

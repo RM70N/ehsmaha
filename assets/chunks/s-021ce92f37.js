@@ -7688,6 +7688,7 @@ function ehsMarkAuthResolved() {
   if (window.__ehsAuthResolved) return;
   window.__ehsAuthResolved = true;
   if (window.__ehsOnAuthResolved) window.__ehsOnAuthResolved();
+  window.dispatchEvent(new Event('ehs-auth-resolved'));
 }
 // توجيه حساب مسجّل دخوله: موجود → الصفحة الرئيسية، بلا يوزر → اختيار يوزر.
 // لا يحذف ولا يطرد أي حساب بسبب خطأ قراءة (حصة Firestore/شبكة): يدخل بيوزره
@@ -18639,7 +18640,7 @@ function insightsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/insights/insights.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0)).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
+      (window.ehsHomeEnsure && window.ehsHomeEnsure(), (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0))).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { insightsLoading = null; throw e; });
   return insightsLoading;
@@ -18691,7 +18692,7 @@ function playlistsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/playlist/playlist.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js')).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
+      (window.ehsHomeEnsure && window.ehsHomeEnsure(), add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js'))).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { playlistsLoading = null; throw e; });
   return playlistsLoading;

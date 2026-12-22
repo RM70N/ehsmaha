@@ -2908,12 +2908,37 @@ function layoutSetup(setup, pair) {
   renderSetupPv(setup, pair, aside);
 }
 
+/* أداء: صفحات الألعاب غير المفتوحة لا تُهيَّأ عند الإقلاع. تُهيَّأ لحظة فتحها (مراقب الصنف يعمل قبل الرسم فلا وميض)،
+   والباقي يُهيَّأ على دفعات في أوقات الفراغ بعد اكتمال التحميل. */
+var gsInited = [];
+function initPair(p, i) {
+  if (gsInited[i]) return;
+  gsInited[i] = true;
+  var s = byId(p[0]), g = byId(p[1]);
+  if (g && !CLASSIC[p[2]]) layoutGame(g, p);
+  if (s) layoutSetup(s, p);
+}
 function init() {
-  PAIRS.forEach(function (p) {
-    var s = byId(p[0]), g = byId(p[1]);
-    if (g && !CLASSIC[p[2]]) layoutGame(g, p);
-    if (s) layoutSetup(s, p);
+  var mo = new MutationObserver(function (records) {
+    records.forEach(function (r) {
+      if (!r.target.classList.contains('active')) return;
+      PAIRS.forEach(function (p, i) { if (p[0] === r.target.id || p[1] === r.target.id) initPair(p, i); });
+    });
   });
+  PAIRS.forEach(function (p, i) {
+    [p[0], p[1]].forEach(function (id) {
+      var el = byId(id); if (!el) return;
+      if (el.classList.contains('active')) initPair(p, i);
+      mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+  });
+  var next = 0, idle = window.requestIdleCallback || function (f) { return setTimeout(function () { f({ timeRemaining: function () { return 8; } }); }, 60); };
+  function drain(deadline) {
+    var done = 0;
+    while (next < PAIRS.length && (done === 0 || deadline.timeRemaining() > 6)) { initPair(PAIRS[next], next); next++; done++; }
+    if (next < PAIRS.length) idle(drain);
+  }
+  if (document.readyState === 'complete') idle(drain); else window.addEventListener('load', function () { setTimeout(function () { idle(drain); }, 300); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // صفحة اللعبة تتحدّث لحظة فتحها (show) وبعد أي ضغطة
@@ -16721,6 +16746,7 @@ function ehsMarkAuthResolved() {
   if (window.__ehsAuthResolved) return;
   window.__ehsAuthResolved = true;
   if (window.__ehsOnAuthResolved) window.__ehsOnAuthResolved();
+  window.dispatchEvent(new Event('ehs-auth-resolved'));
 }
 // توجيه حساب مسجّل دخوله: موجود → الصفحة الرئيسية، بلا يوزر → اختيار يوزر.
 // لا يحذف ولا يطرد أي حساب بسبب خطأ قراءة (حصة Firestore/شبكة): يدخل بيوزره
@@ -27672,7 +27698,7 @@ function insightsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/insights/insights.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0)).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
+      (window.ehsHomeEnsure && window.ehsHomeEnsure(), (window.EH_HOME_IMG ? Promise.resolve() : add('/home/home-art.js').catch(() => 0))).then(() => add('/insights/insights-core.js')).then(() => add('/insights/insights.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { insightsLoading = null; throw e; });
   return insightsLoading;
@@ -27724,7 +27750,7 @@ function playlistsEnsure() {
       }
       const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/playlist/playlist.css'; document.head.appendChild(css);
       const add = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-      add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js')).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
+      (window.ehsHomeEnsure && window.ehsHomeEnsure(), add('/shared/game-meta.js').then(() => window.EH_HOME_IMG ? 0 : add('/home/home-art.js'))).then(() => window.EhsPlaylistCore ? 0 : add('/playlist/playlist-core.js')).then(() => add('/playlist/playlist.js')).then(ok, no);
     } catch (e) { no(e); }
   }).catch((e) => { playlistsLoading = null; throw e; });
   return playlistsLoading;
