@@ -7666,6 +7666,7 @@ function authBoot() {
       currentUser = user;
       if (user) authCountIfNew(user);
       document.getElementById('auth-loader').classList.add('hidden');
+      if (!user) ehsMarkAuthResolved();
       if (!user) {
         authRouteSeq++;
         authBootChainUid = null;
@@ -7683,6 +7684,11 @@ function authBoot() {
   });
 }
 
+function ehsMarkAuthResolved() {
+  if (window.__ehsAuthResolved) return;
+  window.__ehsAuthResolved = true;
+  if (window.__ehsOnAuthResolved) window.__ehsOnAuthResolved();
+}
 // توجيه حساب مسجّل دخوله: موجود → الصفحة الرئيسية، بلا يوزر → اختيار يوزر.
 // لا يحذف ولا يطرد أي حساب بسبب خطأ قراءة (حصة Firestore/شبكة): يدخل بيوزره
 // المحفوظ محلياً، أو يعرض رسالة ويعيد المحاولة تلقائياً وهو ما زال مسجّلاً.
@@ -7704,6 +7710,7 @@ async function authRouteSignedInUser(user, attempt) {
   try { st = await authFetchUserDocState(user.uid); } catch (err) { st = { state: 'unknown', err }; }
   // جلسة أحدث (خروج/دخول بحساب آخر) أخذت مكان هذي — نتجاهل النتيجة.
   if (seq !== authRouteSeq || !fb.auth.currentUser || fb.auth.currentUser.uid !== user.uid) return;
+  setTimeout(ehsMarkAuthResolved, 0); // بعد تعيين اسم المستخدم أدناه (تعيينه متزامن)
   if (st.state === 'found') {
     currentUsername = st.data.username;
     authCacheUsername(user.uid, currentUsername);

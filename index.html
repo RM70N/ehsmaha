@@ -11843,6 +11843,29 @@ function landingCtaClick(){
   window.landingBoot = function(){ if (!booted) boot(); else syncPlay(); };
 })();
 
+/* أداء (LCP): على الرابط الرئيسي تعرض الحالتان (زائر/مسجّل) الصفحة التعريفية نفسها بأول إقلاع، فتُعرض فور وصول المتصفح إليها
+   بدل انتظار تنفيذ كل سكربتات الموقع ثم تأكيد الجلسة. أي زر يُضغط قبل معرفة الجلسة يُؤجَّل (تظهر شاشة التحقق) ثم يُنفَّذ كما هو. */
+(function(){
+  if (location.pathname !== '/' || location.search || location.hash) return;
+  var r = document.getElementById('pg-landing'); if (!r || window.__ehsAuthResolved) return;
+  r.classList.add('active'); window.landingBoot();
+  var loader = document.getElementById('auth-loader'); if (loader) loader.classList.add('hidden');
+  var pending = null;
+  function guard(e) {
+    if (window.__ehsAuthResolved) return;
+    var t = e.target.closest && e.target.closest('button, a, [role="button"], input, select');
+    if (!t || t.closest('[data-lp-go], #auth-loader, .lp-q')) return;   // التمرير داخل الصفحة والأسئلة لا يعتمد على الجلسة
+    e.preventDefault(); e.stopImmediatePropagation(); pending = t;
+    if (window.EHSLoader) window.EHSLoader.start();
+  }
+  document.addEventListener('click', guard, true);
+  window.__ehsOnAuthResolved = function () {
+    document.removeEventListener('click', guard, true);
+    var t = pending; pending = null;
+    if (t) { if (window.EHSLoader) window.EHSLoader.done(); if (t.isConnected) setTimeout(function () { t.click(); }, 0); }
+  };
+})();
+
 </script>
 <!-- ABOUT-EXPERIENCE:END -->
 
@@ -14461,7 +14484,7 @@ function landingCtaClick(){
 
 <div class="toast" id="toast"></div>
 
-<script src="/assets/chunks/s-beba4f60f0.js"></script>
+<script src="/assets/chunks/s-2f01296521.js"></script>
 
 <style>
 /* ===== SNIPER SETUP ===== */

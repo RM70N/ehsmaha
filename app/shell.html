@@ -8122,6 +8122,29 @@ function landingCtaClick(){
   window.landingBoot = function(){ if (!booted) boot(); else syncPlay(); };
 })();
 
+/* أداء (LCP): على الرابط الرئيسي تعرض الحالتان (زائر/مسجّل) الصفحة التعريفية نفسها بأول إقلاع، فتُعرض فور وصول المتصفح إليها
+   بدل انتظار تنفيذ كل سكربتات الموقع ثم تأكيد الجلسة. أي زر يُضغط قبل معرفة الجلسة يُؤجَّل (تظهر شاشة التحقق) ثم يُنفَّذ كما هو. */
+(function(){
+  if (location.pathname !== '/' || location.search || location.hash) return;
+  var r = document.getElementById('pg-landing'); if (!r || window.__ehsAuthResolved) return;
+  r.classList.add('active'); window.landingBoot();
+  var loader = document.getElementById('auth-loader'); if (loader) loader.classList.add('hidden');
+  var pending = null;
+  function guard(e) {
+    if (window.__ehsAuthResolved) return;
+    var t = e.target.closest && e.target.closest('button, a, [role="button"], input, select');
+    if (!t || t.closest('[data-lp-go], #auth-loader, .lp-q')) return;   // التمرير داخل الصفحة والأسئلة لا يعتمد على الجلسة
+    e.preventDefault(); e.stopImmediatePropagation(); pending = t;
+    if (window.EHSLoader) window.EHSLoader.start();
+  }
+  document.addEventListener('click', guard, true);
+  window.__ehsOnAuthResolved = function () {
+    document.removeEventListener('click', guard, true);
+    var t = pending; pending = null;
+    if (t) { if (window.EHSLoader) window.EHSLoader.done(); if (t.isConnected) setTimeout(function () { t.click(); }, 0); }
+  };
+})();
+
 </script>
 <!-- ABOUT-EXPERIENCE:END -->
 
@@ -16676,6 +16699,7 @@ function authBoot() {
       currentUser = user;
       if (user) authCountIfNew(user);
       document.getElementById('auth-loader').classList.add('hidden');
+      if (!user) ehsMarkAuthResolved();
       if (!user) {
         authRouteSeq++;
         authBootChainUid = null;
@@ -16693,6 +16717,11 @@ function authBoot() {
   });
 }
 
+function ehsMarkAuthResolved() {
+  if (window.__ehsAuthResolved) return;
+  window.__ehsAuthResolved = true;
+  if (window.__ehsOnAuthResolved) window.__ehsOnAuthResolved();
+}
 // توجيه حساب مسجّل دخوله: موجود → الصفحة الرئيسية، بلا يوزر → اختيار يوزر.
 // لا يحذف ولا يطرد أي حساب بسبب خطأ قراءة (حصة Firestore/شبكة): يدخل بيوزره
 // المحفوظ محلياً، أو يعرض رسالة ويعيد المحاولة تلقائياً وهو ما زال مسجّلاً.
@@ -16714,6 +16743,7 @@ async function authRouteSignedInUser(user, attempt) {
   try { st = await authFetchUserDocState(user.uid); } catch (err) { st = { state: 'unknown', err }; }
   // جلسة أحدث (خروج/دخول بحساب آخر) أخذت مكان هذي — نتجاهل النتيجة.
   if (seq !== authRouteSeq || !fb.auth.currentUser || fb.auth.currentUser.uid !== user.uid) return;
+  setTimeout(ehsMarkAuthResolved, 0); // بعد تعيين اسم المستخدم أدناه (تعيينه متزامن)
   if (st.state === 'found') {
     currentUsername = st.data.username;
     authCacheUsername(user.uid, currentUsername);
