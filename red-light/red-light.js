@@ -523,10 +523,14 @@ function rlglRenderTokenPosition(uid, animate, layout) {
 // ==================== حلقة الرسم (rAF واحدة لكل الحركة) ====================
 function rlglRenderLoop() {
   if (rlglGameStatus !== 'active') { rlglRafId = null; return; }
-  const layout = rlglComputeLayout(); // مرة واحدة للإطار كله، لا مرة لكل رمز
-  rlglParticipants.forEach((user, uid) => {
-    if (!rlglEliminated.has(uid)) rlglRenderTokenPosition(uid, true, layout);
-  });
+  // الرسم فقط حين تكون صفحة اللعبة ظاهرة (منطق الجولة في مؤقتات منفصلة لا تتأثر)
+  const pg = document.getElementById('pg-rlgl');
+  if (!pg || pg.classList.contains('active')) {
+    const layout = rlglComputeLayout(); // مرة واحدة للإطار كله، لا مرة لكل رمز
+    rlglParticipants.forEach((user, uid) => {
+      if (!rlglEliminated.has(uid)) rlglRenderTokenPosition(uid, true, layout);
+    });
+  }
   rlglRafId = requestAnimationFrame(rlglRenderLoop);
 }
 

@@ -3,7 +3,8 @@
 #   tests/bridge/servers.sh start|stop|restart [primary|fallback|all]
 set -u
 DIR="$(cd "$(dirname "$0")" && pwd)"
-RUN="${BRIDGE_RUN_DIR:-/tmp/ehsmaha-bridge-test}"
+OFF="${BRIDGE_OFFSET:-0}"
+RUN="${BRIDGE_RUN_DIR:-/tmp/ehsmaha-bridge-test$([ "$OFF" != 0 ] && echo -$OFF)}"
 mkdir -p "$RUN"
 which="${2:-all}"
 
@@ -23,9 +24,9 @@ stop_one() {
 }
 each() {
   case "$which" in
-    primary) "$1" primary 18081 19081 ;;
-    fallback) "$1" fallback 18082 19082 ;;
-    *) "$1" primary 18081 19081; "$1" fallback 18082 19082 ;;
+    primary) "$1" primary $((18081+OFF)) $((19081+OFF)) ;;
+    fallback) "$1" fallback $((18082+OFF)) $((19082+OFF)) ;;
+    *) "$1" primary $((18081+OFF)) $((19081+OFF)); "$1" fallback $((18082+OFF)) $((19082+OFF)) ;;
   esac
 }
 start_w() { start_one "$@"; }

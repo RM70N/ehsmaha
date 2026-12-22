@@ -642,6 +642,9 @@
     trackFps(now);
     // طابور الشات يُفرَّغ مرة كل إطار — لا معالجة داخل حلقة الرسم نفسها (§6)
     engine.drainChat();
+    // صفحة اللعبة غير ظاهرة: لا رسم (حالة الجولة والشات في المحرك تستمر)
+    var pgEl = page();
+    if (pgEl && !pgEl.classList.contains('active')) return;
     syncHudHeight();
     renderHud();
     renderLobby();
